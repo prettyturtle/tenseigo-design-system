@@ -1,0 +1,13 @@
+/* README 의 「CSS 세 줄」 그대로 — @source 는 @tenseigo/ui/styles.css 가 알아서 건다 */
+@import "tailwindcss";
+@import "@tenseigo/design-tokens/theme.css";
+@import "@tenseigo/ui/styles.css";
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+  }
+}

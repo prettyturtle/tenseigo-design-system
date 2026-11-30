@@ -30,3 +30,8 @@ jobs:
       - run: pnpm changelog:check
       # 배포물 검사 — 묶어서 풀어 보고, 쓰는 쪽처럼 가져와 본다
       - run: pnpm check:pack
+      # 예제 사이트 — npm 의 패키지로 타입 검사 · 빌드가 되는지
+      - run: pnpm install --frozen-lockfile
+        working-directory: demo/web
+      - run: pnpm build
+        working-directory: demo/web

@@ -60,7 +60,8 @@ PR 검사(`pnpm changelog:check`)가 changeset 은 있는데 「다음 버전」
    - `build` — 검사하고, npm 에 아직 없는 버전을 묶습니다(읽기 권한만).
    - `publish` — 묶음을 npm 에 올립니다. 의존성을 설치하지 않고 npm CLI 만 돌며, 이 단계만 npm 에 올릴 권한(OIDC)을 가집니다. GitHub environment `npm` 에 묶여 main 에서만 돕니다.
    - `tag` — `@tenseigo/ui@0.x.y` 같은 git 태그와 GitHub 릴리스를 만듭니다. main 에 올라올 때마다 돌며, 앞에서 빠진 태그·릴리스(첫 수동 배포 0.1.0 의 릴리스 포함)를 메웁니다.
-4. `Pages` 워크플로가 문서 사이트를 다시 올립니다.
+4. `Pages` 워크플로가 문서 사이트와 예제 사이트를 다시 올립니다.
+5. 예제 사이트(`demo/web`)는 npm 에서 받은 버전에 고정돼 있어 저절로 따라오지 않습니다. 새 버전이 npm 에 보이면 `cd demo/web && pnpm add @tenseigo/ui@<새 버전> @tenseigo/design-tokens@<새 버전>` 으로 올리고, 깨지는 변경이면 「이전 버전에서 올리는 법」대로 예제 코드도 고친 뒤 PR 로 냅니다 — 올리는 법이 실제로 통하는지 확인하는 자리이기도 합니다.
 
 버전 날짜는 버전 PR 을 만든(갱신한) 날입니다. 배포일과 하루 이틀 다를 수 있습니다.
 

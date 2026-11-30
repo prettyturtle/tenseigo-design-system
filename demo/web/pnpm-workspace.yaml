@@ -1,0 +1,7 @@
+# 이 예제는 저장소의 워크스페이스와 따로 논다 — 패키지를 npm 에서 받아 쓰는 모습 그대로 보여 주려고.
+# (이 파일이 있어 pnpm 이 위쪽 저장소 루트의 워크스페이스로 묶지 않는다)
+minimumReleaseAge: 10080
+# 우리 패키지는 새 버전이 나오면 바로 따라가 확인한다 — 다른 패키지는 1주 규칙 그대로
+minimumReleaseAgeExclude:
+  - '@tenseigo/*'
+saveExact: true

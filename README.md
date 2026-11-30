@@ -7,7 +7,10 @@
 - **모드 세 겹** — 밝기(light · dark) × 계절(봄 · 여름 · 가을 · 겨울) × 밀도(app · site · admin). 모든 조합에서 글자 대비 4.5 이상을 빌드가 검사합니다.
 - **부품 계약** — 부품마다 `*.contract.json` 에 부분 이름·속성·상태·접근성·SwiftUI/Compose 구현 기준을 적어, 세 플랫폼이 같은 UI/UX 를 냅니다.
 
-**문서 사이트: https://prettyturtle.github.io/tenseigo-design-system/** — 모든 부품을 직접 누르고 입력해 볼 수 있고, 모드를 바꿔 가며 볼 수 있습니다.
+| | 주소 |
+|---|---|
+| **디자인 시스템 가이드** (문서 사이트) | https://prettyturtle.github.io/tenseigo-design-system/ — 모든 부품을 직접 누르고 입력해 보고, 밝기·계절·밀도를 바꿔 가며 볼 수 있습니다 |
+| **예제 사이트** (demo) | https://prettyturtle.github.io/tenseigo-design-system/demo/ — npm 에서 받은 패키지로 만든 5페이지 소개 사이트. 코드는 [`demo/web`](./demo/web) |
 
 | 패키지 | 내용 |
 |---|---|
@@ -216,6 +219,7 @@ docs/              글쓰기 가이드 · 용어집 · 시안(design/)
 tokens/            @tenseigo/design-tokens — 세 플랫폼 공용 토큰 원본과 빌드
 site/              문서 사이트 (GitHub Pages)
 web/ui/            @tenseigo/ui — React 부품
+demo/web/          예제 사이트 — npm 에서 받은 패키지로 만든 소개 사이트 (따로 노는 앱)
 ios/               SwiftUI 부품 (준비 중)
 android/           Jetpack Compose 부품 (준비 중)
 ```
