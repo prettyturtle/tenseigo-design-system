@@ -29,11 +29,13 @@
     "dist",
     "brand",
     "contract.schema.json",
-    "DESIGN.md"
+    "DESIGN.md",
+    "AI-GUIDE.md"
   ],
   "exports": {
     "./package.json": "./package.json",
     "./DESIGN.md": "./DESIGN.md",
+    "./AI-GUIDE.md": "./AI-GUIDE.md",
     "./styles.css": {
       "tenseigo-source": "./src/styles.css",
       "default": "./dist/styles.css"

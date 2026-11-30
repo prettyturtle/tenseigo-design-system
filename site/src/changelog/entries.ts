@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: '쓰는 앱의 AI 에이전트용 지침(AI-GUIDE.md)을 패키지에 싣습니다 — 부품을 먼저 찾고, 기존 부품으로 대신할 수 있는지 본 뒤, 그래도 없을 때만 직접 만들게 합니다. 개선 요청 이슈 초안은 쓸지 먼저 묻고, 개발자가 확인한 뒤에만 올립니다. 「앞으로 묻지 마」라고 답하면 앱 지침 파일에 한 줄을 적어 다시 묻지 않습니다', page: '/foundations/getting-started' },
+    ],
+  },
+  {
     version: '0.1.2',
     date: '2026-11-30',
     items: [
