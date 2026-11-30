@@ -5,7 +5,7 @@ import { Footer } from '@tenseigo/ui/marketing/Footer';
 import { SiteHeader } from '@tenseigo/ui/marketing/SiteHeader';
 import { SkipLink } from '@tenseigo/ui/navigation/SkipLink';
 import { Outlet, useRouter, useRouterState } from '@tanstack/react-router';
-import { useEffect, useRef, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { href } from './paths.ts';
 
 const NAV = [
@@ -19,17 +19,6 @@ const DOCS = 'https://prettyturtle.github.io/tenseigo-design-system/';
 
 export function Layout() {
   const router = useRouter();
-  // 넓은 화면(md 이상)에서는 푸터를 화면 바닥에 고정한다 — 본문 아래에 푸터 높이만큼 비워 마지막 내용이 푸터 뒤에 숨지 않게.
-  // 폰 폭은 푸터가 세로로 쌓여 화면 대부분을 가리므로 고정하지 않는다
-  const footerRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = footerRef.current;
-    if (!el) return;
-    // <html> 에 걸어 본문 여백과 스크롤 여백(styles.css)이 같이 쓴다 — 키보드로 옮긴 초점이 푸터 뒤에 숨지 않게
-    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--footer-h', `${el.offsetHeight}px`));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   // 라우터의 주소는 base 를 뺀 모양 — SiteHeader 는 실제 주소(href 와 같은 모양)로 지금 페이지를 고른다
   const path = useRouterState({ select: (s) => s.location.pathname });
   const current = `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
@@ -59,10 +48,9 @@ export function Layout() {
           </Button>
         }
       />
-      <main id="main" className="flex-1 md:pb-(--footer-h)">
+      <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <div ref={footerRef} className="bg-bg md:fixed md:inset-x-0 md:bottom-0 md:z-10">
       <Footer
         tagline="하루 10분, 장면으로 배우는 일본어"
         year={new Date().getFullYear()}
@@ -79,7 +67,6 @@ export function Layout() {
         ]}
         copyright="© Tenseigo 디자인 시스템 예제 사이트 — 실제 서비스가 아닙니다"
       />
-      </div>
     </div>
   );
 }

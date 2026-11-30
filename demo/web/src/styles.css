@@ -4,12 +4,6 @@
 @import "@tenseigo/ui/styles.css";
 
 @layer base {
-  /* 넓은 화면은 푸터가 화면 바닥에 고정된다(Layout) — 초점을 옮기거나 #앵커로 갈 때 그 높이만큼 비켜 보이게 */
-  @media (width >= 48rem) {
-    html {
-      scroll-padding-bottom: var(--footer-h, 0px);
-    }
-  }
   body {
     font-family: var(--font-sans);
     background: var(--color-bg);
