@@ -37,6 +37,7 @@
 - 부품은 서버에서 그린 첫 화면과 브라우저의 첫 화면이 **글자 하나까지 같아야** 합니다. 쓰는 앱(Next 등)에서 하이드레이션 경고가 하나라도 나면 부품의 결함입니다.
 - 렌더 중에 시각·시간대·언어 설정에 따라 달라지는 값(`new Date()`·`Date.now()`·시간대나 언어를 정하지 않은 `toLocale*`·`Intl`), 난수, `window`·`localStorage`·`matchMedia`·화면 크기 측정을 쓰지 않습니다. 브라우저에만 있는 값은 화면이 뜬 뒤(effect)에 반영하거나, 쿠키처럼 서버도 알 수 있는 값을 속성으로 받습니다.
 - `suppressHydrationWarning` 으로 가리지 않습니다(쓰는 앱의 `<html>` 테마 속성만 예외).
+- **검사**: `pnpm --filter @tenseigo/design hydration` — 문서 페이지마다 Node 에서 서버 그림을 만들고 Chrome 이 이어받게 해, 서버 그림과 다르면 실패합니다. 서버(UTC · 브라우저 기능 없음)와 브라우저(서울 · 로스앤젤레스, ko-KR · ja-JP, 시계 90초 뒤)를 일부러 어긋나게 두고 밝게 · 어둡게 두 조합으로 봅니다. 부품이나 예제를 고친 커밋은 이 검사를 통과해야 합니다(`HYDRATION_ONLY=<경로 일부>` 로 한 페이지만).
 - 훅이나 브라우저 기능을 쓰는 파일은 첫 줄이 `'use client';` 입니다(lint 가 검사, 빌드가 파일마다 보존).
 
 ## 화면 글은 글쓰기 가이드대로
@@ -61,5 +62,5 @@
 ## 검사
 
 - 커밋 전: `pnpm check`(build · typecheck · test · lint) 통과.
-- 부품 모양·동작을 바꿨으면 문서 사이트 스모크도: `pnpm --filter @tenseigo/design build && pnpm --filter @tenseigo/design preview` 를 띄우고 `SMOKE_URL=http://localhost:5191 pnpm --filter @tenseigo/design smoke` (콘솔 오류 · 넘침 · 들썩임 · 후리가나, Chrome + WebKit).
+- 부품 모양·동작을 바꿨으면 하이드레이션 검사(`pnpm --filter @tenseigo/design hydration`)와 문서 사이트 스모크도: `pnpm --filter @tenseigo/design build && pnpm --filter @tenseigo/design preview` 를 띄우고 `SMOKE_URL=http://localhost:5191 pnpm --filter @tenseigo/design smoke` (콘솔 오류 · 넘침 · 들썩임 · 후리가나, Chrome + WebKit).
 - 테스트에서 새 문서 페이지가 `import.meta.glob` 에 안 보이면 vitest 파일 캐시 탓입니다 — `vitest run --experimental.fsModuleCache=false`.

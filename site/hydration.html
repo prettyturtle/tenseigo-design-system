@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hydration check</title>
+    <!-- 하이드레이션 검사(scripts/hydration.ts) 전용. 파비콘은 vite.config 의 tenseigoFavicon() 이 넣는다 -->
+  </head>
+  <body>
+    <div id="root"><!--ssr--></div>
+    <script type="module" src="/src/hydration/client.tsx"></script>
+  </body>
+</html>

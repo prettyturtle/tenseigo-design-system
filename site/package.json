@@ -11,7 +11,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "node scripts/lint.ts",
-    "smoke": "node scripts/smoke.ts"
+    "smoke": "node scripts/smoke.ts",
+    "hydration": "node scripts/hydration.ts"
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.46",

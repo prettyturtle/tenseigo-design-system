@@ -8,6 +8,7 @@ pnpm dev                                   # 토큰·부품을 빌드하고 http
 pnpm check                                 # build · typecheck · test · lint 전부
 pnpm --filter @tenseigo/design build && pnpm --filter @tenseigo/design preview   # 빌드본을 http://localhost:5191 에
 SMOKE_URL=http://localhost:5191 pnpm --filter @tenseigo/design smoke             # 콘솔 오류 · 넘침 · 들썩임 · 후리가나 (Chrome + WebKit)
+pnpm --filter @tenseigo/design hydration                                       # 페이지마다 서버 그림 → Chrome 이어받기, 어긋나면 실패 (HYDRATION_ONLY=<경로 일부>)
 ```
 
 **배포(GitHub Pages)**: main 에 push 하면 `.github/workflows/pages.yml` 이 `SITE_BASE=/tenseigo-design-system/` 로 빌드해 https://prettyturtle.github.io/tenseigo-design-system/ 에 올립니다. 깊은 주소로 바로 들어오거나 새로고침하면 Pages 가 `404.html` 을 주므로, 워크플로가 같은 앱을 `404.html` 로도 둡니다(라우터가 `basepath` 로 주소를 이어받음).
@@ -115,7 +116,8 @@ export default function ButtonPage() {
 - [ ] **웹 전용 효과 금지** — 강한 backdrop-filter 흐림, mix-blend, 복잡한 filter.
 - [ ] **상태는 속성으로** — 열림·선택·켜짐은 부모가 prop 으로 (DESIGN.md 5장 계약).
 - [ ] **`'use client'`** — 훅·브라우저 기능을 쓰는 파일 첫 줄.
-- [ ] `pnpm check` 와 `smoke` 통과.
+- [ ] `pnpm check` · `hydration` · `smoke` 통과.
+  `hydration` 은 서버 그림과 브라우저 첫 그림을 비교합니다. 렌더 중 `new Date()` · 시간대·언어를 정하지 않은 날짜 · `window` 분기 · 난수가 있으면 실패합니다 — 예제 페이지 코드도 마찬가지입니다(예: 오늘 날짜는 고정 값이나 effect 로).
   smoke 의 누름 검사는 미리보기 칸 안 모든 요소가 0.5px 넘게 움직이면 실패합니다. 예외는 셋입니다: 눌러서 사라지는 버튼, `aria-expanded` 펼침 버튼(누른 뒤 비교 생략), 그리고 **누르면 내용이 바뀌는 것이 일인 영역**(행 순서 바꾸기·행 더하기)에 붙이는 `data-smoke-dynamic` — 그 안 요소는 재지 않고 바깥 이웃은 계속 잽니다. 꼭 필요한 곳에만 붙이세요.
 
 ## 공용 파일은 따로

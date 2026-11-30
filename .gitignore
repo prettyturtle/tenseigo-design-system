@@ -10,3 +10,4 @@ dist
 .hako/
 .claude/worktrees/
 .release/
+.hydration/

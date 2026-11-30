@@ -6,7 +6,7 @@ import { FAVICON_FILE, faviconHref, faviconSvg } from '../src/lib/favicon.ts';
 // 저장소의 모든 HTML(앱·문서·시안·테스트 페이지)은 공용 파비콘 한 장을 쓴다 — DESIGN.md 3장 "파비콘"
 const ROOT = resolve(import.meta.dirname, '../../..');
 const CANON = FAVICON_FILE.pathname;
-const SKIP = new Set(['node_modules', '.git', '.next', '.claude', '.hako', '.tools', '.turbo', 'dist', 'build']);
+const SKIP = new Set(['node_modules', '.git', '.next', '.claude', '.hako', '.tools', '.turbo', 'dist', 'build', '.hydration', '.release']);
 // 아직 옮기지 않은 곳 — 옮기면 여기서 지운다
 const PENDING = new Set<string>();
 
