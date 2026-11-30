@@ -1,4 +1,4 @@
-# npm 배포 — main 에 changeset 이 쌓이면 「버전 올리기」 PR 을 열고, 그 PR 을 합치면 npm 에 올린다.
+# npm 배포 — main 에 changeset 이 든 커밋이 오면 버전을 올린 커밋을 main 에 바로 올리고, 같은 실행에서 검사해 npm 에 올린다(PR 없음).
 # 권한을 job 마다 나눈다: 의존성 코드(빌드·테스트)가 도는 job 은 npm 에 올릴 권한(OIDC)이 없고,
 # 올리는 job 은 의존성을 설치하지 않고 npm CLI 로 묶음만 올린다. 토큰 없이 npm 트러스티드 퍼블리싱으로 올린다(CONTRIBUTING.md 「릴리스」).
 name: Release
@@ -12,44 +12,15 @@ concurrency: release-${{ github.ref }}
 permissions: {}
 
 jobs:
-  # changeset 이 있으면 버전 PR 을 열거나 갱신한다. 없으면 배포 단계로 넘긴다
+  # changeset 이 있으면 버전을 올린 변경(번호 · CHANGELOG · 변경 기록 날짜)을 패치로 만든다 — 읽기 권한만, 저장소 토큰을 남기지 않는다.
+  # 의존성 코드(changeset 등)가 도는 job 이라 main 에 쓸 권한을 주지 않는다. 쓰는 일은 아래 push 가 패치를 검사한 뒤에 한다
   version:
     if: github.repository == 'prettyturtle/tenseigo-design-system'
     runs-on: ubuntu-latest
     permissions:
-      contents: write # 버전 PR 브랜치
-      pull-requests: write
-    outputs:
-      hasChangesets: ${{ steps.changesets.outputs.has-changesets }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          version-script: pnpm version-packages
-          pr-title: 'chore: 버전 올리기'
-          commit-message: 'chore: 버전 올리기'
-          # 배포 · 태그 · 릴리스는 아래 job 들이 한다
-          create-github-releases: false
-          push-git-tags: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  # 검사하고 npm 에 아직 없는 버전을 묶는다 — 읽기 권한만
-  build:
-    needs: version
-    if: needs.version.outputs.hasChangesets == 'false'
-    runs-on: ubuntu-latest
-    permissions:
       contents: read
     outputs:
-      count: ${{ steps.pack.outputs.count }}
+      bumped: ${{ steps.bump.outputs.bumped }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,6 +30,94 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: bump
+        run: |
+          if ! find .changeset -name '*.md' ! -name README.md | grep -q .; then
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pnpm version-packages
+          git add -A
+          git diff --cached --binary > "$RUNNER_TEMP/version.patch"
+          echo "bumped=true" >> "$GITHUB_OUTPUT"
+      - if: steps.bump.outputs.bumped == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: version-patch
+          path: ${{ runner.temp }}/version.patch
+          retention-days: 7
+
+  # 버전 패치를 검사해 「chore: 버전 올리기」 커밋으로 main 에 바로 올린다(PR 없음) — 의존성을 설치하지 않고 저장소의 코드도 돌리지 않는다.
+  # 버전 올리기가 바꾸는 자리(지운 changeset · package.json 의 버전 줄 · CHANGELOG.md · 변경 기록의 번호와 날짜) 밖이 바뀌었으면 멈춘다.
+  # 워크플로 토큰의 push 는 다른 워크플로를 깨우지 않는다 — 그래서 아래 job 들이 이 커밋을 이어서 검사·배포하고, Pages 는 npm 배포가 끝난 뒤 pages job 이 부른다.
+  # 그사이 main 에 다른 커밋이 올라오면 push 가 실패한다. 그 커밋의 실행이 다시 버전을 올리므로 그대로 둔다
+  push:
+    needs: version
+    if: needs.version.outputs.bumped == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 버전 커밋을 main 에
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: version-patch
+          path: ${{ runner.temp }}/patch
+      - run: git apply --index "$RUNNER_TEMP/patch/version.patch"
+      # diff 는 이름 바꾸기 · 외부 diff 없이 본다. 파일 모드 · 바이너리 · 머리줄과 헷갈리는 +/- 내용 줄로 검사를 비껴가지 못하게
+      - name: 버전 올리기 밖의 변경이 없는지
+        run: |
+          fail() { echo "::error::$1"; git diff --cached --no-renames --stat; exit 1; }
+          D='git diff --cached --no-renames --no-ext-diff --no-textconv'
+          outside=$($D --name-only | grep -Ev '^(\.changeset/[^/]+\.md|(tokens|web/[^/]+)/(package\.json|CHANGELOG\.md)|site/src/changelog/entries\.ts)$' || true)
+          [ -z "$outside" ] || fail "버전 올리기가 바꾸지 않는 파일이 바뀌었습니다: $outside"
+          added=$($D --name-only --diff-filter=d -- .changeset || true)
+          [ -z "$added" ] || fail "changeset 은 지워지기만 해야 합니다: $added"
+          mode=$($D --raw | awk '{m=substr($1,2)} !((m=="100644"||m=="000000") && ($2=="100644"||$2=="000000"))' || true)
+          [ -z "$mode" ] || fail "일반 파일이 아닌 변경(링크 · 실행 권한)이 있습니다: $mode"
+          binary=$($D --numstat | awk '$1=="-"' || true)
+          [ -z "$binary" ] || fail "바이너리로 보이는 변경이 있습니다: $binary"
+          body() { $D -U0 -- "$@" | awk '/^diff --git /{h=1;next} /^@@/{h=0;next} !h && /^[+-]/'; }
+          SEMVER='[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?'
+          pkg=$(body '*package.json' | grep -Ev "^[+-][[:space:]]*\"(version\": \"$SEMVER|@tenseigo/[^\"]+\": \"(workspace:)?[~^]?($SEMVER|\\*))\",?\$" || true)
+          [ -z "$pkg" ] || fail "package.json 에서 버전 줄 밖이 바뀌었습니다: $pkg"
+          [ "$(body '*package.json' | grep -c '^+')" = "$(body '*package.json' | grep -c '^-')" ] || fail "package.json 에 줄이 더해지거나 빠졌습니다"
+          log=$(body site/src/changelog/entries.ts | grep -Ev "^[+-][[:space:]]*(version: (NEXT|'[0-9]+\.[0-9]+\.[0-9]+'),|date: '[0-9]{4}-[0-9]{2}-[0-9]{2}',)$" || true)
+          [ -z "$log" ] || fail "변경 기록에서 번호 · 날짜 밖이 바뀌었습니다: $log"
+      - id: commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: 버전 올리기'
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # 검사하고 npm 에 아직 없는 버전을 묶는다 — 읽기 권한만
+  # 버전 커밋을 올렸으면 그 커밋을, 아니면 이 push 의 커밋을 본다
+  build:
+    needs: [version, push]
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.push.result != 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      count: ${{ steps.pack.outputs.count }}
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.push.outputs.sha || github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm changelog:check
@@ -77,7 +136,7 @@ jobs:
   # npm 에 올린다 — 의존성 설치·캐시 없이 node 내장 모듈 + npm CLI 만. environment 「npm」 은 main 에서만 돌게 묶어 둔다
   publish:
     needs: build
-    if: needs.build.outputs.count != '0'
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.count != '0' }}
     runs-on: ubuntu-latest
     environment: npm
     permissions:
@@ -86,6 +145,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.build.outputs.sha }}
           persist-credentials: false
       # Node 24 에 딸린 npm(11.5.1 이상)이 OIDC 교환을 한다. registry-url 은 주지 않는다(.npmrc 에 토큰 자리를 만들지 않게)
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -109,9 +169,24 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
       - run: node scripts/release.ts tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # 버전 커밋이 npm 에 실제로 나갔으면 Pages 를 부른다 — 워크플로 토큰의 push 로는 Pages 가 돌지 않아 변경 기록의 새 버전이 사이트에 안 보인다.
+  # 배포가 실패한 버전이 사이트에 출시된 것처럼 보이지 않게 publish 성공 뒤에만. 저장소 코드를 돌리지 않는 job 에만 actions 권한을 준다
+  pages:
+    needs: [push, publish]
+    if: ${{ !cancelled() && needs.push.result == 'success' && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # Pages 워크플로 부르기
+    steps:
+      - run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

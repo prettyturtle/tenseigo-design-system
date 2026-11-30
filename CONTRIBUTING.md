@@ -54,16 +54,20 @@ PR 검사(`pnpm changelog:check`)가 changeset 은 있는데 「다음 버전」
 
 ### 평소 (자동)
 
-1. changeset 이 든 PR 을 main 에 합칩니다.
-2. `Release` 워크플로가 「chore: 버전 올리기」 PR 을 엽니다 — 버전 번호, 패키지별 `CHANGELOG.md`, 문서 사이트 변경 기록의 「다음 버전」 → `0.x.y (날짜)` 가 들어 있습니다. 이 PR 은 워크플로 토큰으로 만들어져 `CI` 가 붙지 않습니다. 합친 뒤 배포 전에 `build` 단계가 CI 와 같은 검사(`check` · `changelog:check` · `check:pack`)를 다시 돌리므로 깨진 채로 올라가지는 않습니다.
-3. 그 PR 을 검토하고 합치면 같은 워크플로가 네 단계로 나갑니다.
-   - `build` — 검사하고, npm 에 아직 없는 버전을 묶습니다(읽기 권한만).
-   - `publish` — 묶음을 npm 에 올립니다. 의존성을 설치하지 않고 npm CLI 만 돌며, 이 단계만 npm 에 올릴 권한(OIDC)을 가집니다. GitHub environment `npm` 에 묶여 main 에서만 돕니다.
-   - `tag` — `@tenseigo/ui@0.x.y` 같은 git 태그와 GitHub 릴리스를 만듭니다. main 에 올라올 때마다 돌며, 앞에서 빠진 태그·릴리스(첫 수동 배포 0.1.0 의 릴리스 포함)를 메웁니다.
-4. `Pages` 워크플로가 문서 사이트와 예제 사이트를 다시 올립니다.
-5. 예제 사이트(`demo/web`)는 npm 에서 받은 버전에 고정돼 있어 저절로 따라오지 않습니다. 새 버전이 npm 에 보이면 `cd demo/web && pnpm add @tenseigo/ui@<새 버전> @tenseigo/design-tokens@<새 버전>` 으로 올리고, 깨지는 변경이면 「이전 버전에서 올리는 법」대로 예제 코드도 고친 뒤 PR 로 냅니다 — 올리는 법이 실제로 통하는지 확인하는 자리이기도 합니다.
+changeset 이 든 커밋이 main 에 들어오면 **사람이 할 일 없이 npm 까지 나갑니다**(2026-11-30 부터 — 전에는 「버전 올리기」 PR 을 사람이 합쳤습니다). main 에 들어가는 순간이 곧 배포이므로, 내기 싫은 변경은 changeset 없이 합치거나 합치기 전에 멈춥니다. main 에 「PR 필수」 규칙을 켜 두었다면 GitHub Actions 를 예외로 넣거나 규칙을 꺼야 버전 커밋이 올라갑니다. 배포 직전에 사람이 한 번 더 누르게 하려면 environment `npm` 에 Required reviewers 를 켭니다.
 
-버전 날짜는 버전 PR 을 만든(갱신한) 날입니다. 배포일과 하루 이틀 다를 수 있습니다.
+1. changeset 이 든 커밋(또는 PR)을 main 에 합칩니다.
+2. `Release` 워크플로가 다섯 단계로 나갑니다. 버전 커밋은 워크플로 토큰으로 올라가서 `CI` 와 `Pages` 가 저절로 돌지 않으므로, 같은 실행이 그 커밋을 이어받습니다.
+   - `version` — 버전 번호, 패키지별 `CHANGELOG.md`, 문서 사이트 변경 기록의 「다음 버전」 → `0.x.y (날짜)` 를 바꾼 패치를 만듭니다. 의존성 코드가 도는 단계라 저장소에 쓸 권한이 없습니다.
+   - `push` — 의존성을 설치하지 않고, 패치가 버전 올리기가 바꾸는 자리(지운 changeset, `package.json` 의 버전 줄, `CHANGELOG.md`, 변경 기록의 번호와 날짜)만 바꿨는지 검사합니다. 통과하면 「chore: 버전 올리기」 커밋으로 main 에 올립니다. 그 밖이 바뀌었으면 멈춥니다.
+   - `build` — CI 와 같은 검사(`check` · `changelog:check` · `check:pack`)를 돌리고, npm 에 아직 없는 버전을 묶습니다(읽기 권한만). 검사가 실패하면 배포하지 않습니다.
+   - `publish` — 묶음을 npm 에 올립니다. 의존성을 설치하지 않고 npm CLI 만 돌며, 이 단계만 npm 에 올릴 권한(OIDC)을 가집니다. GitHub environment `npm` 에 묶여 main 에서만 돕니다.
+   - `tag` — `@tenseigo/ui@0.x.y` 같은 git 태그와 GitHub 릴리스를 만듭니다. main 에 올라올 때마다 돌며, 앞에서 빠진 태그·릴리스를 메웁니다.
+   - `pages` — 버전 커밋이 npm 에 실제로 나갔을 때만 `Pages` 를 불러 변경 기록의 새 버전이 사이트에 보이게 합니다.
+3. 버전 커밋을 올리는 사이에 main 에 다른 커밋이 들어오면 push 가 실패합니다. 그 커밋의 실행이 다시 버전을 올리므로 그대로 두면 됩니다. 로컬에서 작업을 이어 갈 때는 `git pull` 로 버전 커밋을 받습니다.
+4. 예제 사이트(`demo/web`)는 npm 에서 받은 버전에 고정돼 있어 저절로 따라오지 않습니다. 새 버전이 npm 에 보이면 `cd demo/web && pnpm add @tenseigo/ui@<새 버전> @tenseigo/design-tokens@<새 버전>` 으로 올리고, 깨지는 변경이면 「이전 버전에서 올리는 법」대로 예제 코드도 고칩니다 — 올리는 법이 실제로 통하는지 확인하는 자리이기도 합니다.
+
+버전 날짜는 버전 커밋을 올린 날입니다.
 
 ### 처음 한 번 (사람이 직접)
 
@@ -84,9 +88,8 @@ npm 의 트러스티드 퍼블리싱은 이미 있는 패키지에만 설정할 
 4. 내 컴퓨터의 npm 로그인을 지웁니다: `npm logout` 하고, npmjs.com **Access Tokens** 에 남은 토큰이 있으면 폐기합니다. 이 뒤로는 손으로 `pnpm release` 를 해도 올라가지 않습니다 — 배포는 워크플로로만 합니다.
 5. GitHub 에 `prettyturtle/tenseigo-design-system` **빈** 공개 저장소를 만들고 설정합니다.
    - **Settings → Pages → Source**: 「GitHub Actions」
-   - **Settings → Actions → General → Workflow permissions**: 「Allow GitHub Actions to create and approve pull requests」 켜기 (버전 PR 을 열려면 필요)
    - **Settings → Environments → New environment `npm`**: Deployment branches 를 「Selected branches」 → `main` 만. (선택) Required reviewers 에 본인을 넣으면 배포 직전에 한 번 더 누르게 됩니다
-   - (권장) **Settings → Rules**: main 에 PR 필수 · 강제 push 금지. `@tenseigo/*` 태그는 수정·삭제만 막습니다 — 「만들기 제한」까지 켜면 `tag` 단계의 태그 push 가 거부됩니다(켜려면 GitHub Actions 를 예외로)
+   - (권장) **Settings → Rules**: main 에 강제 push 금지. 「PR 필수」는 켜지 않습니다 — `push` 단계가 버전 커밋을 main 에 바로 올리므로 막힙니다(켜려면 GitHub Actions 를 예외로). `@tenseigo/*` 태그는 수정·삭제만 막습니다 — 「만들기 제한」까지 켜면 `tag` 단계의 태그 push 가 거부됩니다(켜려면 GitHub Actions 를 예외로)
 6. 올립니다:
    ```sh
    git remote add origin https://github.com/prettyturtle/tenseigo-design-system.git
