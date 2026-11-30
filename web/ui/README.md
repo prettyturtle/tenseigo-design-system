@@ -24,5 +24,6 @@ import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
 
 - 문서 사이트(모든 부품 · 예제 · 변경 기록): https://prettyturtle.github.io/tenseigo-design-system/
 - 설정 전체(글꼴 · Next.js · 밝기/계절/밀도 · 다국어 문구): https://github.com/prettyturtle/tenseigo-design-system#readme
+- 디자인 정본: 이 패키지의 `DESIGN.md` — 원칙 · 토큰 표 · 움직임 · 부품 명세 (`node_modules/@tenseigo/ui/DESIGN.md`)
 
 MIT

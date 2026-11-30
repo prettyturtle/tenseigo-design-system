@@ -84,10 +84,10 @@ export function App() {
 
 | 패키지 | 내용 |
 |---|---|
-| [`@tenseigo/ui`](https://www.npmjs.com/package/@tenseigo/ui) | React 19 부품 · 도우미 훅 · 공통 CSS. 파일마다 JS + `.d.ts` |
+| [`@tenseigo/ui`](https://www.npmjs.com/package/@tenseigo/ui) | React 19 부품 · 도우미 훅 · 공통 CSS · 디자인 정본(DESIGN.md). 파일마다 JS + `.d.ts` |
 | [`@tenseigo/design-tokens`](https://www.npmjs.com/package/@tenseigo/design-tokens) | 토큰 — CSS 변수 · Tailwind v4 `@theme` · JS 값 · `Tokens.swift` · `Tokens.kt` |
 
-두 패키지는 늘 같은 버전으로 함께 나갑니다.
+두 패키지는 늘 같은 버전으로 함께 나갑니다. `@tenseigo/ui` 에는 디자인 정본 [DESIGN.md](./DESIGN.md) 사본이 함께 들어 있어, 설치한 프로젝트의 `node_modules/@tenseigo/ui/DESIGN.md` 에서 바로 읽을 수 있습니다.
 
 <br>
 

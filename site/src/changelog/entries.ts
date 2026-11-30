@@ -35,7 +35,10 @@ export interface Release {
 export const releases: Release[] = [
   {
     version: NEXT,
-    items: [{ type: 'changed', text: '문서 · 주석 · 부품 계약의 설명 글을 특정 앱에 묶이지 않은 말로 다듬었습니다. 부품의 모양 · 동작 · 이름은 그대로입니다' }],
+    items: [
+      { type: 'added', text: '@tenseigo/ui 에 디자인 정본(DESIGN.md)을 함께 싣습니다 — 설치하면 node_modules/@tenseigo/ui/DESIGN.md 에서 바로 읽을 수 있습니다' },
+      { type: 'changed', text: '문서 · 주석 · 부품 계약의 설명 글을 특정 앱에 묶이지 않은 말로 다듬었습니다. 부품의 모양 · 동작 · 이름은 그대로입니다' },
+    ],
   },
   {
     version: '0.1.0',

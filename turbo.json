@@ -34,6 +34,19 @@
       "dependsOn": [
         "build"
       ]
+    },
+    "@tenseigo/ui#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/DESIGN.md"
+      ],
+      "outputs": [
+        "dist/**",
+        "DESIGN.md"
+      ]
     }
   }
 }

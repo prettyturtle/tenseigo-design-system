@@ -28,10 +28,12 @@
   "files": [
     "dist",
     "brand",
-    "contract.schema.json"
+    "contract.schema.json",
+    "DESIGN.md"
   ],
   "exports": {
     "./package.json": "./package.json",
+    "./DESIGN.md": "./DESIGN.md",
     "./styles.css": {
       "tenseigo-source": "./src/styles.css",
       "default": "./dist/styles.css"

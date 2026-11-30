@@ -3,7 +3,7 @@
  *   - 원본 web/ui/src 의 모든 부품·모듈이 `@tenseigo/ui/<분류>/<이름>` 으로 풀리고, 그 자리에 .js 와 .d.ts 가 있다
  *   - 원본 첫 줄이 'use client' 인 파일은 배포본 첫 줄도 같다
  *   - styles.css 는 부품을 훑는 @source 를 품고, 토큰 패키지의 내보내기도 모두 풀린다
- *   - package.json 에 workspace: 가 남지 않고, README · LICENSE 가 들어 있다
+ *   - package.json 에 workspace: 가 남지 않고, README · LICENSE · DESIGN.md(ui) 가 들어 있다
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -43,7 +43,7 @@ try {
       if (m) specs.push({ spec: `@tenseigo/ui/${cat.name}/${m[1]}`, srcFile: join(src, cat.name, f) });
     }
   }
-  specs.push({ spec: '@tenseigo/ui/styles.css' }, { spec: '@tenseigo/ui/actions/Button.contract.json' }, { spec: '@tenseigo/ui/contract.schema.json' }, { spec: '@tenseigo/ui/package.json' }, { spec: '@tenseigo/ui/brand/favicon.svg' });
+  specs.push({ spec: '@tenseigo/ui/styles.css' }, { spec: '@tenseigo/ui/actions/Button.contract.json' }, { spec: '@tenseigo/ui/contract.schema.json' }, { spec: '@tenseigo/ui/package.json' }, { spec: '@tenseigo/ui/brand/favicon.svg' }, { spec: '@tenseigo/ui/DESIGN.md' });
   for (const s of ['', '/tokens.css', '/theme.css', '/tokens.json', '/swift', '/kotlin', '/package.json']) specs.push({ spec: `@tenseigo/design-tokens${s}` });
 
   // 임시 폴더 안의 스크립트가 Node 의 exports 해석으로 풀어 본다
@@ -69,6 +69,10 @@ try {
     execFileSync('node', ['--conditions=tenseigo-source', '--input-type=module', '-e', `import { fileURLToPath } from 'node:url'; const out = {}; for (const s of ${JSON.stringify(own.map((s) => s.spec))}) { try { out[s] = fileURLToPath(import.meta.resolve(s)); } catch { out[s] = null; } } console.log(JSON.stringify(out));`], { cwd: join(root, 'web/ui'), encoding: 'utf8' }),
   ) as Record<string, string | null>;
   for (const { spec, srcFile } of own) if (fromSource[spec] !== srcFile) problems.push(`${spec}: tenseigo-source 조건에서 원본(${srcFile})이 아니라 ${fromSource[spec] ?? '해석 실패'} 로 풀립니다`);
+
+  // 디자인 정본 사본 — 원본과 내용이 같아야 한다(머리의 안내 주석만 다름)
+  const design = resolved['@tenseigo/ui/DESIGN.md'];
+  if (!design || !readFileSync(design, 'utf8').endsWith(readFileSync(join(root, 'DESIGN.md'), 'utf8'))) problems.push('@tenseigo/ui/DESIGN.md: 없거나 저장소 DESIGN.md 와 다릅니다');
 
   const css = resolved['@tenseigo/ui/styles.css'];
   if (css && !/@source "\.\/\*\*\/\*\.js";/.test(readFileSync(css, 'utf8'))) problems.push('@tenseigo/ui/styles.css: 부품을 훑는 @source 줄이 없습니다');
