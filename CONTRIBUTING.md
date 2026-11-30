@@ -78,6 +78,9 @@ npm 의 트러스티드 퍼블리싱은 이미 있는 패키지에만 설정할 
    pnpm release           # @tenseigo/design-tokens@0.1.0 → @tenseigo/ui@0.1.0 순서로 올리고 git 태그를 만든다
    ```
 3. npmjs.com 의 두 패키지 **Settings → Trusted Publisher** 에 GitHub Actions 를 등록합니다 — Organization/user `prettyturtle`, Repository `tenseigo-design-system`, Workflow `release.yml`, **Environment `npm`**. 같은 화면에서 「토큰으로 배포 금지(Require two-factor authentication and disallow tokens)」를 켭니다.
+   - **Allowed actions 에서 `npm publish`(바로 배포)를 꼭 켭니다.** 2026-09 이후 만든 등록은 기본으로 「대기 배포(npm stage publish)」만 허용해, 켜지 않으면 토큰은 받아도 업로드가 `403 OIDC permission denied for this action` 으로 거절됩니다.
+   - 등록 뒤 **2일 안에 첫 배포가 성공**해야 합니다. 지나면 등록이 만료돼 새로 만들어야 합니다.
+   - `npm trust github …` 명령은 400 으로 실패할 때가 있어, 웹 화면으로 등록하는 편이 확실합니다.
 4. 내 컴퓨터의 npm 로그인을 지웁니다: `npm logout` 하고, npmjs.com **Access Tokens** 에 남은 토큰이 있으면 폐기합니다. 이 뒤로는 손으로 `pnpm release` 를 해도 올라가지 않습니다 — 배포는 워크플로로만 합니다.
 5. GitHub 에 `prettyturtle/tenseigo-design-system` **빈** 공개 저장소를 만들고 설정합니다.
    - **Settings → Pages → Source**: 「GitHub Actions」

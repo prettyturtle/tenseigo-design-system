@@ -132,6 +132,8 @@ function notes(p: Pkg): string {
 function tag() {
   for (const p of packages()) {
     const t = tagOf(p);
+    // 막 올린 버전은 npm 조회에 1~3분 늦게 잡힌다 — CI 에서는 최대 5분 기다린다
+    for (let i = 0; ci && i < 15 && !published(p); i++) execFileSync('sleep', ['20']);
     if (!published(p)) {
       const msg = `${t} 이 아직 npm 에 안 보여 태그를 건너뜁니다 — 잠시 뒤 node scripts/release.ts tag`;
       console.log(ci ? `::warning::${msg}` : `· ${msg}`);
