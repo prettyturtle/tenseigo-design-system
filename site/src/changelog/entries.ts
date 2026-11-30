@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.1.2',
+    date: '2026-11-30',
     items: [
       { type: 'added', text: '문서 사이트에 「시작하기」 페이지를 더했습니다 — 설치, CSS, Vite · Next.js 설정, 밀도 고르기를 한곳에서 봅니다', page: '/foundations/getting-started' },
       { type: 'added', text: 'ThemeProvider 에 준 밀도(defaults.density)와 실제로 그린 밀도가 다르면 개발 모드에서 콘솔 경고를 냅니다. 관리 화면 앱은 첫 화면 스크립트(makeThemeInitScript)에도 같은 밀도를 줘야 합니다' },

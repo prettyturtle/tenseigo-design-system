@@ -1,6 +1,6 @@
 {
   "name": "@tenseigo/ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Tenseigo 공유 부품 — React 19 + Tailwind v4. 부품 하나 = 파일 하나, 하위 경로로 하나씩 가져다 쓴다.",
   "license": "MIT",
