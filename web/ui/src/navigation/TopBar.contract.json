@@ -1,0 +1,206 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "TopBar",
+  "category": "navigation",
+  "summary": "앱 화면 위 막대 — 뒤로 · 제목 · 동작. 위 안전 영역(상태 표시줄)만큼 띄우고, 내용이 밑으로 스크롤되면 아래 선이 나타난다. 큰 제목(large)이면 막대 아래 큰 제목이 스크롤과 함께 막대 밑으로 들어가며 막대 제목이 나타난다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "면 + 아래 선(스크롤 시)"
+    },
+    {
+      "name": "leading",
+      "description": "뒤로 버튼 또는 아바타"
+    },
+    {
+      "name": "title",
+      "description": "type.body 600, 한 줄 (넘치면 줄임표)"
+    },
+    {
+      "name": "subtitle",
+      "description": "type.caption, 한 줄 (선택)"
+    },
+    {
+      "name": "actions",
+      "description": "오른쪽 IconButton 1~2개"
+    },
+    {
+      "name": "largeTitle",
+      "description": "large 일 때 막대 아래 큰 제목 — type.title, 줄바꿈 (부제는 그 아래)"
+    },
+    {
+      "name": "center",
+      "description": "제목 대신 가운데 둘 내용 (선택) — 제목은 화면 읽기용으로만 남는다"
+    }
+  ],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "화면 제목"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "description": "제목 아래 한 줄"
+    },
+    {
+      "name": "onBack",
+      "type": "action",
+      "description": "주면 뒤로 버튼"
+    },
+    {
+      "name": "backLabel",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '뒤로')",
+      "description": "뒤로 버튼 이름"
+    },
+    {
+      "name": "leading",
+      "type": "slot",
+      "description": "뒤로 대신 왼쪽 칸"
+    },
+    {
+      "name": "actions",
+      "type": "slot",
+      "description": "오른쪽 동작"
+    },
+    {
+      "name": "center",
+      "type": "slot",
+      "description": "제목 자리에 둘 내용 (학습 중 진행 점 ProgressDots 등). 주면 막대 제목 · 부제는 보이지 않고 제목은 읽어 주기만 한다"
+    },
+    {
+      "name": "align",
+      "type": "'center' | 'start'",
+      "default": "'center'",
+      "description": "제목 정렬"
+    },
+    {
+      "name": "scrolled",
+      "type": "boolean",
+      "default": "false",
+      "description": "내용이 밑으로 들어감 → 아래 선"
+    },
+    {
+      "name": "safeArea",
+      "type": "boolean",
+      "default": "true",
+      "description": "위 안전 영역만큼 띄움"
+    },
+    {
+      "name": "titleAs",
+      "type": "'h1' | 'h2' | 'span'",
+      "default": "'h1'",
+      "description": "제목 요소 수준"
+    },
+    {
+      "name": "large",
+      "type": "boolean",
+      "default": "false",
+      "description": "큰 제목 — 스크롤하면 막대 제목으로 접힌다. TopBar 가 스스로 붙으므로 굴러가는 칸 안 맨 위(또는 AppScreen 의 top)에 둔다"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "아래 선 없음"
+    },
+    {
+      "id": "scrolled",
+      "name": "스크롤됨",
+      "description": "아래 선 color.border 가 서서히",
+      "tokens": [
+        "color.border"
+      ]
+    },
+    {
+      "id": "expanded",
+      "name": "큰 제목 펼침",
+      "description": "large — 서버 그림과 맨 위. 막대 제목은 숨김, 큰 제목이 읽히는 제목",
+      "tokens": [
+        "type.title"
+      ]
+    },
+    {
+      "id": "collapsed",
+      "name": "큰 제목 접힘",
+      "description": "large — 큰 제목이 막대 밑으로 다 들어감. 막대 제목이 보이고 아래 선이 나타난다",
+      "tokens": [
+        "color.border",
+        "type.body"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "bar",
+      "height": 56,
+      "description": "+ 위 안전 영역, 큰 글자에서는 늘어남. 왼쪽 정렬에서 leading(아바타 등)과 제목 사이는 12(space.3), 뒤로 버튼일 때는 버튼 자체 여백이 있어 4"
+    }
+  ],
+  "tokens": [
+    "topBar.height",
+    "tabBar.height",
+    "tabBar.indicatorWidth",
+    "tabBar.indicatorHeight",
+    "tabBar.badge",
+    "tabBar.dot",
+    "color.surface",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "type.body",
+    "type.caption",
+    "space.1",
+    "space.2",
+    "iconButton.size.md",
+    "motion.duration.base",
+    "motion.ease.standard",
+    "size.touch",
+    "type.title",
+    "space.4"
+  ],
+  "motion": [
+    {
+      "trigger": "스크롤됨 ↔ 맨 위",
+      "pattern": "아래 선 색이 투명 ↔ border",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로 (색만)"
+    },
+    {
+      "trigger": "large — 스크롤",
+      "pattern": "큰 제목은 본문과 함께 흘러 막대 밑으로 들어가고, 반쯤 들어간 뒤부터 막대 제목이 스크롤 만큼 나타난다",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "중간값 없이 큰 제목이 다 들어갔을 때 막대 제목이 투명도로 한 번에 (base · standard)"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "banner(header) + heading",
+    "label": "제목 글자",
+    "keyboard": [
+      "Tab: 뒤로 → 동작 순서"
+    ],
+    "minTouch": 44,
+    "largeText": "높이 56 은 최소 — 제목이 커지면 막대가 같이 높아지고, 제목은 한 줄 줄임표 (전체 이름은 읽힘) large 의 큰 제목은 줄을 바꾸고, 접히는 거리도 큰 제목 높이를 다시 잰다",
+    "notes": [
+      "뒤로 버튼은 아이콘만이라 이름(뒤로)을 꼭 준다",
+      "제목은 가운데 정렬이어도 양옆 칸과 겹치지 않고 줄임표",
+      "large 에서 읽어 주는 제목은 큰 제목 하나 — 막대 제목은 aria-hidden"
+    ]
+  },
+  "platform": {
+    "web": "<header> + 3칸 grid (1fr · 제목 · 1fr) 로 제목을 진짜 가운데에. large: 머리를 큰 제목 높이만큼 올린 자리(sticky top 음수)에 붙이고 막대 줄은 안에서 top:0 에 다시 붙인다 — 큰 제목은 스크롤로 저절로 흐르고, 막대 제목 투명도만 스크롤 자리에서 잰다",
+    "swiftui": "NavigationStack 의 .navigationTitle + .toolbar(ToolbarItem(placement: .topBarLeading/.topBarTrailing)), 아래 선은 .toolbarBackground(.visible) 를 스크롤 위치로 전환. large: .navigationBarTitleDisplayMode(.large)",
+    "compose": "CenterAlignedTopAppBar(scrollBehavior = pinnedScrollBehavior()) — 색은 토큰, 스크롤 시 containerColor 대신 하단 Divider alpha 를 animateFloatAsState. large: LargeTopAppBar(scrollBehavior = exitUntilCollapsedScrollBehavior())"
+  }
+}

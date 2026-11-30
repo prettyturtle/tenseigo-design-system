@@ -1,0 +1,312 @@
+{
+  "$description": "1층 · 원시값. 화면 코드에서 직접 쓰지 않는다. 값은 docs/design/concept-c-seasons.html 의 CSS 변수·TOKENS 표에서 옮겼다.",
+  "neutral": {
+    "$type": "color",
+    "0": {
+      "$value": "#FFFFFF"
+    },
+    "50": {
+      "$value": "#F5F5F7"
+    },
+    "75": {
+      "$value": "#F3F3F5"
+    },
+    "100": {
+      "$value": "#EFEFF2"
+    },
+    "200": {
+      "$value": "#E4E4E9"
+    },
+    "300": {
+      "$value": "#D1D1D8"
+    },
+    "400": {
+      "$value": "#A3A3AC"
+    },
+    "450": {
+      "$value": "#8C8C95"
+    },
+    "460": {
+      "$value": "#87878E",
+      "$description": "입력 경계 (라이트) — 흰 면·bg·surface2 위 3:1"
+    },
+    "490": {
+      "$value": "#6F6F76",
+      "$description": "입력 경계 (다크) — 어두운 면 위 3:1"
+    },
+    "500": {
+      "$value": "#6A6A72"
+    },
+    "600": {
+      "$value": "#55555D"
+    },
+    "700": {
+      "$value": "#3F3F46"
+    },
+    "750": {
+      "$value": "#3A3A41"
+    },
+    "800": {
+      "$value": "#2A2A2F"
+    },
+    "825": {
+      "$value": "#26262B"
+    },
+    "850": {
+      "$value": "#232327"
+    },
+    "900": {
+      "$value": "#1E1E21"
+    },
+    "925": {
+      "$value": "#141416"
+    },
+    "950": {
+      "$value": "#111113"
+    },
+    "1000": {
+      "$value": "#0A0A0B"
+    }
+  },
+  "sakura": {
+    "$type": "color",
+    "$description": "봄 · 春",
+    "50": {
+      "$value": "#FBE1EB",
+      "$description": "wash"
+    },
+    "100": {
+      "$value": "#FDE7EE",
+      "$description": "accentSoft — accent(#D95C88) 가 이 위에서 3:1 이상이 되도록 시안 C 의 #FCE4EC 에서 아주 조금 밝힘"
+    },
+    "200": {
+      "$value": "#F7A9C4"
+    },
+    "300": {
+      "$value": "#F4A6C0"
+    },
+    "400": {
+      "$value": "#F28DB0"
+    },
+    "500": {
+      "$value": "#D95C88"
+    },
+    "700": {
+      "$value": "#B3365F"
+    },
+    "900": {
+      "$value": "#3A1724"
+    },
+    "950": {
+      "$value": "#2B1019",
+      "$description": "dark wash"
+    }
+  },
+  "sky": {
+    "$type": "color",
+    "$description": "여름 · 夏",
+    "50": {
+      "$value": "#D6EFF8",
+      "$description": "wash"
+    },
+    "100": {
+      "$value": "#DDF2F9"
+    },
+    "200": {
+      "$value": "#8AD8EF"
+    },
+    "300": {
+      "$value": "#86D3EA"
+    },
+    "400": {
+      "$value": "#4FC3E6"
+    },
+    "500": {
+      "$value": "#1693BA"
+    },
+    "700": {
+      "$value": "#0A7393"
+    },
+    "900": {
+      "$value": "#0D2C36"
+    },
+    "950": {
+      "$value": "#0A2129",
+      "$description": "dark wash"
+    }
+  },
+  "maple": {
+    "$type": "color",
+    "$description": "가을 · 秋",
+    "50": {
+      "$value": "#FAE4CB",
+      "$description": "wash"
+    },
+    "100": {
+      "$value": "#FCEBD7"
+    },
+    "200": {
+      "$value": "#F4BF85"
+    },
+    "300": {
+      "$value": "#F2B877"
+    },
+    "400": {
+      "$value": "#EDA155"
+    },
+    "500": {
+      "$value": "#CB7015"
+    },
+    "700": {
+      "$value": "#9E520E"
+    },
+    "900": {
+      "$value": "#34230F"
+    },
+    "950": {
+      "$value": "#27190A",
+      "$description": "dark wash"
+    }
+  },
+  "indigo": {
+    "$type": "color",
+    "$description": "겨울 · 冬",
+    "50": {
+      "$value": "#DFE2FA",
+      "$description": "wash"
+    },
+    "100": {
+      "$value": "#E4E6FA"
+    },
+    "200": {
+      "$value": "#AEB4F6"
+    },
+    "300": {
+      "$value": "#A7AEF0"
+    },
+    "400": {
+      "$value": "#8C95F0"
+    },
+    "500": {
+      "$value": "#4F5BD5"
+    },
+    "700": {
+      "$value": "#3B45B0"
+    },
+    "900": {
+      "$value": "#1C1F47"
+    },
+    "950": {
+      "$value": "#151735",
+      "$description": "dark wash"
+    }
+  },
+  "vermilion": {
+    "$type": "color",
+    "$description": "정답 · 朱色",
+    "50": {
+      "$value": "#FDEEEA"
+    },
+    "300": {
+      "$value": "#FF7A63"
+    },
+    "600": {
+      "$value": "#D23F27"
+    },
+    "900": {
+      "$value": "#3A1A14"
+    }
+  },
+  "slate": {
+    "$type": "color",
+    "$description": "오답 · 겁주지 않는 먹색",
+    "50": {
+      "$value": "#EEF0F4"
+    },
+    "300": {
+      "$value": "#A3ABBD"
+    },
+    "600": {
+      "$value": "#5B6478"
+    },
+    "900": {
+      "$value": "#1F232C"
+    }
+  },
+  "crimson": {
+    "$type": "color",
+    "$description": "위험. 50·900 은 C 의 color-mix(danger 10~14%) 를 hex 로 굳힌 값",
+    "50": {
+      "$value": "#F9E9EC"
+    },
+    "300": {
+      "$value": "#FF6B85"
+    },
+    "600": {
+      "$value": "#C8203F"
+    },
+    "900": {
+      "$value": "#352026"
+    }
+  },
+  "green": {
+    "$type": "color",
+    "$description": "성공 (백오피스 --a-pos)",
+    "50": {
+      "$value": "#E5F4EB"
+    },
+    "300": {
+      "$value": "#5BD08F"
+    },
+    "600": {
+      "$value": "#177A41"
+    },
+    "900": {
+      "$value": "#14301F"
+    }
+  },
+  "amber": {
+    "$type": "color",
+    "$description": "주의 (백오피스 --a-warn)",
+    "50": {
+      "$value": "#FBF0DD"
+    },
+    "300": {
+      "$value": "#F2B85C"
+    },
+    "700": {
+      "$value": "#8C5300"
+    },
+    "900": {
+      "$value": "#33260D"
+    }
+  },
+  "cobalt": {
+    "$type": "color",
+    "$description": "백오피스 고정 포인트 (계절과 무관)",
+    "100": {
+      "$value": "#E8EEFC"
+    },
+    "300": {
+      "$value": "#9DB4FF"
+    },
+    "400": {
+      "$value": "#7C9BFF"
+    },
+    "600": {
+      "$value": "#2E5BDB"
+    },
+    "900": {
+      "$value": "#1A2547"
+    }
+  },
+  "alpha": {
+    "$type": "color",
+    "scrimLight": {
+      "$value": "rgba(17, 17, 19, 0.22)"
+    },
+    "scrimDark": {
+      "$value": "rgba(0, 0, 0, 0.5)"
+    }
+  }
+}

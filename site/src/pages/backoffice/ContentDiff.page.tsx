@@ -1,0 +1,71 @@
+import { ContentDiff, type SceneLine } from '@tenseigo/ui/backoffice/ContentDiff';
+import { Example, PageHeader, PropsTable, Section, type PageMeta } from '../../kit';
+import { A11yNotes, AdminNote, WEB_ONLY, type PropRow } from './AdminKit.tsx';
+
+export const meta: PageMeta = {
+  title: 'ContentDiff',
+  category: 'backoffice',
+  order: 11,
+  description: '장면 두 버전 나란히 비교 — 같은 줄끼리 높이를 맞추고, 바뀐 줄은 양쪽을 칠하고 바뀐 글자만 진하게 표시합니다.',
+  status: 'beta',
+};
+
+const v2: SceneLine[] = [
+  { speaker: '미오', ja: '今日も部活？', ko: '오늘도 동아리 해?' },
+  { speaker: '하루토', ja: 'うん、大会が近い。', ko: '응, 대회가 가까워.' },
+  { speaker: '미오', ja: '頑張ってね！', ko: '힘내!' },
+  { speaker: '하루토', ja: 'ありがとう。', ko: '고마워.' },
+  { speaker: '미오', ja: 'じゃあ、また明日。', ko: '그럼 내일 봐.' },
+];
+const v3: SceneLine[] = [
+  { speaker: '미오', ja: '今日も部活？', ko: '오늘도 동아리 해?' },
+  { speaker: '하루토', ja: 'うん、大会が近いんだ。', ko: '응, 대회가 얼마 안 남았어.' },
+  { speaker: '미오', ja: '頑張ってね！応援してる。', ko: '힘내! 응원할게.' },
+  { speaker: '하루토', ja: 'ありがとう。', ko: '고마워.' },
+  { speaker: '하루토', ja: '終わったら一緒に帰ろう。', ko: '끝나면 같이 가자.' },
+];
+
+const props: PropRow[] = [
+  { name: 'before', type: '{ label, meta?, lines: { speaker, ja, ko }[] }', required: true, description: '이전 버전 (왼쪽)' },
+  { name: 'after', type: '{ label, meta?, lines }', required: true, description: '새 버전 (오른쪽)' },
+];
+
+export default function ContentDiffPage() {
+  return (
+    <>
+      <PageHeader meta={meta} importLine="import { ContentDiff } from '@tenseigo/ui/backoffice/ContentDiff';" />
+      <AdminNote />
+      <Section title="예제">
+        <Example
+          align="stretch"
+          description="v2(배포됨)와 v3(검수 중)을 비교합니다. 줄 맞춤은 최장 공통 부분(LCS), 한 줄 안에서는 앞뒤 공통 부분을 뗀 가운데를 바뀐 글자로 표시합니다."
+          code={`<ContentDiff
+  before={{ label: 'v2 · 배포됨', meta: '10월 28일', lines: v2 }}
+  after={{ label: 'v3 · 검수 중', meta: '11월 5일 박서준', lines: v3 }}
+/>`}
+        >
+          <ContentDiff before={{ label: 'v2 · 배포됨', meta: '10월 28일', lines: v2 }} after={{ label: 'v3 · 검수 중', meta: '11월 5일 박서준', lines: v3 }} />
+        </Example>
+        <Example
+          align="stretch"
+          title="줄을 더하고 뺀 경우"
+          code={`<ContentDiff before={{ label: 'v1', lines: v1 }} after={{ label: 'v2', lines: v2 }} />`}
+        >
+          <ContentDiff before={{ label: 'v1', lines: [v2[0]!, { speaker: '나', ja: 'えっと…', ko: '음…' }, v2[2]!] }} after={{ label: 'v2', lines: [v2[0]!, v2[2]!, v2[3]!] }} />
+        </Example>
+      </Section>
+      <Section title="속성">
+        <PropsTable props={props} />
+      </Section>
+      <Section title="접근성 · 키보드" description={WEB_ONLY}>
+        <A11yNotes
+          items={[
+            '색만이 아니라 −/+ 기호와 지운 글자의 취소선으로도 바뀐 곳을 알립니다. 바뀐 줄은 「바뀐 줄 · 더한 줄 · 뺀 줄」 이름으로 읽힙니다.',
+            '표 역할(role="table")이라 읽기 프로그램에서 왼쪽 · 오른쪽 버전을 칸 단위로 오갈 수 있습니다.',
+            '칠한 색은 dangerSoft · successSoft 바탕 위 기본 글자로 대비 4.5 이상입니다.',
+          ]}
+        />
+      </Section>
+    </>
+  );
+}

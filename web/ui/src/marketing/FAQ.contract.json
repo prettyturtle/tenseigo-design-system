@@ -1,0 +1,108 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "FAQ",
+  "category": "marketing",
+  "summary": "자주 묻는 질문 — 가운데 제목 · 설명 + data-display/Accordion(여러 개 동시에 열림) + 아래 한 줄. 열린 질문은 부모가 가질 수 있다.",
+  "anatomy": [
+    {
+      "name": "title",
+      "description": "제목 (type.title)"
+    },
+    {
+      "name": "description",
+      "description": "설명"
+    },
+    {
+      "name": "list",
+      "description": "Accordion (divided) — 질문 = 머리, 답 = 내용"
+    },
+    {
+      "name": "footer",
+      "description": "목록 아래 한 줄 (문의 링크 등)"
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "type": "FAQItem[] = { id, question: string, answer: string }",
+      "required": true,
+      "description": "질문 목록"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "'자주 묻는 질문'",
+      "description": "제목"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "설명"
+    },
+    {
+      "name": "value",
+      "type": "string[]",
+      "description": "열린 질문 id (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string[]",
+      "description": "처음 열린 질문 (비제어)"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event",
+      "description": "열림이 바뀔 때 (string[])"
+    },
+    {
+      "name": "footer",
+      "type": "slot",
+      "description": "아래 한 줄"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "닫힘",
+      "description": "질문만"
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "답이 펼쳐짐 (Accordion 계약)"
+    }
+  ],
+  "tokens": [
+    "color.text",
+    "color.textMuted",
+    "type.title",
+    "type.body",
+    "type.caption",
+    "motion.spring.gentle"
+  ],
+  "motion": [
+    {
+      "trigger": "열림 ↔ 닫힘",
+      "pattern": "Accordion 계약을 따른다 (높이 gentle)",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "Accordion 계약을 따른다 (페이드)"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "region (제목으로 이름) + Accordion",
+    "label": "제목",
+    "keyboard": [
+      "Accordion 계약 (Enter · Space 로 열고 닫음)"
+    ],
+    "minTouch": 44,
+    "largeText": "글은 시스템 글자 크기를 따르고 줄이 늘어난다 — 고정 높이 없음. 넓이 기준 칸 나눔이라 글자가 커져도 잘리지 않는다."
+  },
+  "platform": {
+    "web": "section aria-labelledby + data-display/Accordion type=multiple",
+    "swiftui": "VStack { 제목; ForEach { DisclosureGroup(isExpanded:) } } — 열림 Set<String> 을 @Binding 으로",
+    "compose": "Column { 제목; items.forEach { Accordion 행 (AnimatedVisibility) } } — 열림 Set 을 hoisting"
+  }
+}

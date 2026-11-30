@@ -1,0 +1,274 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ChoiceCard",
+  "category": "learning",
+  "summary": "답 고르기 칸. 기본 · 선택 · 정답 · 오답 · 흐림 다섯 상태. 정답은 ○ 도장이 찍히고, 오답은 좌우로 두 번 흔들린 뒤 ✓. 선택 표시는 안쪽 테두리라 크기가 변하지 않는다.",
+  "anatomy": [
+    {
+      "name": "surface",
+      "description": "바탕 면 + 안쪽 테두리 (상태별 색)"
+    },
+    {
+      "name": "key",
+      "description": "선택지 번호 네모 (28pt)"
+    },
+    {
+      "name": "avatar",
+      "description": "내 얼굴 (선택, 대답 고르기)"
+    },
+    {
+      "name": "text",
+      "description": "일본어 RubyText + 발음 줄 + 뜻, 또는 한국어 뜻만"
+    },
+    {
+      "name": "mark",
+      "description": "오른쪽 도장 자리 (60pt) — 늘 비워 둔다"
+    }
+  ],
+  "props": [
+    {
+      "name": "index",
+      "type": "number",
+      "description": "선택지 번호 (1부터)"
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "description": "일본어 답 `{漢字|かんじ}` — 일본어 대답 고르기"
+    },
+    {
+      "name": "pron",
+      "type": "string",
+      "description": "한국어 발음 줄"
+    },
+    {
+      "name": "meaning",
+      "type": "string",
+      "description": "한국어 뜻. text 가 없으면 본문 (한국어 뜻 고르기)"
+    },
+    {
+      "name": "state",
+      "type": "'idle' | 'selected' | 'correct' | 'wrong' | 'dim'",
+      "default": "'idle'",
+      "description": "상태"
+    },
+    {
+      "name": "emphasis",
+      "type": "'ja' | 'sound'",
+      "default": "'ja'",
+      "description": "sound = 한글 발음이 크게 위, 일본어는 그 아래 작은 글자(아기 단계 — 소리 먼저, DESIGN.md 1장 원칙 2 의 예외)"
+    },
+    {
+      "name": "avatar",
+      "type": "slot",
+      "description": "앞에 붙는 작은 얼굴"
+    },
+    {
+      "name": "onSelect",
+      "type": "action",
+      "description": "눌렀을 때 (채점 뒤 correct·wrong·dim 에서는 부르지 않음)"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    }
+  ],
+  "variants": [
+    {
+      "name": "kind",
+      "values": [
+        "일본어 대답 고르기 (text)",
+        "한국어 뜻 고르기 (meaning)"
+      ],
+      "description": "DESIGN.md 5장 ChoiceCard 명세"
+    },
+    {
+      "name": "emphasis",
+      "values": [
+        "ja",
+        "sound"
+      ],
+      "description": "일본어가 크게(기본) · 소리 먼저(아기 단계)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "surface + 1pt border 테두리 + elevation.1",
+      "tokens": [
+        "color.surface",
+        "color.border",
+        "elevation.1"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "선택",
+      "description": "accentSoft 바탕 + 1.5pt accentStrong 테두리, 번호 칸 채움",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong",
+        "color.onAccent"
+      ]
+    },
+    {
+      "id": "correct",
+      "name": "정답",
+      "description": "correctSoft 바탕 + correct 테두리 + ○ 도장",
+      "tokens": [
+        "color.correctSoft",
+        "color.correct",
+        "color.onCorrect",
+        "stamp.correct"
+      ]
+    },
+    {
+      "id": "wrong",
+      "name": "오답",
+      "description": "wrongSoft 바탕 + wrong 테두리 + 흔들림 + ✓ (빨강이 아닌 먹색)",
+      "tokens": [
+        "color.wrongSoft",
+        "color.wrong",
+        "color.onWrong",
+        "stamp.wrong"
+      ]
+    },
+    {
+      "id": "dimmed",
+      "name": "흐림",
+      "description": "채점 뒤 나머지 선택지 — 투명도 0.5, 누를 수 없음",
+      "tokens": [
+        "choice.dimOpacity"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "min",
+      "height": 76,
+      "description": "choice.minHeight. 큰 글자에서는 늘어난다"
+    }
+  ],
+  "tokens": [
+    "choice.minHeight",
+    "choice.keySize",
+    "choice.markSize",
+    "choice.dimOpacity",
+    "color.surface",
+    "color.border",
+    "color.borderStrong",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.onAccent",
+    "color.correct",
+    "color.correctSoft",
+    "color.onCorrect",
+    "color.wrong",
+    "color.wrongSoft",
+    "color.onWrong",
+    "color.textMuted",
+    "elevation.1",
+    "radius.lg",
+    "radius.sm",
+    "type.jaLine",
+    "type.pron",
+    "type.caption",
+    "type.body",
+    "color.focus",
+    "motion.press.scale",
+    "motion.spring.snappy",
+    "motion.spring.bouncy",
+    "motion.duration.base",
+    "motion.duration.slow",
+    "motion.ease.standard"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "0.97배 → snappy 복귀",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    },
+    {
+      "trigger": "선택",
+      "pattern": "바탕·테두리·번호 칸 색이 바뀜 (base · standard)",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로 (색만)"
+    },
+    {
+      "trigger": "정답",
+      "pattern": "○ 도장이 1.3배에서 bouncy 로 찍힘 (120ms 뒤)",
+      "tokens": [
+        "motion.spring.bouncy"
+      ],
+      "reduced": "다 그려진 도장이 페이드"
+    },
+    {
+      "trigger": "오답",
+      "pattern": "좌우로 4pt 두 번 흔들림 (slow · standard, transform) → ✓ 그어짐 (380ms 뒤)",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.ease.standard"
+      ],
+      "reduced": "흔들림 없이 ✓ 페이드"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "선택",
+      "token": "haptic.selection"
+    },
+    {
+      "trigger": "정답",
+      "token": "haptic.success"
+    },
+    {
+      "trigger": "오답",
+      "token": "haptic.error"
+    }
+  ],
+  "a11y": {
+    "role": "button (aria-pressed = 고른 칸)",
+    "label": "\"선택지 2, お疲れ様です, 수고하셨습니다\" + 채점 뒤 \", 정답\" / \", 오답\"",
+    "keyboard": [
+      "Tab 으로 선택지 이동",
+      "Space · Enter 로 고르기"
+    ],
+    "minTouch": 44,
+    "largeText": "최소 높이 76 에서 글자만큼 늘어난다. 도장 자리(오른쪽 72)는 그대로, 글은 줄바꿈.",
+    "notes": [
+      "채점 결과는 부모가 live region 으로 한 번 알린다 (문제 화면)",
+      "흐림·채점된 칸은 aria-disabled"
+    ]
+  },
+  "platform": {
+    "web": "<button> + 안쪽 motion.span (흔들림은 transform x)",
+    "swiftui": "Button + ButtonStyle. 테두리는 .overlay(RoundedRectangle.strokeBorder) 라 크기 불변. 흔들림 .keyframeAnimator(offset x), 도장 Stamp 뷰 overlay(alignment: .trailing)",
+    "compose": "Surface(onClick, shape = RoundedCornerShape(radius.lg), border = BorderStroke) — 테두리는 크기를 바꾸지 않는다. 흔들림 Animatable(x).animateTo(keyframes), graphicsLayer { translationX }"
+  }
+}

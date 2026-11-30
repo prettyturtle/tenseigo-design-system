@@ -1,0 +1,68 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Timeline",
+  "category": "data-display",
+  "summary": "세로 타임라인 — 시각 · 점 · 내용 세 칸을 항목마다 두고, 점 사이를 세로 줄로 잇는다. 배송 · 주문 기록, 학습 기록, 백오피스 활동 기록(AuditLog)이 이 모양이다. 항목을 아래에 덧붙여도 위 줄은 움직이지 않는다.",
+  "anatomy": [
+    { "name": "time", "description": "왼쪽 시각 칸 (폭 48, type.caption · textSubtle, 오른쪽 맞춤). 어느 항목에도 시각이 없으면 칸이 없다" },
+    { "name": "dot", "description": "점 (지름 28 원) — 옅은 상태 바탕 + 같은 계열 아이콘(16), 아이콘이 없으면 지름 8 점" },
+    { "name": "connector", "description": "점 아래에서 다음 점까지 잇는 1pt 세로 줄 (color.border). 마지막 항목에는 없다" },
+    { "name": "title", "description": "첫 줄 — type.body, 길면 줄을 바꾼다" },
+    { "name": "description", "description": "둘째 줄 — type.caption · textSubtle (선택)" }
+  ],
+  "props": [
+    { "name": "items", "type": "TimelineItem[]", "required": true, "description": "{ id, time?, dateTime?, timeTitle?, icon?, iconLabel?, tone?, title, description? } — 위에서 아래로 그린다" },
+    { "name": "item.time", "type": "string", "description": "시각 칸 글자 (예: 14:05). dateTime(ISO)을 주면 기계가 읽는 시각으로 감싼다" },
+    { "name": "item.icon", "type": "icon", "description": "점 안 아이콘. iconLabel 을 주면 그 뜻을 읽어 준다(장식이면 비운다)" },
+    { "name": "item.tone", "type": "'neutral' | 'accent' | 'success' | 'warning' | 'danger'", "default": "'neutral'", "description": "점 색 — 옅은 바탕 + 같은 계열 글자" },
+    { "name": "item.title", "type": "slot", "required": true, "description": "첫 줄 내용" },
+    { "name": "item.description", "type": "slot", "description": "둘째 줄 내용" },
+    { "name": "label", "type": "string", "description": "목록의 읽어 주는 이름" }
+  ],
+  "variants": [
+    { "name": "tone", "values": ["neutral", "accent", "success", "warning", "danger"], "description": "neutral surface2 · accent accentSoft/accentStrong · success · warning · danger 는 옅은 바탕/글자 짝" },
+    { "name": "time", "values": ["with", "without"], "description": "시각 칸이 있는 세 칸 · 없는 두 칸" }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "항목마다 점과 내용, 점 사이 세로 줄", "tokens": ["color.border"] }
+  ],
+  "sizes": [
+    { "name": "dot", "height": 28, "description": "점 지름 · 줄 사이 14 · 칸 사이 10" }
+  ],
+  "tokens": [
+    "color.surface2",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.success",
+    "color.warning",
+    "color.danger",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.border",
+    "type.body",
+    "type.caption",
+    "radius.full",
+    "space.1",
+    "space.2"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "list (ol > li)",
+    "label": "label — 목록 이름",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "글자가 커지면 내용 칸만 줄을 바꿔 길어지고, 점 · 시각 칸 폭은 그대로다. 세로 줄은 항목 높이를 따라 늘어난다.",
+    "notes": [
+      "순서가 뜻이라 순서 있는 목록(ol)으로 읽는다",
+      "점 아이콘이 뜻을 가지면 iconLabel 로 읽어 주고(예: 배포), 장식이면 숨긴다. 세로 줄은 숨긴다",
+      "시각은 서버가 정한 글자를 받는다 — 부품이 기기 시각 · 시간대로 다시 쓰지 않는다"
+    ]
+  },
+  "platform": {
+    "web": "ol > li(grid 세 칸: 48 · 28 · 나머지, 칸 사이 10, 아래 14) · 세로 줄은 점 칸 안 absolute 1px(마지막 항목 제외) · 시각은 <time dateTime>",
+    "swiftui": "VStack(alignment: .leading, spacing: 0) { ForEach(items) { HStack(alignment: .top, spacing: 10) { Text(time).frame(width: 48, alignment: .trailing); ZStack { Circle().fill(toneSoft).frame(width: 28, height: 28); Image(icon) }.overlay(alignment: .top) { Rectangle().fill(TenseigoColor.border).frame(width: 1).offset(y: 28) /* 마지막 제외 */ }; VStack(alignment: .leading) { title; description } }.padding(.bottom, 14) } } — 목록은 accessibilityElement(children: .contain)",
+    "compose": "Column { items.forEachIndexed { i, x -> Row(Modifier.height(IntrinsicSize.Min).padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { Text(x.time, Modifier.width(48.dp), textAlign = TextAlign.End); Box(Modifier.width(28.dp).fillMaxHeight()) { if (i < last) VerticalDivider(Modifier.align(Alignment.TopCenter).padding(top = 28.dp), color = TenseigoColor.border); Box(Modifier.size(28.dp).background(toneSoft, CircleShape)) { Icon(x.icon) } }; Column { x.title(); x.description?.invoke() } } } }",
+    "notes": ["점 지름 28 · 시각 칸 48 은 간격 눈금의 반 칸이라 웹은 spacing 배수(calc)로 적는다"]
+  }
+}

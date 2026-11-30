@@ -1,0 +1,28 @@
+{
+  "name": "tenseigo-design-system",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0+sha512.c18ba6d87993d3d164cb5e8948f32b2c06ee854487e06cd8d86781342fb3e5bb4634367034711e86802baa9c37bea906ce1929ad08d70884c97d801df13389a6",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0",
+    "pnpm": "12.14.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@tenseigo/design",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "check": "turbo run build typecheck test lint",
+    "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/stamp-changelog.ts && pnpm install --lockfile-only",
+    "release": "turbo run build --filter=./tokens --filter=./web/* && node scripts/release.ts",
+    "release:dry": "turbo run build --filter=./tokens --filter=./web/* && node scripts/release.ts --dry-run",
+    "changelog:check": "node scripts/stamp-changelog.ts --check",
+    "check:pack": "turbo run build --filter=./tokens --filter=./web/* && node scripts/check-pack.ts"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.0.3",
+    "turbo": "2.11.10"
+  }
+}

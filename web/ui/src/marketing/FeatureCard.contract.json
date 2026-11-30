@@ -1,0 +1,112 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "FeatureCard",
+  "category": "marketing",
+  "summary": "기능 소개 카드 — 아이콘 · 제목 · 설명 · 아래 그림 자리. 화면에 들어오면 차례로 떠오른다. 누를 수 없는 카드라 올림 효과는 없다.",
+  "anatomy": [
+    {
+      "name": "icon",
+      "description": "둥근 네모 안 아이콘 (color.accentStrong)"
+    },
+    {
+      "name": "title",
+      "description": "제목 (type.headline)"
+    },
+    {
+      "name": "description",
+      "description": "설명 (type.body, color.textMuted)"
+    },
+    {
+      "name": "art",
+      "description": "카드 아래쪽 그림 자리 — 늘 바닥에 붙는다"
+    }
+  ],
+  "props": [
+    {
+      "name": "icon",
+      "type": "icon",
+      "required": true,
+      "description": "아이콘"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "제목"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": true,
+      "description": "설명"
+    },
+    {
+      "name": "art",
+      "type": "slot",
+      "description": "그림 (도장 · 파형 · 계절 줄)"
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "default": "0",
+      "description": "나란히 둘 때 순서 — 등장 간격"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "등장",
+      "description": "아래에서 18 떠오름"
+    },
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "정지"
+    }
+  ],
+  "tokens": [
+    "color.bg",
+    "color.surface",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.accentStrong",
+    "radius.xl",
+    "radius.lg",
+    "type.headline",
+    "type.body",
+    "icon.size.lg"
+  ],
+  "motion": [
+    {
+      "trigger": "화면에 들어옴 (한 번)",
+      "pattern": "카드가 아래에서 18 떠오르며 나타남 — 순서마다 motion.stagger 간격, y 는 gentle 스프링, 투명도는 deliberate",
+      "tokens": [
+        "motion.stagger",
+        "motion.spring.gentle",
+        "motion.duration.deliberate",
+        "motion.ease.standard"
+      ],
+      "reduced": "이동 없이 base 페이드"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "article",
+    "label": "제목",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "글은 시스템 글자 크기를 따르고 줄이 늘어난다 — 고정 높이 없음. 넓이 기준 칸 나눔이라 글자가 커져도 잘리지 않는다.",
+    "notes": [
+      "누를 수 없는 카드 — 올림·누름 반응을 두지 않는다 (누르게 하려면 카드 전체를 하나의 링크로 감싸고 pressable)"
+    ]
+  },
+  "platform": {
+    "web": "motion.article whileInView (IntersectionObserver)",
+    "swiftui": "VStack(alignment: .leading) + Spacer() 로 art 를 바닥에, onAppear 등장",
+    "compose": "Column + Spacer(Modifier.weight(1f)) 로 art 를 바닥에, LaunchedEffect 등장",
+    "notes": [
+      "나란히 둘 때 카드 높이는 같은 줄에서 맞춘다 (grid stretch · Row(IntrinsicSize.Max) · HStack fixedSize)"
+    ]
+  }
+}

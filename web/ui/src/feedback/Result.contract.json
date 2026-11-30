@@ -1,0 +1,58 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Result",
+  "category": "feedback",
+  "summary": "결과 화면 · 구역 — 끝냈다 · 불러오지 못했다 · 없는 페이지 · 볼 수 없다 · 모두 끝냈다를 그림 · 제목 · 설명 · 다음 할 일 버튼으로 말한다. 모양은 EmptyState 그대로이고 종류마다 동그라미 색과 기본 문구가 다르다.",
+  "anatomy": [
+    { "name": "art", "description": "종류 색 동그라미(md 64 · sm 48) 안 아이콘, 또는 도장 · 캐릭터 그림" },
+    { "name": "title", "description": "무슨 결과인가 — 제목 단계(headingLevel)로 읽힌다" },
+    { "name": "description", "description": "왜 · 이제 무엇을 하면 되나" },
+    { "name": "actions", "description": "주요 버튼이 위, 보조 버튼이 아래인 세로 묶음 (Dialog 의 좁은 화면 순서와 같다)" }
+  ],
+  "props": [
+    { "name": "variant", "type": "'success' | 'error' | 'not-found' | 'forbidden' | 'empty-done'", "default": "'success'", "description": "결과 종류 — 동그라미 색 · 기본 아이콘 · 기본 문구" },
+    { "name": "title", "type": "slot", "description": "제목. 안 주면 종류별 기본 제목과 기본 설명이 함께 나온다" },
+    { "name": "description", "type": "slot", "description": "설명. 제목을 직접 주면 기본 설명은 붙지 않는다" },
+    { "name": "icon", "type": "icon", "description": "동그라미 안 아이콘을 바꾼다" },
+    { "name": "art", "type": "slot", "description": "아이콘 대신 그림 (Stamp · 캐릭터)" },
+    { "name": "primaryAction", "type": "ResultAction", "description": "주요 버튼 { label, onClick | href, loading }" },
+    { "name": "secondaryAction", "type": "ResultAction", "description": "보조 버튼 (홈으로 · 돌아가기)" },
+    { "name": "headingLevel", "type": "1 | 2 | 3 | 4", "default": "2", "description": "제목 단계 — 화면 전체면 1" },
+    { "name": "size", "type": "'md' | 'sm'", "default": "'md'", "description": "md 화면 한가운데 · sm 카드 · 구역 안" }
+  ],
+  "variants": [
+    { "name": "variant", "values": ["success", "error", "not-found", "forbidden", "empty-done"], "description": "success 초록(success) · error 빨강(danger) · not-found · forbidden 무채(surface2) · empty-done 계절색(accent)" },
+    { "name": "size", "values": ["md", "sm"] }
+  ],
+  "states": [
+    { "id": "success", "name": "끝냄", "description": "CircleCheck · successSoft 바탕 · 기본 제목 「완료했어요」", "tokens": ["color.successSoft", "color.success"] },
+    { "id": "error", "name": "실패", "description": "CircleAlert · dangerSoft 바탕 · 「화면을 불러오지 못했어요」 + 「잠시 뒤 다시 시도해 주세요.」", "tokens": ["color.dangerSoft", "color.danger"] },
+    { "id": "notFound", "name": "없는 페이지", "description": "SearchX · surface2 바탕 · 「페이지를 찾을 수 없어요」", "tokens": ["color.surface2", "color.textMuted"] },
+    { "id": "forbidden", "name": "볼 수 없음", "description": "Lock · surface2 바탕 · 「이 페이지를 볼 수 없어요」 + 「로그인한 계정을 확인해 주세요.」", "tokens": ["color.surface2", "color.textMuted"] },
+    { "id": "emptyDone", "name": "모두 끝냄", "description": "PartyPopper · accentSoft 바탕(EmptyState 와 같은 색) · 「모두 끝냈어요」", "tokens": ["color.accentSoft", "color.accentStrong"] }
+  ],
+  "sizes": [
+    { "name": "md.art", "height": 64 },
+    { "name": "sm.art", "height": 48 }
+  ],
+  "tokens": ["color.successSoft", "color.success", "color.dangerSoft", "color.danger", "color.surface2", "color.textMuted", "color.accentSoft", "color.accentStrong", "color.text", "radius.full", "type.headline", "type.label", "type.caption", "icon.size.md", "icon.size.lg", "space.2"],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "제목은 heading(aria-level = headingLevel), 버튼 묶음은 group",
+    "label": "title + description",
+    "keyboard": ["버튼은 Tab 으로 (주요 → 보조 순서)"],
+    "minTouch": 44,
+    "largeText": "폭 최대 384pt 안에서 줄바꿈, 높이는 내용만큼. 버튼은 묶음 폭을 같이 쓴다.",
+    "notes": [
+      "그림은 장식 — 같은 뜻을 제목이 말한다",
+      "화면이 결과로 바뀌면 부르는 쪽이 초점을 제목이나 주요 버튼으로 옮긴다",
+      "빈 목록(아직 아무것도 없음)은 EmptyState, 일을 끝낸 뒤의 결과는 Result"
+    ]
+  },
+  "platform": {
+    "web": "EmptyState 를 조합 — 종류별 tone · 아이콘 · 기본 문구만 정하고 headingLevel 을 넘긴다, action 자리에 ButtonGroup(vertical)",
+    "swiftui": "TEmptyState(tone:headingLevel:) 를 그대로 쓰고 종류별 tone · 아이콘 · 기본 문구만 — 제목에 .accessibilityAddTraits(.isHeader), 버튼은 VStack(spacing: space.2) 에 주요 → 보조",
+    "compose": "TEmptyState(tone, headingLevel) 를 그대로 쓰고 종류별 tone · 아이콘 · 기본 문구만 — 제목 Modifier.semantics { heading() }, 버튼은 Column(spacedBy(space.2)) 에 주요 → 보조"
+  }
+}

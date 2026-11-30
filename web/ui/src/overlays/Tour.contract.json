@@ -1,0 +1,54 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Tour",
+  "category": "overlays",
+  "summary": "처음 쓰는 사람에게 화면의 요소를 하나씩 비춰 주는 안내(코치마크). 대상만 뚫린 막 위에 Popover 같은 카드(단계 「1/3」 · 제목 · 설명 · 건너뛰기 · 이전 · 다음)가 붙는다. 열림과 단계는 부모가 정한다(제어 모드만).",
+  "anatomy": [
+    { "name": "blocker", "description": "뒤 화면 누름을 막는 칸 (굴림은 그대로)" },
+    { "name": "scrim", "description": "막 (color.scrim) — 대상 자리만 둥근 모서리로 뚫린다" },
+    { "name": "spotlight", "description": "대상 둘레를 space.2 만큼 넓힌 뚫린 자리" },
+    { "name": "card", "description": "Popover 같은 면 — 대상 아래(모자라면 위), 대상이 없으면 화면 가운데" },
+    { "name": "counter", "description": "단계 「1/3」" },
+    { "name": "skipButton", "description": "건너뛰기 (마지막 단계에는 없음)" },
+    { "name": "prevButton", "description": "이전 (첫 단계에는 없음)" },
+    { "name": "nextButton", "description": "다음 — 마지막 단계는 확인" }
+  ],
+  "props": [
+    { "name": "steps", "type": "TourStep[]", "required": true, "description": "{ target(요소 · 선택자, 없으면 가운데), title, body, placement('bottom' | 'top') }" },
+    { "name": "open", "type": "boolean", "required": true, "description": "열림" },
+    { "name": "step", "type": "number", "required": true, "description": "지금 단계 (0부터)" },
+    { "name": "onStepChange", "type": "event(step)", "required": true, "description": "이전 · 다음을 눌렀을 때" },
+    { "name": "onClose", "type": "event('done' | 'skip' | 'escape')", "required": true, "description": "마지막 확인 · 건너뛰기 · Esc" },
+    { "name": "prevLabel", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '이전')", "description": "이전 버튼" },
+    { "name": "nextLabel", "type": "string", "default": "'다음'", "description": "다음 버튼" },
+    { "name": "doneLabel", "type": "string", "default": "'확인'", "description": "마지막 단계 버튼" },
+    { "name": "skipLabel", "type": "string", "default": "'건너뛰기'", "description": "건너뛰기 버튼" }
+  ],
+  "states": [
+    { "id": "entering", "name": "열림", "description": "막이 투명도로, 카드가 0.96 → 1 로", "tokens": ["motion.duration.base", "motion.spring.snappy"] },
+    { "id": "default", "name": "단계 보여 줌", "description": "대상이 화면 밖이면 가운데로 굴려 온다. 굴림 · 창 크기 변화에 따라 자리를 다시 잰다", "tokens": ["color.scrim", "color.surfaceRaised", "elevation.2", "radius.lg", "radius.md"] },
+    { "id": "selected", "name": "단계 바뀜", "description": "뚫린 자리가 새 대상으로 미끄러지고 카드는 새로 떠오른다", "tokens": ["motion.duration.base", "motion.ease.standard"] },
+    { "id": "exiting", "name": "닫힘", "description": "투명도로 빠르게", "tokens": ["motion.duration.fast", "motion.ease.exit"] }
+  ],
+  "tokens": ["color.scrim", "color.surfaceRaised", "color.border", "color.textMuted", "color.textSubtle", "elevation.2", "radius.lg", "radius.md", "popover.maxWidth", "space.2", "space.4", "button.height.sm"],
+  "motion": [
+    { "trigger": "열림", "pattern": "막 투명도 + 카드 0.96 → 1 (Popover 와 같은 snappy)", "tokens": ["motion.duration.base", "motion.spring.snappy", "motion.duration.fast", "motion.ease.enter"], "reduced": "투명도만" },
+    { "trigger": "단계 바뀜", "pattern": "뚫린 자리가 위치 · 크기를 바꾸며 미끄러짐", "tokens": ["motion.duration.base", "motion.ease.standard"], "reduced": "미끄러지지 않고 바로 옮김, 카드는 투명도만" },
+    { "trigger": "닫힘", "pattern": "전체가 투명도로 사라짐", "tokens": ["motion.duration.fast", "motion.ease.exit"], "reduced": "같음" }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "dialog (aria-modal)",
+    "label": "제목 + 「3단계 중 1단계」, 설명은 aria-describedby",
+    "keyboard": ["열리면 · 단계가 바뀌면 다음 버튼으로 포커스", "Tab 은 카드 안을 돈다", "Esc 는 건너뛰기 (onClose 'escape')", "닫히면 연 자리로 포커스가 돌아간다"],
+    "minTouch": 44,
+    "largeText": "카드 폭은 popover.maxWidth 고정, 높이는 글을 따라 늘어난다. 버튼이 모자라면 줄을 바꾼다.",
+    "notes": ["대상을 누를 수는 없다 — 비춰 보여 주기만", "단계마다 카드를 새로 그려 화면 읽기 프로그램이 새 제목부터 읽는다"]
+  },
+  "platform": {
+    "web": "popover=manual 최상위 층 + 투명 막는 칸 + box-shadow 로 뚫린 막 + placeFloating(Popover 규칙)으로 카드 자리. scroll · resize · ResizeObserver 로 다시 잰다",
+    "swiftui": "ZStack { TenseigoColor.scrim.mask(Rectangle().overlay(RoundedRectangle(cornerRadius: TenseigoRadius.md).frame(spot).blendMode(.destinationOut))); TourCard().position(placeFloating(...)) } — 대상 프레임은 anchorPreference 로 받는다",
+    "compose": "Box(Modifier.fillMaxSize().pointerInput(Unit) {}) { Canvas { drawRect(scrim); drawRoundRect(spot, blendMode = BlendMode.Clear) }; TourCard(Modifier.offset { placeFloating(...) }) } — 대상은 Modifier.onGloballyPositioned 로 잰다",
+    "notes": ["카드 자리 계산(tourLayout · placeFloating)은 순수 함수라 세 플랫폼이 같은 규칙을 쓴다"]
+  }
+}

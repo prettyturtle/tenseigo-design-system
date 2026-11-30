@@ -1,0 +1,171 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "LevelUp",
+  "category": "learning",
+  "summary": "레벨 업 축하 순간. 하나마루의 꽃잎 고리가 찍히고, 그 가운데 숫자가 이전 레벨에서 새 레벨로 세어 올라가며, 작은 조각이 한 번 흩날린다 (반복하지 않음). 축하 Dialog·레벨 화면 안에 놓는 내용 부품이다.",
+  "anatomy": [
+    {
+      "name": "badge",
+      "description": "하나마루 꽃잎 고리(112pt, 하나마루 도장의 꽃잎 획) + 가운데 레벨 숫자"
+    },
+    {
+      "name": "confetti",
+      "description": "조각 14개 — 계절 포인트 색, 한 번만 흩날림"
+    },
+    {
+      "name": "title",
+      "description": "일본어 한 줄 · 큰 제목 · 열린 것 설명"
+    },
+    {
+      "name": "action",
+      "description": "버튼 슬롯 (계속 · 공유)"
+    }
+  ],
+  "props": [
+    {
+      "name": "level",
+      "type": "number",
+      "required": true,
+      "description": "새 레벨"
+    },
+    {
+      "name": "from",
+      "type": "number",
+      "default": "level - 1",
+      "description": "이전 레벨 (숫자 띠가 여기서 굴러 올라간다)"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "'레벨 업!'",
+      "description": "큰 제목"
+    },
+    {
+      "name": "ja",
+      "type": "string",
+      "description": "일본어 한 줄 (예: レベルアップ！)"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "description": "무엇이 열렸는지"
+    },
+    {
+      "name": "action",
+      "type": "slot",
+      "description": "버튼 칸"
+    },
+    {
+      "name": "replay",
+      "type": "number",
+      "default": "0",
+      "description": "바뀔 때마다 처음부터 다시"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "등장",
+      "description": "wash → surface 바탕, 도장 찍힘 → 조각 흩날림 → 숫자 세기",
+      "tokens": [
+        "color.wash",
+        "color.surface",
+        "stamp.correct"
+      ]
+    },
+    {
+      "id": "default",
+      "name": "정지",
+      "description": "다 찍힌 도장 + 새 레벨 숫자"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "badge",
+      "height": 112,
+      "description": "levelUp.badge"
+    }
+  ],
+  "tokens": [
+    "levelUp.badge",
+    "color.wash",
+    "color.surface",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.accent",
+    "color.accentStrong",
+    "color.correct",
+    "stamp.correct",
+    "stamp.strokeFine",
+    "radius.xl",
+    "type.display",
+    "type.title",
+    "type.headline",
+    "type.body",
+    "motion.spring.bouncy",
+    "motion.duration.deliberate",
+    "motion.duration.slow",
+    "motion.duration.base",
+    "motion.duration.instant",
+    "motion.ease.standard",
+    "motion.ease.enter",
+    "motion.ease.emphasized"
+  ],
+  "motion": [
+    {
+      "trigger": "도장",
+      "pattern": "꽃잎 고리 — 1.3배에서 찍히며 꽃잎 획이 그어짐 (base 뒤)",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.ease.emphasized",
+        "motion.duration.base"
+      ],
+      "reduced": "다 그려진 도장 페이드"
+    },
+    {
+      "trigger": "조각",
+      "pattern": "가운데서 바깥으로 흩어지며 살짝 떨어지고 사라짐 — 한 번만 (deliberate × 1.6 · enter)",
+      "tokens": [
+        "motion.duration.deliberate",
+        "motion.ease.enter",
+        "motion.duration.instant"
+      ],
+      "reduced": "조각 없음"
+    },
+    {
+      "trigger": "숫자",
+      "pattern": "RollingNumber — 조각이 흩날리는 순간(base + slow 뒤) 자리마다 숫자 띠가 이전 레벨에서 새 레벨로 굴러감 (deliberate · standard), 숫자 1.3배→1배 bouncy",
+      "tokens": [
+        "motion.duration.deliberate",
+        "motion.ease.standard",
+        "motion.spring.bouncy"
+      ],
+      "reduced": "새 숫자가 페이드 (굴리지 않음)"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "조각 흩날림 순간",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "group + live region (polite)",
+    "label": "\"레벨 업! 레벨 5\" · 알림 \"레벨 5가 되었어요. …\"",
+    "keyboard": [
+      "action 슬롯의 버튼으로 이어 감"
+    ],
+    "minTouch": 44,
+    "largeText": "도장 112 고정, 숫자·제목은 배율대로 커지며 카드 높이가 늘어난다.",
+    "notes": [
+      "도장·조각은 장식 (aria-hidden)",
+      "축하는 반복하지 않는다 (DESIGN.md 축하 패턴)"
+    ]
+  },
+  "platform": {
+    "web": "Stamp + motion.span 조각 + RollingNumber (조각이 흩날릴 때 값을 이전 → 새 레벨로 바꿈)",
+    "swiftui": "Stamp 뷰 + Canvas(TimelineView) 조각 한 번 + RollingNumber 와 같은 Text(level).monospacedDigit().contentTransition(.numericText(value:)) — 조각이 흩날릴 때 withAnimation(.timingCurve(standard, duration: deliberate)) 로 값을 바꾼다",
+    "compose": "Stamp 컴포저블 + Canvas 조각 (Animatable 진행률) + RollingNumber 와 같은 자리마다 AnimatedContent(slideInVertically + slideOutVertically, tween(deliberate, standard)) — 조각이 흩날릴 때 값을 바꾼다"
+  }
+}

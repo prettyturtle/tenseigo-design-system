@@ -1,0 +1,140 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Indicator",
+  "category": "feedback",
+  "summary": "모서리 배지 — 아바타 · 아이콘 · 아이콘 버튼의 모서리에 점이나 숫자 배지(Badge)를 얹는다. 둥근 것은 원 가장자리에, 네모는 모서리에.",
+  "anatomy": [
+    {
+      "name": "anchor",
+      "description": "감싼 것 (Avatar · Icon · IconButton)"
+    },
+    {
+      "name": "badge",
+      "description": "Badge 점 · 숫자 + 2pt surface 고리"
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "type": "slot",
+      "required": true,
+      "description": "감쌀 것"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 이름 (예: 읽지 않은 알림 3개 · 접속 중)"
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "description": "주면 숫자 배지, 없으면 점"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "99",
+      "description": "넘으면 「99+」"
+    },
+    {
+      "name": "showZero",
+      "type": "boolean",
+      "default": "false",
+      "description": "0 도 보인다"
+    },
+    {
+      "name": "hidden",
+      "type": "boolean",
+      "default": "false",
+      "description": "배지를 숨긴다"
+    },
+    {
+      "name": "tone",
+      "type": "'accent' | 'soft' | 'neutral' | 'success' | 'warning' | 'danger'",
+      "default": "'accent'",
+      "description": "Badge 색"
+    },
+    {
+      "name": "placement",
+      "type": "'top-end' | 'bottom-end'",
+      "default": "'top-end'",
+      "description": "top-end 알림 수 · bottom-end 접속 상태"
+    },
+    {
+      "name": "shape",
+      "type": "'round' | 'square'",
+      "default": "'round'",
+      "description": "감싼 것의 모양"
+    }
+  ],
+  "variants": [
+    {
+      "name": "placement",
+      "values": [
+        "top-end",
+        "bottom-end"
+      ]
+    },
+    {
+      "name": "shape",
+      "values": [
+        "round",
+        "square"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "보임",
+      "description": "Badge 와 같은 칠 + surface 고리",
+      "tokens": [
+        "color.accentStrong",
+        "color.surface"
+      ]
+    },
+    {
+      "id": "entering",
+      "name": "수가 바뀜",
+      "description": "Badge 가 톡 튄다"
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.accentStrong",
+    "color.onAccent",
+    "color.success",
+    "color.successSoft",
+    "color.danger",
+    "radius.full",
+    "type.caption"
+  ],
+  "motion": [
+    {
+      "trigger": "수가 바뀜",
+      "pattern": "Badge 와 같다 — 1.25 → 1배",
+      "tokens": [
+        "motion.spring.bouncy"
+      ],
+      "reduced": "투명도 0.4 → 1"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "img (배지)",
+    "label": "label — 숫자 배지면 수를 넣어 쓴다",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "배지는 Badge 크기 그대로, 감싼 것이 커지면 같은 비율 자리에 붙는다",
+    "notes": [
+      "누를 수 있는 것(IconButton)을 감싸면 그 버튼 이름에도 수를 넣는다 — 배지는 버튼 밖이라 버튼 이름에 섞이지 않는다",
+      "배지는 누름을 받지 않는다 — 감싼 것을 누른다"
+    ]
+  },
+  "platform": {
+    "web": "<span relative> 감싼 것 + Badge(absolute, 원 가장자리 14.64% · 네모 모서리)",
+    "swiftui": ".overlay(alignment: .topTrailing) { TBadge(count:).offset(…) } — 원이면 반지름의 (1 − 1/√2) 만큼 안쪽",
+    "compose": "BadgedBox(badge = { TBadge(count) }) { content } — 원이면 Modifier.offset 으로 가장자리에"
+  }
+}

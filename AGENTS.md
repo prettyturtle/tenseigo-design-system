@@ -1,0 +1,65 @@
+# Tenseigo 디자인 시스템 — 작업 전에 읽을 것
+
+이 저장소는 디자인 시스템만 담습니다: 토큰(`tokens/`), React 부품(`web/ui/`), 문서 사이트(`site/`), 그리고 나중에 들어올 `ios/` · `android/`. 사용법은 `README.md`, 기여·릴리스 절차는 `CONTRIBUTING.md` 에 있습니다.
+
+## 디자인 정본
+
+- 디자인의 정본은 루트의 **`DESIGN.md`** 와 시안 C(계절) `docs/design/concept-c-seasons.html` 입니다. 디자인 작업 전에는 `DESIGN.md` 부터 읽습니다. 값이 충돌하면 `DESIGN.md` 3장 토큰 표와 `tokens/tokens/*.json` 이 이깁니다.
+- 관리 화면(백오피스) 부품의 시안은 `docs/design/backoffice-v1.html` 입니다.
+
+## HTML 은 무엇이든 디자인 가이드를 따른다
+
+- 이 저장소에서 만드는 HTML 은 **종류와 용도에 상관없이** 디자인 가이드를 따릅니다. 문서, 미리보기, 실험 페이지, 스크립트가 생성하는 HTML 도 포함합니다.
+- 색·글꼴·간격·모서리·그림자·움직임 값은 `DESIGN.md` 3장 토큰 이름 그대로 CSS 변수로 쓰고, 값을 새로 지어내지 않습니다. 움직임은 4장, 부품 모양은 5장을 따릅니다.
+- **파비콘은 저장소 공용 한 장**(`web/ui/brand/favicon.svg`)만 씁니다. 새 페이지(테스트·실험 페이지 포함)에도 반드시 붙이고, 페이지별 아이콘을 따로 만들지 않습니다. 붙이는 법은 `DESIGN.md` 3장 「파비콘」, 빠뜨리면 `web/ui` 테스트가 실패합니다.
+- 생성 스크립트가 만드는 HTML 이면 스크립트(또는 그 템플릿)를 고쳐서 따르게 합니다. 결과물만 손으로 고치지 않습니다.
+
+## 부품을 넓힐 때
+
+- **디자인을 바꿔 버리면 안 됩니다.** 기존 모양·크기·색·움직임은 그대로 두고 변형을 더하는 방식으로 넓힙니다. 기존 화면이 달라 보이는 수정이면 멈추고 사람에게 묻습니다.
+- 새 부품을 더하기 전에 가장 가까운 기존 부품과 기능을 대조합니다(`DESIGN.md` 5장 「새 부품을 더하기 전에」). 여러 화면에서 다시 쓸 변형·상태면 기존 부품에 넣고, 한 화면에만 필요한 조합이면 부품을 새로 만들지 않습니다.
+- 날것의 `<input>`·`<button>`·`<select>` 로 다른 부품을 흉내 내지 않습니다. 부품 안에서도 이미 있는 부품을 조합합니다.
+- **부품을 고치면 함께 갱신합니다:**
+  1. 문서 사이트 `site/src/pages/<분류>/<이름>.page.tsx` 의 그 부품 페이지(새 변형·상태의 예시와 코드 — 웹 · SwiftUI · Compose 세 언어)
+  2. 부품 계약 `*.contract.json` 이 있으면 계약도 — 계약이 iOS·Android 의 기준입니다
+  3. 아래 「변경 기록과 changeset」
+  4. `DESIGN.md`(5장 부품 목록·변형 표 등)가 그 변경과 맞지 않게 되면 문서도
+- 둥근 칸(카드·목록 행)의 선택 표시에 **왼쪽 세로 막대를 쓰지 않습니다.** 배경색·inset 테두리·체크 표시로 나타냅니다.
+- Tailwind v4 에서 `outline-none` 뒤에 `focus-visible:outline-2` 만 쓰면 테두리가 보이지 않습니다 — `focus-visible:outline-solid` 를 함께 씁니다.
+
+## 토큰만
+
+- 부품과 문서 사이트는 토큰 클래스·변수만 씁니다. 색 값(`#hex`·`rgb()`), 임의 길이·시간(`w-[37px]`·`[700ms]`), 간격 눈금 밖(`px-4.5`), `cubic-bezier(` 는 lint 가 막습니다.
+- 필요한 값이 없으면 `tokens/tokens/` 에 토큰을 먼저 더합니다. 새 색 쌍은 `tokens/tokens/contrast.json` 에 더해 빌드가 모든 모드 조합의 대비를 검사하게 합니다.
+
+## 하이드레이션 오류는 0 이어야 한다
+
+- 부품은 서버에서 그린 첫 화면과 브라우저의 첫 화면이 **글자 하나까지 같아야** 합니다. 쓰는 앱(Next 등)에서 하이드레이션 경고가 하나라도 나면 부품의 결함입니다.
+- 렌더 중에 시각·시간대·언어 설정에 따라 달라지는 값(`new Date()`·`Date.now()`·시간대나 언어를 정하지 않은 `toLocale*`·`Intl`), 난수, `window`·`localStorage`·`matchMedia`·화면 크기 측정을 쓰지 않습니다. 브라우저에만 있는 값은 화면이 뜬 뒤(effect)에 반영하거나, 쿠키처럼 서버도 알 수 있는 값을 속성으로 받습니다.
+- `suppressHydrationWarning` 으로 가리지 않습니다(쓰는 앱의 `<html>` 테마 속성만 예외).
+- 훅이나 브라우저 기능을 쓰는 파일은 첫 줄이 `'use client';` 입니다(lint 가 검사, 빌드가 파일마다 보존).
+
+## 화면 글은 글쓰기 가이드대로
+
+- 부품의 기본 문구, 문서 사이트의 글을 쓰거나 고치기 전에 **`docs/writing-guide.md` 와 용어집 `docs/glossary.md` 를 먼저 읽습니다.** 용어집의 「쓰는 말」만 씁니다. 새 개념어가 필요하면 지어내지 말고 한국 업무용 서비스에서 이미 쓰는 말을 찾아 용어집에 먼저 더합니다.
+- 부품의 기본 문구는 코드에 직접 쓰지 않고 문구 사전(`web/ui/src/lib/uiText.ts`)에 **한국어 · 일본어 둘 다** 넣습니다. 날짜·숫자는 언어와 시간대를 명시해 그립니다.
+- 기본 문구를 바꾸는 것도 디자인 시스템 변경입니다(아래 변경 기록 규칙).
+
+## 문서는 한국어
+
+- `README.md`, `DESIGN.md`, `CONTRIBUTING.md`, 문서 사이트, changeset, 변경 기록 모두 한국어로 씁니다.
+
+## 변경 기록과 changeset
+
+부품·토큰·계약·부품 기본 문구·문서 사이트 페이지를 바꾸는 커밋에는 **반드시** 둘을 함께 넣습니다.
+
+1. **changeset** — `pnpm changeset` 으로 만든다. 고침은 patch, 새 부품·변형은 minor, 쓰는 쪽 코드를 고쳐야 하는 변경도 0.x 동안은 minor(1.0 이후 major). 두 패키지는 늘 같은 버전으로 나간다.
+2. **사람이 읽는 변경 기록** — `site/src/changelog/entries.ts` 의 `releases` 맨 위 「다음 버전」(`version: NEXT`) 묶음에 한 줄(없으면 묶음을 만든다). 종류(added · changed · fixed · removed), 한 문장 설명, 관련 문서 주소(`/분류/이름`). 쓰는 쪽이 코드를 고쳐야 하면 그 묶음의 `upgrade` 에 「이전 버전에서 올리는 법」을 단계별로.
+
+문서 사이트만 고치고 패키지는 그대로인 커밋(예제·설명 고침)은 changeset 없이 변경 기록만 적어도 됩니다.
+
+## 검사
+
+- 커밋 전: `pnpm check`(build · typecheck · test · lint) 통과.
+- 부품 모양·동작을 바꿨으면 문서 사이트 스모크도: `pnpm --filter @tenseigo/design build && pnpm --filter @tenseigo/design preview` 를 띄우고 `SMOKE_URL=http://localhost:5191 pnpm --filter @tenseigo/design smoke` (콘솔 오류 · 넘침 · 들썩임 · 후리가나, Chrome + WebKit).
+- 테스트에서 새 문서 페이지가 `import.meta.glob` 에 안 보이면 vitest 파일 캐시 탓입니다 — `vitest run --experimental.fsModuleCache=false`.

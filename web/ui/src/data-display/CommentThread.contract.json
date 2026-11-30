@@ -1,0 +1,57 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "CommentThread",
+  "category": "data-display",
+  "summary": "댓글 목록 — 작성자 줄(Avatar · 이름 · RelativeTime · 메뉴) · 본문(Truncate 3줄) · 좋아요 · 「답글」. 답글은 한 단계만 들여 쌓고, 남은 답글은 「답글 n개 더 보기」로 불러온다. 지운 댓글은 자리글만 남긴다. 입력칸은 부품에 들어 있지 않다(ChatComposer 를 composer · replyComposer 자리에).",
+  "anatomy": [
+    { "name": "list", "description": "댓글 목록 (ul, 이름 「댓글」)" },
+    { "name": "authorLine", "description": "Avatar(neutral, 답글은 sm) · 이름 · RelativeTime · 오른쪽 끝 메뉴(IconButton ghost sm ⋮ → Menu)" },
+    { "name": "body", "description": "본문 — Truncate 3줄, 줄바꿈 유지" },
+    { "name": "actions", "description": "좋아요(IconButton ghost sm, 눌림이면 하트가 차고 톡 튐) · 개수(줄인 숫자) · 「답글」(Button ghost sm, 맨 위 댓글만)" },
+    { "name": "replies", "description": "답글 목록 — 얼굴 칸만큼 들여 한 단계, 이름 「{name} 댓글의 답글」" },
+    { "name": "moreReplies", "description": "「답글 n개 더 보기」 (Button ghost sm) — replyCount 가 받은 답글보다 많을 때" },
+    { "name": "replyComposer", "description": "replyTo 인 댓글의 답글 아래 입력 자리 (보통 ChatComposer)" },
+    { "name": "composer", "description": "맨 아래 새 댓글 입력 자리 (보통 ChatComposer)" },
+    { "name": "deleted", "description": "지운 댓글 자리글 「삭제된 댓글이에요.」 — 작성자 · 본문 · 동작 없음, 답글은 그대로" }
+  ],
+  "props": [
+    { "name": "comments", "type": "CommentData[] = { id, author: { name, avatar? }, date: ISO, body, likes?, liked?, mine?, deleted?, replies?: CommentData[], replyCount? }", "required": true, "description": "댓글 — 오래된 것부터 (답글은 한 단계)" },
+    { "name": "serverNow", "type": "string", "description": "서버가 아는 지금 시각 (ISO) — 첫 그림부터 「3분 전」" },
+    { "name": "timeZone", "type": "string", "default": "'Asia/Seoul'", "description": "날짜 경계 시간대" },
+    { "name": "onLike", "type": "event(id, liked)", "description": "주면 좋아요 버튼" },
+    { "name": "onReply", "type": "event(id)", "description": "주면 맨 위 댓글에 「답글」" },
+    { "name": "onMoreReplies", "type": "event(id)", "description": "주면 「답글 n개 더 보기」" },
+    { "name": "onReport", "type": "event(id)", "description": "주면 남의 댓글 메뉴에 「신고」" },
+    { "name": "onDelete", "type": "event(id)", "description": "주면 내 댓글 메뉴에 「삭제」 — 확인 창(Dialog danger)은 부르는 쪽이" },
+    { "name": "replyTo", "type": "string", "description": "답글을 쓰는 중인 댓글 id" },
+    { "name": "replyComposer", "type": "slot", "description": "replyTo 댓글의 답글 아래 입력 자리" },
+    { "name": "composer", "type": "slot", "description": "맨 아래 새 댓글 입력 자리" },
+    { "name": "label", "type": "string", "default": "'댓글'", "description": "목록의 읽어 주는 이름" }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "작성자 줄 · 본문 · 동작 줄" },
+    { "id": "selected", "name": "좋아요 누름", "description": "하트가 차고 accentStrong (IconButton 눌림)", "tokens": ["color.accentSoft", "color.accentStrong"] },
+    { "id": "expanded", "name": "본문 펼침", "description": "Truncate 「더 보기」로 전체" },
+    { "id": "disabled", "name": "삭제됨", "description": "「삭제된 댓글이에요.」 흐린 글자만", "tokens": ["color.textSubtle"] }
+  ],
+  "sizes": [{ "name": "action", "height": 32, "description": "좋아요 · 답글 · 메뉴는 sm — 누르는 곳은 44 (hit-area)" }],
+  "tokens": ["avatar.size.md", "avatar.size.sm", "color.text", "color.textMuted", "color.textSubtle", "color.accentSoft", "color.accentStrong", "type.label", "type.body", "type.caption", "space.3", "space.4", "space.6", "iconButton.size.sm", "button.height.sm"],
+  "motion": [
+    { "trigger": "좋아요 누름", "pattern": "IconButton pop 그대로 (하트가 차며 톡 튐)", "tokens": ["motion.spring.bouncy"], "reduced": "채움만, 튐 없음" },
+    { "trigger": "본문 「더 보기」", "pattern": "Truncate 그대로", "tokens": ["motion.duration.base", "motion.ease.standard"], "reduced": "바로" }
+  ],
+  "haptics": [{ "trigger": "좋아요 누름 (앱)", "token": "haptic.selection" }],
+  "a11y": {
+    "role": "list > listitem > article, 답글은 안쪽 list",
+    "label": "목록 「댓글」, 답글 목록 「{name} 댓글의 답글」, 좋아요 「좋아요」(aria-pressed), 메뉴 「댓글 메뉴」",
+    "keyboard": ["Tab 으로 메뉴 → 더 보기 → 좋아요 → 답글 차례", "메뉴는 Menu 그대로 (방향키 · Esc)"],
+    "minTouch": 44,
+    "largeText": "이름이 길면 말줄임, 시각 · 메뉴는 자리를 지킨다. 본문은 줄바꿈하며 3줄까지",
+    "notes": ["좋아요 개수는 버튼 옆 글자 — 버튼 이름은 늘 「좋아요」, 상태는 눌림으로", "지운 댓글도 자리를 남겨 답글이 누구에게 단 것인지 흐름이 끊기지 않게", "시각은 서버 첫 그림이 serverNow 기준 (RelativeTime)"]
+  },
+  "platform": {
+    "web": "ul > li > article. Avatar · RelativeTime · Truncate · IconButton(pressed fillWhenPressed pop) · Menu · Button 조합, 답글은 ml(avatar.size.md + space.3)",
+    "swiftui": "LazyVStack { ForEach(comments) { CommentRow; ForEach(replies) { CommentRow(reply: true) }.padding(.leading, avatar.md + space3) } } — 좋아요는 TIconButton(isPressed:) + .sensoryFeedback(.selection), 메뉴는 Menu { Button(role: .destructive) }, 본문 TTruncate",
+    "compose": "LazyColumn { items(comments) { CommentRow(); replies.forEach { CommentRow(reply = true, Modifier.padding(start = avatarMd + space3)) } } } — 좋아요는 TIconToggleButton + HapticFeedbackType.TextHandleMove, 메뉴는 DropdownMenu, 본문 TTruncate"
+  }
+}

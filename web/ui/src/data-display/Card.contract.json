@@ -1,0 +1,265 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Card",
+  "category": "data-display",
+  "summary": "내용을 한 덩어리로 묶는 면. 그림 · 머리(앞 칸 · 제목 · 설명 · 뒤 칸) · 본문 · 아래 칸. 카드 전체를 하나의 버튼·링크로 만들 수 있고, 고른 카드는 안쪽 고리라 크기가 그대로다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "면 radius.lg"
+    },
+    {
+      "name": "media",
+      "description": "위 그림 칸 (가장자리까지)"
+    },
+    {
+      "name": "leading",
+      "description": "머리 앞 (아바타 · 아이콘)"
+    },
+    {
+      "name": "title",
+      "description": "type.headline"
+    },
+    {
+      "name": "description",
+      "description": "type.body textMuted"
+    },
+    {
+      "name": "trailing",
+      "description": "머리 뒤 (태그 · 배지)"
+    },
+    {
+      "name": "body",
+      "description": "자유 내용"
+    },
+    {
+      "name": "footer",
+      "description": "type.caption textMuted"
+    }
+  ],
+  "props": [
+    {
+      "name": "variant",
+      "type": "'outline' | 'elevated' | 'filled' | 'accent'",
+      "default": "'outline'",
+      "description": "면 종류"
+    },
+    {
+      "name": "media",
+      "type": "slot",
+      "description": "위 그림 칸"
+    },
+    {
+      "name": "leading",
+      "type": "slot",
+      "description": "머리 앞"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "description": "제목"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "설명"
+    },
+    {
+      "name": "trailing",
+      "type": "slot",
+      "description": "머리 뒤"
+    },
+    {
+      "name": "footer",
+      "type": "slot",
+      "description": "아래 칸 (눌리는 카드면 버튼 금지)"
+    },
+    {
+      "name": "children",
+      "type": "slot",
+      "description": "본문"
+    },
+    {
+      "name": "padding",
+      "type": "'none' | 'sm' | 'md' | 'lg'",
+      "default": "'md'",
+      "description": "안 여백 16 · 20 · 24 · none 은 표·목록을 가장자리까지 (백오피스 카드)"
+    },
+    {
+      "name": "onPress",
+      "type": "action",
+      "description": "카드 전체가 버튼"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "description": "카드 전체가 링크 — 사용자가 넣은 주소는 safeHref(lib/url)로 걸러 http · https · mailto 만 넘긴다"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "description": "href 링크를 열 곳 — 다른 창(_blank · 이름 붙인 창, 대소문자 무관)이면 「새 창」을 함께 읽어 준다 (lib/url opensNewWindow)"
+    },
+    {
+      "name": "rel",
+      "type": "string",
+      "default": "다른 창(_blank · 이름 붙인 창, 대소문자 무관)이면 'noopener noreferrer' (준 rel 에 더한다)",
+      "description": "href 링크의 관계 (nofollow · sponsored …) — 다른 창으로 열면 noopener noreferrer 는 늘 붙는다"
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "description": "고르는 카드의 선택 (aria-pressed)"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    },
+    {
+      "name": "divided",
+      "type": "boolean",
+      "default": "false",
+      "description": "머리 줄(leading·title·trailing)을 선으로 나누고 내용은 가장자리까지 — 백오피스 표·목록 카드"
+    },
+    {
+      "name": "titleAs",
+      "type": "'span' | 'h2' | 'h3'",
+      "default": "'span'",
+      "description": "제목 요소 (문서 구조에 맞춰)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "outline",
+        "elevated",
+        "filled",
+        "accent"
+      ],
+      "description": "선 · 그림자 elevation.2 · surface2 · accentSoft"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "종류별 면",
+      "tokens": [
+        "color.surface",
+        "color.border"
+      ]
+    },
+    {
+      "id": "hover",
+      "name": "올림 (웹만, outline)",
+      "description": "선이 borderStrong",
+      "tokens": [
+        "color.borderStrong"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "포커스 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "고름",
+      "description": "안쪽 2 accentStrong 고리 — 크기 그대로",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.surfaceRaised",
+    "color.surface2",
+    "color.accentSoft",
+    "color.border",
+    "color.borderStrong",
+    "color.accentStrong",
+    "color.text",
+    "color.textMuted",
+    "color.focus",
+    "elevation.2",
+    "radius.lg",
+    "space.3",
+    "space.4",
+    "space.5",
+    "space.6",
+    "type.headline",
+    "type.body",
+    "type.caption",
+    "motion.press.scale",
+    "motion.spring.snappy",
+    "state.disabled"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "0.97배 → snappy 복귀",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy",
+        "motion.press.scale"
+      ],
+      "reduced": "투명도 0.72"
+    },
+    {
+      "trigger": "고름",
+      "pattern": "고리 색이 나타남",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "고름 (고르는 카드)",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "group(div) · button · link",
+    "label": "눌리는 카드는 안의 글자 전체 (제목이 먼저)",
+    "keyboard": [
+      "(눌리는 카드) Tab · Enter · Space"
+    ],
+    "minTouch": 44,
+    "largeText": "높이는 내용을 따라 늘어난다 — 고정 높이로 자르지 않음",
+    "notes": [
+      "눌리는 카드 안에 다른 버튼을 두지 않는다 — 둘 다 필요하면 카드는 그냥 면으로, 동작은 버튼으로",
+      "큰 글자에서 높이는 내용을 따라 늘어난다 (고정 높이 금지)"
+    ]
+  },
+  "platform": {
+    "web": "<div> · <button> · <a> 하나로, 고리는 inset box-shadow. href 면 target · rel 을 <a> 에 그대로, target 이 다른 창(_blank · 이름 붙인 창)이면 rel 에 noopener noreferrer 를 더함 + sr-only 「새 창」",
+    "swiftui": "VStack 면 + .background(RoundedRectangle(radius.lg)) — 눌리는 카드는 Button + ButtonStyle(scaleEffect pressScale, snappy), 고름은 .overlay(RoundedRectangle.strokeBorder(accentStrong, 2)). 바깥 주소(다른 창 target)는 Link(destination:) / openURL 로 브라우저에서 열고 .accessibilityHint(「새 창」 문구)",
+    "compose": "Card/OutlinedCard 를 토큰으로 덮어씀 (onClick 버전), 누름은 interactionSource 로 graphicsLayer scale, 고름은 border(2.dp) — Surface 크기는 그대로. 바깥 주소(다른 창 target)는 LocalUriHandler.openUri 로 브라우저에서 열고 semantics 에 「새 창」 문구"
+  }
+}

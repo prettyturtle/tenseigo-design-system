@@ -1,0 +1,174 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "StickerBook",
+  "category": "learning",
+  "summary": "스티커 수첩 — 스티커 칸(StickerSlot)을 격자로 놓는다. 받은 스티커는 그림과 이름, 못 받은 스티커는 그림의 실루엣과 \"？？？\"·안내. 그해에만 받는 계절 스티커는 칸 모서리에 연도 도장(NameSeal), 방금 받은 스티커는 점 표시.",
+  "anatomy": [
+    {
+      "name": "grid",
+      "description": "칸 격자 — 좁으면 3열, 넓으면 4 · 5열"
+    },
+    {
+      "name": "slot",
+      "description": "스티커 한 칸 (StickerSlot) — 그림 칸 + 이름 칸"
+    },
+    {
+      "name": "art",
+      "description": "정사각 그림 칸 — 실루엣 층과 그림 층이 겹친다"
+    },
+    {
+      "name": "lock",
+      "description": "못 받은 칸의 자물쇠"
+    },
+    {
+      "name": "newDot",
+      "description": "방금 받은 스티커 점 — Badge dot (tone accent)"
+    },
+    {
+      "name": "yearSeal",
+      "description": "계절 스티커의 연도 도장 (NameSeal round, 그 계절 고정색)"
+    },
+    {
+      "name": "info",
+      "description": "이름 / \"？？？\" + 안내 (겹침)"
+    }
+  ],
+  "props": [
+    {
+      "name": "stickers",
+      "type": "Sticker[] = { id, name, art: url | slot, earned: boolean, hint?, year?, season?: 'spring' | 'summer' | 'autumn' | 'winter', isNew? }",
+      "required": true,
+      "description": "칸 목록. art 가 그림 주소면 못 받았을 때 같은 그림의 실루엣, 직접 그린 그림(slot)이면 점선 빈 칸"
+    },
+    {
+      "name": "onSelect",
+      "type": "event(id)",
+      "description": "받은 스티커를 눌렀을 때 — 상세는 부모가 연다. 못 받은 칸은 부르지 않음"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '스티커 수첩')",
+      "description": "읽어 주는 이름 (받은 수가 뒤에 붙는다)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "slot",
+      "values": [
+        "earned",
+        "locked"
+      ],
+      "description": "받음 · 못 받음 — 계절 스티커는 연도 도장이 더해진다"
+    }
+  ],
+  "states": [
+    {
+      "id": "locked",
+      "name": "못 받음",
+      "description": "surface2 칸에 textSubtle 실루엣 + 자물쇠 + \"？？？\" + 안내",
+      "tokens": [
+        "color.surface2",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "default",
+      "name": "받음",
+      "description": "그림 + 이름",
+      "tokens": [
+        "color.text"
+      ]
+    },
+    {
+      "id": "entering",
+      "name": "방금 받음",
+      "description": "그림이 0.92→1배 bouncy 로 실루엣 위에 나타남"
+    },
+    {
+      "id": "new",
+      "name": "새 스티커",
+      "description": "왼쪽 위 점",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.surface2",
+    "color.border",
+    "color.borderStrong",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.accentStrong",
+    "color.focus",
+    "color.season",
+    "stamp.correct",
+    "radius.lg",
+    "radius.md",
+    "radius.full",
+    "type.label",
+    "type.caption",
+    "motion.press.scale",
+    "motion.spring.bouncy",
+    "motion.spring.snappy",
+    "motion.duration.slow",
+    "motion.ease.standard"
+  ],
+  "motion": [
+    {
+      "trigger": "받음 (earned false → true)",
+      "pattern": "그림이 0.92→1배 + 투명도 (bouncy), 실루엣이 흐려짐",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.duration.slow"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "0.97배 → snappy",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "받음",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "list > button (못 받은 칸은 aria-disabled)",
+    "label": "목록: \"스티커 수첩, 12개 중 5개\" · 받음: \"2027년 칠석, 2027년, 새 스티커\" · 못 받음: \"아직 못 받은 스티커, 7일 연속 등교하면 받아요\"",
+    "keyboard": [
+      "Tab 으로 칸 이동",
+      "Space · Enter 로 상세 열기"
+    ],
+    "minTouch": 44,
+    "largeText": "그림 칸은 정사각이라 폭을 따른다. 이름은 한 줄 말줄임, 안내는 줄바꿈 — 고정 높이 없음.",
+    "notes": [
+      "그림·연도 도장은 장식 (읽는 이름이 같은 정보를 준다)",
+      "못 받음을 색만으로 알리지 않는다 — 자물쇠와 읽는 이름",
+      "도장 모양은 Stamp 를 쓰지 않는다: 스티커는 아무 그림이나 받는 칸이고, 도장은 연도 표시에만 NameSeal 로 쓴다"
+    ]
+  },
+  "platform": {
+    "web": "실루엣 = CSS mask-image(url) + bg-text-subtle (CharacterCard 와 같은 방법, mask-size contain). 격자는 컨테이너 쿼리 3 · 4 · 5열",
+    "swiftui": "LazyVGrid(.adaptive) + Image(url).renderingMode(.template).foregroundStyle(textSubtle) 실루엣 위에 원본 Image 를 overlay 해 opacity/scale 전환 (.bouncy), 연도는 NameSeal 뷰, 새 스티커 점은 Badge 부품(dot, accent)",
+    "compose": "LazyVerticalGrid(GridCells.Adaptive) + AsyncImage(colorFilter = ColorFilter.tint(textSubtle, BlendMode.SrcIn)) 위에 원본을 겹치고 animateFloatAsState(bouncy), 연도는 NameSeal 컴포저블, 새 스티커 점은 Badge 부품(dot, accent)"
+  }
+}

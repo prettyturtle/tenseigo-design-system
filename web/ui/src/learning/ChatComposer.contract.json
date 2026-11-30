@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ChatComposer",
+  "category": "learning",
+  "summary": "AI 회화 연습의 입력 줄 — 위에 답변 예시 칩, 아래에 마이크 · 여러 줄 칸 · 보내기. 칸은 TextField 상자 그대로이고 한 줄에서 다섯 줄까지 자란다. 입력기 조합 중 Enter 는 보내지 않는다.",
+  "anatomy": [
+    { "name": "suggestions", "description": "답변 예시 칩 줄 — Chip(choice), 넘치면 옆으로 밀기 (ScrollFog)" },
+    { "name": "mic", "description": "칸 앞 자리 — 보통 마이크 버튼 (부품에 들어 있지 않음)" },
+    { "name": "field", "description": "여러 줄 칸 — TextField 와 같은 상자(fieldBox), 한 줄에서 maxRows 까지" },
+    { "name": "sendButton", "description": "보내기 IconButton(filled, lg) — 비어 있으면 꺼짐" }
+  ],
+  "props": [
+    { "name": "value", "type": "string", "description": "입력 중인 글 (제어)" },
+    { "name": "defaultValue", "type": "string", "default": "''", "description": "비제어 처음 글" },
+    { "name": "onValueChange", "type": "event", "description": "글이 바뀔 때" },
+    { "name": "onSend", "type": "action", "required": true, "description": "보내기 — 앞뒤 공백을 뺀 글. 보낸 뒤 칸은 비워진다" },
+    { "name": "placeholder", "type": "string", "description": "빈 칸 안내" },
+    { "name": "label", "type": "string", "default": "'보낼 말'", "description": "칸의 읽어 주는 이름" },
+    { "name": "sendLabel", "type": "string", "default": "'보내기'", "description": "보내기 버튼 이름" },
+    { "name": "mic", "type": "slot", "description": "칸 앞 자리 (마이크)" },
+    { "name": "suggestions", "type": "string[]", "description": "답변 예시 칩" },
+    { "name": "pickMode", "type": "'fill' | 'send'", "default": "'fill'", "description": "칩을 누르면 칸에 채움 · 바로 보냄" },
+    { "name": "onPick", "type": "event", "description": "칩을 눌렀을 때" },
+    { "name": "suggestionsLabel", "type": "string", "default": "'답변 예시'", "description": "칩 묶음의 읽어 주는 이름" },
+    { "name": "lang", "type": "'ja' | 'ko'", "default": "'ja'", "description": "입력 언어 — ja 면 맞춤법 검사를 끄고 일본어 글꼴" },
+    { "name": "maxRows", "type": "number", "default": "5", "description": "다 자란 줄 수 (textField.areaMaxRows)" },
+    { "name": "sticky", "type": "boolean", "default": "true", "description": "화면 아래에 붙는다 (안전 영역만큼 띄움)" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "칸 · 칩 · 보내기 모두 꺼짐" }
+  ],
+  "variants": [{ "name": "pickMode", "values": ["fill", "send"] }],
+  "states": [
+    { "id": "default", "name": "비어 있음", "description": "보내기 꺼짐", "tokens": ["color.borderInput"] },
+    { "id": "focused", "name": "포커스", "description": "TextField 와 같은 고리", "tokens": ["color.accentStrong", "color.accentSoft"] },
+    { "id": "filled", "name": "글 있음", "description": "보내기 켜짐. 채우기 모드면 칸 글과 같은 칩이 골라짐", "tokens": ["color.accentSoft"] },
+    { "id": "disabled", "name": "비활성", "description": "칸 · 칩 · 보내기 모두 꺼짐", "tokens": ["color.surface2"] }
+  ],
+  "tokens": ["textField.height", "textField.paddingX", "textField.areaLineHeight", "textField.areaMaxRows", "iconButton.size.lg", "chip.height", "color.bg", "color.borderInput", "color.textSubtle", "space.2", "space.3", "radius.md"],
+  "motion": [
+    { "trigger": "포커스 · 상태", "pattern": "고리 · 바탕이 fast 로 바뀜 (TextField 와 같음)", "tokens": ["motion.duration.fast", "motion.ease.standard"], "reduced": "같음 (색 변화)" },
+    { "trigger": "칩 고름", "pattern": "Chip 선택 — 체크가 snappy 로 들어옴", "tokens": ["motion.duration.fast"], "reduced": "투명도만" }
+  ],
+  "haptics": [{ "trigger": "칩 고름", "token": "haptic.selection" }],
+  "a11y": {
+    "role": "form — 여러 줄 칸(textarea) + 보내기 버튼, 칩 줄은 group",
+    "label": "칸은 label (기본 「보낼 말」), 버튼은 「보내기」, 칩 묶음은 「답변 예시」",
+    "keyboard": ["Enter 보내기 (입력기 조합 중 제외)", "Shift+Enter 줄바꿈", "Tab 으로 칩 · 칸 · 보내기"],
+    "minTouch": 44,
+    "largeText": "칸은 줄 높이를 따라 자라고 maxRows 뒤로는 칸 안에서 굴린다. 칩 줄은 옆으로 밀기",
+    "notes": ["보낸 뒤에는 포커스를 칸으로 돌린다 (꺼진 버튼에 포커스가 남지 않게)", "보내기 버튼은 눌러도 칸의 포커스를 빼앗지 않는다 (휴대폰 키보드 유지)"]
+  },
+  "platform": {
+    "web": "fieldBoxClass(autoHeight) 상자 + textarea rows=1, scrollHeight 로 높이 계산. isComposingKey 로 조합 중 Enter 무시. sticky bottom-0 + pb max(space.3, env(safe-area-inset-bottom))",
+    "swiftui": "TextField(axis: .vertical).lineLimit(1...5) + .onSubmit 은 쓰지 않고 키보드 툴바 · 버튼으로 보냄 (markedTextRange 가 있으면 보내지 않음). .safeAreaInset(edge: .bottom) 에 놓는다",
+    "compose": "BasicTextField(maxLines = 5) + onPreviewKeyEvent 로 Enter(Shift 없음, composition 없음)만 보냄. Modifier.imePadding().navigationBarsPadding() 로 아래에 붙인다"
+  }
+}

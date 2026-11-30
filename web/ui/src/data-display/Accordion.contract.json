@@ -1,0 +1,183 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Accordion",
+  "category": "data-display",
+  "summary": "펼쳐 보는 묶음 (자주 묻는 질문, 설정 설명). 열 때 높이가 부드럽게 자라고 화살표가 돈다. 하나만 열기 · 여럿 열기.",
+  "anatomy": [
+    {
+      "name": "item",
+      "description": "항목 — divided 는 아래 선, card 는 면, flush 는 면 안에서 아래 선(마지막 줄 없음)"
+    },
+    {
+      "name": "trigger",
+      "description": "제목 버튼 (최소 56) + 화살표"
+    },
+    {
+      "name": "chevron",
+      "description": "⌄ 아이콘 20, 열리면 180°"
+    },
+    {
+      "name": "panel",
+      "description": "내용 — 높이가 0 → 내용 높이 — 이 펼침 칸만 Collapsible 로도 내보낸다(여는 단추를 따로 가진 부품: Agreement 의 제자리 펼침)"
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "type": "{ id, title, content, disabled? }[]",
+      "required": true,
+      "description": "항목"
+    },
+    {
+      "name": "value",
+      "type": "string[]",
+      "description": "열린 항목 id (주면 제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string[]",
+      "default": "[]",
+      "description": "제어하지 않을 때 처음 열린 것"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event",
+      "description": "열림이 바뀜"
+    },
+    {
+      "name": "type",
+      "type": "'single' | 'multiple'",
+      "default": "'single'",
+      "description": "하나만 · 여럿"
+    },
+    {
+      "name": "variant",
+      "type": "'divided' | 'card' | 'flush'",
+      "default": "'divided'",
+      "description": "모양 — flush 는 Card padding=\"none\" 안에 넣어 가장자리까지 채울 때 (제목 여백 16, 내용 여백 없음)"
+    },
+    {
+      "name": "headingLevel",
+      "type": "2 | 3 | 4",
+      "default": "3",
+      "description": "제목 요소 수준"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "divided",
+        "card",
+        "flush"
+      ]
+    },
+    {
+      "name": "type",
+      "values": [
+        "single",
+        "multiple"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "collapsed",
+      "name": "닫힘",
+      "description": "내용 높이 0, 읽기·포커스에서 빠짐 (inert)"
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "화살표 180°, 내용 보임"
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "제목 글자가 textMuted",
+      "tokens": [
+        "color.textMuted"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "포커스 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "trigger",
+      "height": 56,
+      "description": "큰 글자에서 늘어남"
+    }
+  ],
+  "tokens": [
+    "accordion.minHeight",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.border",
+    "color.surface",
+    "color.focus",
+    "type.body",
+    "radius.lg",
+    "radius.md",
+    "space.4",
+    "icon.size.md",
+    "motion.spring.gentle",
+    "motion.spring.snappy",
+    "motion.duration.base",
+    "state.disabled",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "열기 · 닫기",
+      "pattern": "높이가 내용만큼 자람/줄어듦 + 내용 투명도",
+      "tokens": [
+        "motion.spring.gentle",
+        "motion.duration.base"
+      ],
+      "reduced": "높이는 바로, 내용만 투명도로"
+    },
+    {
+      "trigger": "화살표",
+      "pattern": "0° ↔ 180°",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "바로 바뀜"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "heading > button(aria-expanded) + region",
+    "label": "제목 글자",
+    "keyboard": [
+      "Tab 으로 제목마다",
+      "Space · Enter 로 열고 닫기"
+    ],
+    "minTouch": 44,
+    "largeText": "제목이 줄바꿈되면 머리가 높아지고, 내용 높이도 그대로 따라감",
+    "notes": [
+      "닫힌 내용은 inert — 화면 읽기 프로그램이 읽지 않음"
+    ]
+  },
+  "platform": {
+    "web": "grid-template-rows 0fr → 1fr 전환 (측정 없이 높이 애니메이션). 펼침 칸은 Collapsible(open, contentClassName) 로 따로 쓸 수 있다 — 닫히면 inert 라 Tab · 읽기에서 빠진다",
+    "swiftui": "DisclosureGroup(isExpanded:) 또는 VStack + if isExpanded { content.transition(.opacity) } + .animation(gentle) — 화살표 .rotationEffect(snappy). Collapsible 만 쓸 때는 if open { content.transition(.opacity) } + .animation(gentle) — 같은 움직임",
+    "compose": "Column + AnimatedVisibility(expandVertically(spring(gentle)) + fadeIn) 또는 Modifier.animateContentSize(gentle), 화살표 graphicsLayer(rotationZ = animateFloatAsState(snappy)). Collapsible 만 쓸 때는 AnimatedVisibility(open, expandVertically(spring(gentle)) + fadeIn) — 같은 움직임"
+  }
+}

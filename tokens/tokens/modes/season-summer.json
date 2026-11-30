@@ -1,0 +1,23 @@
+{
+  "$description": "계절 · summer. 강조색만 바꾼다.",
+  "light": {
+    "color": {
+      "$type": "color",
+      "accent": { "$value": "{sky.500}" },
+      "accentStrong": { "$value": "{sky.700}" },
+      "accentSoft": { "$value": "{sky.100}" },
+      "selection": { "$value": "{sky.100}" },
+      "wash": { "$value": "{sky.50}" }
+    }
+  },
+  "dark": {
+    "color": {
+      "$type": "color",
+      "accent": { "$value": "{sky.400}" },
+      "accentStrong": { "$value": "{sky.200}" },
+      "accentSoft": { "$value": "{sky.900}" },
+      "selection": { "$value": "{sky.700}" },
+      "wash": { "$value": "{sky.950}" }
+    }
+  }
+}

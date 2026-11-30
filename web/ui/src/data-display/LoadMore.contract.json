@@ -1,0 +1,49 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "LoadMore",
+  "category": "data-display",
+  "summary": "긴 목록 끝 — 끝이 보이면(auto) 또는 「더 보기」를 누르면(manual) 다음 묶음을 부른다. 불러오는 중 · 실패(다시 시도) · 끝(「모두 봤어요」)을 같은 자리에서 보여 주고, 새로 들어온 개수를 조용히 읽어 준다.",
+  "anatomy": [
+    { "name": "sentinel", "description": "auto 에서 목록 끝을 지켜보는 보이지 않는 1pt 줄" },
+    { "name": "status", "description": "가운데 caption textMuted — 불러오는 중(Spinner sm) · 실패 안내 · 「모두 봤어요」. 새로 불러온 개수는 보이지 않게 읽어만 준다" },
+    { "name": "moreButton", "description": "manual 의 secondary 「더 보기」 버튼(↓) — 불러오는 동안 같은 버튼이 로딩" },
+    { "name": "retryButton", "description": "실패했을 때 secondary sm 「다시 시도」 버튼" }
+  ],
+  "props": [
+    { "name": "status", "type": "'idle' | 'loading' | 'error' | 'end'", "required": true, "description": "idle 다음 묶음을 기다림 · loading 불러오는 중 · error 실패 · end 더 없음" },
+    { "name": "onLoadMore", "type": "action", "required": true, "description": "다음 묶음을 부른다. 부른 뒤 status 를 loading 으로 — 그 전에 다시 보여도 두 번 부르지 않는다" },
+    { "name": "mode", "type": "'auto' | 'manual'", "default": "'auto'", "description": "auto 끝이 보이면 부름(끝없는 목록) · manual 「더 보기」 버튼" },
+    { "name": "count", "type": "number", "description": "지금까지 불러온 항목 수 — 늘어나면 「N개를 더 불러왔어요」를 읽어 준다" },
+    { "name": "rootMargin", "type": "string", "default": "'0px 0px 50% 0px'", "description": "auto 에서 끝에 닿기 얼마 전부터 부를지 (웹 IntersectionObserver 형식)" },
+    { "name": "moreLabel", "type": "string", "default": "'더 보기'", "description": "더 보기 버튼 글자" },
+    { "name": "errorLabel", "type": "string", "default": "'목록을 더 불러오지 못했어요. 다시 시도해 주세요.'", "description": "실패 안내" },
+    { "name": "retryLabel", "type": "string", "default": "'다시 시도'", "description": "다시 시도 버튼 글자" },
+    { "name": "endLabel", "type": "string", "default": "'모두 봤어요'", "description": "끝 안내" }
+  ],
+  "variants": [{ "name": "mode", "values": ["auto", "manual"], "description": "auto 는 스크롤로, manual 은 버튼으로" }],
+  "states": [
+    { "id": "default", "name": "기다림", "description": "auto 는 보이는 것 없음(지켜보는 줄만), manual 은 「더 보기」 버튼" },
+    { "id": "loading", "name": "불러오는 중", "description": "auto 는 Spinner + 「불러오는 중」, manual 은 같은 버튼이 로딩(너비 유지)", "tokens": ["color.textMuted"] },
+    { "id": "error", "name": "실패", "description": "무엇이 안 됐는지 + 「다시 시도」 버튼. auto 도 실패한 뒤에는 저절로 다시 부르지 않는다", "tokens": ["color.textMuted"] },
+    { "id": "end", "name": "끝", "description": "「모두 봤어요」 — 더 부르지 않는다", "tokens": ["color.textMuted"] }
+  ],
+  "tokens": ["color.textMuted", "type.caption", "space.2", "space.3", "space.4", "size.touch"],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "status(조용히 읽음) — 불러오는 중 · 실패 · 끝 · 「N개를 더 불러왔어요」. 버튼은 그 밖에",
+    "label": "버튼 「더 보기」 · 「다시 시도」",
+    "keyboard": ["Tab 으로 「더 보기」 · 「다시 시도」 → Enter · Space", "auto 목록은 Tab 으로 항목을 따라 내려가면 끝이 보여 저절로 불러온다"],
+    "minTouch": 44,
+    "largeText": "글은 줄을 바꾸고 버튼은 글자를 따라 커진다.",
+    "notes": [
+      "새로 들어온 항목으로 초점을 옮기지 않는다 — 읽던 자리를 지킨다",
+      "목록 아래에 꼭 닿아야 하는 것(바닥글 등)이 있으면 manual 을 쓴다 — 끝없는 목록은 아래로 닿을 수 없다"
+    ]
+  },
+  "platform": {
+    "web": "IntersectionObserver(rootMargin) 로 지켜보는 줄. 부른 차례를 기억해 status · count 가 바뀔 때까지 다시 부르지 않고, 바뀐 뒤에도 끝이 보이면 한 번 더 부른다",
+    "swiftui": "LazyVStack 마지막 줄의 .onAppear 에서 부름 + 같은 상태 줄(ProgressView · 다시 시도 Button · 「모두 봤어요」), manual 은 Button. 개수는 AccessibilityNotification.Announcement",
+    "compose": "LazyColumn 의 LazyListState 로 끝 근처를 보고(snapshotFlow) 부름 + 같은 상태 item. 개수는 LiveRegionMode.Polite"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "TopProgress",
+  "category": "feedback",
+  "summary": "화면 이동 중 맨 위에 붙는 가는 막대. 조금씩 차오르다 끝나면 끝까지 채우고 사라진다. 읽기 프로그램에서는 숨기고, 오래 걸리면 「불러오는 중」을 한 번 읽어 줄 수 있다.",
+  "anatomy": [
+    {
+      "name": "track",
+      "description": "화면 맨 위 폭 전체, 높이 space.1 의 투명한 띠"
+    },
+    {
+      "name": "fill",
+      "description": "accentStrong 막대 — 왼쪽에서 오른쪽으로 찬다"
+    }
+  ],
+  "props": [
+    {
+      "name": "active",
+      "type": "boolean",
+      "description": "주면 제어. 주지 않으면 topProgress.start() · done() 을 따른다(겹친 이동은 짝으로 센다)"
+    },
+    {
+      "name": "announceAfter",
+      "type": "ms",
+      "description": "이만큼 지나도 끝나지 않으면 「불러오는 중」을 한 번 읽어 준다. 주지 않으면 읽지 않는다"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "쉼",
+      "description": "투명 — 자리를 차지하지 않는다"
+    },
+    {
+      "id": "loading",
+      "name": "진행 중",
+      "description": "남은 거리의 일정 몫씩 차오르고 90% 에서 멈춰 기다린다",
+      "tokens": [
+        "color.accentStrong",
+        "motion.duration.slow"
+      ]
+    },
+    {
+      "id": "exiting",
+      "name": "끝남",
+      "description": "끝까지 채운 뒤 사라진다",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.duration.base"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.accentStrong",
+    "space.1",
+    "motion.duration.fast",
+    "motion.duration.base",
+    "motion.duration.slow",
+    "motion.ease.standard"
+  ],
+  "motion": [
+    {
+      "trigger": "진행 중 — 조금씩 차오름",
+      "pattern": "slow 마다 한 번, standard 곡선으로 남은 거리의 15% 씩",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.ease.standard"
+      ],
+      "reduced": "움직이지 않는 꽉 찬 막대가 투명도로만 나타난다"
+    },
+    {
+      "trigger": "진행 중 → 끝남",
+      "pattern": "fast 로 끝까지 채운 뒤 base 로 사라짐",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "투명도로만 사라진다"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "없음 (aria-hidden)",
+    "label": "없음 — 막대는 장식이다",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "높이는 글자 크기와 상관없이 space.1",
+    "notes": [
+      "화면 이동 자체는 새 화면 제목 · 포커스로 알린다 — 막대를 progressbar 로 읽히게 하지 않는다",
+      "announceAfter 를 주면 오래 기다릴 때만 공용 알림 영역(announce)으로 「불러오는 중」"
+    ]
+  },
+  "platform": {
+    "web": "fixed top-0 막대 + transform scaleX. 라우터의 이동 시작 · 끝에서 topProgress.start() · done()",
+    "swiftui": "앱에는 웹 같은 주소 이동이 없어 쓰지 않는다 — 화면 안 기다림은 ProgressView 나 Skeleton",
+    "compose": "앱에는 웹 같은 주소 이동이 없어 쓰지 않는다 — 화면 안 기다림은 LinearProgressIndicator 나 Skeleton",
+    "notes": [
+      "웹(메인 사이트 · 백오피스 · 웹 학습 앱) 전용 부품이다"
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "BackToTop",
+  "category": "navigation",
+  "summary": "긴 화면을 내려가면 오른쪽 아래에 떠오르는 「맨 위로」 버튼. 누르면 맨 위로 부드럽게 올라가고 포커스를 맨 위 대상(main)에 준다.",
+  "anatomy": [
+    {
+      "name": "button",
+      "description": "IconButton(outline) 위쪽 화살표 — surfaceRaised 바탕, elevation.2 그림자"
+    }
+  ],
+  "props": [
+    {
+      "name": "threshold",
+      "type": "pt",
+      "description": "이만큼 내려오면 나타난다 (기본 화면 높이 하나)"
+    },
+    {
+      "name": "targetId",
+      "type": "string",
+      "default": "'main'",
+      "description": "다 올라간 뒤 포커스를 줄 요소의 id"
+    },
+    {
+      "name": "offset",
+      "type": "pt",
+      "default": "16",
+      "description": "화면 아래에서 띄우는 거리 — 하단 탭바 · BottomCTA 높이만큼"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "읽어 주는 이름 (기본 사전 「맨 위로」)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "숨김",
+      "description": "투명 + inert — Tab 이 닿지 않는다"
+    },
+    {
+      "id": "entering",
+      "name": "보임",
+      "description": "아래에서 8pt 올라오며 나타남",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.enter"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "IconButton 누름",
+      "tokens": [
+        "motion.spring.snappy"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surfaceRaised",
+    "color.text",
+    "color.borderStrong",
+    "color.focus",
+    "elevation.2",
+    "radius.full",
+    "space.4",
+    "size.touch",
+    "motion.duration.base",
+    "motion.ease.enter",
+    "motion.ease.exit"
+  ],
+  "motion": [
+    {
+      "trigger": "숨김 → 보임",
+      "pattern": "목록 등장 — 아래에서 8pt 올라오며 나타남",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.enter"
+      ],
+      "reduced": "투명도로만"
+    },
+    {
+      "trigger": "보임 → 숨김",
+      "pattern": "내려가며 사라짐",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도로만"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "button",
+    "label": "「맨 위로」",
+    "keyboard": [
+      "Enter · Space 로 맨 위로 — 포커스가 main 으로 가 다음 Tab 이 화면 처음부터 이어진다"
+    ],
+    "minTouch": 44,
+    "largeText": "아이콘 버튼이라 크기는 그대로, 누르는 영역 44",
+    "notes": [
+      "숨어 있는 동안 inert — 보이지 않는 버튼에 Tab 이 닿지 않는다",
+      "스크롤 위치는 화면이 뜬 뒤에 본다 (서버 그림은 숨김)"
+    ]
+  },
+  "platform": {
+    "web": "fixed 오른쪽 아래 + scroll 이벤트. window.scrollTo({ top: 0, behavior: 'smooth' }) 후 target.focus({ preventScroll: true })",
+    "swiftui": "ScrollViewReader 위에 겹친 TIconButton — 누르면 withAnimation { proxy.scrollTo(top, anchor: .top) }, 동작 줄이기면 애니메이션 없이",
+    "compose": "Box 위에 겹친 TIconButton — 누르면 scope.launch { listState.animateScrollToItem(0) }, 동작 줄이기면 scrollToItem(0)",
+    "notes": [
+      "앱의 탭바는 지금 탭을 한 번 더 누르면 맨 위로 가는 것이 기본 — 이 버튼은 긴 목록 화면에만"
+    ]
+  }
+}

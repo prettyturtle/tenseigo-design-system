@@ -1,0 +1,43 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Truncate",
+  "category": "data-display",
+  "summary": "긴 글을 N 줄로 자르고 「더 보기 / 접기」 단추를 둔다. 단추는 정말 넘칠 때만 보이고, 폭이 바뀌면 다시 잰다. 서버 그림은 단추 없이 잘린 글.",
+  "anatomy": [
+    { "name": "text", "description": "글 — 접히면 N 줄까지" },
+    { "name": "toggle", "description": "Button(ghost · sm) + ⌄/⌃ 아이콘. 넘칠 때만, 부드럽게 열리며 나타남" }
+  ],
+  "props": [
+    { "name": "content", "type": "slot", "required": true, "description": "긴 글 (웹은 children)" },
+    { "name": "lines", "type": "number", "default": "3", "description": "접혔을 때 줄 수" },
+    { "name": "expanded", "type": "boolean", "description": "펼침 (주면 제어)" },
+    { "name": "defaultExpanded", "type": "boolean", "default": "false", "description": "처음 펼침" },
+    { "name": "onExpandedChange", "type": "event", "description": "펼침이 바뀜" },
+    { "name": "moreLabel", "type": "string", "description": "펼치는 단추 글자 (기본 「더 보기」)" },
+    { "name": "lessLabel", "type": "string", "description": "접는 단추 글자 (기본 「접기」)" }
+  ],
+  "states": [
+    { "id": "default", "name": "접힘", "description": "N 줄까지, 넘치면 단추 「더 보기」" },
+    { "id": "expanded", "name": "펼침", "description": "글 전체 + 「접기」" },
+    { "id": "focused", "name": "포커스", "description": "단추의 포커스 고리", "tokens": ["color.focus"] }
+  ],
+  "sizes": [{ "name": "toggle", "height": 32, "description": "Button sm 그대로 — 누르는 곳은 44 (hit-area)" }],
+  "tokens": ["color.text", "color.focus", "type.body", "space.1", "button.height.sm", "icon.size.sm", "motion.duration.base", "motion.ease.standard"],
+  "motion": [
+    { "trigger": "넘침을 잰 뒤 단추 나타남", "pattern": "단추 줄 높이가 0 → 한 줄 + 투명도", "tokens": ["motion.duration.base", "motion.ease.standard"], "reduced": "높이는 바로, 투명도만" }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "글 + button(aria-expanded · aria-controls)",
+    "label": "「더 보기」 · 「접기」",
+    "keyboard": ["Tab 으로 단추", "Space · Enter 로 펼치기 · 접기"],
+    "minTouch": 44,
+    "largeText": "글자가 커지면 같은 줄 수 안에 글이 덜 들어갈 뿐, 다시 재서 단추가 맞게 나타남",
+    "notes": ["잘린 뒷부분도 화면 읽기 프로그램은 끝까지 읽는다 (보이는 것만 자름)"]
+  },
+  "platform": {
+    "web": "line-clamp(--truncate-lines) + 화면이 뜬 뒤 scrollHeight 비교 · ResizeObserver",
+    "swiftui": "Text.lineLimit(expanded ? nil : n) — 넘침은 ViewThatFits 또는 같은 글을 lineLimit 없이 잰 높이(.background(GeometryReader))와 비교",
+    "compose": "Text(maxLines = if (expanded) Int.MAX_VALUE else n, onTextLayout = { hasOverflow = it.hasVisualOverflow }) — 단추는 hasOverflow || expanded 일 때"
+  }
+}

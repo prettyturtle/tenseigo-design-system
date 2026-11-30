@@ -1,0 +1,214 @@
+{
+  "name": "PhotoAttach",
+  "category": "inputs",
+  "summary": "사진 첨부 칸 — 「사진 추가」 칸 + 사진 격자. 사진마다 빼기 · 순서 손잡이, 첫 사진은 「대표」, 아래에 n/최대. 순서는 끌거나 키보드로 바꾼다.",
+  "anatomy": [
+    {
+      "name": "add",
+      "description": "「사진 추가」 칸 (점선 테두리, 파일 창 · 카메라) — 가득 차면 꺼짐"
+    },
+    {
+      "name": "tile",
+      "description": "사진 칸 (Image 1:1, radius.md) — 칸 최소 폭 size.touch×2"
+    },
+    {
+      "name": "handle",
+      "description": "순서 손잡이 (IconButton tonal sm, 왼쪽 위)"
+    },
+    {
+      "name": "remove",
+      "description": "빼기 × (IconButton tonal sm, 오른쪽 위)"
+    },
+    {
+      "name": "cover",
+      "description": "「대표」 배지 (Badge accent sm, 첫 사진 왼쪽 아래)"
+    },
+    {
+      "name": "count",
+      "description": "도움말 줄 오른쪽 n/최대"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "칸 이름",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "PhotoItem[] (id · src · alt? · file?)",
+      "description": "사진들 — 첫 사진이 대표"
+    },
+    {
+      "name": "defaultValue",
+      "type": "PhotoItem[]",
+      "description": "처음 사진"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(PhotoItem[])",
+      "description": "더하고 · 빼고 · 순서를 바꿀 때"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "description": "최대 장수",
+      "default": "10"
+    },
+    {
+      "name": "accept",
+      "type": "string[]",
+      "description": "받을 형식",
+      "default": "['image/*']"
+    },
+    {
+      "name": "capture",
+      "type": "'user' | 'environment'",
+      "description": "모바일에서 바로 카메라"
+    },
+    {
+      "name": "cover",
+      "type": "boolean",
+      "description": "첫 사진에 「대표」",
+      "default": "true"
+    },
+    {
+      "name": "help",
+      "type": "slot(text)",
+      "description": "도움말 · 오류"
+    },
+    {
+      "name": "reserveHelp",
+      "type": "boolean",
+      "description": "도움말 줄 자리를 늘 잡아 둘지",
+      "default": "true"
+    },
+    {
+      "name": "status",
+      "type": "'default' | 'error' | 'success'",
+      "description": "상태",
+      "default": "'default'"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "description": "라벨을 눈에서만 숨김",
+      "default": "false"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "비활성",
+      "default": "false"
+    },
+    {
+      "name": "labelHelp",
+      "type": "slot",
+      "description": "라벨 옆 「?」 도움말"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "추가 칸 + 사진 격자",
+      "tokens": [
+        "color.surface2",
+        "color.borderStrong"
+      ]
+    },
+    {
+      "id": "full",
+      "name": "가득 참",
+      "description": "추가 칸 꺼짐 (n/최대 가 같음)",
+      "tokens": [
+        "state.disabled"
+      ]
+    },
+    {
+      "id": "dragging",
+      "name": "옮기는 중",
+      "description": "든 사진은 그림자, 놓일 칸은 점선 칸 (SortableList 와 같은 표시)",
+      "tokens": [
+        "elevation.3",
+        "color.borderStrong"
+      ]
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "추가 칸 테두리 danger + 도움말",
+      "tokens": [
+        "color.danger"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "tile",
+      "height": 88
+    }
+  ],
+  "tokens": [
+    "color.surface2",
+    "color.borderStrong",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.danger",
+    "color.textMuted",
+    "elevation.3",
+    "radius.md",
+    "size.touch",
+    "space.1",
+    "space.2",
+    "type.caption",
+    "state.disabled"
+  ],
+  "motion": [
+    {
+      "trigger": "누름 (추가 칸)",
+      "pattern": "0.97배 → snappy 복귀",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "사진 더함",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "group + list",
+    "label": "칸 라벨 · 사진마다 alt(없으면 「사진 n」)",
+    "keyboard": [
+      "Tab: 사진 추가 → 사진마다 순서 손잡이 · 빼기",
+      "손잡이에서 Space 로 들고 ← ↑ 앞 · → ↓ 뒤 · Home · End, 다시 Space 로 놓기, Esc 취소 (SortableList 와 같은 안내)",
+      "빼면 다음(없으면 앞) 사진 손잡이로, 마지막 사진을 빼면 「사진 추가」 로 포커스"
+    ],
+    "minTouch": 44,
+    "largeText": "격자 칸 수가 줄어든다 (칸 최소 폭)",
+    "notes": [
+      "들기 · 옮기기 · 놓기는 바로(assertive) 읽는다",
+      "최대를 넘겨 고르면 남은 자리만큼만 받고 「사진은 n장까지 올릴 수 있어요」 를 읽어 준다",
+      "새로 고른 파일의 미리보기 주소는 부품이 만들고, 값에서 빠지면 놓아준다. value 나 onValueChange 를 준 부모는 부품이 사라져도 주소가 살아 있으므로, 그 사진을 버릴 때(올린 뒤 · 작성 취소) 부모가 놓아준다. 둘 다 없으면 부품이 사라질 때 놓아준다"
+    ]
+  },
+  "platform": {
+    "web": "FileTrigger + Image + IconButton 격자, 순서는 SortableList 의 moveItem · 안내 문구, 놓일 자리는 가장 가까운 칸 가운데",
+    "swiftui": "PhotosPicker(maxSelectionCount: max − n) + LazyVGrid(.adaptive(minimum: size.touch×2)) — 순서는 .draggable/.dropDestination, 손잡이에 .accessibilityAction(named: 앞으로/뒤로)",
+    "compose": "rememberLauncherForActivityResult(PickMultipleVisualMedia(max − n)) + LazyVerticalGrid(GridCells.Adaptive) — 순서는 detectDragGesturesAfterLongPress(손잡이), customActions(앞으로/뒤로)"
+  }
+}

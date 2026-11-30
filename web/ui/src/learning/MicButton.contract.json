@@ -1,0 +1,184 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "MicButton",
+  "category": "learning",
+  "summary": "말하기 녹음 버튼. 누르고 있는 동안 듣고 떼면 멈춘다. 길게 누르기가 어려우면 짧게 눌러 켜고 다시 눌러 끈다 (대체 동작). 듣는 동안 바깥 고리가 소리 크기에 맞춰 커진다.",
+  "anatomy": [
+    {
+      "name": "button",
+      "description": "72pt 원 — 마이크 / 멈춤(■) 아이콘"
+    },
+    {
+      "name": "levelRing",
+      "description": "바깥 고리 — 1배(조용) ~ micButton.ringScale 배(가장 큼)"
+    },
+    {
+      "name": "hint",
+      "description": "아래 안내 글자 — 두 문구를 겹쳐 두어 크기 고정"
+    }
+  ],
+  "props": [
+    {
+      "name": "listening",
+      "type": "boolean",
+      "required": true,
+      "description": "듣는 중 (제어)"
+    },
+    {
+      "name": "onListeningChange",
+      "type": "event(boolean)",
+      "required": true,
+      "description": "켜기·끄기 요청"
+    },
+    {
+      "name": "level",
+      "type": "number (0–1)",
+      "default": "0",
+      "description": "지금 소리 크기. 부모가 마이크 입력에서 읽어 넘긴다"
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "default": "'누르고 말하기'",
+      "description": "멈춤 상태 안내"
+    },
+    {
+      "name": "listeningHint",
+      "type": "string",
+      "default": "'듣는 중 · 떼거나 다시 누르면 끝'",
+      "description": "듣는 중 안내"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "'말하기'",
+      "description": "읽어 주는 이름"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "멈춤",
+      "description": "primary 원 + 마이크 아이콘",
+      "tokens": [
+        "color.primary",
+        "color.onPrimary"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "listening",
+      "name": "듣는 중",
+      "description": "accentStrong 원 + ■ 아이콘 + accent 고리가 level 에 맞춰 커짐",
+      "tokens": [
+        "color.accentStrong",
+        "color.onAccent",
+        "color.accent",
+        "micButton.ringScale"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "default",
+      "height": 72,
+      "description": "micButton.size"
+    },
+    {
+      "name": "ringRoom",
+      "height": 20,
+      "description": "버튼 둘레에 늘 비워 두는 자리. 고리가 가장 커져도(ringScale 1.5) 아래 안내 글자와 이웃을 덮지 않는다"
+    }
+  ],
+  "tokens": [
+    "micButton.size",
+    "micButton.ringScale",
+    "color.primary",
+    "color.onPrimary",
+    "color.accent",
+    "color.accentStrong",
+    "color.onAccent",
+    "color.textMuted",
+    "type.caption",
+    "icon.size.lg",
+    "color.focus",
+    "state.disabled",
+    "motion.press.scale",
+    "motion.spring.snappy",
+    "motion.duration.fast",
+    "motion.duration.slow",
+    "motion.ease.standard",
+    "micButton.ringRoom"
+  ],
+  "motion": [
+    {
+      "trigger": "소리 크기",
+      "pattern": "고리 scale = 1 + (ringScale − 1) × level, snappy 로 따라감 (transform — 이웃 그대로) (micButton.ringScale)",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "크기는 고정, 안쪽 accent 면의 투명도가 level 을 따름"
+    },
+    {
+      "trigger": "켜기·끄기",
+      "pattern": "바탕 색 바뀜 (fast · standard), 아이콘 바뀜",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "듣기 시작",
+      "token": "haptic.selection"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "longPress",
+      "action": "누르고 있는 동안 듣고, 떼면 멈춘다",
+      "alternative": "짧게 누르면 켜지고 다시 누르면 꺼진다 (토글) · Space · Enter"
+    }
+  ],
+  "a11y": {
+    "role": "button (aria-pressed = 듣는 중)",
+    "label": "\"말하기\"",
+    "keyboard": [
+      "Space · Enter 로 켜기·끄기 (토글)"
+    ],
+    "minTouch": 44,
+    "largeText": "버튼 72 고정, 안내 글자는 배율대로 커지고 두 문구 중 긴 쪽이 높이.",
+    "notes": [
+      "길게 누르기(누르는 동안 녹음)의 대체 동작: 짧게 누르면 켜지고 다시 누르면 꺼진다 — 기준은 motion.duration.slow(400ms)",
+      "스위치 제어·음성 제어도 토글로 끝까지 쓸 수 있다"
+    ]
+  },
+  "platform": {
+    "web": "pointerdown 에서 켜고 pointerup 시각으로 길게/짧게 판정. 고리는 CSS scale 변수",
+    "swiftui": "Button 대신 .onLongPressGesture(minimumDuration: 0, pressing:) 로 누름 추적 + 짧은 탭이면 토글. 고리 Circle().stroke().scaleEffect(1 + (ringScale-1)*level).animation(.snappy). AVAudioRecorder.averagePower → level",
+    "compose": "Modifier.pointerInput { detectTapGestures(onPress = { … tryAwaitRelease() … }) } 로 길게/짧게 판정, semantics { onClick(toggle) }. graphicsLayer { scaleX = scaleY = ring } (animateFloatAsState snappy). AudioRecord RMS → level"
+  }
+}

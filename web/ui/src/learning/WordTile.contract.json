@@ -1,0 +1,216 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "WordTile",
+  "category": "learning",
+  "summary": "답 줄로 옮겨 붙이는 낱말 조각. 누르면 아래 두께만큼 내려앉는다. 조각이 떠난 자리를 같은 크기로 지키는 빈 칸(empty)도 같은 부품이 그린다. 조각 하나를 눌러 고르는 문제(듣고 틀린 곳 찾기)에서는 채점 상태(정답·오답)로 그린다.",
+  "anatomy": [
+    {
+      "name": "face",
+      "description": "조각 면 + 아래 두께(2pt 그림자)"
+    },
+    {
+      "name": "text",
+      "description": "RubyText (일본어 + 후리가나)"
+    },
+    {
+      "name": "emptySlot",
+      "description": "empty 일 때 — 같은 글자를 보이지 않게 그려 크기가 조각과 똑같은 회색 칸"
+    }
+  ],
+  "props": [
+    {
+      "name": "text",
+      "type": "string",
+      "required": true,
+      "description": "조각 글자 `{私|わたし}は`"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "읽어 주는 이름. 기본은 후리가나를 뺀 글자"
+    },
+    {
+      "name": "pron",
+      "type": "string",
+      "description": "조각 아래 한국어 발음 줄 — 빈 칸도 같은 높이를 잡는다"
+    },
+    {
+      "name": "empty",
+      "type": "boolean",
+      "default": "false",
+      "description": "빈 칸으로 그린다 (누를 수 없고 읽지 않음)"
+    },
+    {
+      "name": "layoutId",
+      "type": "string",
+      "description": "보관함 ↔ 답 줄 공유 요소 전환의 짝 이름"
+    },
+    {
+      "name": "layout",
+      "type": "boolean",
+      "default": "false",
+      "description": "같은 줄 안에서 자리가 바뀌면 미끄러진다"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    },
+    {
+      "name": "state",
+      "type": "'idle' | 'correct' | 'wrong'",
+      "default": "'idle'",
+      "description": "채점 상태. 정답·오답이면 두께 없이 바닥에 붙고 더 누를 수 없다"
+    },
+    {
+      "name": "onPress",
+      "type": "action",
+      "description": "눌렀을 때"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "surface 바탕 + borderStrong 테두리 + 아래 두께",
+      "tokens": [
+        "color.surface",
+        "color.borderStrong",
+        "wordTile.depth"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "두께만큼 아래로 내려앉고 두께 그림자가 사라짐 (translate — 이웃 그대로)",
+      "tokens": [
+        "wordTile.depth"
+      ]
+    },
+    {
+      "id": "correct",
+      "name": "정답",
+      "description": "correctSoft 바탕 + 1.5pt correct 테두리, 두께 없이 바닥에 붙음 — 조각 하나를 눌러 고르는 문제",
+      "tokens": [
+        "color.correctSoft",
+        "color.correct",
+        "wordTile.depth"
+      ]
+    },
+    {
+      "id": "wrong",
+      "name": "오답",
+      "description": "wrongSoft 바탕 + 1.5pt wrong 테두리(빨강이 아닌 먹색), 두께 없이 바닥에 붙음",
+      "tokens": [
+        "color.wrongSoft",
+        "color.wrong",
+        "wordTile.depth"
+      ]
+    },
+    {
+      "id": "empty",
+      "name": "빈 칸",
+      "description": "surface2 바탕 + border 테두리, 글자 없음, 크기 그대로",
+      "tokens": [
+        "color.surface2",
+        "color.border"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "min",
+      "height": 52,
+      "description": "wordTile.minHeight — 후리가나 자리 포함"
+    }
+  ],
+  "tokens": [
+    "wordTile.minHeight",
+    "wordTile.depth",
+    "color.surface",
+    "color.surface2",
+    "color.border",
+    "color.borderStrong",
+    "radius.md",
+    "type.jaLine",
+    "font.jp",
+    "color.focus",
+    "motion.spring.snappy",
+    "motion.duration.fast",
+    "color.correct",
+    "color.correctSoft",
+    "color.wrong",
+    "color.wrongSoft",
+    "motion.duration.base",
+    "motion.ease.standard"
+  ],
+  "motion": [
+    {
+      "trigger": "보관함 → 답 줄 / 답 줄 → 원래 자리",
+      "pattern": "공유 요소 전환 — 떠난 자리에서 새 자리로 날아감 (snappy)",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "날지 않고 새 자리에서 페이드(fast)"
+    },
+    {
+      "trigger": "답 줄 안 재배치",
+      "pattern": "다른 조각이 빠지면 뒤 조각이 자리를 미끄러져 채움 (snappy)",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "즉시"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "두께(wordTile.depth)만큼 바로 내려앉음 (instant)",
+      "tokens": [
+        "motion.duration.instant"
+      ],
+      "reduced": "내려앉지 않고 투명도 0.72"
+    },
+    {
+      "trigger": "채점",
+      "pattern": "바탕·테두리 색이 바뀌고 두께만큼 내려앉은 채 멈춤 (base · standard)",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "내려앉지 않고 색만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "옮기기 (AnswerLine 이 부름)",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "button (빈 칸은 aria-hidden)",
+    "label": "글자 (예: \"私は\"). 답 줄 안에서는 \"私は — 답 줄에서 빼기\". 채점된 조각은 \", 정답\" / \", 오답\"이 붙는다",
+    "keyboard": [
+      "Tab 으로 이동",
+      "Space · Enter 로 옮기기"
+    ],
+    "minTouch": 44,
+    "largeText": "최소 높이 52 에서 글자만큼 늘어난다. 빈 칸은 같은 글자로 크기를 맞추므로 늘 같다.",
+    "notes": [
+      "끌기 없음 — 누르기만으로 옮긴다 (터치 우선, 대체 동작 불필요)",
+      "채점된 조각은 aria-disabled — 결과는 부모가 live region 으로 한 번 알린다"
+    ]
+  },
+  "platform": {
+    "web": "Motion layoutId (FLIP) · 빈 칸은 같은 글자를 visibility:hidden 으로 그려 크기 일치",
+    "swiftui": "조각 .matchedGeometryEffect(id: tile.id, in: namespace). 빈 칸은 같은 Text 를 .hidden() 으로 그린 뒤 .background(surface2) — 크기를 재지 않고 맞춘다",
+    "compose": "SharedTransitionLayout { Modifier.sharedElement(rememberSharedContentState(tile.id)) }. 빈 칸은 같은 Text 를 Modifier.alpha(0f) 로 그려 크기 일치"
+  }
+}

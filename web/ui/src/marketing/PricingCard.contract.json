@@ -1,0 +1,134 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "PricingCard",
+  "category": "marketing",
+  "summary": "요금제 카드 — 이름 · 설명 · 가격(월 환산) · 아래 한 줄 · 기능 목록 · 버튼. 월간·연간을 바꾸면 가격과 한 줄만 같은 칸에서 겹쳐 바뀌어 카드와 이웃이 전혀 움직이지 않는다. 기본 값은 Tenseigo 요금표 (무료 0원 · Plus 월 12,900원/연 99,000원 · Plus AI 월 24,900원/연 199,000원).",
+  "anatomy": [
+    {
+      "name": "badge",
+      "description": "추천 표시 (plan.recommended)"
+    },
+    {
+      "name": "name",
+      "description": "요금제 이름"
+    },
+    {
+      "name": "description",
+      "description": "한 줄 설명"
+    },
+    {
+      "name": "price",
+      "description": "\"월\" + 큰 숫자 + \"원\" — 월간·연간 두 숫자를 같은 칸에 겹쳐 둔다 (폭은 큰 쪽)"
+    },
+    {
+      "name": "note",
+      "description": "가격 아래 한 줄 — 역시 두 줄을 겹쳐 둔다"
+    },
+    {
+      "name": "features",
+      "description": "기능 목록 (체크 아이콘)"
+    },
+    {
+      "name": "action",
+      "description": "버튼 자리 — 늘 바닥"
+    }
+  ],
+  "props": [
+    {
+      "name": "plan",
+      "type": "Plan = { id, name, monthly: number, yearly: number, description, features: string[], recommended?: boolean }",
+      "required": true,
+      "description": "요금제 (PLANS)"
+    },
+    {
+      "name": "billing",
+      "type": "'monthly' | 'yearly'",
+      "required": true,
+      "description": "결제 주기 — 부모의 SegmentedControl 이 가진다"
+    },
+    {
+      "name": "action",
+      "type": "slot",
+      "description": "버튼"
+    },
+    {
+      "name": "badge",
+      "type": "string",
+      "default": "'추천'",
+      "description": "추천 표시 글"
+    }
+  ],
+  "variants": [
+    {
+      "name": "recommended",
+      "values": [
+        "false",
+        "true"
+      ],
+      "description": "true 면 2pt 포인트 테두리 + elevation.2 + 배지"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "월간",
+      "description": "월 가격 · \"연간으로 바꾸면 n% 절약\""
+    },
+    {
+      "id": "selected",
+      "name": "연간",
+      "description": "월 환산(연 ÷ 12, 반올림) · \"연 99,000원을 한 번에 · n% 절약\" (할인율은 내림)"
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.border",
+    "color.accentStrong",
+    "color.onAccent",
+    "color.text",
+    "color.textMuted",
+    "radius.xl",
+    "elevation.2",
+    "type.display",
+    "type.headline",
+    "type.body",
+    "type.caption",
+    "motion.spring.snappy",
+    "motion.duration.base"
+  ],
+  "motion": [
+    {
+      "trigger": "월간 ↔ 연간",
+      "pattern": "들어오는 값은 아래(8)에서, 나가는 값은 위로 snappy 스프링 + 투명도 — 같은 칸 안이라 레이아웃 변화 0",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "자리 이동 없이 base 페이드"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "월간 ↔ 연간 (SegmentedControl)",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "article",
+    "label": "\"<이름> 요금제\"",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "글은 시스템 글자 크기를 따르고 줄이 늘어난다 — 고정 높이 없음. 넓이 기준 칸 나눔이라 글자가 커져도 잘리지 않는다.",
+    "notes": [
+      "보이지 않는 쪽 값은 aria-hidden — 화면 읽기는 지금 값만",
+      "숫자는 tabular-nums 로 자리 폭 고정"
+    ]
+  },
+  "platform": {
+    "web": "CSS grid 한 칸(col 1 / row 1)에 두 값을 겹치고 motion 으로 opacity·y",
+    "swiftui": "ZStack { Text(월간).opacity; Text(연간).opacity } — ZStack 크기는 큰 쪽이라 이웃 고정. .monospacedDigit(), 전환은 .spring(snappy)",
+    "compose": "Box { 두 Text 를 겹치고 graphicsLayer { alpha; translationY } } — Box 크기는 큰 쪽. FontFeature tnum, spring(snappy)",
+    "notes": [
+      "가격 계산은 pricing.ts (planPrice · yearlySavings) 와 같은 반올림을 세 플랫폼이 쓴다"
+    ]
+  }
+}

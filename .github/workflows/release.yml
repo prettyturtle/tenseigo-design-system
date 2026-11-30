@@ -1,0 +1,111 @@
+# npm 배포 — main 에 changeset 이 쌓이면 「버전 올리기」 PR 을 열고, 그 PR 을 합치면 npm 에 올린다.
+# 권한을 job 마다 나눈다: 의존성 코드(빌드·테스트)가 도는 job 은 npm 에 올릴 권한(OIDC)이 없고,
+# 올리는 job 은 의존성을 설치하지 않고 npm CLI 로 묶음만 올린다. 토큰 없이 npm 트러스티드 퍼블리싱으로 올린다(CONTRIBUTING.md 「릴리스」).
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency: release-${{ github.ref }}
+
+permissions: {}
+
+jobs:
+  # changeset 이 있으면 버전 PR 을 열거나 갱신한다. 없으면 배포 단계로 넘긴다
+  version:
+    if: github.repository == 'prettyturtle/tenseigo-design-system'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 버전 PR 브랜치
+      pull-requests: write
+    outputs:
+      hasChangesets: ${{ steps.changesets.outputs.hasChangesets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          version: pnpm version-packages
+          title: 'chore: 버전 올리기'
+          commit: 'chore: 버전 올리기'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # 검사하고 npm 에 아직 없는 버전을 묶는다 — 읽기 권한만
+  build:
+    needs: version
+    if: needs.version.outputs.hasChangesets == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      count: ${{ steps.pack.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm changelog:check
+      - run: pnpm check:pack
+      - id: pack
+        run: node scripts/release.ts pack
+      - if: steps.pack.outputs.count != '0'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: .release/
+          include-hidden-files: true
+          retention-days: 7
+          overwrite: true
+
+  # npm 에 올린다 — 의존성 설치·캐시 없이 node 내장 모듈 + npm CLI 만. environment 「npm」 은 main 에서만 돌게 묶어 둔다
+  publish:
+    needs: build
+    if: needs.build.outputs.count != '0'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm 트러스티드 퍼블리싱 · 출처 증명
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node 24 에 딸린 npm(11.5.1 이상)이 OIDC 교환을 한다. registry-url 은 주지 않는다(.npmrc 에 토큰 자리를 만들지 않게)
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: .release/
+      - run: node scripts/release.ts publish
+
+  # 올라간 버전마다 git 태그와 GitHub 릴리스 — 저장소 쓰기 권한만. 올릴 게 없던 push 에도 돌아 앞에서 빠진 태그·릴리스를 메운다
+  tag:
+    needs: [build, publish]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.publish.result != 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: node scripts/release.ts tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

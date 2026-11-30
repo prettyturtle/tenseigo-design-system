@@ -1,0 +1,189 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ShareCard",
+  "category": "learning",
+  "summary": "축하 카드 — 상장 · 졸업장 · 연속 등교 고비를 3:4 고정 틀에 그리고, 사용자가 버튼을 누를 때만 이미지(PNG)로 만들어 파일 공유가 되면 공유 창, 아니면 내려받기를 연다.",
+  "anatomy": [
+    {
+      "name": "frame",
+      "description": "3:4 틀 — 바깥 accentStrong 테두리 + 안쪽 가는 테두리 (졸업장은 accent)"
+    },
+    {
+      "name": "title",
+      "description": "일본어 한 줄(선택) + 제목"
+    },
+    {
+      "name": "hero",
+      "description": "받는 사람 이름 / streak 은 큰 숫자 + 이름"
+    },
+    {
+      "name": "body",
+      "description": "본문 (글자 수로 줄을 나눔, 5줄까지)"
+    },
+    {
+      "name": "footer",
+      "description": "날짜 · 준 곳"
+    },
+    {
+      "name": "seal",
+      "description": "오른쪽 아래 도장 — 도장 정의(path) 그대로"
+    },
+    {
+      "name": "action",
+      "description": "이미지 저장 / 공유 버튼 + 결과 한 줄 (live region)"
+    }
+  ],
+  "props": [
+    {
+      "name": "variant",
+      "type": "'certificate' | 'diploma' | 'streak'",
+      "required": true,
+      "description": "상장 · 졸업장 · 연속 등교"
+    },
+    {
+      "name": "recipient",
+      "type": "string",
+      "required": true,
+      "description": "받는 사람"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (상장 · 졸업장 · 연속 등교 N일)",
+      "description": "제목"
+    },
+    {
+      "name": "titleJa",
+      "type": "string",
+      "description": "제목 위 일본어 한 줄 (表彰状 · 卒業証書)"
+    },
+    {
+      "name": "body",
+      "type": "string",
+      "description": "본문"
+    },
+    {
+      "name": "date",
+      "type": "string",
+      "description": "날짜 글자 — 부모가 언어·시간대를 정해 만든 글자"
+    },
+    {
+      "name": "issuer",
+      "type": "string",
+      "description": "준 곳"
+    },
+    {
+      "name": "days",
+      "type": "number",
+      "description": "streak 의 큰 숫자"
+    },
+    {
+      "name": "seal",
+      "type": "StampDefinition | null",
+      "default": "certificate 秀 · diploma 祝 · streak 皆勤",
+      "description": "도장. null 이면 없음"
+    },
+    {
+      "name": "fileName",
+      "type": "string",
+      "default": "제목",
+      "description": "이미지 파일 이름 (.png 는 붙는다)"
+    },
+    {
+      "name": "shareText",
+      "type": "string",
+      "description": "공유 창에 함께 넘길 글"
+    },
+    {
+      "name": "scale",
+      "type": "number",
+      "default": "4",
+      "description": "이미지 배율 (300×400 틀 → 1200×1600)"
+    },
+    {
+      "name": "onExport",
+      "type": "event('share' | 'download')",
+      "description": "이미지를 공유했거나 내려받았을 때"
+    },
+    {
+      "name": "onError",
+      "type": "event(오류)",
+      "description": "이미지를 만들지 못했을 때"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "certificate",
+        "diploma",
+        "streak"
+      ],
+      "description": "상장 · 졸업장 · 연속 등교 고비(7 · 30 · 100 · 365일)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "카드 + 버튼 (공유 창이 있으면 「이미지 공유」, 없으면 「이미지 저장」 — 화면이 뜬 뒤 정한다)"
+    },
+    {
+      "id": "loading",
+      "name": "만드는 중",
+      "description": "버튼 기다림 표시 + 「이미지를 만드는 중이에요」"
+    },
+    {
+      "id": "success",
+      "name": "끝",
+      "description": "「이미지를 저장했어요」 · 「이미지를 공유했어요」"
+    },
+    {
+      "id": "error",
+      "name": "실패",
+      "description": "「이미지를 만들지 못했어요. 다시 시도해 주세요.」",
+      "tokens": [
+        "color.danger"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.bg",
+    "color.surface",
+    "color.border",
+    "color.accent",
+    "color.accentStrong",
+    "color.text",
+    "color.textMuted",
+    "color.danger",
+    "stamp.correct",
+    "stamp.stroke",
+    "stamp.strokeFine",
+    "radius.xl",
+    "elevation.2",
+    "type.caption",
+    "font.jp"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "img (카드) + button",
+    "label": "카드: \"表彰状, 상장, 하루, <본문>, <날짜>, <준 곳>\" · 버튼: \"이미지 저장\" | \"이미지 공유\"",
+    "keyboard": [
+      "Tab 으로 버튼, Space · Enter 로 이미지 만들기"
+    ],
+    "minTouch": 44,
+    "largeText": "카드는 이미지와 같은 고정 틀이라 폭을 따라 함께 커지고 줄어든다. 버튼과 결과 한 줄은 시스템 글자 크기를 따른다.",
+    "notes": [
+      "이미지는 누를 때만 만든다 — 그리는 동안 만드는 값(시각·난수·측정)이 없다",
+      "만들기 전에 쓰는 글꼴을 먼저 받는다 (캔버스는 글꼴을 기다리지 않는다)",
+      "공유 창을 닫으면 아무 글도 띄우지 않는다",
+      "결과 한 줄은 live region (polite)"
+    ]
+  },
+  "platform": {
+    "web": "SVG 틀을 화면에 그리고, 누르면 계산된 스타일(색·굵기·글꼴)을 읽어 같은 요소를 Canvas 2D 에 다시 그려 toBlob(png) → navigator.canShare({ files }) 면 navigator.share, 아니면 a[download]",
+    "swiftui": "같은 틀을 View 로 그리고 ImageRenderer(content:).uiImage → ShareLink(item: Image) (공유 시트에 저장 포함)",
+    "compose": "같은 틀을 Composable 로 그리고 GraphicsLayer.toImageBitmap() → PNG 파일 → Intent.ACTION_SEND (FileProvider) / MediaStore 저장"
+  }
+}

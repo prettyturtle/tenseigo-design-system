@@ -1,0 +1,58 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Image",
+  "category": "data-display",
+  "summary": "비율이 정해진 그림. 받기 전에도 같은 자리를 잡아 화면이 들썩이지 않고, 받는 동안은 Skeleton 이 숨 쉬며, 받으면 투명도로 나타나고, 실패하면 아이콘(또는 넘긴 내용)으로 바뀐다. 누를 수 있게 하면 크게 보기(Lightbox) 버튼이 된다.",
+  "anatomy": [
+    { "name": "frame", "description": "비율을 잡은 칸 (모서리 radius, 받기 전 · 실패 때 surface2 바탕)" },
+    { "name": "placeholder", "description": "받는 동안 Skeleton (칸을 가득 채움)" },
+    { "name": "image", "description": "그림 — cover 또는 contain" },
+    { "name": "fallback", "description": "실패했을 때 가운데 아이콘(기본 깨진 그림) 또는 넘긴 내용" }
+  ],
+  "props": [
+    { "name": "src", "type": "string", "required": true, "description": "그림 주소" },
+    { "name": "alt", "type": "string", "required": true, "description": "대체 글. 꾸밈 그림이면 빈 글" },
+    { "name": "ratio", "type": "number | string | 'natural'", "default": "'1/1'", "description": "가로/세로 비율 ('16/9' · 1.5). 'natural' 은 비율을 모를 때 — 받으면 제 비율로 서고 최대 크기는 부르는 쪽이 칸에 준다. 받기 전 자리는 1/1 이라 받는 순간 높이가 바뀐다" },
+    { "name": "fill", "type": "boolean", "default": "false", "description": "비율 대신 부모 칸을 가득 채움" },
+    { "name": "fit", "type": "'cover' | 'contain'", "default": "'cover'", "description": "칸을 덮기(잘림) · 다 보이기(남는 자리)" },
+    { "name": "radius", "type": "'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full'", "default": "'md'", "description": "모서리" },
+    { "name": "fallbackIcon", "type": "icon", "default": "깨진 그림", "description": "실패했을 때 아이콘" },
+    { "name": "fallback", "type": "slot", "description": "아이콘 대신 그릴 내용" },
+    { "name": "onPress", "type": "action", "description": "주면 누를 수 있는 그림(버튼) — 크게 보기 등" },
+    { "name": "pressLabel", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '{alt} 크게 보기')", "description": "누를 수 있을 때 읽어 주는 이름" },
+    { "name": "onStatusChange", "type": "event('loading' | 'loaded' | 'error')", "description": "상태가 바뀔 때" },
+    { "name": "objectPosition", "type": "string", "description": "칸 안에서 그림을 맞출 자리 (CSS object-position — 'top' · 'center 30%'). 인물 얼굴이 잘리지 않게" },
+    { "name": "overlay", "type": "slot", "description": "그림 위에 겹치는 칸 (「+N」 덮개 · 재생 표시) — 그림 칸 안에 꽉 차서 모서리 · 눌림 크기를 함께하고, 누름은 그림이 받는다. 보이기만 하므로 읽을 말은 alt · pressLabel 에" }
+  ],
+  "variants": [
+    { "name": "fit", "values": ["cover", "contain"] },
+    { "name": "radius", "values": ["none", "sm", "md", "lg", "xl", "full"] }
+  ],
+  "states": [
+    { "id": "loading", "name": "받는 중", "description": "Skeleton 이 숨 쉬고 칸에 aria-busy", "tokens": ["color.surface2", "motion.duration.deliberate"] },
+    { "id": "filled", "name": "받음", "description": "그림이 투명도로 나타남", "tokens": ["motion.duration.base", "motion.ease.standard"] },
+    { "id": "error", "name": "실패", "description": "그림을 숨기고 가운데 아이콘, 이름은 「{alt} (이미지를 불러오지 못했어요)」", "tokens": ["color.surface2", "color.textSubtle", "icon.size.lg"] },
+    { "id": "pressed", "name": "누름 (누를 수 있을 때)", "description": "0.97배", "tokens": ["motion.press.scale", "motion.duration.instant", "motion.spring.snappy"] },
+    { "id": "focused", "name": "포커스 (누를 수 있을 때)", "description": "포커스 고리", "tokens": ["color.focus"] }
+  ],
+  "tokens": ["color.surface2", "color.textSubtle", "color.focus", "icon.size.lg", "radius.sm", "radius.md", "radius.lg", "radius.xl", "radius.full", "motion.duration.base", "motion.ease.standard"],
+  "motion": [
+    { "trigger": "받는 중 → 받음", "pattern": "투명도 0 → 1", "tokens": ["motion.duration.base", "motion.ease.standard"], "reduced": "같음 (투명도만)" },
+    { "trigger": "받는 중", "pattern": "Skeleton 숨쉬기", "tokens": ["motion.duration.deliberate"], "reduced": "같음" }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "img (누를 수 있으면 button)",
+    "label": "alt — 누를 수 있으면 pressLabel(기본 「{alt} 크게 보기」), 실패하면 「{alt} (이미지를 불러오지 못했어요)」",
+    "keyboard": ["누를 수 있을 때 Enter · Space"],
+    "minTouch": 44,
+    "largeText": "그림 크기는 칸 폭과 비율이 정한다 — 글자 설정과 상관없다.",
+    "notes": ["누를 수 없는 그림은 minTouch 0", "alt 는 반드시 준다. 빈 글이면 꾸밈 그림으로 숨긴다", "서버와 첫 그림은 늘 「받는 중」 — 하이드레이션 전에 끝난 그림은 화면이 뜬 뒤 complete · naturalWidth 로 맞춘다"]
+  },
+  "platform": {
+    "web": "span(aspect-ratio) + Skeleton + img(absolute, object-fit) — onLoad · onError + 화면이 뜬 뒤 imageState(complete, naturalWidth) 로 놓친 이벤트를 맞춘다. overlay 는 같은 칸 안 맨 위 span(absolute inset-0, pointer-events none, aria-hidden)",
+    "swiftui": "AsyncImage(url: src) { phase in switch phase { case .empty: TSkeleton(fill: true); case .success(let i): i.resizable().aspectRatio(contentMode: fit).transition(.opacity); case .failure: Image(systemName: \"photo.badge.exclamationmark\") } }.aspectRatio(ratio, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: TenseigoRadius.md)).accessibilityLabel(alt) — overlay 는 clipShape 앞의 .overlay { } 로 (같은 모서리 · 같은 눌림 scale, .allowsHitTesting(false), .accessibilityHidden(true))",
+    "compose": "SubcomposeAsyncImage(model = src, contentDescription = alt, contentScale = if (fit == Cover) ContentScale.Crop else ContentScale.Fit, loading = { TSkeleton(fill = true) }, error = { Icon(ImageOff) }, modifier = Modifier.aspectRatio(ratio).clip(RoundedCornerShape(TenseigoRadius.md))) — overlay 는 같은 Box 안 위 칸 (Modifier.matchParentSize(), clearAndSetSemantics { }), 눌림 graphicsLayer scale 은 Box 에 걸어 함께",
+    "notes": ["네이티브는 이미지 로더(AsyncImage · Coil)가 받는 중 · 실패 상태를 주므로 하이드레이션 보정이 없다"]
+  }
+}

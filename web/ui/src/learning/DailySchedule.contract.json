@@ -1,0 +1,166 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "DailySchedule",
+  "category": "learning",
+  "summary": "오늘의 일과 카드. 하루를 학교 시간표처럼 아침 조회(복습) · 수업(새 장면) · 방과 후(단어장) 세 칸으로 보이고, 칸을 채우면 済 도장이 찍힌다. 다 채우면 머리에 よくできました 도장과 「참 잘했어요」.",
+  "anatomy": [
+    {
+      "name": "header",
+      "description": "제목 + 채운 칸 수 / 「참 잘했어요」 + 오른쪽 도장 자리(늘 비워 둠)"
+    },
+    {
+      "name": "slot",
+      "description": "칸 — 이름 · 하는 일 한 줄 · 도장 자리"
+    },
+    {
+      "name": "stamp",
+      "description": "칸을 채운 도장 (기본 済)"
+    },
+    {
+      "name": "doneStamp",
+      "description": "다 채움 도장 (SchoolStamp よくできました)"
+    }
+  ],
+  "props": [
+    {
+      "name": "slots",
+      "type": "ScheduleSlot[] = { id: 'morning' | 'class' | 'after' | string, done: boolean, label?, hint? }",
+      "required": true,
+      "description": "칸 목록. 이름·하는 일은 id 의 사전 문구, 넘긴 글자가 이긴다"
+    },
+    {
+      "name": "latest",
+      "type": "string",
+      "description": "방금 채운 칸 id — 그 칸만 도장 찍히는 움직임 (다 채웠으면 머리 도장도)"
+    },
+    {
+      "name": "onSelect",
+      "type": "event(id)",
+      "description": "주면 칸을 누를 수 있다 (그 일로 가기)"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '오늘의 일과')",
+      "description": "제목"
+    },
+    {
+      "name": "doneLabel",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '참 잘했어요')",
+      "description": "다 채웠을 때 한 줄"
+    },
+    {
+      "name": "stamp",
+      "type": "StampDefinition",
+      "default": "済 (sealStampSet.sumi)",
+      "description": "칸을 채우는 도장"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "채우는 중",
+      "description": "빈 칸은 bg 바탕, 채운 칸은 도장 + \"N칸 중 M칸\"",
+      "tokens": [
+        "color.bg",
+        "color.textMuted"
+      ]
+    },
+    {
+      "id": "filled",
+      "name": "칸 채움",
+      "description": "칸에 도장",
+      "tokens": [
+        "stamp.correct"
+      ]
+    },
+    {
+      "id": "success",
+      "name": "다 채움",
+      "description": "머리에 よくできました + 「참 잘했어요」(correct 색)",
+      "tokens": [
+        "color.correct",
+        "stamp.correct"
+      ]
+    },
+    {
+      "id": "entering",
+      "name": "방금 채움",
+      "description": "latest 칸 도장이 1.3배에서 찍히고 획이 그어진다"
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "onSelect 가 있을 때 0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.bg",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.correct",
+    "color.focus",
+    "stamp.correct",
+    "radius.xl",
+    "radius.md",
+    "elevation.1",
+    "type.headline",
+    "type.label",
+    "type.caption",
+    "motion.spring.bouncy",
+    "motion.ease.emphasized",
+    "motion.press.scale",
+    "motion.spring.snappy"
+  ],
+  "motion": [
+    {
+      "trigger": "칸 채움 (latest)",
+      "pattern": "Stamp 와 같다 — 1.3배에서 찍히듯 내려앉음 + 획 긋기. 다 채웠으면 700ms 뒤 머리 도장",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.ease.emphasized"
+      ],
+      "reduced": "다 그려진 도장이 페이드"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "0.97배 → snappy",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "칸 누름",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "region(section) > list",
+    "label": "\"오늘의 일과\", 칸마다 \"아침 조회 (복습), 끝냄 | 아직\"",
+    "keyboard": [
+      "onSelect 가 있으면 Tab 으로 칸 이동, Space · Enter 로 그 일로"
+    ],
+    "minTouch": 44,
+    "largeText": "칸 이름·하는 일은 시스템 글자 크기를 따르고 한 줄 말줄임, 도장 칸은 정사각이라 폭을 따른다.",
+    "notes": [
+      "채운 칸 수와 「참 잘했어요」는 live region (polite)",
+      "도장은 장식 — 칸 상태는 읽는 이름으로",
+      "RadioTaisoCard 를 넓히지 않고 같은 카드 모양으로 조합했다 (날짜 칸 · 개근과 뜻이 달라서)"
+    ]
+  },
+  "platform": {
+    "web": "CSS grid 3열 + aspect-square 도장 칸, 카드 폭 기준 컨테이너 쿼리 (RadioTaisoCard 와 같은 카드)",
+    "swiftui": "Grid / HStack 3칸 + 도장 칸 .aspectRatio(1), 도장은 Stamp 뷰 (trim), 머리 도장은 SchoolStamp",
+    "compose": "Row 3칸 Modifier.weight(1f) + Modifier.aspectRatio(1f), 도장은 Stamp 컴포저블 (PathMeasure), 머리 도장은 SchoolStamp"
+  }
+}

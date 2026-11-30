@@ -1,0 +1,210 @@
+{
+  "name": "PhoneField",
+  "category": "inputs",
+  "summary": "전화번호 칸 — 치는 대로 한국 번호 모양(010-1234-5678 · 02-123-4567 · 031-…)으로 하이픈을 넣는다. 값은 숫자만 주고받는다.",
+  "anatomy": [
+    {
+      "name": "field",
+      "description": "TextField 와 같은 상자 — 라벨 · 입력칸 · 도움말 줄"
+    },
+    {
+      "name": "input",
+      "description": "숫자 키패드(inputMode=tel), 자동 채우기 tel-national"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "라벨"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "라벨을 눈에서만 숨김 (읽어 주는 이름은 그대로)"
+    },
+    {
+      "name": "value",
+      "type": "string (숫자만)",
+      "description": "전화번호 (제어) — 01012345678"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "''",
+      "description": "처음 값 (하이픈 · +82 가 있어도 숫자로 바꿔 받는다)"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string, string)",
+      "description": "바뀔 때 — 숫자만, 하이픈을 넣은 모양"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "안내 글자 (예: 010-1234-5678)"
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "default": "false",
+      "description": "값이 있을 때 지우기 ×"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "default": "false",
+      "description": "읽기 전용"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "폼 이름 — 숫자만 보낸다"
+    },
+    {
+      "name": "help",
+      "type": "slot(text)",
+      "description": "도움말"
+    },
+    {
+      "name": "reserveHelp",
+      "type": "boolean",
+      "default": "true",
+      "description": "도움말 줄(두 줄 높이, textField.helpMinHeight)을 늘 잡아 둘지. false 면 도움말이 없을 때 자리를 잡지 않는다"
+    },
+    {
+      "name": "status",
+      "type": "'default' | 'error' | 'success'",
+      "default": "'default'",
+      "description": "상태"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "흰 바탕(surface) + 1pt borderInput 테두리 (바탕과 3:1)",
+      "tokens": [
+        "color.surface",
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "accentStrong 테두리 + 바깥 4pt accentSoft 고리. 테두리 굵기는 그대로라 글자가 움직이지 않는다",
+      "tokens": [
+        "color.accentStrong",
+        "color.accentSoft"
+      ]
+    },
+    {
+      "id": "filled",
+      "name": "입력됨",
+      "description": "하이픈을 넣은 번호. 커서는 고친 숫자 바로 뒤에 남는다",
+      "tokens": [
+        "color.text"
+      ]
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "danger 테두리 + 옅은 danger 고리, 도움말이 danger 색 + × 아이콘. 포커스가 오면 붉은 고리는 두고 2pt focus 윤곽을 더한다",
+      "tokens": [
+        "color.danger",
+        "color.focus"
+      ]
+    },
+    {
+      "id": "success",
+      "name": "성공",
+      "description": "success 테두리, 도움말 success 색 + ✓ 아이콘",
+      "tokens": [
+        "color.success"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "surface2 바탕 + border 테두리, 글자 textSubtle, 누를 수 없음",
+      "tokens": [
+        "color.surface2",
+        "color.border",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "readOnly",
+      "name": "읽기 전용",
+      "description": "surface2 바탕, 테두리 없음",
+      "tokens": [
+        "color.surface2"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "field",
+      "height": 48,
+      "description": "textField.height"
+    }
+  ],
+  "tokens": [
+    "textField.height",
+    "textField.paddingX",
+    "textField.helpMinHeight",
+    "color.surface",
+    "color.surface2",
+    "color.borderInput",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.text",
+    "color.textSubtle",
+    "radius.md",
+    "type.body",
+    "type.caption"
+  ],
+  "motion": [
+    {
+      "trigger": "오류로 바뀜",
+      "pattern": "입력 오류 — 좌우로 6 → 5 → 3 → 2 한 번 (TextField 와 같음)",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.ease.standard"
+      ],
+      "reduced": "흔들지 않고 색만"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "textbox (type=tel)",
+    "label": "label",
+    "keyboard": [
+      "보통 입력칸과 같음",
+      "하이픈 뒤에서 Backspace 는 앞 숫자를, 하이픈 앞에서 Delete 는 뒤 숫자를 지운다 (하이픈에 갇히지 않음)"
+    ],
+    "minTouch": 44,
+    "largeText": "TextField 와 같음 — 칸 높이는 최소값.",
+    "notes": [
+      "검사는 순수 함수 isValidKrPhone(값, { mobileOnly }) — 부모가 status · help 로 알린다",
+      "+82 로 시작하는 붙여넣기 · 자동 채우기는 0 으로 바꾼다",
+      "읽기 프로그램은 하이픈이 있는 그대로 읽는다"
+    ]
+  },
+  "platform": {
+    "web": "TextField(type=tel, inputMode=tel, autoComplete=tel-national, mask=krPhoneMask) — 모양 입히기 · 커서 자리는 TextField mask 와 같은 장치(editMasked). 폼에는 숨은 칸으로 숫자만",
+    "swiftui": "TextField + .keyboardType(.phonePad) + .textContentType(.telephoneNumber). 모양은 onChange 에서 같은 규칙(formatKrPhone)으로 — 커서는 TextField(selection:) 로 숫자 기준 자리에",
+    "compose": "OutlinedTextField + KeyboardOptions(keyboardType = KeyboardType.Phone) + VisualTransformation(같은 규칙, OffsetMapping 은 숫자 개수 기준) — 값은 숫자만 들고 있는다. 자동 채우기는 ContentType.PhoneNumberNational",
+    "notes": [
+      "앱도 TextField 의 mask 와 같은 장치에 한국 번호 규칙(formatKrPhone · phoneDigits)을 넘겨 쓴다 — 동작은 바뀌지 않았다"
+    ]
+  }
+}

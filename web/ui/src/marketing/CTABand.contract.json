@@ -1,0 +1,109 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "CTABand",
+  "category": "marketing",
+  "summary": "페이지 끝 행동 띠 — 장식 도장 · 제목 · 설명 · 버튼. 넓으면 한 줄, 좁으면 쌓인다 (자기 폭 기준).",
+  "anatomy": [
+    {
+      "name": "stamp",
+      "description": "왼쪽 장식 도장 (기본 하나마루, 없앨 수 있음)"
+    },
+    {
+      "name": "title",
+      "description": "제목 (type.title)"
+    },
+    {
+      "name": "description",
+      "description": "설명"
+    },
+    {
+      "name": "actions",
+      "description": "버튼 자리"
+    }
+  ],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "제목"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "설명"
+    },
+    {
+      "name": "actions",
+      "type": "slot",
+      "required": true,
+      "description": "버튼"
+    },
+    {
+      "name": "tone",
+      "type": "'accent' | 'surface'",
+      "default": "'accent'",
+      "description": "바탕 — 계절 옅은 색 · 흰 바탕"
+    },
+    {
+      "name": "stamp",
+      "type": "StampDefinition | null",
+      "default": "hanamaru",
+      "description": "장식 도장, null 이면 없음"
+    }
+  ],
+  "variants": [
+    {
+      "name": "tone",
+      "values": [
+        "accent",
+        "surface"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "정지"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "row",
+      "height": 0,
+      "description": "자기 폭 672 이상에서 한 줄"
+    }
+  ],
+  "tokens": [
+    "color.accentSoft",
+    "color.surface",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "stamp.correct",
+    "radius.xl",
+    "type.title",
+    "type.body",
+    "motion.duration.base"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "region (section)",
+    "label": "제목",
+    "keyboard": [
+      "버튼 차례대로"
+    ],
+    "minTouch": 0,
+    "largeText": "글은 시스템 글자 크기를 따르고 줄이 늘어난다 — 고정 높이 없음. 넓이 기준 칸 나눔이라 글자가 커져도 잘리지 않는다.",
+    "notes": [
+      "도장은 장식"
+    ]
+  },
+  "platform": {
+    "web": "section @container + flex (좁으면 column)",
+    "swiftui": "ViewThatFits { HStack { … }; VStack(alignment: .leading) { … } }",
+    "compose": "BoxWithConstraints 폭 672dp 기준 Row / Column"
+  }
+}

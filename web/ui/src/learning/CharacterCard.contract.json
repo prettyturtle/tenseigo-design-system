@@ -1,0 +1,240 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "CharacterCard",
+  "category": "learning",
+  "summary": "인물 도감 칸. 잠긴 인물은 그림의 실루엣(윤곽만)과 \"？？？\", 해금되면 그림 · 이름 · 인연 하트가 나타난다. 실루엣과 그림, 두 이름 칸이 겹쳐 있어 해금해도 칸 크기가 그대로다.",
+  "anatomy": [
+    {
+      "name": "art",
+      "description": "그림 칸 (높이 96) — 실루엣 층과 그림 층이 겹친다"
+    },
+    {
+      "name": "lock",
+      "description": "잠김 자물쇠 표시"
+    },
+    {
+      "name": "newBadge",
+      "description": "새로 만난 인물 NEW — Badge (tone accent, sm)"
+    },
+    {
+      "name": "info",
+      "description": "이름 · 일본어 이름 · 관계 · 인연 하트 / 잠김 안내 (겹침)"
+    }
+  ],
+  "props": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "인물 이름"
+    },
+    {
+      "name": "nameJa",
+      "type": "string",
+      "description": "일본어 이름"
+    },
+    {
+      "name": "role",
+      "type": "string",
+      "description": "관계·소속"
+    },
+    {
+      "name": "image",
+      "type": "url (이미지 슬롯)",
+      "required": true,
+      "description": "투명 배경 인물 그림. 잠겼을 때는 같은 그림의 알파로 실루엣"
+    },
+    {
+      "name": "unlocked",
+      "type": "boolean",
+      "required": true,
+      "description": "해금 여부. false→true 순간 해금 움직임"
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "description": "잠김 안내 (예: 4월 20일 장면에서 만나요)"
+    },
+    {
+      "name": "bond",
+      "type": "number",
+      "description": "인연 단계 (해금 뒤 BondHearts sm)"
+    },
+    {
+      "name": "isNew",
+      "type": "boolean",
+      "default": "false",
+      "description": "NEW 표시"
+    },
+    {
+      "name": "onPress",
+      "type": "action",
+      "description": "인물 소개로 (잠김은 부르지 않음)"
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "description": "고른 인물 (하나를 고르는 도감 목록). 주면 accentSoft 바탕 · 2pt accentStrong 테두리 · 이름 accentStrong 과 상태를 읽어 준다"
+    },
+    {
+      "name": "selectedAs",
+      "type": "'pressed' | 'current'",
+      "default": "'pressed'",
+      "description": "고른 상태를 읽어 주는 방식 — 켜짐(aria-pressed) · 지금 보는 인물(aria-current)"
+    },
+    {
+      "name": "silhouette",
+      "type": "boolean",
+      "default": "false",
+      "description": "풀린 칸을 실루엣 모양으로 — 누를 수 있고 이름 칸도 보이지만 그림은 잠긴 칸과 같은 윤곽(color.textSubtle)만. 자물쇠 · 「？？？」 없음 (예: 등장인물 뷰어의 실루엣 미리보기)"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "description": "그림을 받는 중 — 그림 칸에 Skeleton (이름 칸은 그대로)"
+    },
+    {
+      "name": "tabIndex",
+      "type": "number",
+      "description": "목록이 방향키로 칸을 옮길 때(roving tabindex) 부르는 쪽이 준다"
+    }
+  ],
+  "states": [
+    {
+      "id": "locked",
+      "name": "잠김",
+      "description": "surface2 칸에 textSubtle 실루엣 + 자물쇠 + \"？？？\" + 안내",
+      "tokens": [
+        "color.surface2",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "unlocked",
+      "name": "해금",
+      "description": "그림 + 이름 + 하트",
+      "tokens": [
+        "color.text",
+        "color.textMuted",
+        "color.accent"
+      ]
+    },
+    {
+      "id": "entering",
+      "name": "방금 해금",
+      "description": "그림이 0.92→1배 bouncy 로 실루엣 위에 나타남"
+    },
+    {
+      "id": "new",
+      "name": "새 인물",
+      "description": "NEW 알약",
+      "tokens": [
+        "color.accentStrong",
+        "color.onAccent"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "고름",
+      "description": "바탕 accentSoft, 테두리 2pt accentStrong, 이름 accentStrong 굵게 — 왼쪽 막대 없음",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "loading",
+      "name": "받는 중",
+      "description": "그림 칸 전체에 Skeleton 이 숨 쉬고 칸에 aria-busy",
+      "tokens": [
+        "color.surface2",
+        "motion.duration.deliberate"
+      ]
+    },
+    {
+      "id": "broken",
+      "name": "그림 못 받음",
+      "description": "그림을 불러오지 못하면 깨진 그림 대신 Image 와 같은 대체 아이콘(ImageOff, color.textSubtle)이 그림 칸 가운데"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "art",
+      "height": 96,
+      "description": "characterCard.art"
+    }
+  ],
+  "tokens": [
+    "characterCard.art",
+    "color.surface",
+    "color.surface2",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.accentStrong",
+    "color.onAccent",
+    "radius.lg",
+    "radius.md",
+    "type.label",
+    "type.caption",
+    "color.focus",
+    "motion.press.scale",
+    "motion.spring.bouncy",
+    "motion.spring.snappy",
+    "color.accentSoft"
+  ],
+  "motion": [
+    {
+      "trigger": "해금",
+      "pattern": "그림이 0.92→1배 + 투명도 (bouncy), 이름 칸 바뀜",
+      "tokens": [
+        "motion.spring.bouncy"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "0.97배 → snappy",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "해금",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "button (잠김은 aria-disabled)",
+    "label": "해금: \"다이치, 배구부 2학년, 인연 3/5\" · 잠김: \"잠긴 인물, 4월 20일 장면에서 만나요\"",
+    "keyboard": [
+      "Tab 으로 이동",
+      "Space · Enter 로 소개 열기"
+    ],
+    "minTouch": 44,
+    "largeText": "그림 칸 96 고정, 이름·안내 글자는 커지되 한 줄 넘치면 말줄임(이름) 또는 줄바꿈(안내).",
+    "notes": [
+      "그림은 장식 (이름이 같은 정보를 준다)",
+      "잠김을 색만으로 알리지 않는다 — 자물쇠와 읽는 이름"
+    ]
+  },
+  "platform": {
+    "web": "실루엣 = CSS mask-image(url) + bg-text-subtle (그림 알파로 칠하기). 해금은 Motion",
+    "swiftui": "Image(url).renderingMode(.template).foregroundStyle(textSubtle) 를 실루엣으로, 원본 Image 를 overlay 해 opacity/scale 전환 (.bouncy), NEW 는 Badge 부품(accent). silhouette 는 풀린 칸에도 template 실루엣만 보이고 원본은 숨김. 그림 실패(AsyncImage .failure)는 Image 부품과 같은 대체 아이콘",
+    "compose": "AsyncImage(colorFilter = ColorFilter.tint(textSubtle, BlendMode.SrcIn)) 위에 원본 AsyncImage 를 겹치고 animateFloatAsState(bouncy), NEW 는 Badge 부품(accent). silhouette 는 풀린 칸에도 tint 실루엣만 보이고 원본은 숨김. 그림 실패(AsyncImage error)는 Image 부품과 같은 대체 아이콘"
+  }
+}

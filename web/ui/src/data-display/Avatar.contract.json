@@ -1,0 +1,143 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Avatar",
+  "category": "data-display",
+  "summary": "인물 얼굴. 그림 칸(캐릭터 그림 · 3D 얼굴)을 받고, 없거나 못 불러오면 이름의 머리글자를 보인다. 한자·가나·한글은 첫 글자 하나, 로마자는 두 글자.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "원, 바탕 accentSoft(또는 surface2)"
+    },
+    {
+      "name": "image",
+      "description": "그림 칸 — 원 안을 꽉 채움"
+    },
+    {
+      "name": "initials",
+      "description": "머리글자 (일본어면 font.jp)"
+    }
+  ],
+  "props": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 이름 + 머리글자 원본"
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "description": "인물 그림 주소"
+    },
+    {
+      "name": "image",
+      "type": "slot",
+      "description": "직접 그리는 그림 칸 (3D 캐릭터 얼굴) — src 보다 우선"
+    },
+    {
+      "name": "initials",
+      "type": "string",
+      "description": "머리글자 직접 지정"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg' | 'xl'",
+      "default": "'md'",
+      "description": "28 · 44 · 64 · 96"
+    },
+    {
+      "name": "tone",
+      "type": "'accent' | 'neutral'",
+      "default": "'accent'",
+      "description": "바탕"
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "default": "false",
+      "description": "옆에 이름 글자가 있으면 true (읽지 않음)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "tone",
+      "values": [
+        "accent",
+        "neutral"
+      ],
+      "description": "계절 포인트 · 회색"
+    }
+  ],
+  "states": [
+    {
+      "id": "image",
+      "name": "그림",
+      "description": "그림이 원을 채움"
+    },
+    {
+      "id": "initials",
+      "name": "머리글자",
+      "description": "그림이 없거나 못 불러옴",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 28,
+      "description": "type.caption 700"
+    },
+    {
+      "name": "md",
+      "height": 44,
+      "description": "type.headline 700"
+    },
+    {
+      "name": "lg",
+      "height": 64,
+      "description": "type.title"
+    },
+    {
+      "name": "xl",
+      "height": 96,
+      "description": "type.display"
+    }
+  ],
+  "tokens": [
+    "avatar.size",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.surface2",
+    "color.text",
+    "radius.full",
+    "type.caption",
+    "type.headline",
+    "type.title",
+    "type.display",
+    "font.jp"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "img",
+    "label": "name 그대로 (decorative 면 읽지 않음)",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "머리글자는 원 크기에 맞춘 고정 비율 — 시스템 글자 크기를 따르지 않음 (원 안에서 넘치지 않게)",
+    "notes": [
+      "누르게 하려면 IconButton·Card 로 감싼다 (Avatar 자체는 누르지 않음)",
+      "머리글자 대비: accentStrong/accentSoft 4.5 이상 (24 조합)"
+    ]
+  },
+  "platform": {
+    "web": "<span role=img> + <img> (onError 면 머리글자)",
+    "swiftui": "ZStack { Circle().fill(accentSoft); Text(initials) } + AsyncImage(phase) — .failure/.empty 면 머리글자, 3D 얼굴은 같은 크기 slot",
+    "compose": "Box(Modifier.clip(CircleShape).background(accentSoft)) + AsyncImage(Coil) error/loading 은 머리글자, 3D 얼굴은 slot 람다",
+    "notes": [
+      "사용자가 넣은 바깥 주소를 src 에 그대로 쓰면 그 서버가 보는 사람의 접속(IP · 시각)을 알게 된다 — 사용자 그림은 우리 저장소로 옮겨 받은 주소를 넘긴다"
+    ]
+  }
+}

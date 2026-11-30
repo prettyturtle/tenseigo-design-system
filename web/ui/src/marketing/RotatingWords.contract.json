@@ -1,0 +1,115 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "RotatingWords",
+  "category": "marketing",
+  "summary": "문장 속 한 낱말이 차례로 바뀐다(「일본어로 ___ 하기」). 자리는 가장 긴 낱말 폭으로 잡아 뒤 글이 들썩이지 않는다. 서버 그림과 동작 줄이기는 첫 낱말에 멈춰 있고, 화면 읽기 프로그램은 바뀌지 않는 한 문장만 읽는다.",
+  "anatomy": [
+    {
+      "name": "before",
+      "description": "앞 글"
+    },
+    {
+      "name": "word",
+      "description": "바뀌는 낱말 — 모든 낱말을 한 칸에 겹쳐 하나만 보인다"
+    },
+    {
+      "name": "after",
+      "description": "뒤 글"
+    },
+    {
+      "name": "sentence",
+      "description": "화면 읽기 프로그램만 읽는 한 문장 (보이지 않음)"
+    }
+  ],
+  "props": [
+    {
+      "name": "words",
+      "type": "string[]",
+      "required": true,
+      "description": "바뀌는 낱말. 첫 낱말이 서버 그림 · 동작 줄이기 · 읽어 주는 문장에 쓰인다"
+    },
+    {
+      "name": "before",
+      "type": "slot",
+      "description": "앞 글"
+    },
+    {
+      "name": "after",
+      "type": "slot",
+      "description": "뒤 글"
+    },
+    {
+      "name": "interval",
+      "type": "ms",
+      "default": "2400",
+      "description": "한 낱말이 머무는 시간"
+    },
+    {
+      "name": "rounds",
+      "type": "number",
+      "default": "1",
+      "description": "몇 바퀴 돈 뒤 첫 낱말에서 멈출지 (0 이면 계속)"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "앞 글 + 첫 낱말 + 뒤 글",
+      "description": "읽어 주는 한 문장"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "바뀜",
+      "description": "지금 낱말은 아래에서 올라오며 나타나고(enter), 나가는 낱말은 위로 사라진다(exit)",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.enter",
+        "motion.ease.exit"
+      ]
+    },
+    {
+      "id": "reduced",
+      "name": "동작 줄이기",
+      "description": "첫 낱말에 멈춤"
+    }
+  ],
+  "tokens": [
+    "motion.duration.base",
+    "motion.ease.enter",
+    "motion.ease.exit",
+    "space.2"
+  ],
+  "motion": [
+    {
+      "trigger": "interval 마다",
+      "pattern": "나가는 낱말은 투명해지며 8 위로, 들어오는 낱말은 8 아래에서 제자리로",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.enter",
+        "motion.ease.exit"
+      ],
+      "reduced": "바뀌지 않음 — 첫 낱말"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "text",
+    "label": "label — 바뀌지 않는 한 문장",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "글자 크기를 따른다. 자리 폭은 가장 긴 낱말.",
+    "notes": [
+      "보이는 부분은 aria-hidden — 낱말이 바뀔 때마다 다시 읽지 않는다",
+      "5초 넘게 움직이지 않도록 기본은 한 바퀴 뒤 멈춘다 — WCAG 2.2.2"
+    ]
+  },
+  "platform": {
+    "web": "span > span.sr-only(문장) + span[aria-hidden](앞 글 · inline-grid 낱말 겹침 · 뒤 글). CSS 전환(opacity · translate)",
+    "swiftui": "HStack { Text(before); ZStack { ForEach(words) { Text($0).opacity(…) } }; Text(after) }.accessibilityElement(children: .ignore).accessibilityLabel(label)",
+    "compose": "Row(Modifier.clearAndSetSemantics { contentDescription = label }) { Text(before); AnimatedContent(word) { Text(it) }; Text(after) }",
+    "notes": [
+      "메인 사이트 첫 화면용"
+    ]
+  }
+}

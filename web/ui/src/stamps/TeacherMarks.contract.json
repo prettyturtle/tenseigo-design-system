@@ -1,0 +1,142 @@
+{
+  "name": "TeacherMarks",
+  "category": "stamps",
+  "anatomy": [
+    {
+      "name": "mark",
+      "description": "표시 전체 (기울기 포함). 테두리 없이 펜 한두 획"
+    },
+    {
+      "name": "stroke",
+      "description": "펜 한 획 — 손 떨림·끝 지나침이 path 에 들어 있다. 굵기는 stamp.stroke(하나마루 계열은 stamp.strokeFine)"
+    }
+  ],
+  "states": [
+    {
+      "id": "idle",
+      "name": "찍힘 전",
+      "description": "투명, 1.3배"
+    },
+    {
+      "id": "entering",
+      "name": "찍히는 중",
+      "description": "bouncy 로 1배, 획이 정의의 순서대로 그어진다"
+    },
+    {
+      "id": "default",
+      "name": "찍힘",
+      "description": "정지"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "찍힘",
+      "token": "haptic.success"
+    }
+  ],
+  "summary": "채점 표시 (선생님 빨간 펜) — ◎ 아주 잘함 · △ 부분 정답 · ☆ 별 · 큰 하나마루(만점) · くるくる(잘한 줄) · 물결 밑줄 · 화살표(다시 보기) · 「」 강조. 기본 ○ ✓ 💮 와 같은 굵기·색의 펜 자국이고 테두리가 없다.",
+  "props": [
+    {
+      "name": "kind",
+      "type": "'nijuumaru' | 'sankaku' | 'hoshi' | 'oohanamaru' | 'kurukuru' | 'namisen' | 'yajirushi' | 'kagikakko'",
+      "required": true,
+      "description": "어떤 표시"
+    },
+    {
+      "name": "size",
+      "type": "pt",
+      "default": "84",
+      "description": "한 변. 물결 밑줄은 밑줄 칠 글의 폭에 맞춘 낮은 상자에 그린다 (viewBox 100:24 가 상자 안 가운데)"
+    },
+    {
+      "name": "tone",
+      "type": "'correct' | 'wrong' | 'accent' | 'text'",
+      "description": "정의의 기본 색 덮어쓰기"
+    },
+    {
+      "name": "animate",
+      "type": "boolean",
+      "default": "true",
+      "description": "false 면 다 찍힌 모양"
+    },
+    {
+      "name": "delay",
+      "type": "ms",
+      "default": "0",
+      "description": "찍기 시작까지"
+    },
+    {
+      "name": "tilt",
+      "type": "deg",
+      "description": "기울기 덮어쓰기 (정의마다 손으로 찍은 기울기가 있다)"
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "default": "false",
+      "description": "옆 글자가 같은 뜻이면 숨김"
+    },
+    {
+      "name": "onComplete",
+      "type": "action",
+      "description": "다 그려졌을 때"
+    }
+  ],
+  "variants": [
+    {
+      "name": "kind",
+      "values": [
+        "nijuumaru",
+        "sankaku",
+        "hoshi",
+        "oohanamaru",
+        "kurukuru",
+        "namisen",
+        "yajirushi",
+        "kagikakko"
+      ],
+      "description": "전부 빨간 펜(stamp.correct). 오답은 기본 check(✓, 먹색)를 쓴다"
+    }
+  ],
+  "tokens": [
+    "stamp.correct",
+    "stamp.stroke",
+    "stamp.strokeFine",
+    "motion.spring.bouncy",
+    "motion.ease.emphasized",
+    "motion.duration.base"
+  ],
+  "motion": [
+    {
+      "trigger": "등장",
+      "pattern": "1.3배에서 bouncy 로 내려앉고, 펜 획이 정의의 순서·시간대로 그어진다 (emphasized). 전체 0.9초 이하",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.ease.emphasized",
+        "motion.duration.instant"
+      ],
+      "reduced": "다 그려진 모양이 base(240ms) 페이드로만 나타난다"
+    }
+  ],
+  "a11y": {
+    "role": "img",
+    "label": "정의의 label (예: ◎ 아주 잘함)",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "표시는 글이 아니라 그림이라 size(pt) 를 따른다. 물결 밑줄은 밑줄 칠 글의 폭에 맞춰 size 를 주고 글이 커지면 함께 다시 잰다.",
+    "notes": [
+      "화면 읽기는 label 만 읽는다. 옆에 같은 뜻의 글(점수·정답 여부)이 있으면 decorative 로 숨긴다",
+      "물결 밑줄·「」 는 글을 가리키는 장식이라 보통 decorative"
+    ]
+  },
+  "platform": {
+    "web": "learning/Stamp 에 teacherMarks[kind] 정의를 넘긴다 (motion.path pathLength). 물결 밑줄은 글 폭 × 낮은 상자(예: h-5)를 만들고 className 'size-full' 로 채운다",
+    "swiftui": "정의의 d 문자열을 Path(svgPath:) 로 읽어 획마다 Shape 를 만들고 .trim(from: 0, to: progress) 를 delay/duration 대로 애니메이션 + scaleEffect(1.3 → 1, .spring(bouncy)) + rotationEffect(tilt). 둥근 끝(lineCap .round)·이음(.round), 굵기는 width × size/100",
+    "compose": "PathParser().parsePathString(d).toPath() 를 PathMeasure 로 재고 getSegment(0, length × progress) 를 Canvas 에 drawPath(Stroke(cap = Round, join = Round)). 획마다 Animatable 진행률을 delay 후 tween(duration, emphasized), 전체는 graphicsLayer { scale (bouncy.spec()), rotationZ = tilt }",
+    "notes": [
+      "획 긋기: 웹 pathLength · SwiftUI trim · Compose PathMeasure — 같은 100×100 path 원본(stampToSvg 로 내보냄)에서.",
+      "흔들림은 id 를 씨앗으로 한 의사 난수라 세 플랫폼이 같은 문자열(stampToSvg)을 받는다 — 실행 중 난수 없음.",
+      "namisen 의 viewBox 는 '0 38 100 24' — 네이티브도 이 상자로 잘라 가로로 긴 모양을 만든다."
+    ]
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Tabs",
+  "category": "navigation",
+  "summary": "같은 화면 안 구역 바꾸기. 표시가 고른 탭으로 미끄러지고, 패널은 한 칸에 겹쳐 두어 탭을 바꿔도 아래가 들썩이지 않는다. swipeable 이면 패널을 옆으로 밀어 넘기고, 넘긴 패널의 탭이 골라진다.",
+  "anatomy": [
+    {
+      "name": "list",
+      "description": "탭 줄 (넘치면 가로 스크롤)"
+    },
+    {
+      "name": "tab",
+      "description": "라벨 + 아이콘·개수(선택)"
+    },
+    {
+      "name": "indicator",
+      "description": "underline = 2 굵기 밑줄 · soft = 옅은 알약"
+    },
+    {
+      "name": "panel",
+      "description": "패널 — 모두 한 칸에 겹치고 고른 것만 보임"
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "type": "{ id, label, icon?, count?, disabled?, content? }[]",
+      "required": true,
+      "description": "탭 목록"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "지금 탭 id (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "첫 탭",
+      "description": "처음 탭 id (비제어)"
+    },
+    {
+      "name": "onChange",
+      "type": "event",
+      "description": "다른 탭을 고름"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "탭 줄 이름"
+    },
+    {
+      "name": "variant",
+      "type": "'underline' | 'soft'",
+      "default": "'underline'",
+      "description": "모양"
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "default": "false",
+      "description": "탭이 같은 너비로 줄을 채움"
+    },
+    {
+      "name": "swipeable",
+      "type": "boolean",
+      "default": "false",
+      "description": "패널을 옆으로 밀어 넘긴다 — 탭과 패널이 서로 따라간다. 패널이 있을 때만"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "underline",
+        "soft"
+      ],
+      "description": "화면 구역 · 카드 안 좁은 곳"
+    },
+    {
+      "name": "swipeable",
+      "values": [
+        "false",
+        "true"
+      ],
+      "description": "패널 한 칸 겹침 · 가로로 늘어놓고 장마다 멈춤(scroll-snap)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "color.textMuted"
+    },
+    {
+      "id": "selected",
+      "name": "고름",
+      "description": "underline: color.text + 밑줄 accentStrong · soft: accentStrong 글자 + accentSoft 알약",
+      "tokens": [
+        "color.accentStrong",
+        "color.accentSoft"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "포커스 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "underline",
+      "height": 44
+    },
+    {
+      "name": "soft",
+      "height": 36,
+      "description": "누르는 영역은 44"
+    }
+  ],
+  "tokens": [
+    "tabs.height",
+    "tabs.softHeight",
+    "tabs.indicator",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.border",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.focus",
+    "type.label",
+    "type.caption",
+    "radius.full",
+    "space.3",
+    "motion.spring.snappy",
+    "motion.duration.base",
+    "motion.duration.fast",
+    "state.disabled",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "탭 바꿈",
+      "pattern": "표시가 새 탭으로 미끄러짐 (공유 요소 전환)",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "표시는 제자리에서 투명도로"
+    },
+    {
+      "trigger": "패널 바꿈",
+      "pattern": "새 패널이 투명도로 나타남, 높이 그대로",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    },
+    {
+      "trigger": "swipeable — 탭 바꿈",
+      "pattern": "패널 줄이 고른 패널로 미끄러짐 (손으로 넘길 때는 손을 따라가고 장마다 멈춤)",
+      "tokens": [
+        "motion.duration.base"
+      ],
+      "reduced": "패널이 바로 바뀜 — 손으로 넘기는 것은 그대로"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "탭 바꿈",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "tablist · tab · tabpanel",
+    "label": "탭 라벨 (+ 개수)",
+    "keyboard": [
+      "← → 로 이전·다음 탭 (바로 고름)",
+      "Home · End 로 처음·끝",
+      "Tab 으로 패널로 이동"
+    ],
+    "minTouch": 44,
+    "largeText": "탭 높이가 글자 따라 늘어나고, 줄이 넘치면 가로 스크롤",
+    "notes": [
+      "고르지 않은 패널은 inert — 읽기·포커스에서 빠짐",
+      "글자 굵기를 바꾸지 않아 탭 폭이 그대로",
+      "swipeable 이어도 탭 줄 · 키보드 · 읽기는 그대로 — 고르지 않은 패널은 inert, 패널 안 세로 스크롤은 막지 않는다"
+    ]
+  },
+  "platform": {
+    "web": "role=tablist + 로빙 tabindex, 표시는 Motion layoutId, 패널은 grid 한 칸 겹침. swipeable: 패널을 flex 줄 + scroll-snap(mandatory · always), 지금 패널은 IntersectionObserver 로 재고 탭은 scrollTo",
+    "swiftui": "HStack 탭 버튼 + 표시는 matchedGeometryEffect, 패널은 ZStack 에 모두 두고 opacity — 높이는 가장 큰 패널 (또는 TabView(.page) 는 쓰지 않음). swipeable: TabView(selection:).tabViewStyle(.page(indexDisplayMode: .never)) 를 탭 줄 아래에",
+    "compose": "TabRow/ScrollableTabRow + indicator = Modifier.tabIndicatorOffset 을 spring(snappy) 로, 패널은 Box 에 겹쳐 alpha. swipeable: HorizontalPager(state) 와 TabRow 를 pagerState.currentPage 로 잇기"
+  },
+  "gestures": [
+    {
+      "gesture": "swipe",
+      "action": "swipeable — 패널을 옆으로 밀어 이전 · 다음 탭",
+      "alternative": "탭 누르기 · ← → 키"
+    }
+  ]
+}

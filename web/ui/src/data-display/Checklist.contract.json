@@ -1,0 +1,72 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Checklist",
+  "category": "data-display",
+  "summary": "끝냄 상태가 있는 할 일 목록 (오늘의 할 일 · 배포 전 확인). 사용자가 고르면 줄마다 체크 상자, 시스템이 정하면 ✓ · ○ 표시만. 번호 목록 · 설명 · 줄 끝 링크 · 「3/5」 진행 요약을 고를 수 있다.",
+  "anatomy": [
+    { "name": "title", "description": "목록 제목 type.headline — 목록의 읽어 주는 이름" },
+    { "name": "progressCount", "description": "「3/5」 type.label 600 textMuted, 숫자 폭 고정" },
+    { "name": "progressBar", "description": "Progress bar sm — 끝낸 수 / 전체" },
+    { "name": "item", "description": "한 줄 — 표시 · 이름 · 설명 · 링크 (최소 44)" },
+    { "name": "mark", "description": "읽기 전용: 끝냄 ✓(success) · 아직 ○(textSubtle), 번호 목록이면 ○ 안에 번호. 고르기: Checkbox" },
+    { "name": "label", "description": "type.body — 끝낸 줄은 textMuted (자리 그대로)" },
+    { "name": "description", "description": "type.caption textMuted" },
+    { "name": "link", "description": "Link standalone — 그 일을 하러 가는 곳 (기본 「바로 가기」)" }
+  ],
+  "props": [
+    { "name": "items", "type": "ChecklistItem[] — { id, label, description?, done?, href?, linkLabel?, disabled? }", "required": true, "description": "줄 목록" },
+    { "name": "title", "type": "string", "description": "위 제목 (없으면 읽어 주는 이름이 「할 일」)" },
+    { "name": "ordered", "type": "boolean", "default": "false", "description": "번호 목록 — 끝내지 않은 줄은 ○ 안 번호" },
+    { "name": "onItemChange", "type": "action", "description": "(id, done) — 주면 줄마다 체크 상자, 없으면 읽기 전용 표시" },
+    { "name": "showProgress", "type": "boolean", "default": "false", "description": "제목 옆 「3/5」 와 진행 막대" }
+  ],
+  "variants": [
+    { "name": "mode", "values": ["readonly", "checkbox"], "description": "onItemChange 유무로 정해진다" },
+    { "name": "ordered", "values": ["false", "true"] }
+  ],
+  "states": [
+    { "id": "default", "name": "아직", "description": "읽기 전용 ○ (textSubtle) · 체크 상자 빈 칸", "tokens": ["color.textSubtle", "color.borderInput"] },
+    { "id": "checked", "name": "끝냄", "description": "읽기 전용 ✓ success · 체크 상자 채움 accentStrong, 이름은 textMuted", "tokens": ["color.success", "color.accentStrong", "color.textMuted"] },
+    { "id": "disabled", "name": "비활성", "description": "체크 상자 모드 — 투명도 0.38", "tokens": ["state.disabled"] }
+  ],
+  "sizes": [{ "name": "item", "height": 44, "description": "설명이 있거나 글이 길면 내용만큼 늘어남" }],
+  "tokens": [
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.success",
+    "color.accentStrong",
+    "color.surface2",
+    "color.borderInput",
+    "color.focus",
+    "type.headline",
+    "type.body",
+    "type.label",
+    "type.caption",
+    "icon.size.md",
+    "checkbox.size",
+    "size.touch",
+    "space.2",
+    "space.3",
+    "radius.full",
+    "state.disabled"
+  ],
+  "motion": [
+    { "trigger": "아직 → 끝냄 (체크 상자)", "pattern": "Checkbox 의 체크 한 획 그리기", "tokens": ["motion.duration.fast", "motion.ease.standard"], "reduced": "그대로 (투명도·획 길이만 바뀜)" },
+    { "trigger": "끝낸 수가 바뀜", "pattern": "진행 막대가 gentle 스프링으로 따라감 (Progress)", "tokens": ["motion.spring.gentle"], "reduced": "짧은 페이드" }
+  ],
+  "haptics": [{ "trigger": "체크 상자를 누름", "token": "haptic.selection" }],
+  "a11y": {
+    "role": "list (번호 목록이면 ordered list) · listitem — 체크 상자 모드는 줄마다 checkbox",
+    "label": "제목(없으면 「할 일」). 읽기 전용 줄은 「이름 (끝냄)」 · 「이름 (아직 안 함)」, 진행 막대는 「5개 중 3개 끝냄」",
+    "keyboard": ["(체크 상자 모드) Tab · Space", "링크 Tab · Enter"],
+    "minTouch": 44,
+    "largeText": "줄 높이 44 는 최소 — 이름·설명이 늘어나면 줄이 높아지고 표시는 첫 줄 가운데에 남는다",
+    "notes": ["끝낸 줄을 지우거나 순서를 바꾸지 않는다 — 글자만 옅어져 목록이 들썩이지 않는다", "링크 글이 여러 줄에 같으면(「바로 가기」) 그 줄 이름을 설명으로 함께 읽는다"]
+  },
+  "platform": {
+    "web": "<ul>|<ol> + <li> — 체크 상자 모드는 Checkbox, 읽기 전용은 아이콘 + sr-only 상태 글, 진행은 Progress bar",
+    "swiftui": "VStack(alignment: .leading) { ForEach(items) { HStack { Image(systemName: done ? \"checkmark.circle\" : \"circle\") · Text · Spacer · Link } } } — 체크 상자 모드는 Toggle(.checkbox 스타일 → TCheckbox), 진행은 ProgressView(value:total:)",
+    "compose": "Column { items.forEach { Row(Modifier.heightIn(min = 44.dp)) { Icon(CheckCircle|Circle) 또는 TCheckbox · Text · TextButton(링크) } } } — 진행은 LinearProgressIndicator(progress = done / total), 상태는 semantics { stateDescription }"
+  }
+}

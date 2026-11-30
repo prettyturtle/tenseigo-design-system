@@ -1,0 +1,54 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "BottomCTA",
+  "category": "actions",
+  "summary": "모바일 화면 아래에 붙는 큰 주요 버튼 칸. 버튼은 폭을 꽉 채우고(lg), 홈 표시줄(안전 영역)만큼 아래를 띄운다. 버튼 하나, 또는 주요 + 보조 둘을 나란히 · 위아래로 놓는다. 순서는 Dialog 와 같다 — 가로는 보조 왼쪽 · 주요 오른쪽, 폭이 모자라거나 세로면 주요가 위.",
+  "anatomy": [
+    { "name": "container", "description": "화면 바탕색 칸 (sticky 또는 fixed, 아래 안전 영역 여백). static 이면 바탕 없이 흐름에 놓임" },
+    { "name": "fade", "description": "칸 위쪽 바탕색 그러데이션 — 지나가는 내용이 칸에 잘려 보이지 않게 (선택, static 이면 없음)" },
+    { "name": "helper", "description": "버튼 위(또는 아래) 짧은 안내 한 줄 (선택)" },
+    { "name": "primaryButton", "description": "주요 버튼 — Button lg(또는 md), 꽉 채움" },
+    { "name": "secondaryButton", "description": "보조 버튼 — Button lg(또는 md) secondary (선택)" }
+  ],
+  "props": [
+    { "name": "primary", "type": "BottomCTAAction", "required": true, "description": "주요 버튼 — label 과 Button 속성(onPress · loading · disabled · variant). 기본 variant primary" },
+    { "name": "secondary", "type": "BottomCTAAction", "description": "보조 버튼. 기본 variant secondary" },
+    { "name": "layout", "type": "'row' | 'column'", "default": "'row'", "description": "나란히(좁으면 주요가 위로 감김) · 위아래" },
+    { "name": "helper", "type": "slot", "description": "버튼 위(또는 아래) 안내 한 줄" },
+    { "name": "fade", "type": "boolean", "default": "true", "description": "위쪽 바탕색 그러데이션 (static 이면 늘 없음)" },
+    { "name": "position", "type": "'sticky' | 'fixed' | 'static'", "default": "'sticky'", "description": "굴러가는 칸의 아래에 붙음 · 화면 아래 고정 · 붙지 않음(바탕 · 그러데이션 없음 — 이미 붙어 있는 부모 안에 둘 때)" },
+    { "name": "helperPlacement", "type": "'above' | 'below'", "default": "'above'", "description": "안내 줄 자리 — 버튼 위 · 버튼 아래" },
+    { "name": "size", "type": "'md' | 'lg'", "default": "'lg'", "description": "버튼 크기 (button.height.md · lg)" },
+    { "name": "aboveTabs", "type": "boolean", "default": "false", "description": "아래 탭 막대(TabBar) 바로 위에 둘 때 — 홈 표시줄 여백 대신 아래 여백 space.3" }
+  ],
+  "variants": [
+    { "name": "layout", "values": ["row", "column"], "description": "버튼 둘의 배치" },
+    { "name": "position", "values": ["sticky", "fixed", "static"] },
+    { "name": "size", "values": ["md", "lg"] }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "버튼 상태(누름 · 비활성 · 로딩)는 각 Button 이 낸다", "tokens": ["color.bg"] },
+    { "id": "loading", "name": "로딩", "description": "주요 버튼 loading — 폭은 그대로, 스피너가 겹친다" }
+  ],
+  "sizes": [
+    { "name": "lg", "height": 52, "description": "버튼 높이 button.height.lg (큰 글자에서는 최소값)" },
+    { "name": "md", "height": 44, "description": "버튼 높이 button.height.md — 탭 막대 위처럼 자리가 좁을 때" }
+  ],
+  "tokens": ["color.bg", "color.textMuted", "button.height.lg", "button.height.md", "space.2", "space.3", "space.5", "space.6", "sheet.maxWidth", "type.caption.size"],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "버튼 묶음 (각 버튼은 button)",
+    "label": "각 버튼의 글자",
+    "keyboard": ["Tab 순서 = 보이는 순서 (가로: 보조 → 주요)"],
+    "minTouch": 44,
+    "largeText": "버튼 높이는 최소값이라 글이 커지면 같이 커진다. 가로 둘이 모자라면 주요가 위로 감긴다.",
+    "notes": ["붙은 칸 뒤로 초점이 숨지 않게 화면이 scroll-padding 을 칸 높이만큼 준다 (DESIGN.md 6장 「화면 높이」)", "키보드가 열렸을 때 · 휴대폰 가로에서 붙이지 않는 판정은 화면(앱)이 한다"]
+  },
+  "platform": {
+    "web": "div sticky|fixed bottom-0 bg-bg + 안쪽 max-w(sheet.maxWidth) px space.5 pt space.3 pb max(space.5, env(safe-area-inset-bottom)) + Button lg block. 가로는 flex-wrap-reverse 로 좁으면 주요가 위",
+    "swiftui": ".safeAreaInset(edge: .bottom) { VStack(spacing: TenseigoSpace.s2) { helper; ViewThatFits { HStack { secondary; primary }; VStack { primary; secondary } } }.padding(.horizontal, TenseigoSpace.s5).background(TenseigoColor.bg) }",
+    "compose": "Scaffold(bottomBar = { Column(Modifier.background(TenseigoColor.bg).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = TenseigoSpace.s5)) { helper; FlowRow { secondary; primary } } })",
+    "notes": ["그러데이션은 바탕색 → 투명 한 겹이라 세 플랫폼이 같게 그린다"]
+  }
+}

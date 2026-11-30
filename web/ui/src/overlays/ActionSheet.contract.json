@@ -1,0 +1,217 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ActionSheet",
+  "category": "overlays",
+  "summary": "아래에서 올라오는 행동 목록. Sheet 위에 Menu 와 같은 줄(아이콘 + 이름, 한 줄 설명)을 늘어놓고, 맨 아래에 떨어진 「취소」를 둔다. 되돌리기 어려운 행동은 빨간 글자. 고르면 닫히고 포커스는 연 요소로 돌아간다. 휴대폰에서 Menu(presentation=auto)를 열면 이 모양이 된다.",
+  "anatomy": [
+    {
+      "name": "sheet",
+      "description": "바탕 시트 (Sheet) — 막 · 손잡이 · 아래 안전 영역"
+    },
+    {
+      "name": "header",
+      "description": "제목 · 설명 (선택)"
+    },
+    {
+      "name": "list",
+      "description": "행동 목록 (메뉴)"
+    },
+    {
+      "name": "item",
+      "description": "행동 한 줄 — 아이콘 + 이름 (+ 한 줄 설명), 최소 44pt"
+    },
+    {
+      "name": "separator",
+      "description": "묶음 사이 가는 선"
+    },
+    {
+      "name": "cancel",
+      "description": "아래 칸의 「취소」 — 목록과 선으로 떨어져 있다"
+    }
+  ],
+  "props": [
+    {
+      "name": "actions",
+      "type": "MenuEntry[] = { value, label, icon, description, danger, disabled } | 'separator'",
+      "required": true,
+      "description": "행동들. 위험(danger)은 맨 아래 묶음에 둔다"
+    },
+    {
+      "name": "onSelect",
+      "type": "event(value: string)",
+      "required": true,
+      "description": "고른 행동 — 부른 뒤 닫힌다"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 이름 — 목록 이름, 제목이 없으면 시트 이름"
+    },
+    {
+      "name": "title",
+      "type": "slot",
+      "description": "제목 (선택)"
+    },
+    {
+      "name": "description",
+      "type": "slot",
+      "description": "제목 아래 설명 (선택)"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event(boolean)",
+      "description": "고름 · 취소 · 바깥 누름 · 끌어내림 · Esc 로 닫힐 때 false"
+    },
+    {
+      "name": "cancelLabel",
+      "type": "string",
+      "default": "'취소'",
+      "description": "취소 버튼 글자"
+    },
+    {
+      "name": "contained",
+      "type": "boolean",
+      "default": "false",
+      "description": "부모 틀 안에 띄움 (휴대폰 틀 미리보기). 모달 아님"
+    },
+    {
+      "name": "onClosed",
+      "type": "action",
+      "description": "닫힘 움직임이 끝난 뒤"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "올라오는 중",
+      "description": "Sheet 와 같다 — gentle 스프링",
+      "tokens": [
+        "motion.spring.gentle"
+      ]
+    },
+    {
+      "id": "default",
+      "name": "열림",
+      "description": "첫 행동으로 포커스"
+    },
+    {
+      "id": "focused",
+      "name": "행동 포커스",
+      "description": "surface2 바탕 + 안쪽 2pt 포커스 선 (Menu 와 같다)",
+      "tokens": [
+        "color.surface2",
+        "color.focus"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "surface2 바탕 (확대 없음)",
+      "tokens": [
+        "color.surface2"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    },
+    {
+      "id": "exiting",
+      "name": "내려가는 중",
+      "description": "Sheet 와 같다",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.exit"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "item",
+      "height": 44,
+      "description": "한 줄 최소 높이 — 설명이 있거나 글자가 커지면 늘어난다"
+    }
+  ],
+  "tokens": [
+    "color.surfaceRaised",
+    "color.surface2",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.danger",
+    "color.focus",
+    "color.scrim",
+    "radius.xl",
+    "radius.sm",
+    "type.label",
+    "type.caption",
+    "size.touch",
+    "state.disabled"
+  ],
+  "motion": [
+    {
+      "trigger": "열기 · 닫기",
+      "pattern": "Sheet 와 같다 — 아래에서 올라오고 아래로 내려간다",
+      "tokens": [
+        "motion.spring.gentle",
+        "motion.duration.base",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [],
+  "gestures": [
+    {
+      "gesture": "drag",
+      "action": "손잡이를 끌어내려 닫기 (= 취소)",
+      "alternative": "「취소」 · 손잡이 누르기 · Esc"
+    },
+    {
+      "gesture": "tap",
+      "action": "바깥 누르기로 닫기 (= 취소)",
+      "alternative": "「취소」 · Esc"
+    }
+  ],
+  "a11y": {
+    "role": "dialog(aria-modal) > menu > menuitem — 취소는 menu 밖의 button",
+    "label": "title 또는 label",
+    "keyboard": [
+      "열리면 첫 행동으로",
+      "↑ ↓ 로 옮기고 Home · End 로 처음·끝",
+      "Enter·Space 로 고름 → 닫힘, 연 요소로 포커스",
+      "Tab 은 목록과 「취소」 사이만 돈다",
+      "Esc 로 닫힘"
+    ],
+    "minTouch": 44,
+    "largeText": "줄 높이는 최소 44, 글이 커지면 늘고 이름·설명은 줄을 바꾼다. 목록이 길면 시트 내용 칸이 구른다(「취소」는 남는다).",
+    "notes": [
+      "설명은 이름과 따로 읽는다 — aria-labelledby(이름) · aria-describedby(설명)",
+      "위험 행동은 빨간 글자만으로 알리지 않는다 — 이름에 동작을 쓴다 (예: 「이 기록 삭제」)"
+    ]
+  },
+  "platform": {
+    "web": "Sheet 안의 role=menu + MenuRow (Menu 와 같은 줄) — 취소는 Sheet footer 의 Button(secondary)",
+    "swiftui": ".confirmationDialog(title, isPresented:, titleVisibility:) { Button(role: .destructive) …; Button(\"취소\", role: .cancel) } — 설명이 필요한 줄은 .sheet + List 로",
+    "compose": "ModalBottomSheet { 행동 줄(ListItem: leadingContent = 아이콘, supportingContent = 설명) … ; HorizontalDivider ; 취소 버튼 } — 위험 줄은 colors = danger",
+    "notes": [
+      "iOS 시스템 확인 창은 설명 줄을 못 그리므로 설명이 있으면 시트로 그린다"
+    ]
+  }
+}

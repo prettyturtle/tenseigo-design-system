@@ -1,0 +1,255 @@
+{
+  "name": "Radio",
+  "category": "inputs",
+  "summary": "하나만 고르기. RadioGroup 이 묶음 라벨(legend)과 라디오들을 만든다. 켜지면 가운데 점이 커진다.",
+  "anatomy": [
+    {
+      "name": "group",
+      "description": "RadioGroup — 묶음 라벨 + 라디오들 (세로·가로)"
+    },
+    {
+      "name": "circle",
+      "description": "22pt 원. 꺼짐 2pt borderInput · 켜짐 2pt accentStrong"
+    },
+    {
+      "name": "dot",
+      "description": "가운데 점 (켜짐)"
+    },
+    {
+      "name": "label",
+      "description": "오른쪽 글자"
+    },
+    {
+      "name": "description",
+      "description": "설명 한 줄 (선택)"
+    },
+    {
+      "name": "card",
+      "description": "variant=card — radius.lg 카드(space.4 안쪽 여백, 1pt border 고리). 안에 원 · media(그림 · 아이콘) · 라벨 · 설명 · trailing(가격 · 배지)"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "RadioGroup: 묶음 이름"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "라벨을 눈에서만 숨김 (읽어 주는 이름은 그대로)"
+    },
+    {
+      "name": "options",
+      "type": "RadioOption[] (value · label · description? · disabled? · media? · trailing?)",
+      "required": true,
+      "description": "RadioGroup: 고를 것들. media(그림 · 아이콘) · trailing(가격 · 배지) 은 variant=card 에서만 보인다"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "고른 값 (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "''",
+      "description": "처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string)",
+      "description": "고를 때"
+    },
+    {
+      "name": "orientation",
+      "type": "'vertical' | 'horizontal'",
+      "default": "'vertical'",
+      "description": "줄 방향"
+    },
+    {
+      "name": "variant",
+      "type": "'default' | 'card'",
+      "default": "'default'",
+      "description": "card — 보기마다 카드 전체가 누르는 곳 (선택 카드). 세로는 한 줄에 하나, 가로는 칸 격자에 그림을 위로"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "default": "false",
+      "description": "꼭 골라야 하는데 안 골랐을 때"
+    },
+    {
+      "name": "help",
+      "type": "slot(text)",
+      "description": "도움말·오류"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "묶음 전체 비활성"
+    },
+    {
+      "name": "labelHelp",
+      "type": "slot",
+      "description": "묶음 라벨(legend) 옆 \"?\" 도움말 (HelpTip) — 묶음이 꺼져도 열 수 있다"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "꺼짐",
+      "description": "2pt borderInput 원",
+      "tokens": [
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "checked",
+      "name": "켜짐",
+      "description": "2pt accentStrong 원 + 점",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "원 0.9배",
+      "tokens": [
+        "motion.press.scaleIcon"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "danger 원 + 도움말 danger",
+      "tokens": [
+        "color.danger"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    },
+    {
+      "id": "cardChecked",
+      "name": "카드 고름 (variant=card)",
+      "description": "카드 바탕 accentSoft + 2pt accentStrong 안쪽 고리, 라벨 accentStrong 굵게. 원는 그대로 켜짐. 왼쪽 막대는 쓰지 않는다",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "circle",
+      "height": 22
+    },
+    {
+      "name": "row",
+      "height": 44
+    }
+  ],
+  "tokens": [
+    "radio.size",
+    "color.surface",
+    "color.borderInput",
+    "color.accentStrong",
+    "color.danger",
+    "color.focus",
+    "color.text",
+    "color.textMuted",
+    "type.body",
+    "type.caption",
+    "size.touch",
+    "state.disabled",
+    "color.accentSoft",
+    "color.border",
+    "color.borderStrong",
+    "radius.lg",
+    "space.2",
+    "space.4",
+    "motion.press.scale",
+    "motion.spring.snappy"
+  ],
+  "motion": [
+    {
+      "trigger": "켜짐",
+      "pattern": "점이 0 → 1배",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "원 0.9배",
+      "tokens": [
+        "motion.press.scaleIcon",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    },
+    {
+      "trigger": "카드 누름 (variant=card)",
+      "pattern": "카드 전체 0.97배 → snappy 복귀 (원 · 상자 대신)",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "고름",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "radiogroup(fieldset) + radio",
+    "label": "묶음 legend + 각 라벨",
+    "keyboard": [
+      "Tab 은 고른 칸 하나로",
+      "↑↓ ←→ 로 옮기면 바로 골라진다"
+    ],
+    "minTouch": 44,
+    "largeText": "원은 첫 줄 가운데에 맞춘다. 라벨·설명은 줄바꿈하고 자르지 않는다.",
+    "notes": [
+      "줄 전체가 누르는 곳",
+      "variant=card 도 라디오 묶음(radiogroup) · ↑↓←→ 로 옮기면 바로 골라지는 라디오 · 숨은 입력 그대로라 읽는 법 · 키보드가 같다. 포커스 고리는 카드 바깥에 그린다. media 는 꾸밈이면 대체 글을 비우고, 뜻이 있으면 라벨에 담는다"
+    ]
+  },
+  "platform": {
+    "web": "<fieldset> + 숨긴 <input type=radio> + 그린 원",
+    "swiftui": "Picker(.inline) 대신 ForEach 로 Button 줄 + 맞춤 원, .accessibilityAddTraits(isSelected ? .isSelected : []) · variant=card: 보기마다 Button(카드 RoundedRectangle(radius.lg) + overlay strokeBorder 1pt border / 고르면 2pt accentStrong, 바탕 accentSoft) 안에 HStack(원 · media · 글자 · Spacer · trailing), 가로는 LazyVGrid(.adaptive(minimum: space 40)) 에 VStack(media 위). 고른 카드는 .accessibilityAddTraits(.isSelected)",
+    "compose": "Column(Modifier.selectableGroup()) + Row(Modifier.selectable(role = Role.RadioButton)) + Canvas 원 · variant=card: Surface(shape = RoundedCornerShape(radius.lg), border = BorderStroke(1/2pt), color = accentSoft 고름) + Row(원 · media · 글자 · trailing), 가로는 LazyVerticalGrid(GridCells.Adaptive(space 40)) 에 Column(media 위). 고르기 semantics 는 카드 Modifier 에"
+  },
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "default",
+        "card"
+      ],
+      "description": "default 는 줄, card 는 보기마다 카드 전체가 누르는 곳(선택 카드 — 배송 방법 · 요금제 · 테마). 세로는 한 줄에 하나(그림은 원 옆), 가로는 칸 격자(칸 최소 폭 space 40)에 그림을 위 가득"
+    }
+  ]
+}

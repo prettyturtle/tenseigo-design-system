@@ -1,0 +1,152 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ProgressDots",
+  "category": "learning",
+  "summary": "장면 안의 문제 진행. 첫 시도 정답은 채운 점, 오답은 ✓ 점, 지금 문제는 알약 모양으로 늘어나 차오른다. 전체 폭은 늘 같아 옆 요소가 밀리지 않는다.",
+  "anatomy": [
+    {
+      "name": "dot",
+      "description": "문제 하나 (10pt 원) — 남음 · 맞힘 · 틀림(✓)"
+    },
+    {
+      "name": "current",
+      "description": "지금 문제 알약 (28pt) — 한 개가 자리를 옮겨 다님, 안쪽이 0.6 까지 차오름"
+    }
+  ],
+  "props": [
+    {
+      "name": "total",
+      "type": "number",
+      "required": true,
+      "description": "문제 수"
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "required": true,
+      "description": "지금 문제 (0부터). total 이면 다 끝남"
+    },
+    {
+      "name": "results",
+      "type": "('correct' | 'partial' | 'wrong' | 'neutral')[]",
+      "default": "[]",
+      "description": "지난 문제들의 첫 시도 결과 (partial = △ 부분 정답, neutral = 채점하지 않은 문제 — 건너뜀·채점 없는 따라 말하기·분기)"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "'문제 진행' (화면 언어)",
+      "description": "읽어 주는 이름"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "남음",
+      "description": "borderStrong 점",
+      "tokens": [
+        "color.borderStrong"
+      ]
+    },
+    {
+      "id": "current",
+      "name": "지금",
+      "description": "accentSoft 알약 + accent 가 0.6 까지 차오름",
+      "tokens": [
+        "color.accentSoft",
+        "color.accent"
+      ]
+    },
+    {
+      "id": "correct",
+      "name": "첫 시도 정답",
+      "description": "accent 로 채운 점",
+      "tokens": [
+        "color.accent"
+      ]
+    },
+    {
+      "id": "partial",
+      "name": "부분 정답",
+      "description": "correct 점(정답 도장·시트와 같은 朱) + 안쪽 △ (surface 색) — 하나마루가 아니므로 정답 점과 나눈다",
+      "tokens": [
+        "color.correct",
+        "color.surface"
+      ]
+    },
+    {
+      "id": "wrong",
+      "name": "오답",
+      "description": "wrong 점 + 안쪽 ✓ (surface 색)",
+      "tokens": [
+        "color.wrong",
+        "color.surface"
+      ]
+    },
+    {
+      "id": "neutral",
+      "name": "채점 안 함",
+      "description": "속이 빈 점 — 남은 점과 같은 borderStrong 테두리(1.5). 맞힘·틀림에 세지 않는다",
+      "tokens": [
+        "color.borderStrong"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "dot",
+      "height": 10,
+      "description": "점 10 · 알약 폭 28 · 간격 6"
+    }
+  ],
+  "tokens": [
+    "progressDots.size",
+    "progressDots.current",
+    "color.accent",
+    "color.accentSoft",
+    "color.borderStrong",
+    "color.wrong",
+    "color.surface",
+    "radius.full",
+    "motion.spring.gentle",
+    "motion.duration.deliberate",
+    "motion.ease.emphasized",
+    "color.correct"
+  ],
+  "motion": [
+    {
+      "trigger": "다음 문제",
+      "pattern": "알약이 다음 자리로 미끄러지고 뒤 점들이 비켜남 (gentle). 지난 점은 결과 색으로",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "즉시 자리 바꿈, 색만 페이드"
+    },
+    {
+      "trigger": "지금 문제 진행",
+      "pattern": "알약 안쪽이 0 → 0.6 차오름 (deliberate × 2 · emphasized)",
+      "tokens": [
+        "motion.duration.deliberate",
+        "motion.ease.emphasized"
+      ],
+      "reduced": "0.6 으로 페이드"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "progressbar (aria-valuemin 1 · max total · now)",
+    "label": "\"문제 진행\", 값: \"6문제 중 3번째 · 맞힘 1 · 틀림 1\"",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "글자가 없어 크기 고정. 정보는 valuetext 로 읽는다.",
+    "notes": [
+      "점 모양 차이(채움/✓)뿐 아니라 valuetext 로 맞힘·틀림 수를 알린다",
+      "남은 점(borderStrong)은 장식 대비 — 진행 정보는 valuetext 가 전한다"
+    ]
+  },
+  "platform": {
+    "web": "점은 같은 줄에서 translate 로만 자리를 옮김 (전체 폭 = (total-1)×(10+6)+28 고정)",
+    "swiftui": "HStack(spacing: 6) { ForEach … Capsule().frame(width: i == current ? 28 : 10) } + .animation(.gentle, value: current) — 전체 폭이 고정이라 이웃이 밀리지 않음",
+    "compose": "Row(spacing 6) { Box(Modifier.width(animateDpAsState(if (i == current) 28.dp else 10.dp, gentle.spec()))) }"
+  }
+}

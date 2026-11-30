@@ -1,0 +1,143 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Hero",
+  "category": "marketing",
+  "summary": "메인 사이트 첫 화면 — 계절 알약 · 큰 제목(강조 말은 계절 색) · 설명 · 버튼 · 믿음 줄, 그리고 그림 자리. 넓으면 두 칸, 좁으면 위아래 (자기 폭 기준).",
+  "anatomy": [
+    {
+      "name": "eyebrow",
+      "description": "계절 점 + 짧은 글 알약"
+    },
+    {
+      "name": "title",
+      "description": "큰 제목 (type.display, 좁으면 type.title). 강조 말은 color.accentStrong"
+    },
+    {
+      "name": "description",
+      "description": "설명 한두 줄"
+    },
+    {
+      "name": "actions",
+      "description": "버튼 자리 (주요 + 보조)"
+    },
+    {
+      "name": "trust",
+      "description": "믿음 줄 — 점으로 나눈 짧은 글"
+    },
+    {
+      "name": "visual",
+      "description": "그림 자리 (앱 화면 카드 · 도장)"
+    },
+    {
+      "name": "wash",
+      "description": "오른쪽 위에서 퍼지는 계절 옅은 빛 (color.wash 방사형)"
+    }
+  ],
+  "props": [
+    {
+      "name": "eyebrow",
+      "type": "string",
+      "description": "알약 글"
+    },
+    {
+      "name": "title",
+      "type": "slot",
+      "required": true,
+      "description": "제목 — 강조 구간을 표시할 수 있는 글"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "설명"
+    },
+    {
+      "name": "actions",
+      "type": "slot",
+      "description": "버튼들"
+    },
+    {
+      "name": "trust",
+      "type": "string[]",
+      "description": "믿음 줄"
+    },
+    {
+      "name": "visual",
+      "type": "slot",
+      "description": "그림"
+    },
+    {
+      "name": "headingLevel",
+      "type": "1 | 2",
+      "default": "1",
+      "description": "제목 단계 (화면 읽기 머리글)"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "등장",
+      "description": "알약 → 믿음 줄 → 그림 차례로 (제목 · 설명 · 버튼은 처음부터 보임)"
+    },
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "정지"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "two-column",
+      "height": 0,
+      "description": "자기 폭 768 이상에서 두 칸"
+    }
+  ],
+  "tokens": [
+    "color.bg",
+    "color.wash",
+    "color.surface",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.accent",
+    "color.accentStrong",
+    "color.borderStrong",
+    "type.display",
+    "type.title",
+    "type.body",
+    "type.caption",
+    "elevation.1",
+    "radius.full",
+    "motion.stagger"
+  ],
+  "motion": [
+    {
+      "trigger": "화면에 들어옴 (한 번)",
+      "pattern": "알약·믿음 줄·그림이 아래에서 18 떠오르며 나타남 (제목·설명·버튼은 서버가 그린 첫 화면부터 보여 등장 효과 없음) — 순서마다 motion.stagger 간격, y 는 gentle 스프링, 투명도는 deliberate",
+      "tokens": [
+        "motion.stagger",
+        "motion.spring.gentle",
+        "motion.duration.deliberate",
+        "motion.ease.standard"
+      ],
+      "reduced": "이동 없이 base 페이드"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "region (section) + heading",
+    "label": "제목 글",
+    "keyboard": [
+      "버튼은 자기 차례대로"
+    ],
+    "minTouch": 0,
+    "largeText": "글은 시스템 글자 크기를 따르고 줄이 늘어난다 — 고정 높이 없음. 넓이 기준 칸 나눔이라 글자가 커져도 잘리지 않는다.",
+    "notes": [
+      "wash 는 장식이라 읽지 않는다"
+    ]
+  },
+  "platform": {
+    "web": "section @container + CSS grid, 등장은 motion whileInView (IntersectionObserver)",
+    "swiftui": "ViewThatFits { HStack { 글; 그림 } ; VStack { … } } 또는 GeometryReader 폭 768 기준, wash 는 RadialGradient, 등장은 onAppear + .spring(gentle).delay(i × stagger)",
+    "compose": "BoxWithConstraints 폭 768dp 기준 Row/Column, wash 는 Brush.radialGradient, 등장은 LaunchedEffect + Animatable(spring gentle) 지연 i × stagger"
+  }
+}

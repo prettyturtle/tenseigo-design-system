@@ -1,0 +1,73 @@
+/** ThemeProvider 와 첫 화면 스크립트가 함께 쓰는 저장 키 */
+export const STORAGE_KEY = 'tenseigo.theme';
+
+export interface ThemeInitOptions {
+  /** 저장 키 — 같은 주소(origin)를 쓰는 다른 화면(예: 메인 사이트와 백오피스)과 기억을 나눌 때. ThemeProvider 의 storageKey 와 같게 */
+  storageKey?: string;
+  /** 저장된 밀도가 없을 때 쓸 밀도 (기본 app) */
+  density?: 'app' | 'site' | 'admin';
+  /** 서버에서 그리는 앱의 밝기 쿠키 이름(ThemeProvider 의 cookie 와 같게) — 있으면 쿠키 값이 저장소보다 먼저다. 서버가 쿠키로 그린 첫 화면과 맞추기 위해 */
+  cookie?: string;
+}
+
+/** 쿠키 · 저장소에서 받아 주는 값 — ThemeProvider 의 THEMES · SEASONS · DENSITIES 도 이 목록이다 */
+export const COOKIE_VALUES = {
+  theme: ['light', 'dark'],
+  season: ['spring', 'summer', 'autumn', 'winter'],
+  density: ['app', 'site', 'admin'],
+} as const;
+
+/** 스크립트 안에 넣는 값 — `</script>` 로 태그를 닫아 버리지 않게 < 를 이스케이프한다 */
+const js = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
+
+/**
+ * <head> 에 그대로 넣는 스크립트를 만든다. 첫 화면이 그려지기 전에 저장된 모드를 <html> 에 걸어 밝기가 번쩍 바뀌지 않게 한다.
+ * 기본값은 ThemeProvider 와 같다: OS 밝기, 달로 정한 계절, app 밀도, OS 동작 줄이기.
+ */
+export function makeThemeInitScript({ storageKey = STORAGE_KEY, density = 'app', cookie }: ThemeInitOptions = {}): string {
+  const fromCookie = cookie
+    ? `var c=(document.cookie.match(/(?:^|; )${cookie.replace(/[^\w-]/g, '')}=([^;]*)/)||[])[1];if(c){try{var k=JSON.parse(decodeURIComponent(c));for(var p in k)s[p]=k[p];}catch(e){}}`
+    : '';
+  // 계절 규칙은 modeVars 의 seasonOfMonth 와 같아야 한다 (스크립트 글자라 함수를 부를 수 없어 테스트가 맞춰 본다)
+  // 저장소·쿠키는 누구나 고칠 수 있으므로 parseThemeCookie 와 같은 허용 목록에 있는 값만 건다
+  return `(function(){try{var d=document.documentElement,s=JSON.parse(localStorage.getItem(${js(storageKey)})||'{}'),m=new Date().getMonth()+1,mq=function(q){return matchMedia(q).matches};if(!s||typeof s!=='object')s={};var A=${js(COOKIE_VALUES)},ok=function(k){var v=s[k];return typeof v==='string'&&A[k].indexOf(v)>=0?v:''};${fromCookie}
+d.dataset.theme=ok('theme')||(mq('(prefers-color-scheme: dark)')?'dark':'light');
+d.dataset.season=ok('season')||(m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter');
+d.dataset.density=ok('density')||${js(density)};
+d.dataset.motion=(typeof s.reducedMotion==='boolean'?s.reducedMotion:mq('(prefers-reduced-motion: reduce)'))?'reduce':'full';}catch(e){}})();`;
+}
+
+/** 기본 스크립트 (tenseigo.theme · app 밀도) */
+export const themeInitScript = makeThemeInitScript();
+
+/** 쿠키에 담는 밝기 상태 — 서버에서 그리는 앱(Next)이 첫 그림을 브라우저와 같게 그리려고 읽는다 */
+export interface ThemeCookieState {
+  theme?: 'light' | 'dark';
+  season?: 'spring' | 'summer' | 'autumn' | 'winter';
+  density?: 'app' | 'site' | 'admin';
+  reducedMotion?: boolean;
+}
+
+/** 쿠키 값 (encodeURIComponent 한 JSON) */
+export function themeCookieValue(s: ThemeCookieState): string {
+  return encodeURIComponent(JSON.stringify(s));
+}
+
+/** 쿠키 값 → 상태. 모르는 값·깨진 값은 버린다 (서버가 믿고 그리므로) */
+export function parseThemeCookie(value: string | undefined): ThemeCookieState {
+  if (!value) return {};
+  let raw: Record<string, unknown>;
+  try {
+    raw = JSON.parse(decodeURIComponent(value)) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+  if (!raw || typeof raw !== 'object') return {};
+  const out: ThemeCookieState = {};
+  for (const k of ['theme', 'season', 'density'] as const) {
+    const v = raw[k];
+    if (typeof v === 'string' && (COOKIE_VALUES[k] as readonly string[]).includes(v)) (out as Record<string, string>)[k] = v;
+  }
+  if (typeof raw.reducedMotion === 'boolean') out.reducedMotion = raw.reducedMotion;
+  return out;
+}

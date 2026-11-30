@@ -1,0 +1,161 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Footer",
+  "category": "marketing",
+  "summary": "사이트 바닥 — 브랜드(한 글자 로고 · 이름 · 한 줄) · 링크 묶음 · 저작권과 약관 줄. 링크마다 누를 수 있는 높이 44. business 를 주면 저작권 줄 위에 사업자 정보(전자상거래법 표시 항목)를 작은 글로 둔다.",
+  "anatomy": [
+    {
+      "name": "brand",
+      "description": "로고 칸 + 이름 + 한 줄"
+    },
+    {
+      "name": "column",
+      "description": "링크 묶음 — 제목 + 링크 목록 (nav)"
+    },
+    {
+      "name": "business",
+      "description": "사업자 정보 — 상호 · 대표 · 사업자등록번호 · 통신판매업 신고 · 주소 · 고객센터 (+ 이메일 · 호스팅 서비스) 이름 · 값 목록(dl)과 「사업자 정보 확인」 링크"
+    },
+    {
+      "name": "legal",
+      "description": "맨 아래 줄 — 저작권 · 약관 링크"
+    }
+  ],
+  "props": [
+    {
+      "name": "brand",
+      "type": "string",
+      "default": "'Tenseigo'",
+      "description": "이름"
+    },
+    {
+      "name": "mark",
+      "type": "string",
+      "default": "'転'",
+      "description": "로고 칸 한 글자"
+    },
+    {
+      "name": "tagline",
+      "type": "string",
+      "description": "브랜드 아래 한 줄"
+    },
+    {
+      "name": "columns",
+      "type": "FooterColumn[] = { title, links: { label, href }[] }",
+      "required": true,
+      "description": "링크 묶음"
+    },
+    {
+      "name": "legal",
+      "type": "FooterLink[] = { label, href }",
+      "description": "약관 줄 링크"
+    },
+    {
+      "name": "year",
+      "type": "number",
+      "required": true,
+      "description": "저작권 줄 연도 — 부르는 쪽이 넘긴다 (서버가 그리면 서버에서 구해 넘겨 첫 화면을 같게)"
+    },
+    {
+      "name": "copyright",
+      "type": "string",
+      "default": "'© {year} Tenseigo · 転生語'",
+      "description": "저작권 줄 전체를 바꿀 때"
+    },
+    {
+      "name": "business",
+      "type": "FooterBusiness = { name, ceo, registrationNumber, mailOrderNumber, address, phone, email?, hosting?, verifyHref? }",
+      "description": "사업자 정보 — 주면 저작권 줄 위에 작은 글로. 없으면 지금 그대로"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "링크 color.textMuted"
+    },
+    {
+      "id": "hover",
+      "name": "올림 (웹 장식)",
+      "description": "pressable 상태 겹 — 내용 색을 state.hover 비율로 덮음",
+      "tokens": [
+        "state.hover"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "motion.press.scale 로 눌림 (백오피스는 state.pressed 겹)",
+      "tokens": [
+        "motion.press.scale",
+        "state.pressed"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "color.focus 테두리"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "link",
+      "height": 44,
+      "description": "링크 한 줄의 누를 수 있는 높이"
+    }
+  ],
+  "tokens": [
+    "color.bg",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.focus",
+    "size.touch",
+    "radius.md",
+    "type.headline",
+    "type.body",
+    "type.caption",
+    "type.label",
+    "font.jp",
+    "state.hover",
+    "state.pressed",
+    "motion.press.scale",
+    "motion.spring.snappy",
+    "motion.duration.instant",
+    "motion.press.opacityReduced"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "instant 로 눌리고 snappy 스프링으로 돌아옴 (pressable)",
+      "tokens": [
+        "motion.press.scale",
+        "motion.duration.instant",
+        "motion.spring.snappy"
+      ],
+      "reduced": "확대 없이 motion.press.opacityReduced 투명도"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "contentinfo (footer) + nav 묶음",
+    "label": "묶음마다 제목",
+    "keyboard": [
+      "Tab 으로 링크 차례대로"
+    ],
+    "minTouch": 44,
+    "largeText": "글은 시스템 글자 크기를 따르고 줄이 늘어난다 — 고정 높이 없음. 넓이 기준 칸 나눔이라 글자가 커져도 잘리지 않는다.",
+    "notes": [
+      "사업자 정보는 「사업자 정보」 이름의 영역 안 이름 · 값 목록(dl)으로 읽는다"
+    ]
+  },
+  "platform": {
+    "web": "footer @container + grid, 로고는 Brand, 링크는 Link variant=\"subtle\" (흐린 글자 · 높이 44 · 상태 겹)",
+    "swiftui": "앱에는 없음 (사이트 전용). 설정 화면 하단 약관 링크만 같은 문구 · Link(destination:)",
+    "compose": "앱에는 없음 (사이트 전용). 설정 화면 하단 약관 링크만 같은 문구",
+    "notes": [
+      "메인 사이트 전용 부품 — 네이티브에서는 약관·문의 링크 문구와 순서만 맞춘다"
+    ]
+  }
+}

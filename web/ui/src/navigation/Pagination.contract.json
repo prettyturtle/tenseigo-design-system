@@ -1,0 +1,174 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Pagination",
+  "category": "navigation",
+  "summary": "쪽 넘기기. 처음·끝은 늘 보이고 가운데를 「…」 로 줄이되 칸 수가 언제나 같아, 쪽을 옮겨도 버튼들이 제자리에 있다. 좁은 곳은 「3 / 12」 압축형.",
+  "anatomy": [
+    {
+      "name": "previous",
+      "description": "이전 페이지 IconButton"
+    },
+    {
+      "name": "page",
+      "description": "쪽 번호 40×40"
+    },
+    {
+      "name": "ellipsis",
+      "description": "… (읽지 않음)"
+    },
+    {
+      "name": "next",
+      "description": "다음 페이지 IconButton"
+    },
+    {
+      "name": "counter",
+      "description": "압축형 「3 / 12」"
+    }
+  ],
+  "props": [
+    {
+      "name": "page",
+      "type": "number",
+      "description": "지금 쪽 (1부터, 제어)"
+    },
+    {
+      "name": "defaultPage",
+      "type": "number",
+      "default": "1",
+      "description": "처음 쪽 (비제어)"
+    },
+    {
+      "name": "pageCount",
+      "type": "number",
+      "required": true,
+      "description": "전체 쪽 수"
+    },
+    {
+      "name": "onChange",
+      "type": "event",
+      "description": "쪽을 바꿈"
+    },
+    {
+      "name": "siblings",
+      "type": "number",
+      "default": "1",
+      "description": "지금 쪽 양옆 번호 수 — 칸 수 = siblings×2+5"
+    },
+    {
+      "name": "variant",
+      "type": "'pages' | 'compact'",
+      "default": "'pages'",
+      "description": "번호 · 압축"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '페이지 이동')",
+      "description": "읽어 주는 이름"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "pages",
+        "compact"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "번호 color.text"
+    },
+    {
+      "id": "selected",
+      "name": "지금 쪽",
+      "description": "primary 바탕 + onPrimary 글자, aria-current=page",
+      "tokens": [
+        "color.primary",
+        "color.onPrimary"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "atEnd",
+      "name": "끝",
+      "description": "이전·다음 비활성 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "page",
+      "height": 40,
+      "description": "누르는 영역 44"
+    }
+  ],
+  "tokens": [
+    "pagination.item",
+    "color.text",
+    "color.textSubtle",
+    "color.primary",
+    "color.onPrimary",
+    "color.surface2",
+    "color.focus",
+    "type.label",
+    "radius.md",
+    "iconButton.size.md",
+    "state.disabled",
+    "motion.press.scale",
+    "motion.spring.snappy",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "0.97배 → snappy 복귀",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy",
+        "motion.press.scale"
+      ],
+      "reduced": "투명도 0.72"
+    },
+    {
+      "trigger": "쪽 바꿈",
+      "pattern": "지금 쪽 바탕이 색으로 바뀜 (칸은 움직이지 않음)",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "navigation + button (aria-current=page)",
+    "label": "“N페이지”, “이전 페이지”, “다음 페이지”",
+    "keyboard": [
+      "Tab 으로 버튼마다",
+      "Enter 로 이동"
+    ],
+    "minTouch": 44,
+    "largeText": "번호 칸은 최소 40 — 글자가 커지면 칸도 커지고, 좁으면 compact 를 쓴다",
+    "notes": [
+      "압축형 숫자는 aria-live=polite 로 바뀐 쪽을 알림"
+    ]
+  },
+  "platform": {
+    "web": "<nav> + 고정 칸 수 목록 (paginationRange)",
+    "swiftui": "HStack(Button…) — 같은 paginationRange 규칙을 Swift 로, 압축형이 기본 (목록은 보통 무한 스크롤)",
+    "compose": "Row(IconButton · TextButton…) 같은 규칙, 압축형 기본"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Banner",
+  "category": "feedback",
+  "summary": "페이지 맨 위에 걸리는 띠 알림. 화면(앱) 전체의 지속되는 상태를 말한다 — 오프라인, 점검 예정, 계절 이벤트. 스스로 사라지지 않고, 닫기는 부모가 정한다. 닫히면 높이를 접어 아래 내용이 한 번에 부드럽게 올라온다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "가로 꽉 찬 띠 (종류별 옅은 바탕)"
+    },
+    {
+      "name": "icon",
+      "description": "종류 아이콘"
+    },
+    {
+      "name": "message",
+      "description": "굵은 제목 + 문장 한 줄 (넘치면 줄바꿈)"
+    },
+    {
+      "name": "action",
+      "description": "버튼 하나 (선택) — 좁으면 아래 줄로"
+    },
+    {
+      "name": "dismiss",
+      "description": "닫기(×) (선택)"
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "true",
+      "description": "보임. false 가 되면 높이를 접으며 사라짐"
+    },
+    {
+      "name": "tone",
+      "type": "'info' | 'accent' | 'success' | 'warning' | 'danger'",
+      "default": "'info'",
+      "description": "종류"
+    },
+    {
+      "name": "icon",
+      "type": "icon | false",
+      "description": "아이콘 바꾸기 · 숨기기"
+    },
+    {
+      "name": "title",
+      "type": "slot",
+      "description": "굵은 앞부분"
+    },
+    {
+      "name": "children",
+      "type": "slot",
+      "description": "문장"
+    },
+    {
+      "name": "action",
+      "type": "slot",
+      "description": "버튼 하나"
+    },
+    {
+      "name": "onDismiss",
+      "type": "action",
+      "description": "주면 닫기(×)가 생긴다"
+    }
+  ],
+  "variants": [
+    {
+      "name": "tone",
+      "values": [
+        "info",
+        "accent",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "description": "accent 는 계절 이벤트 같은 반가운 소식"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "나타남",
+      "description": "높이 0 → 내용, 240ms emphasized",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.emphasized"
+      ]
+    },
+    {
+      "id": "default",
+      "name": "보임",
+      "description": "그대로 머문다"
+    },
+    {
+      "id": "exiting",
+      "name": "접힘",
+      "description": "높이 → 0 (아래 내용이 함께 올라옴)",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.emphasized"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface2",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.successSoft",
+    "color.success",
+    "color.warningSoft",
+    "color.warning",
+    "color.dangerSoft",
+    "color.danger",
+    "color.text",
+    "type.label",
+    "space.4",
+    "iconButton.size.sm"
+  ],
+  "motion": [
+    {
+      "trigger": "나타남 · 접힘",
+      "pattern": "높이를 펴고 접는다 + 투명도",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.emphasized",
+        "motion.duration.fast"
+      ],
+      "reduced": "높이 변화 없이 투명도만 (접힘 끝에 한 번에 자리 비움)"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "danger 띠 나타남",
+      "token": "haptic.error"
+    }
+  ],
+  "a11y": {
+    "role": "status (danger 는 alert)",
+    "label": "제목 + 문장",
+    "keyboard": [
+      "행동 버튼·닫기는 Tab 으로"
+    ],
+    "minTouch": 44,
+    "largeText": "높이를 고정하지 않는다. 문장이 줄바꿈되고 버튼은 아래 줄로 내려간다.",
+    "notes": [
+      "Toast(잠깐, 화면 아래) · InlineAlert(카드 안) · Banner(페이지 위, 지속) 를 섞지 않는다"
+    ]
+  },
+  "platform": {
+    "web": "Motion height auto 접기 (AnimatePresence)",
+    "swiftui": "화면 맨 위 VStack 첫 줄 + if 조건 + withAnimation(.easeInOut) 로 높이 접기 (safeAreaInset(edge: .top) 에 붙이면 내용이 함께 밀린다)",
+    "compose": "AnimatedVisibility(expandVertically() + fadeIn(), shrinkVertically() + fadeOut()) 를 Scaffold topBar 아래에",
+    "notes": []
+  }
+}

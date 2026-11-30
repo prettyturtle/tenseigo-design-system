@@ -1,0 +1,169 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Steps",
+  "category": "navigation",
+  "summary": "여러 단계로 된 일의 진행 (가입, 레벨 테스트). 끝낸 단계는 체크가 톡 튀어 나오고, 단계 사이 선이 부드럽게 차오른다.",
+  "anatomy": [
+    {
+      "name": "marker",
+      "description": "원 32 — 숫자 또는 체크"
+    },
+    {
+      "name": "connector",
+      "description": "단계 사이 선 2, 끝내면 accentStrong 으로 참"
+    },
+    {
+      "name": "label",
+      "description": "type.label"
+    },
+    {
+      "name": "description",
+      "description": "type.caption (선택)"
+    }
+  ],
+  "props": [
+    {
+      "name": "steps",
+      "type": "{ id, label, description? · help? }[]",
+      "required": true,
+      "description": "단계 — help 를 주면 라벨 옆 \"?\" 로 단계 설명(무엇·조건·누가)을 연다"
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "required": true,
+      "description": "지금 단계 (0부터, steps.length = 모두 끝냄 — 부모가 가짐)"
+    },
+    {
+      "name": "orientation",
+      "type": "'horizontal' | 'vertical'",
+      "default": "'horizontal'",
+      "description": "방향"
+    },
+    {
+      "name": "onStepPress",
+      "type": "action",
+      "description": "주면 끝낸 단계를 눌러 돌아감"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '진행 단계')",
+      "description": "읽어 주는 이름"
+    }
+  ],
+  "variants": [
+    {
+      "name": "orientation",
+      "values": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "complete",
+      "name": "끝냄",
+      "description": "accentStrong 원 + onAccent 체크",
+      "tokens": [
+        "color.accentStrong",
+        "color.onAccent"
+      ]
+    },
+    {
+      "id": "current",
+      "name": "지금",
+      "description": "면 + accentStrong 2 고리 + 숫자, aria-current=step",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "upcoming",
+      "name": "남음",
+      "description": "surface2 원 + textMuted 숫자",
+      "tokens": [
+        "color.surface2",
+        "color.textMuted"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름 (끝낸 단계)",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "marker",
+      "height": 32,
+      "description": "누를 수 있으면 영역 44"
+    }
+  ],
+  "tokens": [
+    "steps.marker",
+    "steps.line",
+    "color.accentStrong",
+    "color.onAccent",
+    "color.surface",
+    "color.surface2",
+    "color.text",
+    "color.textMuted",
+    "color.border",
+    "color.focus",
+    "type.label",
+    "type.caption",
+    "radius.full",
+    "space.3",
+    "motion.spring.bouncy",
+    "motion.spring.gentle",
+    "motion.duration.fast",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "단계 끝냄",
+      "pattern": "숫자가 사라지고 체크가 0.5배 → 1 톡",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.duration.fast"
+      ],
+      "reduced": "체크는 투명도로만"
+    },
+    {
+      "trigger": "선 차오름",
+      "pattern": "왼쪽(위)부터 scale 0 → 1",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "선은 바로 참"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "단계 끝냄",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "ordered list, 지금 단계 aria-current=step",
+    "label": "단계 이름 + “끝냄 / 지금 단계”",
+    "keyboard": [
+      "(onStepPress 일 때) Tab · Enter 로 끝낸 단계로"
+    ],
+    "minTouch": 44,
+    "largeText": "라벨은 줄바꿈 — 가로 4단계 이상이 좁아지면 세로로 바꾼다",
+    "notes": [
+      "가로 4단계 이상이면 좁은 화면에서는 세로를 쓴다"
+    ]
+  },
+  "platform": {
+    "web": "<ol> + 선은 scale transform (레이아웃 밖)",
+    "swiftui": "HStack/VStack 원 + Capsule 선 .scaleEffect(x: progress, anchor: .leading).animation(gentle), 체크는 .transition(.scale.combined(with: .opacity)) + bouncy",
+    "compose": "Row/Column + 선 Modifier.graphicsLayer(scaleX = animateFloatAsState(gentle), transformOrigin = TransformOrigin(0f, .5f)), 체크 AnimatedVisibility(scaleIn(bouncy))"
+  }
+}

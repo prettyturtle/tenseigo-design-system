@@ -1,0 +1,171 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ContextMenu",
+  "category": "overlays",
+  "summary": "오른쪽 클릭 · 길게 누르기(터치, 500ms) · Shift+F10 으로 그 자리에 여는 Menu. 항목 · 키보드 · 층은 Menu 와 같다. 지름길일 뿐이라 같은 행동을 늘 보이는 버튼(Menu)으로도 할 수 있어야 한다.",
+  "anatomy": [
+    {
+      "name": "target",
+      "description": "메뉴를 붙인 대상 (목록 줄 · 카드 · 대사) — 포커스를 받는 요소"
+    },
+    {
+      "name": "panel",
+      "description": "누른 자리에 뜨는 Menu 면 — 최대 320pt, 화면 가장자리 안으로 당겨진다"
+    },
+    {
+      "name": "item",
+      "description": "Menu 항목과 같다"
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "type": "slot(targetProps)",
+      "required": true,
+      "description": "대상 — 받은 속성을 펼쳐 넣는다"
+    },
+    {
+      "name": "items",
+      "type": "MenuEntry[]",
+      "required": true,
+      "description": "Menu 와 같은 항목들"
+    },
+    {
+      "name": "onSelect",
+      "type": "event(value: string)",
+      "required": true,
+      "description": "고른 항목 — 부른 뒤 닫히고 대상으로 포커스"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 이름 (예: 대사 메뉴)"
+    },
+    {
+      "name": "selectedValue",
+      "type": "string",
+      "description": "주면 하나 고르기 메뉴"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event(boolean)",
+      "description": "열림 변화"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "가로채지 않는다 — 기기 기본 메뉴가 뜬다"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "닫힘",
+      "description": "대상만"
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "누른 점(키보드면 대상의 왼쪽 아래)에서 열리고 첫 항목으로 포커스",
+      "tokens": [
+        "motion.spring.snappy"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "item",
+      "height": 44,
+      "description": "Menu 와 같다"
+    }
+  ],
+  "tokens": [
+    "popover.maxWidth",
+    "tooltip.longPress",
+    "color.surfaceRaised",
+    "color.surface2",
+    "color.border",
+    "color.text",
+    "color.danger",
+    "color.focus",
+    "radius.lg",
+    "elevation.2",
+    "type.label",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "열기",
+      "pattern": "Menu 와 같다 — 4pt · 0.96 → 1",
+      "tokens": [
+        "motion.spring.snappy",
+        "motion.duration.fast"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "닫기",
+      "pattern": "0.98 로 사라짐",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "길게 눌러 열림",
+      "token": "haptic.selection"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "longPress",
+      "action": "길게 눌러(tooltip.longPress) 그 자리에 메뉴 열기",
+      "alternative": "같은 행동을 여는 보이는 버튼(Menu 「더 보기」) · Shift+F10"
+    },
+    {
+      "gesture": "tap",
+      "action": "바깥이나 대상을 다시 누르면 닫기",
+      "alternative": "Esc"
+    }
+  ],
+  "a11y": {
+    "role": "menu > menuitem (Menu 와 같다). 대상에 aria-keyshortcuts=Shift+F10",
+    "label": "label",
+    "keyboard": [
+      "대상에 포커스를 두고 Shift+F10 또는 메뉴 키로 연다",
+      "↑ ↓ · Home · End 로 옮기고 Enter·Space 로 고름",
+      "Esc · Tab 으로 닫히고 대상으로 포커스"
+    ],
+    "minTouch": 44,
+    "largeText": "Menu 와 같다 — 항목 최소 44, 글이 커지면 늘어난다.",
+    "notes": [
+      "오른쪽 클릭·길게 누르기는 알아채기 어렵다 — 이 메뉴에만 있는 행동을 만들지 않는다",
+      "길게 눌러 연 손가락을 뗄 때의 누름은 대상을 누른 것으로 치지 않는다",
+      "대상의 글을 길게 눌러 고르게 둘 곳(복사할 대사)에는 쓰지 않거나, 메뉴에 「복사」를 둔다"
+    ]
+  },
+  "platform": {
+    "web": "contextmenu · pointerdown 타이머(--tooltip-long-press) · keydown(Shift+F10 · ContextMenu) → 누른 점을 앵커로 Menu 의 MenuPanel",
+    "swiftui": ".contextMenu { Button … } (길게 누르기 · iPad 오른쪽 클릭 · 키보드는 시스템 몫) — 같은 행동을 Menu 버튼에도 둔다",
+    "compose": "Modifier.combinedClickable(onLongClick = { expanded = true; offset = 누른 점 }) + DropdownMenu(expanded, offset) — 마우스 오른쪽 클릭은 Modifier.onClick(matcher = PointerMatcher.mouse(PointerButton.Secondary))",
+    "notes": [
+      "iOS 는 대상이 떠오르는 미리보기를 시스템이 그린다 — 웹·Android 는 누른 자리 메뉴만"
+    ]
+  }
+}

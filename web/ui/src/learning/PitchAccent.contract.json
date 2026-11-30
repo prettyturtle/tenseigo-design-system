@@ -1,0 +1,93 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "PitchAccent",
+  "category": "learning",
+  "summary": "높낮이 줄 — 가나 위에 박(拍)마다 높음·낮음을 선으로 잇고, 내려가는 자리에 꺾인 내림 표시를 둔다. 악센트 번호(0 평판 · n 번째 박 뒤 내림) 또는 박마다 높낮이를 받는다.",
+  "anatomy": [
+    {
+      "name": "line",
+      "description": "박마다 높음은 위 선, 낮음은 아래 선(accentStrong 2px), 높이가 바뀌는 곳은 세로선으로 잇는다"
+    },
+    {
+      "name": "downstep",
+      "description": "내림 자리 — 높은 박의 오른쪽에서 꺾여 내려가는 선. 끝 높음(번호 = 박 수)은 마지막 박 뒤에"
+    },
+    {
+      "name": "mora",
+      "description": "박마다 가나 (Noto Sans JP, 글자 크기는 감싸는 요소를 따른다)"
+    }
+  ],
+  "props": [
+    {
+      "name": "kana",
+      "type": "string",
+      "required": true,
+      "description": "가나 — 박으로 나눠 그린다(きょう → きょ · う, がっこう → が · っ · こ · う)"
+    },
+    {
+      "name": "mora",
+      "type": "string[]",
+      "description": "박을 직접 나눠 줄 때"
+    },
+    {
+      "name": "accent",
+      "type": "number",
+      "default": "0",
+      "description": "도쿄 말 악센트 번호 — 0 평판 · 1 머리 높음 · n 은 n 번째 박 뒤에서 내려감. 범위 밖은 평판"
+    },
+    {
+      "name": "levels",
+      "type": "('H' | 'L')[]",
+      "description": "박마다 높낮이를 직접 — accent 보다 이긴다. 내림 표시는 처음 높음 → 낮음 자리"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "읽어 주는 이름 — 기본은 가나 + \"높낮이: 낮고 높고 …\""
+    }
+  ],
+  "variants": [
+    {
+      "name": "accent",
+      "values": [
+        "0 평판",
+        "1 머리 높음",
+        "n 가운데 높음",
+        "박 수 = 끝 높음"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "정적인 그림 — 상태 변화 없음",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.accentStrong",
+    "font.jp",
+    "space.1",
+    "space.3"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "img",
+    "label": "보이지 않는 글자로 \"はし, 높낮이: 높고 낮고\" — 가나는 lang=ja, 높낮이는 화면 언어",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "선 줄 높이는 space.3 그대로, 박 칸은 가나 폭을 따라 넓어진다",
+    "notes": [
+      "선은 색이 아니라 위치(위·아래)로 높낮이를 보이므로 색을 못 봐도 읽힌다"
+    ]
+  },
+  "platform": {
+    "web": "inline-flex 의 박 칸마다 위 줄 span(border-top · border-bottom · border-left · border-right 2px)로 선을 그린다 — 칸 폭을 재지 않는다. 계산은 순수 함수 splitMora · pitchLevels",
+    "swiftui": "HStack(spacing: 0) 의 박마다 VStack { 선 칸(Path, 높이 space.3) ; Text(mora) } — 선 칸은 GeometryReader 없이 overlay(alignment: .top/.bottom) Rectangle(height: 2)",
+    "compose": "Row 의 박마다 Column { Box(Modifier.height(space.3).drawBehind { drawLine… }) ; Text(mora) }. 계산은 같은 splitMora · pitchLevels 를 옮긴다"
+  }
+}

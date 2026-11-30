@@ -1,0 +1,221 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Menu",
+  "category": "overlays",
+  "summary": "버튼을 누르면 펼쳐지는 행동 목록(드롭다운). 항목은 44pt, 고르면 닫히고 포커스는 연 버튼으로 돌아간다. selectedValue 를 주면 하나 고르기 메뉴(정렬 순서 등)가 된다. 위험 항목은 빨간 글자.",
+  "anatomy": [
+    {
+      "name": "trigger",
+      "description": "여는 버튼 (보통 IconButton '더 보기')"
+    },
+    {
+      "name": "panel",
+      "description": "떠 있는 목록 면 — 내용 폭, 최대 320pt"
+    },
+    {
+      "name": "item",
+      "description": "항목 — 아이콘 + 글자 (+ 체크)"
+    },
+    {
+      "name": "separator",
+      "description": "묶음 사이 가는 선"
+    },
+    {
+      "name": "description",
+      "description": "항목 이름 아래 한 줄 설명 (선택) — caption, textMuted"
+    }
+  ],
+  "props": [
+    {
+      "name": "trigger",
+      "type": "slot(triggerProps)",
+      "required": true,
+      "description": "여는 버튼"
+    },
+    {
+      "name": "items",
+      "type": "MenuEntry[] = { value, label, icon, description, danger, disabled, type?: 'checkbox', checked, lang } | 'separator'",
+      "required": true,
+      "description": "항목들. description 을 주면 이름 아래 한 줄 설명(읽기 프로그램에는 설명으로). type='checkbox' 는 켜고 끄는 항목 — 켜짐은 checked 로 부모가 정하고, 눌러도 메뉴가 닫히지 않는다. lang 은 이름의 언어(일본어 항목이면 'ja')"
+    },
+    {
+      "name": "onSelect",
+      "type": "event(value: string)",
+      "required": true,
+      "description": "고른 항목"
+    },
+    {
+      "name": "selectedValue",
+      "type": "string",
+      "description": "주면 하나 고르기 메뉴 — 이 값에 체크"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 이름 (예: 더 보기)"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event(boolean)",
+      "description": "열림 변화"
+    },
+    {
+      "name": "placement",
+      "type": "'bottom' | 'top'",
+      "default": "'bottom'",
+      "description": "원하는 쪽"
+    },
+    {
+      "name": "align",
+      "type": "'start' | 'center' | 'end'",
+      "default": "'end'",
+      "description": "앵커에 맞추는 쪽"
+    },
+    {
+      "name": "presentation",
+      "type": "'popover' | 'auto' | 'sheet'",
+      "default": "'popover'",
+      "description": "popover: 칸 아래 목록(지금과 같다). auto: 휴대폰(굵은 포인터 · sm 보다 좁은 화면)에서는 아래 시트(ActionSheet 모양 — 맨 아래 「취소」)로 연다, 화면이 뜬 뒤에 정한다(서버·첫 그림은 popover). sheet: 늘 시트"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "닫힘",
+      "description": "트리거만"
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "첫 항목(또는 고른 항목)으로 포커스",
+      "tokens": [
+        "motion.spring.snappy"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "항목 포커스",
+      "description": "surface2 바탕 + 안쪽 2pt 포커스 선",
+      "tokens": [
+        "color.surface2",
+        "color.focus"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "항목 누름",
+      "description": "surface2 바탕 (확대 없음 — 목록은 줄이 커지면 어색하다)"
+    },
+    {
+      "id": "selected",
+      "name": "고른 항목",
+      "description": "오른쪽 체크 (accentStrong)",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "item",
+      "height": 44,
+      "description": "한 항목 최소 높이 — 큰 글자에서는 늘어난다"
+    }
+  ],
+  "tokens": [
+    "popover.maxWidth",
+    "color.surfaceRaised",
+    "color.surface2",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.danger",
+    "color.accentStrong",
+    "color.focus",
+    "radius.lg",
+    "radius.sm",
+    "elevation.2",
+    "type.label",
+    "size.touch",
+    "state.disabled"
+  ],
+  "motion": [
+    {
+      "trigger": "열기",
+      "pattern": "앵커 쪽에서 4pt · 0.96 → 1",
+      "tokens": [
+        "motion.spring.snappy",
+        "motion.duration.fast"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "닫기",
+      "pattern": "0.98 로 사라짐",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "항목 고름",
+      "token": "haptic.selection"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "tap",
+      "action": "바깥 누르기로 닫기",
+      "alternative": "트리거 다시 누르기 · Esc"
+    }
+  ],
+  "a11y": {
+    "role": "트리거 button(aria-haspopup=menu) + menu > menuitem (고르기 메뉴는 menuitemradio + aria-checked, 체크 항목은 menuitemcheckbox + aria-checked)",
+    "label": "label",
+    "keyboard": [
+      "Enter·Space 로 열고 첫 항목으로",
+      "↑ ↓ 로 옮기고 Home · End 로 처음·끝",
+      "Enter·Space 로 고름 → 닫힘, 트리거로 포커스",
+      "체크 항목은 Enter·Space 로 켜고 끔 → 메뉴는 열려 있고 포커스는 그 항목에",
+      "Esc 로 닫힘 · Tab 으로 나가면 닫힘"
+    ],
+    "minTouch": 44,
+    "largeText": "항목 높이는 최소 44, 글이 커지면 늘어난다. 폭은 최대 320pt 에서 줄바꿈.",
+    "notes": [
+      "오른쪽 클릭·길게 누르기로 여는 메뉴는 ContextMenu — 지름길일 뿐이고 같은 항목을 늘 보이는 버튼(Menu)으로도 연다",
+      "presentation=sheet 로 열면 role=dialog 시트 안의 menu — Tab 은 항목과 「취소」 사이만 돈다"
+    ]
+  },
+  "platform": {
+    "web": "Popover 와 같은 FloatingPanel (popover=manual) + role=menu, 화살표 키 이동",
+    "swiftui": "Menu { Button(role: .destructive) … ; Picker(selection:) 로 고르기 메뉴 } label: { 트리거 } — 시스템 메뉴 모양을 쓰되 항목 아이콘은 같은 SVG",
+    "compose": "DropdownMenu(expanded, onDismissRequest) + DropdownMenuItem(leadingIcon, trailingIcon = 체크, colors = 위험은 danger), 모양·그림자는 토큰으로 덮음",
+    "notes": [
+      "시스템 메뉴의 열림 움직임은 플랫폼 기본을 따른다 — 웹만 계약의 snappy 를 직접 구현",
+      "presentation=auto 의 시트는 앱에서도 같은 판단(휴대폰은 시트) — SwiftUI .confirmationDialog · Compose ModalBottomSheet"
+    ]
+  }
+}

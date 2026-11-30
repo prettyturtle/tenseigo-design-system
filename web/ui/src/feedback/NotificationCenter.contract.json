@@ -1,0 +1,167 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "NotificationCenter",
+  "category": "feedback",
+  "summary": "종 버튼 + 읽지 않은 수 배지(Indicator). 누르면 버튼 옆 패널(Popover)에 알림 목록 — 아이콘 · 제목 · 본문 · 온 때(RelativeTime) · 읽지 않음 점. 하나씩 · 모두 읽음 표시, 빈 목록 안내, 목록 아래 더 불러오기 자리.",
+  "anatomy": [
+    {
+      "name": "trigger",
+      "description": "종 IconButton + 숫자 배지(Indicator)"
+    },
+    {
+      "name": "panel",
+      "description": "Popover 패널 (popover.maxWidth)"
+    },
+    {
+      "name": "header",
+      "description": "「알림」 제목 + 「모두 읽음으로 표시」"
+    },
+    {
+      "name": "item",
+      "description": "아이콘 동그라미 · 제목(줄 전체를 덮는 버튼·링크) · 본문 두 줄 · 온 때 · 읽지 않음 점 · 읽음 버튼"
+    },
+    {
+      "name": "empty",
+      "description": "EmptyState sm — 「새 알림이 없어요」"
+    },
+    {
+      "name": "loadMore",
+      "description": "목록 아래 자리"
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "type": "NotificationItem[] (id · title · body · date · read · icon · href)",
+      "required": true,
+      "description": "알림 목록 — 순서 그대로"
+    },
+    {
+      "name": "onSelect",
+      "type": "event(item)",
+      "description": "알림을 눌렀을 때 (읽지 않았으면 onMarkRead 도)"
+    },
+    {
+      "name": "onMarkRead",
+      "type": "event(id)",
+      "description": "한 개 읽음 표시 — 없으면 읽음 버튼이 없다"
+    },
+    {
+      "name": "onMarkAllRead",
+      "type": "action",
+      "description": "모두 읽음 표시 — 없으면 머리 버튼이 없다"
+    },
+    {
+      "name": "loadMore",
+      "type": "slot",
+      "description": "목록 아래 자리 (「더 보기」 버튼 등)"
+    },
+    {
+      "name": "serverNow",
+      "type": "string",
+      "description": "서버가 아는 지금 시각 — 주면 첫 그림부터 「3분 전」"
+    },
+    {
+      "name": "timeZone",
+      "type": "string",
+      "default": "'Asia/Seoul'",
+      "description": "날짜 경계의 시간대"
+    },
+    {
+      "name": "emptyTitle",
+      "type": "string",
+      "default": "'새 알림이 없어요'",
+      "description": "빈 목록 제목"
+    },
+    {
+      "name": "emptyDescription",
+      "type": "string",
+      "default": "'알림이 오면 여기에 보여요'",
+      "description": "빈 목록 설명"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드"
+    },
+    {
+      "name": "align",
+      "type": "'start' | 'center' | 'end'",
+      "default": "'end'",
+      "description": "패널을 버튼의 어느 쪽에 맞출지"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "닫힘",
+      "description": "종 + 읽지 않은 수 (0 이면 배지 없음)"
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "Popover 그대로 — 앵커 쪽에서 0.96 → 1"
+    },
+    {
+      "id": "unread",
+      "name": "읽지 않음",
+      "description": "알림 오른쪽 점 + 읽음 버튼",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "empty",
+      "name": "빈 목록",
+      "description": "EmptyState sm"
+    }
+  ],
+  "tokens": [
+    "iconButton.size.md",
+    "popover.maxWidth",
+    "color.surfaceRaised",
+    "color.surface2",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.accentStrong",
+    "type.label.size",
+    "type.caption.size",
+    "space.3",
+    "space.4"
+  ],
+  "motion": [
+    {
+      "trigger": "열림 · 닫힘",
+      "pattern": "Popover 그대로 (snappy, 닫힐 때 fast)",
+      "tokens": [
+        "motion.duration.fast"
+      ],
+      "reduced": "Popover 그대로 (투명도만)"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "button(aria-haspopup=dialog) → dialog > list",
+    "label": "종 「알림, 읽지 않은 알림 {n}개」(0 이면 「알림」), 패널 「알림」, 읽음 버튼 「{제목} 읽음으로 표시」, 점 「읽지 않음」",
+    "keyboard": [
+      "Enter · Space 로 열기, Esc · 바깥 누름으로 닫기",
+      "Tab 으로 알림 제목 · 읽음 버튼 · 모두 읽음"
+    ],
+    "minTouch": 44,
+    "largeText": "제목 · 본문은 줄이 늘어난다(본문은 두 줄까지 보이고 줄임). 패널 폭은 popover.maxWidth.",
+    "notes": [
+      "숫자 배지의 수는 종 버튼 이름에도 들어 있다",
+      "휴대폰에서 아래 시트로 여는 모양은 아직 없다 — 좁아도 같은 패널"
+    ]
+  },
+  "platform": {
+    "web": "Indicator > IconButton(Popover trigger) + Popover(label 알림) > header + ul > li (제목 button/a 의 ::after 가 줄 전체를 덮고, 읽음 IconButton 은 그 위) + loadMore",
+    "swiftui": "Button { show = true } label: { Image(systemName: \"bell\").overlay(TBadge(count)) }.popover(isPresented:) { List(items) { … }.swipeActions { 읽음 } } — 휴대폰에서는 sheet",
+    "compose": "BadgedBox(badge = { Badge { Text(count) } }) { IconButton { Icon(Bell) } } + ModalBottomSheet { LazyColumn(items) { ListItem(…) } }",
+    "notes": [
+      "앱은 알림 목록을 시트·화면으로 연다 — 웹 Popover 는 메인 사이트 · 백오피스 머리"
+    ]
+  }
+}

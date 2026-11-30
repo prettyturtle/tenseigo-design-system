@@ -1,0 +1,304 @@
+{
+  "name": "Combobox",
+  "category": "inputs",
+  "summary": "찾아 고르기 — 글자를 치면 목록이 좁혀진다. 입력기 조합 중에는 좁히지 않고, 조합이 끝난 글자로 좁힌다.",
+  "anatomy": [
+    {
+      "name": "label",
+      "description": "위 라벨"
+    },
+    {
+      "name": "box",
+      "description": "입력칸 상자 — 앞 돋보기 + 글자 칸 + 목록 열기 꺾쇠"
+    },
+    {
+      "name": "listbox",
+      "description": "좁혀진 목록 (Select 와 같은 겹침)"
+    },
+    {
+      "name": "empty",
+      "description": "맞는 것이 없을 때 한 줄"
+    },
+    {
+      "name": "help",
+      "description": "도움말 줄"
+    },
+    {
+      "name": "groupHeader",
+      "description": "묶음 머리글 (group 이 바뀌는 첫 칸 위) — caption · textSubtle, 둘째 묶음부터 위에 구분선. 묶음은 role=group, 머리글이 그 이름"
+    },
+    {
+      "name": "remove",
+      "description": "removable 보기 줄 끝의 지우기 × (FieldAccessory 32, 누르는 곳 44)"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "라벨"
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "입력의 id — 오류 요약(ErrorSummary)의 링크 · 바깥 <label for> 가 가리킨다. 없으면 자동 id (전과 같다)"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "라벨을 눈에서만 숨김 (읽어 주는 이름은 그대로)"
+    },
+    {
+      "name": "options",
+      "type": "SelectOption[] (value · label · prefix? · keywords? · disabled? · group? · avatar? · thumbnail? · description? · lang?)",
+      "required": true,
+      "description": "고를 것들. group 이 같은 칸을 붙여 두면 묶음(role=group, 머리글이 이름)으로 묶이고 묶음 위에 작은 머리글(고를 수 없음)이 붙는다. avatar(얼굴) · thumbnail(작은 그림) · description(한 줄 설명)을 주면 줄이 늘어난다(최소 44) — 없으면 전과 같다. lang(예: 'ja')을 주면 그 칸의 라벨 글자(와 고른 값)에 lang 속성이 붙어 읽기 프로그램이 그 말로 읽는다 — removable 보기는 줄 끝에 지우기 × (onRemoveOption 을 줄 때). group 으로 「최근 검색어」 · 「추천」 머리글"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "고른 값 (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "''",
+      "description": "처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string)",
+      "description": "골랐을 때"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "목록 열림 (제어)"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event(boolean)",
+      "description": "열림 변화"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "빈 칸 안내"
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '맞는 항목이 없어요')",
+      "description": "맞는 것이 없을 때"
+    },
+    {
+      "name": "help",
+      "type": "slot(text)",
+      "description": "도움말"
+    },
+    {
+      "name": "reserveHelp",
+      "type": "boolean",
+      "default": "true",
+      "description": "도움말 줄(두 줄 높이, textField.helpMinHeight)을 늘 잡아 둘지. true 면 문구가 생기고 바뀌어도 아래가 들썩이지 않는다. false 면 도움말이 없을 때 자리를 잡지 않는다 (필터 줄처럼 촘촘한 곳 — 오류 문구가 생기면 아래가 밀린다)"
+    },
+    {
+      "name": "status",
+      "type": "'default' | 'error' | 'success'",
+      "default": "'default'",
+      "description": "상태"
+    },
+    {
+      "name": "leadingIcon",
+      "type": "icon",
+      "default": "돋보기 (Search)",
+      "description": "앞 아이콘 — null 이면 두지 않는다 (이메일 칸 등)"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    },
+    {
+      "name": "labelHelp",
+      "type": "slot",
+      "description": "라벨 옆 \"?\" 도움말 (HelpTip) — 이 값이 어디에 쓰이는지 + 예시 한 줄. 특징적인 칸에만, 라벨을 숨기면 그리지 않는다"
+    },
+    {
+      "name": "presentation",
+      "type": "'popover' | 'auto' | 'sheet'",
+      "default": "'popover'",
+      "description": "popover: 칸 아래 목록(지금과 같다). auto: 휴대폰(굵은 포인터 · sm 보다 좁은 화면)에서는 찾기 칸이 붙은 아래 시트로 연다(칸은 고른 값만 보이고 글자는 시트 안 찾기 칸에), 화면이 뜬 뒤에 정한다(서버·첫 그림은 popover). sheet: 늘 시트"
+    },
+    {
+      "name": "freeText",
+      "type": "boolean",
+      "default": "false",
+      "description": "목록에 없는 글자도 값이 된다 (검색창 · 이메일 도메인 추천). value 는 친 글자이고 목록은 추천일 뿐 — 첫 칸을 미리 고르지 않아 Enter 는 친 글자를 낸다. 맞는 추천이 없으면 목록을 닫아 둔다. 칸을 누르면 추천 목록을 연다"
+    },
+    {
+      "name": "onSubmit",
+      "type": "event(string)",
+      "description": "freeText: Enter 를 누르거나 추천을 골랐을 때 그 글자로"
+    },
+    {
+      "name": "onRemoveOption",
+      "type": "event(string)",
+      "description": "removable 보기의 × 를 누르거나 Shift+Delete — 목록에서 빼는 일은 부모가 한다. 지우면 「삭제했어요: {label}」 을 조용히 읽어 준다"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "흰 바탕(surface) + 1pt borderInput 테두리 (바탕과 3:1)",
+      "tokens": [
+        "color.surface",
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "accentStrong 테두리 + 바깥 4pt accentSoft 고리. 테두리 굵기는 그대로라 글자가 움직이지 않는다",
+      "tokens": [
+        "color.accentStrong",
+        "color.accentSoft"
+      ]
+    },
+    {
+      "id": "filled",
+      "name": "입력됨",
+      "description": "값이 있으면 글자는 color.text, 지우기 × 가 나타난다",
+      "tokens": [
+        "color.text"
+      ]
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "목록이 칸 아래에",
+      "tokens": [
+        "elevation.3"
+      ]
+    },
+    {
+      "id": "filtered",
+      "name": "좁혀짐",
+      "description": "조합이 끝난 글자를 라벨·prefix·keywords 에서 찾는다 (NFKC, 대소문자 무시)"
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "danger 테두리 + 옅은 danger 고리, 도움말이 danger 색 + × 아이콘, 한 번 흔들림",
+      "tokens": [
+        "color.danger"
+      ]
+    },
+    {
+      "id": "success",
+      "name": "성공",
+      "description": "success 테두리, 도움말 success 색 + ✓ 아이콘",
+      "tokens": [
+        "color.success"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "surface2 바탕 + border 테두리, 글자 textSubtle, 누를 수 없음",
+      "tokens": [
+        "color.surface2",
+        "color.border",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "freeText",
+      "name": "직접 입력 (freeText)",
+      "description": "친 글자가 그대로 칸에 남는다(목록을 닫아도). 맞는 추천이 없으면 목록이 닫혀 있다",
+      "tokens": [
+        "color.text"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "box",
+      "height": 48,
+      "description": "textField.height"
+    },
+    {
+      "name": "option",
+      "height": 44
+    }
+  ],
+  "tokens": [
+    "textField.height",
+    "textField.paddingX",
+    "textField.accessorySize",
+    "color.surface",
+    "color.surfaceRaised",
+    "color.borderInput",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.textSubtle",
+    "color.textMuted",
+    "radius.md",
+    "elevation.3",
+    "type.body",
+    "type.label",
+    "textField.helpMinHeight"
+  ],
+  "motion": [
+    {
+      "trigger": "열림 · 닫힘",
+      "pattern": "Select 와 같음",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.enter",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "고름",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "combobox (aria-autocomplete=list) + listbox",
+    "label": "label",
+    "keyboard": [
+      "글자 입력 = 좁히기",
+      "↓ · ↑ 옮기기",
+      "Enter 고르기 (변환 중 Enter 는 아님)",
+      "Esc 닫고 고른 값으로 되돌리기",
+      "freeText: Enter = 친 글자 내기 (↓ 로 추천을 가리킨 뒤 Enter 는 그 추천)",
+      "removable 보기를 가리킨 채 Shift+Delete = 그 보기 지우기"
+    ],
+    "minTouch": 44,
+    "largeText": "칸 높이는 최소값, 목록 칸은 44 최소이고 글이 커지면 같이 커진다.",
+    "notes": [
+      "입력기(IME) 조합 중엔 목록을 좁히지 않는다 — compositionend 뒤에 좁힌다",
+      "목록·달력은 칸에 붙여 연다 (아래 자리가 모자라면 위). 웹은 칸 옆 DOM 에 두고 최상위 층(popover=manual)에 띄운 fixed 겹침 — 대화창·시트 안에서도 그 위에 뜨고, Esc 는 열린 목록만 닫는다. 네이티브는 플랫폼 메뉴가 자리를 정한다",
+      "presentation 으로 시트로 열면 role=dialog 시트 안에 같은 listbox · option — 시트 안에서도 ↑ ↓ · Enter · Esc 가 같고, 닫히면 칸으로 포커스"
+    ]
+  },
+  "platform": {
+    "web": "<input role=combobox> + 공용 목록. 좁히기는 onSettle 와 같은 규칙",
+    "swiftui": ".searchable(text:suggestions:) 또는 TextField + 아래 List. markedTextRange 가 있으면 좁히지 않는다 · freeText: .searchable 의 onSubmit(of: .search) 로 친 글자를 낸다. 지울 수 있는 보기는 .swipeActions 의 삭제 + 줄 끝 xmark 버튼",
+    "compose": "ExposedDropdownMenuBox + 편집 가능한 TextField. composition 이 있으면 좁히지 않는다 · freeText: keyboardActions(onSearch/onDone) 로 친 글자를 낸다. 지울 수 있는 보기는 DropdownMenuItem 의 trailingIcon(IconButton 지우기)"
+  }
+}

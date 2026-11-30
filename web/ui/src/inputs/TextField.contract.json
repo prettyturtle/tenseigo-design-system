@@ -1,0 +1,512 @@
+{
+  "name": "TextField",
+  "category": "inputs",
+  "summary": "글자 입력칸. 9가지 변형(기본·앞 아이콘·뒤 액세서리·검색·비밀번호·여러 줄·일본어 답·코드 6칸·고르기 겉모양)과 7가지 상태를 같은 상자로 그린다. 입력기 조합 중엔 검사·제출하지 않는다.",
+  "anatomy": [
+    {
+      "name": "label",
+      "description": "위 라벨 (검색은 눈에서만 숨김)"
+    },
+    {
+      "name": "box",
+      "description": "상자 — 높이 textField.height, 모서리 radius.md (검색은 full)"
+    },
+    {
+      "name": "leadingIcon",
+      "description": "앞 아이콘 (선택). 포커스되면 accentStrong"
+    },
+    {
+      "name": "input",
+      "description": "글자 칸 (여러 줄은 늘어나는 글자 칸)"
+    },
+    {
+      "name": "unit",
+      "description": "뒤 단위 글자 (분·개)"
+    },
+    {
+      "name": "accessory",
+      "description": "뒤 액세서리 버튼 — 지우기 × · 비밀번호 보기 · 마이크. 보이는 크기 32, 누르는 영역 44"
+    },
+    {
+      "name": "stamp",
+      "description": "일본어 답: 채점 도장 자리 (○ 정답 · ✓ 오답). 자리는 늘 잡혀 있다"
+    },
+    {
+      "name": "cells",
+      "description": "코드 입력: 한 글자 칸 여러 개"
+    },
+    {
+      "name": "help",
+      "description": "도움말 줄 — 두 줄 높이를 미리 잡아 둔다. 오른쪽에 글자 수"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "라벨이자 읽어 주는 이름"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "라벨을 눈에서만 숨김 (읽어 주는 이름은 그대로)"
+    },
+    {
+      "name": "variant",
+      "type": "'default' | 'search' | 'password' | 'multiline' | 'ja' | 'code'",
+      "default": "'default'",
+      "description": "모양"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "값 (제어). 코드 입력은 빈 칸을 공백으로 둔다"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "''",
+      "description": "처음 값 (비제어)"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string)",
+      "description": "글자가 바뀔 때마다 — 입력기 조합 중 포함 (값 갱신용)"
+    },
+    {
+      "name": "onSettle",
+      "type": "event(string)",
+      "description": "입력기 조합이 끝난 값으로만 부른다. 검사는 여기서"
+    },
+    {
+      "name": "onSubmit",
+      "type": "event(string)",
+      "description": "Enter (한 줄). 입력기 변환 중 Enter 는 부르지 않는다"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "description": "빈 칸 안내 (textSubtle)"
+    },
+    {
+      "name": "help",
+      "type": "slot(text)",
+      "description": "도움말·오류·성공 문구"
+    },
+    {
+      "name": "reserveHelp",
+      "type": "boolean",
+      "default": "true",
+      "description": "도움말 줄(두 줄 높이, textField.helpMinHeight)을 늘 잡아 둘지. true 면 문구가 생기고 바뀌어도 아래가 들썩이지 않는다. false 면 도움말이 없을 때 자리를 잡지 않는다 (필터 줄처럼 촘촘한 곳 — 오류 문구가 생기면 아래가 밀린다)"
+    },
+    {
+      "name": "status",
+      "type": "'default' | 'error' | 'success'",
+      "default": "'default'",
+      "description": "검사 결과 상태"
+    },
+    {
+      "name": "result",
+      "type": "'correct' | 'partial' | 'wrong'",
+      "description": "일본어 답의 채점 결과 — 도장과 color.correct / color.wrong. partial(△ 가나 한 글자 차이)은 정답 색에 △ 도장"
+    },
+    {
+      "name": "leadingIcon",
+      "type": "icon",
+      "description": "앞 아이콘"
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "default": "false",
+      "description": "값이 있을 때만 지우기 × (자리는 늘 잡혀 있다). 검색은 늘 켜짐"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "description": "뒤 단위"
+    },
+    {
+      "name": "showCount",
+      "type": "boolean",
+      "default": "false",
+      "description": "도움말 줄 오른쪽 글자 수"
+    },
+    {
+      "name": "countLimit",
+      "type": "number",
+      "description": "글자 수 기준 (n / 기준). 넘어도 막지 않는다"
+    },
+    {
+      "name": "micActive",
+      "type": "boolean",
+      "description": "마이크가 듣는 중"
+    },
+    {
+      "name": "onMicPress",
+      "type": "action",
+      "description": "주면 마이크 버튼이 생긴다"
+    },
+    {
+      "name": "revealed",
+      "type": "boolean",
+      "description": "비밀번호 보기 (제어, onRevealedChange 와 함께). 안 주면 defaultRevealed 로 시작하는 비제어"
+    },
+    {
+      "name": "defaultRevealed",
+      "type": "boolean",
+      "default": "false",
+      "description": "비밀번호 보기 비제어 시작값"
+    },
+    {
+      "name": "onRevealedChange",
+      "type": "event(boolean)",
+      "description": "보기·숨기기 변화"
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "default": "2",
+      "description": "여러 줄: 처음 줄 수"
+    },
+    {
+      "name": "maxRows",
+      "type": "number",
+      "default": "5",
+      "description": "여러 줄: 이만큼 자라고 그 뒤로는 스크롤. 다 자란 높이를 처음부터 잡아 둔다"
+    },
+    {
+      "name": "length",
+      "type": "number",
+      "default": "6",
+      "description": "코드 칸 수"
+    },
+    {
+      "name": "onComplete",
+      "type": "event(string)",
+      "description": "코드 칸이 다 찼을 때"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "default": "false",
+      "description": "읽기 전용"
+    },
+    {
+      "name": "labelHelp",
+      "type": "slot",
+      "description": "라벨 옆 \"?\" 도움말 (HelpTip) — 이 값이 어디에 쓰이는지 + 예시 한 줄. 특징적인 칸에만, 라벨을 숨기면 그리지 않는다"
+    },
+    {
+      "name": "romaji",
+      "type": "boolean | 'hiragana' | 'katakana'",
+      "default": "false",
+      "description": "일본어 답(variant=\"ja\") 전용 — 로마자로 치면 치는 대로 가나로 바꾼다(umareta → うまれた, 'katakana' 면 ウマレタ). 입력기 조합 중에는 손대지 않고, 바꾼 뒤 커서는 바꾼 글자 뒤에 둔다. Enter 로 낼 때 끝의 n 을 ん 으로 마무리. 끄면 예전과 똑같다"
+    },
+    {
+      "name": "onRomajiInput",
+      "type": "event(raw: string, converted: string)",
+      "description": "romaji 를 켠 칸에서 글자가 확정될 때마다(조합이 끝난 입력 · Enter 마무리) 바꾸기 전 글자와 바꾼 글자 — onSettle 보다 먼저 부른다. 로마자로 쳤는지(raw !== converted) 알 때"
+    },
+    {
+      "name": "mask",
+      "type": "number[] | 'thousands' | DigitMask(format · digits)",
+      "description": "형식 고정 입력 — 숫자만 받고 치는 대로 구분자를 입힌다. [3,2,5] → 123-45-67890 (사업자 번호), 'thousands' → 1,234,567 (금액, unit 과 같이). 주면 value · onValueChange · onSettle · onSubmit · 폼 값은 숫자만, 키패드는 숫자가 기본"
+    },
+    {
+      "name": "capsLockHint",
+      "type": "boolean",
+      "default": "false",
+      "description": "비밀번호 칸에서 Caps Lock 이 켜져 있으면 도움말 줄 첫 줄에 「Caps Lock 이 켜져 있어요」 (조용히 읽어 준다). 칸을 떠나면 지운다"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "default",
+        "search",
+        "password",
+        "multiline",
+        "ja",
+        "code"
+      ],
+      "description": "기본(앞 아이콘·뒤 액세서리는 속성으로) · 검색 · 비밀번호 · 여러 줄 · 일본어 답 · 코드. 고르기 겉모양은 Select · DatePicker"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "흰 바탕(surface) + 1pt borderInput 테두리 (바탕과 3:1)",
+      "tokens": [
+        "color.surface",
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "accentStrong 테두리 + 바깥 4pt accentSoft 고리. 테두리 굵기는 그대로라 글자가 움직이지 않는다",
+      "tokens": [
+        "color.accentStrong",
+        "color.accentSoft"
+      ]
+    },
+    {
+      "id": "filled",
+      "name": "입력됨",
+      "description": "값이 있으면 글자는 color.text, 지우기 × 가 나타난다",
+      "tokens": [
+        "color.text"
+      ]
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "danger 테두리 + 옅은 danger 고리, 도움말이 danger 색 + × 아이콘, 한 번 흔들림. 포커스가 오면 붉은 고리는 두고 2pt focus 윤곽을 더한다",
+      "tokens": [
+        "color.danger",
+        "color.focus"
+      ]
+    },
+    {
+      "id": "success",
+      "name": "성공",
+      "description": "success 테두리, 도움말 success 색 + ✓ 아이콘",
+      "tokens": [
+        "color.success"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "surface2 바탕 + border 테두리, 글자 textSubtle, 누를 수 없음",
+      "tokens": [
+        "color.surface2",
+        "color.border",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "readOnly",
+      "name": "읽기 전용",
+      "description": "surface2 바탕, 테두리 없음. 포커스하면 2pt focus 고리",
+      "tokens": [
+        "color.surface2",
+        "color.focus"
+      ]
+    },
+    {
+      "id": "correct",
+      "name": "정답 (일본어 답)",
+      "description": "correct 테두리 + ○ 도장이 찍힘, 도움말 correct 색",
+      "tokens": [
+        "color.correct",
+        "stamp.correct"
+      ]
+    },
+    {
+      "id": "partial",
+      "name": "부분 정답 (일본어 답)",
+      "description": "correct 테두리 + △ 도장, 흔들지 않음 (가나 한 글자 차이)",
+      "tokens": [
+        "color.correct",
+        "stamp.correct"
+      ]
+    },
+    {
+      "id": "wrong",
+      "name": "오답 (일본어 답)",
+      "description": "wrong 테두리 + ✓ 도장, 좌우 4pt 두 번 흔들림. 빨간 경고가 아니라 차분한 색",
+      "tokens": [
+        "color.wrong",
+        "stamp.wrong"
+      ]
+    },
+    {
+      "id": "capsLock",
+      "name": "Caps Lock 켜짐 (capsLockHint)",
+      "description": "도움말 줄 첫 줄에 알림, 원래 도움말은 다음 줄. 색은 도움말 줄 색(상태)을 따른다",
+      "tokens": [
+        "color.textMuted"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "app",
+      "height": 48,
+      "description": "글자 type.body 17"
+    },
+    {
+      "name": "site",
+      "height": 48,
+      "description": "글자 type.body 18"
+    },
+    {
+      "name": "admin",
+      "height": 36,
+      "description": "글자 type.body 14, 좌우 여백 10, accent 고정"
+    }
+  ],
+  "tokens": [
+    "textField",
+    "otp",
+    "size.control",
+    "size.touch",
+    "color.surface",
+    "color.surface2",
+    "color.borderInput",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.danger",
+    "color.success",
+    "color.correct",
+    "color.wrong",
+    "color.focus",
+    "radius.md",
+    "radius.full",
+    "type.body",
+    "type.caption",
+    "type.jaLine",
+    "font.jp",
+    "icon.size.md",
+    "stamp"
+  ],
+  "motion": [
+    {
+      "trigger": "포커스 · 상태 색",
+      "pattern": "테두리·고리 색만 바뀜",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    },
+    {
+      "trigger": "오류",
+      "pattern": "입력 오류 — 좌우로 6 → 5 → 3 → 2pt 한 번 잦아들며 흔들림",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.ease.standard"
+      ],
+      "reduced": "흔들지 않고 색·아이콘만"
+    },
+    {
+      "trigger": "오답",
+      "pattern": "오답 — 좌우로 4pt 두 번 흔들림 (ChoiceCard · KanaCard · AnswerLine 과 같은 길이)",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.ease.standard"
+      ],
+      "reduced": "흔들지 않고 색·아이콘만"
+    },
+    {
+      "trigger": "지우기 × 나타남",
+      "pattern": "투명도 + 0.6 → 1배",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "정답 도장",
+      "pattern": "Stamp 찍힘 (1.3배 → 1, 획 그리기)",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.ease.emphasized"
+      ],
+      "reduced": "다 그려진 도장이 투명도로"
+    },
+    {
+      "trigger": "여러 줄 자람",
+      "pattern": "줄 수만큼 높이가 늘어남 — 자랄 자리는 미리 잡혀 있어 아래가 밀리지 않는다",
+      "tokens": [
+        "motion.duration.fast"
+      ],
+      "reduced": "그대로"
+    },
+    {
+      "trigger": "마이크 듣는 중",
+      "pattern": "고리가 0.85 → 1.35배로 퍼지며 사라짐, 반복",
+      "tokens": [
+        "motion.duration.deliberate",
+        "motion.duration.slow",
+        "motion.ease.standard"
+      ],
+      "reduced": "고리를 옅게 고정"
+    },
+    {
+      "trigger": "누름 (액세서리)",
+      "pattern": "0.9배로 눌림",
+      "tokens": [
+        "motion.press.scaleIcon",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "일본어 답 정답",
+      "token": "haptic.success"
+    },
+    {
+      "trigger": "일본어 답 오답 · 제출 오류",
+      "token": "haptic.error"
+    },
+    {
+      "trigger": "코드 칸이 다 참",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "textbox (검색은 searchbox, 코드는 group 안의 textbox 6개)",
+    "label": "label",
+    "keyboard": [
+      "Tab 으로 이동, 지우기 × · 비밀번호 보기 · 마이크도 Tab 으로 닿는다",
+      "Enter = 제출 (입력기 변환 중 Enter 는 제출이 아님)",
+      "검색에서 Esc = 지우기",
+      "코드: 글자를 치면 다음 칸, 빈 칸에서 Backspace = 앞 칸 지우고 이동, ←→ 이동, 붙여넣기는 칸마다 나눠 넣기",
+      "mask: 구분자 뒤에서 Backspace 는 앞 숫자를, 구분자 앞에서 Delete 는 뒤 숫자를 지운다 (구분자에 갇히지 않음). 커서는 숫자 기준 자리를 지킨다"
+    ],
+    "minTouch": 44,
+    "largeText": "상자 높이 48(백오피스 36)은 최소값 — 글이 커지면 상자가 같이 커진다. 여러 줄은 줄 높이 × 줄 수로 자랄 자리를 잡으므로 큰 글자에서도 아래가 밀리지 않는다. 도움말은 줄바꿈하고 자르지 않는다.",
+    "notes": [
+      "라벨은 늘 있다 (검색처럼 눈에서 숨겨도 읽어 준다). 도움말·오류 문구는 aria-describedby 로 묶고 바뀌면 polite 로 알린다",
+      "오류는 aria-invalid. 색만으로 알리지 않고 아이콘과 문구를 함께 바꾼다",
+      "입력기(IME) 규칙: 조합 중(isComposing, keyCode 229)에는 검사(onSettle)·제출(onSubmit)을 부르지 않고 compositionend 뒤에 부른다 — 「おt」 처럼 로마자가 잠깐 섞이기 때문",
+      "비밀번호 보기 버튼은 aria-pressed + 이름이 \"보기/숨기기\" 로 바뀐다",
+      "코드 입력 첫 칸은 one-time-code 자동 채우기를 받는다",
+      "코드 칸 사이 틈을 눌러도 가장 가까운 칸으로 간다 — 좁은 화면에서 칸이 44 보다 좁아져도 누르는 폭은 칸 + 틈. 초점은 누름이 끝난(click) 뒤에 준다 — iOS 는 그때만 키보드를 연다",
+      "romaji: 글자를 바꿔도 칸의 이름·도움말은 그대로이고 값만 바뀐다 — 화면 읽기 프로그램은 바뀐 값을 읽는다. 변환 규칙(っ · ん · 작은 글자 · ー)은 @tenseigo/ui/lib/romaji 의 romajiToKana 하나가 정본",
+      "capsLockHint 알림은 도움말 줄(aria-live polite)에 나타나 하던 입력을 끊지 않고 읽힌다"
+    ]
+  },
+  "platform": {
+    "web": "<input>/<textarea> + 상자 div. 상태 테두리는 inset box-shadow(굵기 고정), 조합은 compositionstart/end + nativeEvent.isComposing",
+    "swiftui": "TextField / SecureField / TextField(axis: .vertical).lineLimit(2...5) 를 RoundedRectangle overlay 로 감싼다. 조합 중 검사는 UITextInput.markedTextRange != nil 이면 건너뛴다. 코드는 TextField 6개 + @FocusState. 오답 · 입력 오류 흔들림은 둘 다 motion.duration.slow (offset(x:) 키프레임)",
+    "compose": "BasicTextField + decorationBox 로 상자를 그린다. 조합 중은 TextFieldValue.composition != null 이면 검사·제출을 건너뛴다. 여러 줄은 minLines=2 · maxLines=5, 코드는 BasicTextField 6개 + FocusRequester. 오답 · 입력 오류 흔들림은 둘 다 motion.duration.slow (Animatable offset keyframes)",
+    "notes": [
+      "상태 테두리는 굵기를 바꾸지 않는다 (웹 inset 그림자 · SwiftUI overlay strokeBorder · Compose border 굵기 고정) — 글자가 들썩이지 않게",
+      "도움말 칸은 두 줄 높이(textField.helpMinHeight)를 처음부터 잡는다",
+      "romaji: 웹은 onChange(조합 중이 아닐 때)·compositionend 에서 romajiToKana 로 바꾸고 커서를 setSelectionRange 로 되돌린다. SwiftUI 는 markedTextRange == nil 일 때 onChange 에서, Compose 는 composition == null 일 때 onValueChange 에서 같은 표(lib/romaji 를 옮긴 것)로 바꾸고 TextFieldValue.selection 을 맞춘다",
+      "mask: 웹은 onChange 에서 숫자만 뽑아(전각 숫자는 반각으로) 형식을 입히고 커서를 커서 앞 숫자 개수 자리로 되돌린다(editMasked). 입력기 조합 중에는 입히지 않는다. SwiftUI 는 onChange 에서 같은 규칙 + TextField(selection:), Compose 는 VisualTransformation(OffsetMapping 은 숫자 개수 기준)으로 값은 숫자만 들고 있는다. 'thousands' 는 15자리까지, 앞의 0 은 하나만",
+      "capsLockHint: 웹은 keydown · keyup 의 getModifierState('CapsLock'). iOS 는 하드웨어 키보드일 때 UIKey/GCKeyboard 의 capsLock 상태, Android 는 KeyEvent.isCapsLockOn — 화면 키보드만 있으면 알 수 없으므로 알리지 않는다"
+    ]
+  }
+}

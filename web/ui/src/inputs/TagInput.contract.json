@@ -1,0 +1,95 @@
+{
+  "name": "TagInput",
+  "category": "inputs",
+  "summary": "태그 입력 — 글자를 치고 Enter 나 쉼표를 누르면 지울 수 있는 태그가 된다. 겹치는 것은 더하지 않고, 쉼표로 이은 글을 붙여넣으면 나눠 넣는다.",
+  "anatomy": [
+    { "name": "label", "description": "위 라벨" },
+    { "name": "field", "description": "TextField 와 같은 상자 — 태그가 늘면 줄을 바꿔 아래로 자란다 (높이는 textField.height 부터)" },
+    { "name": "token", "description": "넣은 태그 하나 — Tag(sm, × 로 지움)" },
+    { "name": "input", "description": "태그 뒤의 글자 칸 — 태그가 없을 때만 안내 글자" },
+    { "name": "suggestions", "description": "추천 목록 (suggestions 를 줄 때) — Select 목록과 같은 모양, 이미 넣은 것은 빠진다" },
+    { "name": "help", "description": "도움말 줄 (두 줄 자리). max 에 닿으면 \"최대 N개까지 추가할 수 있어요\"" }
+  ],
+  "props": [
+    { "name": "label", "type": "string", "required": true, "description": "라벨" },
+    { "name": "hideLabel", "type": "boolean", "default": "false", "description": "라벨을 눈에서만 숨김" },
+    { "name": "value", "type": "string[]", "description": "태그들 (제어)" },
+    { "name": "defaultValue", "type": "string[]", "default": "[]", "description": "처음 값" },
+    { "name": "onValueChange", "type": "event(string[])", "description": "태그를 넣거나 지웠을 때" },
+    { "name": "suggestions", "type": "string[]", "description": "추천 — 글자를 치면 좁혀지고 ↑↓ · Enter 로 넣는다" },
+    { "name": "max", "type": "number", "description": "태그 최대 개수 — 닿으면 더 넣지 않고 도움말 줄에 알린다" },
+    { "name": "placeholder", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '쉼표나 Enter 로 추가')", "description": "태그가 없을 때 글자" },
+    { "name": "help", "type": "slot(text)", "description": "도움말 (주면 max 알림보다 이긴다)" },
+    { "name": "reserveHelp", "type": "boolean", "default": "true", "description": "도움말 줄 자리를 늘 잡아 둘지" },
+    { "name": "status", "type": "'default' | 'error' | 'success'", "default": "'default'", "description": "상태" },
+    { "name": "leadingIcon", "type": "icon", "description": "앞 아이콘" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "비활성 — 태그의 × 도 없어진다" },
+    { "name": "name", "type": "string", "description": "폼 이름 — 태그마다 같은 이름의 숨은 입력" },
+    { "name": "labelHelp", "type": "slot", "description": "라벨 옆 \"?\" 도움말 (HelpTip)" }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "TextField 와 같은 상자 — 흰 바탕 + 1pt borderInput 테두리", "tokens": ["color.surface", "color.borderInput"] },
+    { "id": "focused", "name": "포커스", "description": "accentStrong 테두리 + 바깥 4pt accentSoft 고리", "tokens": ["color.accentStrong", "color.accentSoft"] },
+    { "id": "filled", "name": "태그 있음", "description": "Tag(sm, neutral) 가 줄지어 서고 글자 칸이 그 뒤를 따른다. 한 줄을 넘으면 상자가 아래로 자란다", "tokens": ["color.surface2", "color.textMuted"] },
+    { "id": "expanded", "name": "추천 열림", "description": "Select 목록과 같은 겹침", "tokens": ["color.surfaceRaised", "elevation.3"] },
+    { "id": "atLimit", "name": "최대 개수", "description": "max 에 닿으면 더 넣지 않고 도움말 줄에 알림" },
+    { "id": "error", "name": "오류", "description": "TextField 와 같다", "tokens": ["color.danger", "color.focus"] },
+    { "id": "disabled", "name": "비활성", "description": "surface2 바탕 + border 테두리, 글자 textSubtle, 태그 × 없음", "tokens": ["color.surface2", "color.border", "color.textSubtle"] }
+  ],
+  "sizes": [
+    { "name": "field", "height": 48, "description": "textField.height 가 최소 높이 (백오피스 36) — 태그 줄이 늘면 자란다" },
+    { "name": "token", "height": 24, "description": "Tag sm" }
+  ],
+  "tokens": [
+    "textField.height",
+    "textField.paddingX",
+    "textField.helpMinHeight",
+    "color.surface",
+    "color.surfaceRaised",
+    "color.surface2",
+    "color.borderInput",
+    "color.border",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.textSubtle",
+    "color.textMuted",
+    "radius.md",
+    "radius.sm",
+    "radius.full",
+    "elevation.3",
+    "type.body",
+    "type.label",
+    "type.caption",
+    "space.1",
+    "size.touch"
+  ],
+  "motion": [
+    { "trigger": "추천 열림 · 닫힘", "pattern": "Select 목록과 같다 — 투명도 + 4pt 이동", "tokens": ["motion.duration.fast", "motion.ease.enter", "motion.ease.exit"], "reduced": "투명도만" },
+    { "trigger": "포커스", "pattern": "테두리 · 고리 색이 바뀜", "tokens": ["motion.duration.fast", "motion.ease.standard"], "reduced": "그대로" }
+  ],
+  "haptics": [{ "trigger": "태그를 넣음", "token": "haptic.selection" }],
+  "a11y": {
+    "role": "textbox (suggestions 가 있으면 combobox + listbox) + 태그 list",
+    "label": "label. 태그 목록도 label 로 읽고, 태그의 × 는 \"<이름> 지우기\"",
+    "keyboard": [
+      "Enter · 쉼표 = 친 글자를 태그로 (입력기 변환 중 Enter 는 아님). 글자 칸이 비었으면 Enter 는 폼 제출",
+      "빈 글자 칸에서 Backspace = 마지막 태그 지우기",
+      "추천: ↓ · ↑ 옮기기, Enter 넣기, Esc 닫기",
+      "Esc = 치던 글자 지우기",
+      "Tab 으로 태그의 × 에 닿는다"
+    ],
+    "minTouch": 44,
+    "largeText": "상자 높이는 최소값 — 글이 커지면 태그와 글자 칸이 커지고 줄이 늘어난다. 긴 태그 이름은 한 줄 말줄임.",
+    "notes": [
+      "겹치는 태그는 대소문자·전각반각을 무시하고 같은 것으로 본다",
+      "칸을 떠나면 치던 글자도 태그가 된다",
+      "붙여넣은 글은 쉼표(, ，、)·줄바꿈·탭에서 나눈다",
+      "태그를 지우면 포커스는 글자 칸으로 돌아온다"
+    ]
+  },
+  "platform": {
+    "web": "TextField 상자 안 <ul> 의 Tag + <input> (추천이 있으면 role=combobox + 최상위 층의 <ul role=listbox>)",
+    "swiftui": "TextField 상자 모양 안의 FlowLayout(Tag) + TextField(.onSubmit) — 추천은 .searchSuggestions 또는 겹침 List",
+    "compose": "TextField 상자 모양 안의 FlowRow(Tag) + BasicTextField(KeyboardActions) — 추천은 DropdownMenu"
+  }
+}

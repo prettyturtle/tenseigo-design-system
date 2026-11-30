@@ -1,0 +1,176 @@
+/*
+ * @tenseigo/ui 공통 CSS. 앱 진입 CSS 에서 이 순서로 가져온다:
+ *   @import "tailwindcss";
+ *   @import "@tenseigo/design-tokens/theme.css";
+ *   @import "@tenseigo/ui/styles.css";
+ * npm 으로 받은 배포본(dist/styles.css)은 맨 끝에 빌드가 붙인 @source 가 있어 부품 클래스를 스스로 훑게 한다.
+ * 이 저장소의 문서 사이트는 이 원본을 상대 경로로 가져오고 @source 로 src 를 따로 가리킨다.
+ */
+
+/* 모드 변형 — <html> 의 data-* 를 본다 (ThemeProvider 가 건다) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant reduced (&:where([data-motion="reduce"], [data-motion="reduce"] *));
+@custom-variant admin (&:where([data-density="admin"], [data-density="admin"] *));
+
+/* 동작 줄이기: 이동·확대 전환을 끄고 투명도·색만 남긴다. 키프레임 움직임은 각 부품이 reduced: 로 따로 바꾼다 */
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  transition-property: opacity, color, background-color, border-color, outline-color, box-shadow, fill, stroke !important;
+  scroll-behavior: auto !important;
+}
+/* visibility 는 숨는 쪽에만 전환해 사라짐이 끝난 뒤 숨긴다. 나타날 때도 전환하면 첫 순간이 아직 hidden 이라 패널 안으로 포커스가 들어가지 않는다 */
+[data-motion="reduce"] .invisible {
+  transition-property: opacity, color, background-color, border-color, outline-color, box-shadow, fill, stroke, visibility !important;
+}
+
+/*
+ * 줄바꿈 — 한국어는 어절(띄어쓰기) 사이에서만 줄을 바꾸고, 칸보다 긴 어절 · 주소만 아무 데서나 끊는다.
+ * 일본어는 글자 사이에서 바꾸되 작은 가나 · 장음 · 문장 부호를 줄 앞에 두지 않는다(strict). lang 없이 .jp 만 단 일본어도 같다 —
+ * keep-all 을 물려받으면 일본어 한 문장이 통째로 한 낱말이 되어 넘친다.
+ * lang 을 단 요소에만 걸어 나머지는 물려받게 한다(모든 요소에 걸면 부모의 break-all 같은 유틸리티가 자식에게 닿지 않는다).
+ * base 층이라 유틸리티(break-all · whitespace-nowrap · wrap-anywhere)가 이긴다.
+ * overflow-wrap 은 anywhere 가 아니라 break-word — anywhere 는 표 칸의 최소 폭까지 줄여 320 폭에서 글이 한 글자씩 꺾였다.
+ */
+@layer base {
+  [lang|="ko"] {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  [lang|="ja"], .jp {
+    word-break: normal;
+    line-break: strict;
+  }
+}
+
+/* 터치 영역 44×44 — 눈에 보이는 크기가 작아도 누를 수 있는 영역은 최소 44 를 보장한다 */
+@utility hit-area {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--size-touch));
+    height: max(100%, var(--size-touch));
+    transform: translate(-50%, -50%);
+  }
+}
+
+/*
+ * 누름 — usePress 가 붙이는 data-pressed 를 본다. instant 로 눌리고 snappy 스프링으로 돌아온다.
+ * 확대(scale)는 레이아웃에 영향이 없어 이웃이 들썩이지 않는다.
+ * 상태 겹(::after): 내용 색을 state.hover / state.pressed 비율로 덮는다 — Compose 의 state layer, SwiftUI 의 overlay 와 같다.
+ * 올림(hover)은 장식일 뿐이고, 터치에서는 누름만 보인다. 백오피스는 확대 대신 누름 겹, 동작 줄이기는 투명도만.
+ */
+@utility pressable {
+  --press-scale: var(--motion-press-scale);
+  position: relative;
+  isolation: isolate;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    scale var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled)::after {
+      opacity: var(--state-hover);
+    }
+  }
+  &[data-pressed] {
+    scale: var(--press-scale);
+    transition-duration: var(--motion-duration-instant);
+  }
+  [data-density="admin"] &[data-pressed]::after {
+    opacity: var(--state-pressed);
+    transition-duration: var(--motion-duration-instant);
+  }
+  [data-motion="reduce"] &[data-pressed] {
+    scale: none;
+    opacity: var(--motion-press-opacity-reduced);
+  }
+}
+
+/* 옅은 채움 — 내용 색을 state.pressed 비율로 깐 바탕 (예: 토스트 안의 행동 버튼) */
+@utility tint-current {
+  background-color: color-mix(in srgb, currentColor calc(var(--state-pressed) * 100%), transparent);
+}
+
+/* 비활성 — state.disabled */
+@utility disabled-state {
+  &:disabled {
+    opacity: var(--state-disabled);
+    cursor: not-allowed;
+  }
+}
+
+/* 일본어 글자 — 자간을 0 으로 */
+@utility jp {
+  font-family: var(--font-jp);
+  letter-spacing: 0;
+}
+
+/* 한국어 발음 줄 (type.pron + color.pron) */
+@utility pron {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--type-pron-size);
+  line-height: var(--type-pron-line-height);
+  letter-spacing: var(--type-pron-tracking);
+  color: var(--color-pron);
+}
+
+/*
+ * 후리가나 (RubyText 가 쓴다). 낱말 상자는 한자 폭 그대로, 읽기는 그 위에 흐름 안에서 자리를 잡아 줄 높이를 확보하고,
+ * 폭에는 기여하지 않으며 가운데 정렬로 양옆에 고르게 걸친다. 네이티브 <ruby> 는 읽기가 길면 한자를 벌리고 WebKit 은
+ * ruby-align 을 무시하므로 쓰지 않는다.
+ */
+@utility furi-w {
+  display: inline-block;
+  line-height: 1;
+  text-indent: 0;
+}
+@utility furi-r {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  min-width: 100%;
+  white-space: nowrap;
+  font-family: var(--font-jp);
+  font-size: calc(var(--type-ruby-scale) * 1em);
+  font-weight: var(--type-ruby-weight);
+  line-height: 1;
+  letter-spacing: var(--type-ruby-tracking);
+  padding-top: var(--type-ruby-top);
+  padding-bottom: var(--type-ruby-gap);
+  color: var(--color-furigana);
+  user-select: none;
+}
+
+@keyframes tg-shake {
+  0%, 100% { translate: 0; }
+  20% { translate: -6px; }
+  40% { translate: 5px; }
+  60% { translate: -3px; }
+  80% { translate: 2px; }
+}
+@keyframes tg-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 코드 색 — 토큰마다 밝은·어두운 테마 색을 둘 다 받고, 지금 테마에 맞는 쪽을 쓴다 */
+.code-hl span[style] { color: var(--shiki-light); }
+[data-theme="dark"] .code-hl span[style] { color: var(--shiki-dark); }

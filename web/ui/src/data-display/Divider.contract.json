@@ -1,0 +1,72 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Divider",
+  "category": "data-display",
+  "summary": "머리카락 같은 구분선 (color.border, 1). 가로 · 세로, 앞을 비우는 inset, 가운데 글자(또는).",
+  "anatomy": [
+    {
+      "name": "line",
+      "description": "1 굵기 color.border"
+    },
+    {
+      "name": "label",
+      "description": "가운데 글자 type.caption textSubtle (선택)"
+    }
+  ],
+  "props": [
+    {
+      "name": "orientation",
+      "type": "'horizontal' | 'vertical'",
+      "default": "'horizontal'",
+      "description": "방향"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "가운데 글자 (가로만)"
+    },
+    {
+      "name": "inset",
+      "type": "boolean",
+      "default": "false",
+      "description": "앞 16 비움 (가로만)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "orientation",
+      "values": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "선"
+    }
+  ],
+  "tokens": [
+    "color.border",
+    "color.textSubtle",
+    "type.caption",
+    "space.3",
+    "space.4"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "separator",
+    "label": "글자가 있으면 그 글자",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "해당 없음 (가운데 글자만 커짐)"
+  },
+  "platform": {
+    "web": "<div role=separator> 1px",
+    "swiftui": "Divider() 색을 border 로 (.overlay(border)), 글자형은 HStack { line; Text; line }",
+    "compose": "HorizontalDivider(thickness = 1.dp, color = border) / VerticalDivider"
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "name": "TimePicker",
+  "category": "inputs",
+  "summary": "시각 고르기 (매일 학습 알림 시간) — 입력칸 모양 버튼을 누르면 칸에 붙어 바퀴(오전·오후 · 시 · 분)가 열린다. 값은 하루 안의 'HH:mm'.",
+  "anatomy": [
+    {
+      "name": "trigger",
+      "description": "입력칸 모양 버튼 — \"오후 7:30\" + 시계 아이콘"
+    },
+    {
+      "name": "panel",
+      "description": "칸에 붙는 겹침 — WheelPicker 와 「확인」"
+    },
+    {
+      "name": "wheel",
+      "description": "12시간: 오전·오후 · 시(12, 1 … 11) · 분 / 24시간: 시(00 … 23) · 분"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "라벨"
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "칸(버튼)의 id — 오류 요약(ErrorSummary)의 링크 · 바깥 <label for> 가 가리킨다. 없으면 자동 id (전과 같다)"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "라벨을 눈에서만 숨김 (읽어 주는 이름은 그대로)"
+    },
+    {
+      "name": "value",
+      "type": "string ('HH:mm')",
+      "description": "고른 시각 (제어). 24시간 글자"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "''",
+      "description": "처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string)",
+      "description": "바퀴가 멈춰 골라졌을 때"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "바퀴 열림 (제어)"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event(boolean)",
+      "description": "열림 변화"
+    },
+    {
+      "name": "hourCycle",
+      "type": "12 | 24",
+      "default": "12",
+      "description": "12: 오전·오후 · 시 · 분, 24: 시 · 분"
+    },
+    {
+      "name": "minuteStep",
+      "type": "number",
+      "default": "1",
+      "description": "분 간격 (5 면 00 · 05 · 10 …). 간격에 맞지 않는 값은 바퀴에서 아래 칸에 선다"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '시간을 선택해 주세요')",
+      "description": "안 골랐을 때"
+    },
+    {
+      "name": "help",
+      "type": "slot(text)",
+      "description": "도움말"
+    },
+    {
+      "name": "reserveHelp",
+      "type": "boolean",
+      "default": "true",
+      "description": "도움말 줄(두 줄 높이, textField.helpMinHeight)을 늘 잡아 둘지. false 면 도움말이 없을 때 자리를 잡지 않는다"
+    },
+    {
+      "name": "status",
+      "type": "'default' | 'error' | 'success'",
+      "default": "'default'",
+      "description": "상태"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "흰 바탕(surface) + 1pt borderInput 테두리 (바탕과 3:1)",
+      "tokens": [
+        "color.surface",
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "accentStrong 테두리 + 바깥 4pt accentSoft 고리. 테두리 굵기는 그대로라 글자가 움직이지 않는다",
+      "tokens": [
+        "color.accentStrong",
+        "color.accentSoft"
+      ]
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "바퀴가 칸 아래에 (자리가 모자라면 위)",
+      "tokens": [
+        "color.surfaceRaised",
+        "elevation.3"
+      ]
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "danger 테두리 + 옅은 danger 고리, 도움말이 danger 색 + × 아이콘. 포커스가 오면 붉은 고리는 두고 2pt focus 윤곽을 더한다",
+      "tokens": [
+        "color.danger",
+        "color.focus"
+      ]
+    },
+    {
+      "id": "success",
+      "name": "성공",
+      "description": "success 테두리, 도움말 success 색 + ✓ 아이콘",
+      "tokens": [
+        "color.success"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "surface2 바탕 + border 테두리, 글자 textSubtle, 누를 수 없음",
+      "tokens": [
+        "color.surface2",
+        "color.border",
+        "color.textSubtle"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "trigger",
+      "height": 48,
+      "description": "textField.height"
+    },
+    {
+      "name": "wheel row",
+      "height": 44
+    }
+  ],
+  "tokens": [
+    "textField.height",
+    "textField.helpMinHeight",
+    "color.surface",
+    "color.surfaceRaised",
+    "color.surface2",
+    "color.borderInput",
+    "color.accentStrong",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "radius.lg",
+    "elevation.3",
+    "type.body",
+    "type.label",
+    "button.height.sm"
+  ],
+  "motion": [
+    {
+      "trigger": "열림 · 닫힘",
+      "pattern": "DatePicker 와 같음 — 칸 쪽에서 4pt 미끄러지며 나타남",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.enter",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "바퀴 멈춤",
+      "pattern": "WheelPicker 와 같음",
+      "tokens": [
+        "motion.duration.fast"
+      ],
+      "reduced": "키보드·줄 누름은 바로 그 줄로"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "바퀴 줄이 골라짐",
+      "token": "haptic.selection"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "drag",
+      "action": "바퀴를 굴려 시각 고르기",
+      "alternative": "줄 누르기, 키보드 ↑ ↓ · PageUp · PageDown · Home · End"
+    }
+  ],
+  "a11y": {
+    "role": "button (aria-haspopup=dialog) + dialog 안의 spinbutton 들",
+    "label": "label + 고른 시각 (\"알림 시간 오후 7:30\")",
+    "keyboard": [
+      "↓ 로 열기",
+      "열면 첫 열(오전·오후)에 포커스",
+      "Tab 으로 열 사이 · 「확인」",
+      "↑ ↓ 로 값 바꾸기 (바로 반영)",
+      "Esc 닫기 (포커스는 칸으로)",
+      "Tab 으로 겹침 밖으로 나가면 닫힘"
+    ],
+    "minTouch": 44,
+    "largeText": "칸 높이는 최소값, 바퀴 줄 44 는 고정 (WheelPicker 참고). 겹침이 화면보다 크면 겹침 안에서 스크롤한다.",
+    "notes": [
+      "시각 글자는 사전의 틀(오전 7:30 · 午前7:30)로 그리고 Intl · 기기 시간대를 쓰지 않는다 — 서버·브라우저 첫 그림이 같다",
+      "모바일 전용 부품을 따로 두지 않는다(DESIGN.md 6장) — 휴대폰에서도 같은 겹침이 칸에 붙어 열린다",
+      "「확인」 을 바퀴를 건드리지 않고 누르면 보이던 시각(값이 없으면 오전 12:00)으로 정한다"
+    ]
+  },
+  "platform": {
+    "web": "<button> + 칸 옆 DOM 에 두고 최상위 층(popover=manual)에 띄운 fixed 겹침, 안에 WheelPicker. 폼에는 숨은 칸으로 'HH:mm'",
+    "swiftui": "DatePicker(selection:displayedComponents: .hourAndMinute).datePickerStyle(.wheel) 를 popover/sheet 로. minuteStep 은 UIDatePicker.minuteInterval. 값은 DateComponents(hour:minute:) 로 주고받아 시간대 영향을 없앤다",
+    "compose": "Material3 TimePicker(state = rememberTimePickerState(is24Hour = …)) 를 토큰 색으로 덮어 Dialog 로 — 바퀴 모양이 필요하면 WheelPicker 계약의 LazyColumn 바퀴를 쓴다. 값은 LocalTime"
+  }
+}

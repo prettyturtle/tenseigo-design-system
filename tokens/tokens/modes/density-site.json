@@ -1,0 +1,13 @@
+{
+  "$description": "화면 종류 · site (메인 사이트). 큰 여백, 큰 글자. jaLine 은 앱 값을 그대로 쓴다.",
+  "all": {
+    "type": {
+      "display": { "size": { "$type": "dimension", "$value": "56px" }, "lineHeight": { "$type": "dimension", "$value": "64px" }, "tracking": { "$type": "dimension", "$value": "-0.035em" } },
+      "title": { "size": { "$type": "dimension", "$value": "36px" }, "lineHeight": { "$type": "dimension", "$value": "44px" } },
+      "headline": { "size": { "$type": "dimension", "$value": "24px" }, "lineHeight": { "$type": "dimension", "$value": "32px" } },
+      "body": { "size": { "$type": "dimension", "$value": "18px" }, "lineHeight": { "$type": "dimension", "$value": "28px" } }
+    }
+  },
+  "light": {},
+  "dark": {}
+}

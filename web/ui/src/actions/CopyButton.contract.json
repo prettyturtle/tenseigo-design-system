@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "CopyButton",
+  "category": "actions",
+  "summary": "누르면 글을 클립보드에 넣고 잠깐(1.4초) 체크 + 「복사됨」으로 바뀌는 버튼. 결과는 화면 읽기 프로그램에 조용히 알린다. 아이콘 버튼(IconButton) 또는 글자 버튼(Button) 모양이다.",
+  "anatomy": [
+    { "name": "button", "description": "IconButton 또는 Button" },
+    { "name": "icon", "description": "복사 아이콘 → 복사한 뒤 체크" },
+    { "name": "label", "description": "글자 버튼: 「복사」 → 「복사됨」 (두 글을 겹쳐 폭이 그대로)" },
+    { "name": "liveRegion", "description": "보이지 않는 알림 칸 (polite)" }
+  ],
+  "props": [
+    { "name": "text", "type": "string", "required": true, "description": "넣을 글. 웹은 함수도 받아 누르는 순간 부른다" },
+    { "name": "appearance", "type": "'icon' | 'button'", "default": "'icon'", "description": "아이콘 버튼 · 글자 버튼" },
+    { "name": "label", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '복사')", "description": "버튼 이름 (아이콘 모양에서는 읽어 주는 이름)" },
+    { "name": "copiedLabel", "type": "string", "default": "'복사됨'", "description": "복사한 뒤 보이고 읽어 주는 글" },
+    { "name": "failedLabel", "type": "string", "default": "'복사하지 못했어요. 다시 시도해 주세요'", "description": "실패했을 때 읽어 주는 글" },
+    { "name": "variant", "type": "IconButton 또는 Button 의 variant", "default": "icon: 'ghost' · button: 'secondary'", "description": "모양에 맞는 종류" },
+    { "name": "size", "type": "'sm' | 'md' | 'lg'", "default": "'md'", "description": "IconButton · Button 크기 그대로" },
+    { "name": "onCopy", "type": "event(text)", "description": "복사했을 때" },
+    { "name": "onCopyError", "type": "action", "description": "복사하지 못했을 때" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "누를 수 없음" }
+  ],
+  "variants": [{ "name": "appearance", "values": ["icon", "button"] }],
+  "states": [
+    { "id": "default", "name": "기본", "description": "복사 아이콘 + 「복사」" },
+    { "id": "pressed", "name": "누름", "description": "IconButton · Button 의 누름 그대로", "tokens": ["motion.duration.instant", "motion.spring.snappy"] },
+    { "id": "success", "name": "복사됨", "description": "체크 아이콘(아이콘 모양은 초록) + 「복사됨」, 1.4초 뒤 기본으로", "tokens": ["color.success", "motion.duration.deliberate"] },
+    { "id": "error", "name": "실패", "description": "모양은 그대로, 실패 글만 읽어 준다" },
+    { "id": "disabled", "name": "비활성", "description": "투명도 state.disabled", "tokens": ["state.disabled"] }
+  ],
+  "sizes": [
+    { "name": "sm", "height": 32 },
+    { "name": "md", "height": 40 },
+    { "name": "lg", "height": 48, "description": "아이콘 모양 48 · 글자 모양 52" }
+  ],
+  "tokens": ["color.success", "iconButton.size.md", "button.height.md", "icon.size.md", "state.disabled", "motion.duration.deliberate"],
+  "motion": [
+    { "trigger": "복사함", "pattern": "아이콘이 체크로 바로 바뀌고 deliberate × 2(1.4초) 뒤 돌아온다 — 1.5초 안팎의 토큰이 없어 Spinner 숨쉬기 한 번과 같은 길이", "tokens": ["motion.duration.deliberate"], "reduced": "같음 (움직임 없이 바뀐다)" }
+  ],
+  "haptics": [{ "trigger": "복사함 (앱)", "token": "haptic.success" }],
+  "a11y": {
+    "role": "button",
+    "label": "label (기본 '복사') — 복사한 뒤에도 이름은 그대로, 결과는 앱 공용 알림 영역(announce, polite)이 읽는다",
+    "keyboard": ["Enter · Space 로 복사"],
+    "minTouch": 44,
+    "largeText": "Button 모양은 높이가 최소값이라 글과 같이 커진다.",
+    "notes": ["클립보드 API 가 막히면(권한 · http) 예전 방식으로 한 번 더 시도하고, 그래도 안 되면 실패를 알린다"]
+  },
+  "platform": {
+    "web": "navigator.clipboard.writeText → 실패하면 숨긴 textarea + execCommand('copy'). 알림은 앱 공용 알림 영역(lib/announce, polite) — 부품 안에 따로 알림 칸을 두지 않는다. 나머지 속성(id · data-* · aria-describedby 등)은 버튼에 그대로 넘긴다 — 이름 · 누름 · 꺼짐은 CopyButton 이 정한다",
+    "swiftui": "Button { UIPasteboard.general.string = text; copied = true; UIAccessibility.post(notification: .announcement, argument: copiedLabel) } — copied 는 1.4초 뒤 false",
+    "compose": "LocalClipboardManager.current.setText(AnnotatedString(text)); Modifier.semantics { liveRegion = LiveRegionMode.Polite } 칸에 copiedLabel",
+    "notes": ["Android 13 이상은 시스템이 복사 알림을 띄우므로 앱의 「복사됨」과 겹쳐도 된다"]
+  }
+}

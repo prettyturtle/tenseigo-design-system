@@ -1,0 +1,141 @@
+{
+  "name": "RadioTaisoCard",
+  "category": "stamps",
+  "summary": "여름방학 라디오 체조 출석 카드 — 날짜 칸에 해님(또는 出) 도장이 쌓이고, 하루도 빠지지 않으면 머리에 皆勤 도장이 찍힌다.",
+  "anatomy": [
+    {
+      "name": "header",
+      "description": "제목(일본어) · 주인 이름 · 출석 n / 전체 · 개근 도장 자리 (늘 비워 둬 들썩임 없음)"
+    },
+    {
+      "name": "grid",
+      "description": "7칸 줄 날짜 격자 — 칸은 정사각형, 날짜는 왼쪽 위 작은 글자"
+    },
+    {
+      "name": "cell",
+      "description": "날짜(왼쪽 위) + 도장(오른쪽 아래, 칸의 75%) — 좁아도 날짜가 보인다"
+    }
+  ],
+  "props": [
+    {
+      "name": "days",
+      "type": "RadioTaisoDay[] = { label: string, date: string, stamped: boolean, weekend?: boolean }",
+      "required": true,
+      "description": "날짜 칸 — 상태는 부모가 가진다"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "'なつやすみ ラジオ体操'",
+      "description": "카드 제목"
+    },
+    {
+      "name": "owner",
+      "type": "string",
+      "description": "카드 주인 이름"
+    },
+    {
+      "name": "latest",
+      "type": "number",
+      "description": "방금 찍은 날 — 그 칸만 찍히는 움직임"
+    },
+    {
+      "name": "stamp",
+      "type": "'taiso' | 'shusseki'",
+      "default": "'taiso'",
+      "description": "출석 도장 (해님 · 出)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "stamp",
+      "values": [
+        "taiso",
+        "shusseki"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "아직",
+      "description": "날짜만"
+    },
+    {
+      "id": "filled",
+      "name": "출석",
+      "description": "도장 — 방금 찍은 칸만 움직이고 나머지는 다 찍힌 모양"
+    },
+    {
+      "id": "success",
+      "name": "개근",
+      "description": "모든 칸 출석 → 머리에 皆勤 도장 (900ms 뒤)"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "cell",
+      "height": 44,
+      "description": "390 폭에서 최소 칸 — 칸은 정사각형, 카드 폭에 맞춰 커진다"
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.bg",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.accentStrong",
+    "stamp.correct",
+    "radius.xl",
+    "radius.md",
+    "elevation.1",
+    "type.headline",
+    "type.caption",
+    "font.jp",
+    "motion.spring.bouncy",
+    "motion.ease.emphasized"
+  ],
+  "motion": [
+    {
+      "trigger": "출석",
+      "pattern": "그 칸의 도장만 Stamp 찍힘 (bouncy + 획 긋기)",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.ease.emphasized"
+      ],
+      "reduced": "페이드"
+    },
+    {
+      "trigger": "개근",
+      "pattern": "마지막 도장 뒤 900ms 에 皆勤 도장이 머리에 찍힌다",
+      "tokens": [
+        "motion.spring.bouncy"
+      ],
+      "reduced": "페이드"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "출석 도장",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "list (날짜 칸)",
+    "label": "\"<제목> 출석 카드\", 칸마다 \"<날짜> 출석 | 아직\"",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "도장은 글이 아니라 그림이라 size(pt) 를 따른다. 카드의 제목·날짜·칸 이름은 시스템 글자 크기를 따르고 줄이 늘어난다 (고정 높이 없음).",
+    "notes": [
+      "출석 수는 live region (polite)",
+      "토·일은 날짜 글자 색만 다르다 — 색만으로 뜻을 전하지 않음(읽기에는 날짜가 있다)"
+    ]
+  },
+  "platform": {
+    "web": "CSS grid 7열 + aspect-square 칸, 카드 폭 기준 컨테이너 쿼리",
+    "swiftui": "LazyVGrid(columns: 7 × .flexible()) + 칸 .aspectRatio(1), 도장은 Stamp 뷰 (trim)",
+    "compose": "LazyVerticalGrid(GridCells.Fixed(7)) + Modifier.aspectRatio(1f), 도장은 Stamp 컴포저블 (PathMeasure)"
+  }
+}

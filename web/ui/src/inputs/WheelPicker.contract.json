@@ -1,0 +1,170 @@
+{
+  "name": "WheelPicker",
+  "category": "inputs",
+  "summary": "바퀴 고르기 — 열마다 위아래로 굴려 가운데 줄을 고른다. 손을 떼면 가장 가까운 줄에 맞춰 멈춘다. 시각·숫자처럼 차례가 있는 값을 휴대폰에서 고를 때.",
+  "anatomy": [
+    {
+      "name": "column",
+      "description": "열 하나 = 스핀 버튼 하나. 보이는 줄은 3 또는 5"
+    },
+    {
+      "name": "row",
+      "description": "줄 44 (size.touch). 가운데 줄은 text + 굵게, 나머지는 textSubtle"
+    },
+    {
+      "name": "band",
+      "description": "가운데 줄 띠 — 모든 열에 걸친 surface2 바탕"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 묶음 이름"
+    },
+    {
+      "name": "columns",
+      "type": "WheelColumn[] ({ id, label, options: { value, label, disabled }[] })",
+      "required": true,
+      "description": "열 목록. label 은 열의 읽어 주는 이름 (시 · 분)"
+    },
+    {
+      "name": "value",
+      "type": "string[]",
+      "description": "열마다 고른 값 (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string[]",
+      "default": "열마다 첫 활성 줄",
+      "description": "처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string[])",
+      "description": "줄이 멈춰 골라졌을 때 (굴리는 중에는 부르지 않는다)"
+    },
+    {
+      "name": "rows",
+      "type": "3 | 5",
+      "default": "5",
+      "description": "보이는 줄 수"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성 — 굴릴 수 없고 투명도 0.38"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "가운데 줄 text 굵게 + surface2 띠, 나머지 줄 textSubtle",
+      "tokens": [
+        "color.text",
+        "color.textSubtle",
+        "color.surface2"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "열 둘레 2pt focus 윤곽",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38, 굴리지 않음. 줄 하나만 비활성이면 그 줄만 0.38 이고 거기서 멈추면 가까운 활성 줄로 간다",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "row",
+      "height": 44,
+      "description": "size.touch"
+    },
+    {
+      "name": "column (rows 5)",
+      "height": 220
+    },
+    {
+      "name": "column (rows 3)",
+      "height": 132
+    }
+  ],
+  "tokens": [
+    "size.touch",
+    "color.surface2",
+    "color.text",
+    "color.textSubtle",
+    "color.focus",
+    "radius.md",
+    "type.label",
+    "state.disabled",
+    "motion.duration.fast"
+  ],
+  "motion": [
+    {
+      "trigger": "굴림 → 멈춤",
+      "pattern": "가장 가까운 줄에 맞춰 붙는다 (scroll snap). 키보드·줄 누름은 그 줄까지 부드럽게 굴러간다",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "키보드·줄 누름은 바로 그 줄로 (굴러가는 움직임 없음). 손가락으로 굴릴 때의 관성은 기기 설정을 따른다"
+    },
+    {
+      "trigger": "가운데 줄이 바뀜",
+      "pattern": "글자 색이 textSubtle ↔ text 로",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "같음 (색 변화)"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "줄이 골라짐",
+      "token": "haptic.selection"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "drag",
+      "action": "열을 위아래로 굴려 고르기",
+      "alternative": "줄을 누르면 그 줄로, 키보드 ↑ ↓ · PageUp · PageDown · Home · End"
+    }
+  ],
+  "a11y": {
+    "role": "group + 열마다 spinbutton",
+    "label": "label + 열 label, 값은 aria-valuetext(고른 줄의 글자)",
+    "keyboard": [
+      "Tab 으로 열마다",
+      "↑ 다음 값 · ↓ 이전 값 (스핀 버튼 규칙)",
+      "PageUp · PageDown 다섯 줄",
+      "Home · End 처음 · 끝",
+      "비활성 줄은 건너뜀"
+    ],
+    "minTouch": 44,
+    "largeText": "줄 높이 44 고정 — 굴린 거리로 줄을 세기 때문. type.label 은 글자 200% 까지 줄 안에 들어간다.",
+    "notes": [
+      "줄 하나하나는 읽지 않는다(aria-hidden) — 열이 \"시, 7, 스핀 버튼\" 처럼 고른 줄만 읽는다",
+      "WAI-ARIA APG 스핀 버튼 패턴. 값은 줄 번호(aria-valuenow)와 글자(aria-valuetext)"
+    ]
+  },
+  "platform": {
+    "web": "열마다 overflow-y: auto + scroll-snap-type: y mandatory 인 스핀 버튼(div). 줄 높이 size.touch, 위아래 여백 (rows − 1) / 2 줄이라 첫·끝 줄도 가운데에 온다. 굴림이 멈추면(motion.duration.fast 동안 조용하면) 가장 가까운 줄을 고른다",
+    "swiftui": "Picker(selection:) { … }.pickerStyle(.wheel) 를 열마다 HStack 으로. 비활성 줄은 .disabled — 고르면 가까운 활성 줄로 되돌린다",
+    "compose": "LazyColumn + rememberSnapFlingBehavior(lazyListState) 로 열을 만들고 가운데 줄을 고른다(Material3 에 바퀴가 없다). 열 Modifier.semantics { progressBarRangeInfo · setProgress } 로 스핀 버튼처럼 읽힌다"
+  }
+}

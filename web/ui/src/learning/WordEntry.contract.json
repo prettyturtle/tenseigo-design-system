@@ -1,0 +1,199 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "WordEntry",
+  "category": "learning",
+  "summary": "단어장의 어휘 하나 — 글자(후리가나) · 뜻 · 품사 · 발음 듣기 · 처음 만난 장면. 같은 자료로 목록 한 줄(WordEntry, List 안)과 문장 속 낱말에 붙는 팝오버(WordPopover)를 그린다.",
+  "anatomy": [
+    {
+      "name": "word",
+      "description": "쓰는 글자 — RubyText (후리가나가 읽는 법)"
+    },
+    {
+      "name": "meaning",
+      "description": "한국어 뜻 — 줄에서는 ListItem 제목"
+    },
+    {
+      "name": "pos",
+      "description": "품사 — Tag sm (선택)"
+    },
+    {
+      "name": "audio",
+      "description": "발음 듣기 — AudioButton sm (선택)"
+    },
+    {
+      "name": "firstScene",
+      "description": "「처음 만난 장면: …」 (선택)"
+    },
+    {
+      "name": "trigger",
+      "description": "WordPopover — 문장 속 낱말 버튼 (점선 밑줄)"
+    },
+    {
+      "name": "panel",
+      "description": "WordPopover — Popover 패널, 제목은 글자"
+    }
+  ],
+  "props": [
+    {
+      "name": "word",
+      "type": "string",
+      "required": true,
+      "description": "쓰는 글자 — `{今日|きょう}` 표기"
+    },
+    {
+      "name": "meaning",
+      "type": "string",
+      "required": true,
+      "description": "한국어 뜻"
+    },
+    {
+      "name": "pos",
+      "type": "string",
+      "description": "품사 글자 — 부르는 쪽이 화면 언어로"
+    },
+    {
+      "name": "audioSrc",
+      "type": "string",
+      "description": "발음 음성 주소"
+    },
+    {
+      "name": "playing",
+      "type": "false | 'normal' | 'slow'",
+      "description": "듣기 버튼의 재생 상태 (제어). audioSrc 없이 부모가 재생할 때(음성 합성) onPlayingChange 와 함께 준다 — WordEntry · WordPopover 공통"
+    },
+    {
+      "name": "onPlayingChange",
+      "type": "event(false | 'normal' | 'slow')",
+      "description": "듣기 버튼을 누를 때. audioSrc 없이 이것만 주면 버튼이 생기고 재생은 부모가 한다"
+    },
+    {
+      "name": "firstScene",
+      "type": "string",
+      "description": "처음 만난 장면 이름"
+    },
+    {
+      "name": "pron",
+      "type": "string",
+      "description": "WordEntry — 글자 아래 한국어 발음 줄"
+    },
+    {
+      "name": "badge",
+      "type": "slot",
+      "description": "WordEntry — 뒤 칸 맨 앞 작은 표시 (예: 「새 어휘」 Badge)"
+    },
+    {
+      "name": "footer",
+      "type": "slot",
+      "description": "WordEntry — 설명 칸(처음 만난 장면) 아래 덧붙는 줄 (팁 · 자라난 말). 설명 칸 글자(caption · 흐림)를 물려받는다"
+    },
+    {
+      "name": "trigger",
+      "type": "slot",
+      "description": "WordPopover — 문장 속에 보일 낱말 (기본 word). 웹은 children"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "WordPopover — 열림 (제어)"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event",
+      "description": "WordPopover — 열림이 바뀔 때"
+    },
+    {
+      "name": "placement",
+      "type": "'top' | 'bottom'",
+      "default": "'bottom'",
+      "description": "WordPopover — 낱말의 위 · 아래"
+    }
+  ],
+  "variants": [
+    {
+      "name": "모양",
+      "values": [
+        "WordEntry (목록 줄)",
+        "WordPopover (낱말 팝오버)"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "줄 · 닫힌 낱말 (점선 밑줄)",
+      "tokens": [
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "낱말 바탕이 옅은 포인트색",
+      "tokens": [
+        "color.accentSoft"
+      ]
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "낱말 바탕 accentSoft + 패널",
+      "tokens": [
+        "color.accentSoft",
+        "color.surfaceRaised",
+        "elevation.2"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "낱말 버튼 윤곽",
+      "tokens": [
+        "color.focus"
+      ]
+    }
+  ],
+  "tokens": [
+    "list.minHeight",
+    "type.jaLine",
+    "type.body",
+    "type.caption",
+    "color.text",
+    "color.textMuted",
+    "color.accentSoft",
+    "popover.maxWidth",
+    "audioButton.size.sm",
+    "radius.sm"
+  ],
+  "motion": [
+    {
+      "trigger": "팝오버 열림 · 닫힘",
+      "pattern": "Popover 그대로 — snappy 로 살짝 커지며 나타남",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.enter"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "WordEntry: listitem · WordPopover: button(aria-haspopup=dialog) + dialog",
+    "label": "낱말 버튼 「{글자} 뜻 보기」, 패널은 제목(글자), 듣기 버튼 「{글자} 듣기」",
+    "keyboard": [
+      "Enter · Space 로 열기, Esc 로 닫기 (Popover)",
+      "Tab 으로 듣기 버튼"
+    ],
+    "minTouch": 44,
+    "largeText": "줄은 글자 크기에 맞춰 높아지고, 패널은 popover.maxWidth 안에서 줄바꿈",
+    "notes": [
+      "문장 속 낱말 버튼은 글자 흐름 안의 링크처럼 보이는 크기 그대로 둔다 (문장 속 글자 예외)",
+      "줄 자체는 누르지 않는다 — 안에 듣기 버튼이 있다 (ListItem 규칙)"
+    ]
+  },
+  "platform": {
+    "web": "WordEntry = ListItem(leading=RubyText(+pron), title=뜻, description=처음 만난 장면 + footer, trailing=badge + Tag + AudioButton(src 또는 playing/onPlayingChange)). WordPopover = Popover(title=RubyText, trigger=점선 밑줄 button)",
+    "swiftui": "WordEntry 는 List 행(HStack: RubyText · VStack(뜻, 장면) · Tag · AudioButton). WordPopover 는 Button + .popover(isPresented:) { WordCard } — iPhone 은 .presentationCompactAdaptation(.popover). pron 은 RubyText 발음 줄, badge 는 Tag 앞 슬롯, footer 는 장면 아래 VStack 슬롯. audioSrc 없이 playing: Binding<TAudioButtonPlaying> 를 주면 AudioButton 이 상태만 그리고 재생(AVSpeechSynthesizer 등)은 부르는 쪽",
+    "compose": "WordEntry 는 ListItem(leadingContent = RubyText, headlineContent = 뜻, supportingContent = 장면, trailingContent = Row(Tag, AudioButton)). WordPopover 는 Popup(alignment, offset) 또는 DropdownMenu 안에 같은 내용. pron 은 RubyText 발음 줄, badge 는 trailingContent 맨 앞, footer 는 supportingContent 안 장면 아래. audioSrc 없이 playing/onPlayingChange 면 AudioButton 이 상태만 그리고 재생(TextToSpeech 등)은 부르는 쪽"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "$description": "밝기 · dark. 계절 강조색은 season-*.json 의 dark 가 맡는다.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$value": "{neutral.1000}"
+    },
+    "surface": {
+      "$value": "{neutral.925}"
+    },
+    "surfaceRaised": {
+      "$value": "{neutral.900}"
+    },
+    "surface2": {
+      "$value": "{neutral.850}"
+    },
+    "text": {
+      "$value": "{neutral.75}"
+    },
+    "textMuted": {
+      "$value": "{neutral.400}"
+    },
+    "textSubtle": {
+      "$value": "{neutral.450}"
+    },
+    "primary": {
+      "$value": "{neutral.75}"
+    },
+    "onPrimary": {
+      "$value": "{neutral.950}"
+    },
+    "onAccent": {
+      "$value": "{neutral.950}"
+    },
+    "correct": {
+      "$value": "{vermilion.300}"
+    },
+    "correctSoft": {
+      "$value": "{vermilion.900}"
+    },
+    "onCorrect": {
+      "$value": "{neutral.950}"
+    },
+    "wrong": {
+      "$value": "{slate.300}"
+    },
+    "wrongSoft": {
+      "$value": "{slate.900}"
+    },
+    "onWrong": {
+      "$value": "{neutral.950}"
+    },
+    "border": {
+      "$value": "{neutral.825}"
+    },
+    "borderStrong": {
+      "$value": "{neutral.750}"
+    },
+    "borderInput": {
+      "$value": "{neutral.490}"
+    },
+    "knob": {
+      "$value": "{neutral.950}"
+    },
+    "danger": {
+      "$value": "{crimson.300}"
+    },
+    "dangerSoft": {
+      "$value": "{crimson.900}"
+    },
+    "onDanger": {
+      "$value": "{neutral.950}"
+    },
+    "success": {
+      "$value": "{green.300}"
+    },
+    "successSoft": {
+      "$value": "{green.900}"
+    },
+    "warning": {
+      "$value": "{amber.300}"
+    },
+    "warningSoft": {
+      "$value": "{amber.900}"
+    },
+    "scrim": {
+      "$value": "{alpha.scrimDark}"
+    },
+    "season": {
+      "spring": {
+        "$value": "{sakura.200}"
+      },
+      "summer": {
+        "$value": "{sky.200}"
+      },
+      "autumn": {
+        "$value": "{maple.200}"
+      },
+      "winter": {
+        "$value": "{indigo.200}"
+      }
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "1": {
+      "$value": {
+        "color": "rgba(0, 0, 0, 0.4)",
+        "offsetX": "0px",
+        "offsetY": "1px",
+        "blur": "3px",
+        "spread": "0px"
+      }
+    },
+    "2": {
+      "$value": {
+        "color": "rgba(0, 0, 0, 0.45)",
+        "offsetX": "0px",
+        "offsetY": "6px",
+        "blur": "16px",
+        "spread": "0px"
+      }
+    },
+    "3": {
+      "$value": {
+        "color": "rgba(0, 0, 0, 0.55)",
+        "offsetX": "0px",
+        "offsetY": "16px",
+        "blur": "40px",
+        "spread": "0px"
+      }
+    }
+  }
+}

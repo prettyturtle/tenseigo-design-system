@@ -1,0 +1,179 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "InlineAlert",
+  "category": "feedback",
+  "summary": "지역 알림. 카드·시트·폼 안에서 그 자리 내용에 대해 말한다. 스스로 사라지지 않고, 닫기는 부모가 정한다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "옅은 바탕 면"
+    },
+    {
+      "name": "icon",
+      "description": "종류 아이콘 — 위쪽에 맞춘다. 제목·행동·닫기 없이 설명만 있으면 아이콘 칸 높이를 설명 줄 높이(type.caption 의 줄 높이)로 두고 그 안 가운데에 놓아 설명 첫 줄 가운데에 맞춘다(여러 줄이어도 첫 줄)"
+    },
+    {
+      "name": "title",
+      "description": "제목 (선택)"
+    },
+    {
+      "name": "body",
+      "description": "설명"
+    },
+    {
+      "name": "action",
+      "description": "버튼 (선택)"
+    },
+    {
+      "name": "dismiss",
+      "description": "닫기 IconButton (onDismiss 를 줄 때)"
+    }
+  ],
+  "props": [
+    {
+      "name": "tone",
+      "type": "'info' | 'success' | 'warning' | 'danger'",
+      "default": "'info'",
+      "description": "종류"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "description": "제목"
+    },
+    {
+      "name": "body",
+      "type": "slot",
+      "description": "설명 (글 또는 짧은 내용)"
+    },
+    {
+      "name": "icon",
+      "type": "icon | false",
+      "description": "아이콘 바꾸기 · 숨기기"
+    },
+    {
+      "name": "action",
+      "type": "slot",
+      "description": "버튼들"
+    },
+    {
+      "name": "onDismiss",
+      "type": "action",
+      "description": "주면 닫기 버튼이 생긴다"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드 — 보임 여부는 부모 상태. false 가 되면 접히며 사라진다"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "true",
+      "description": "비제어 시작값. 비제어에서는 닫기 버튼을 누르면 스스로 접힌다"
+    },
+    {
+      "name": "pulseKey",
+      "type": "string",
+      "description": "열린 채로 같은 알림이 다시 나야 할 때(예: 다시 검사해도 오류) 값을 바꾸면 주의 움직임을 한 번 더 한다"
+    }
+  ],
+  "variants": [
+    {
+      "name": "tone",
+      "values": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "보임",
+      "description": "기본"
+    }
+  ],
+  "tokens": [
+    "color.surface2",
+    "color.successSoft",
+    "color.warningSoft",
+    "color.dangerSoft",
+    "color.success",
+    "color.warning",
+    "color.danger",
+    "color.accentStrong",
+    "color.text",
+    "radius.lg",
+    "type.label",
+    "type.caption",
+    "icon.size",
+    "space.4"
+  ],
+  "motion": [
+    {
+      "trigger": "나타남 — 자리",
+      "pattern": "높이 0 → 제 높이를 snappy 스프링으로 빠르게 연다. 투명도는 거의 즉시",
+      "tokens": [
+        "motion.spring.snappy",
+        "motion.duration.instant"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "나타남 — 상자",
+      "pattern": "0.94 → 1 로 튕기며 앉는다",
+      "tokens": [
+        "motion.spring.bouncy"
+      ],
+      "reduced": "없음"
+    },
+    {
+      "trigger": "나타남 — 아이콘 주의",
+      "pattern": "성격별로 한 번: danger 좌우 흔들림(±5) · warning 흔들어 기울임(±14°) · success 0.5→1.2→1 튀어오름 · info 0.7→1.1→1. 처음부터 열려 있던 알림은 하지 않는다. pulseKey 가 바뀌면 다시",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.ease.standard"
+      ],
+      "reduced": "없음"
+    },
+    {
+      "trigger": "사라짐",
+      "pattern": "높이 → 0 으로 접힘 + 투명도 → 0",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "danger 알림이 나타남(또는 pulseKey)",
+      "token": "haptic.error"
+    },
+    {
+      "trigger": "success 알림이 나타남",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "status (danger 는 alert)",
+    "label": "제목 + 설명",
+    "keyboard": [
+      "안의 버튼만 포커스"
+    ],
+    "minTouch": 44,
+    "largeText": "높이 고정 없음. 제목·설명이 줄바꿈하며 늘어난다."
+  },
+  "platform": {
+    "web": "<div role=status|alert> — 계약의 body 는 웹에서 children",
+    "swiftui": "HStack(alignment: .top) + RoundedRectangle 바탕, accessibilityElement(children: .combine). 설명만 있으면 아이콘을 type.caption 줄 높이의 frame 가운데에",
+    "compose": "Row + Surface(shape = RoundedCornerShape(radius.lg)), semantics { liveRegion = Polite|Assertive }. 설명만 있으면 아이콘을 type.caption 줄 높이의 Box(contentAlignment = Center) 가운데에",
+    "notes": [
+      "펼침·접힘: SwiftUI 는 if open { … }.transition(.opacity) 를 withAnimation(snappy) 안에서 바꾸고 상자에 .scaleEffect 0.94→1(bouncy), 아이콘 주의는 .keyframeAnimator(trigger: pulse). Compose 는 AnimatedVisibility(enter = expandVertically(snappy) + fadeIn(), exit = shrinkVertically() + fadeOut()) + 상자 Animatable scale(bouncy) + 아이콘 keyframes. 웹은 Motion AnimatePresence 의 height auto."
+    ]
+  }
+}

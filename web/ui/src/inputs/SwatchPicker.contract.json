@@ -1,0 +1,45 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "SwatchPicker",
+  "category": "inputs",
+  "summary": "색 칸 몇 개 중 하나 고르기 (인물 머리색 · 옷 색). 칸 색과 이름은 부르는 쪽 자료에서 온다(내용 색). 고른 칸은 바탕과 한 겹 띄운 accent 고리로 보이고, 이름은 칸마다 읽어 준다.",
+  "anatomy": [
+    { "name": "group", "description": "radiogroup — 칸들을 줄바꿈하며 늘어놓음, 사이 space.3" },
+    { "name": "swatch", "description": "동그란 색 칸 32 (누르는 영역 44) — 부르는 쪽 색 + 1pt borderStrong 안쪽 테두리" },
+    { "name": "selectedRing", "description": "고른 칸 — surface 한 겹(2) 바깥에 accentStrong 고리(2)" }
+  ],
+  "props": [
+    { "name": "label", "type": "string", "required": true, "description": "묶음 이름 (읽어 줌, 예: 머리색)" },
+    { "name": "options", "type": "SwatchOption[] (value · label · color · disabled?)", "required": true, "description": "칸들 — label 은 읽어 주는 색 이름, color 는 칠할 색(내용 자료)" },
+    { "name": "value", "type": "string", "description": "고른 값 (제어)" },
+    { "name": "defaultValue", "type": "string", "description": "처음 값 (없으면 고른 칸 없음)" },
+    { "name": "onValueChange", "type": "event(string)", "description": "고를 때" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "전체 비활성" }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "색 칸 + 1pt 안쪽 테두리", "tokens": ["color.borderStrong"] },
+    { "id": "selected", "name": "고름", "description": "surface 한 겹 띄운 accentStrong 2pt 고리 (왼쪽 막대 없음)", "tokens": ["color.accentStrong", "color.surface"] },
+    { "id": "pressed", "name": "누름", "description": "칸 0.97배", "tokens": ["motion.press.scale"] },
+    { "id": "focused", "name": "포커스", "description": "고른 고리 바깥에 2pt focus 고리", "tokens": ["color.focus"] },
+    { "id": "disabled", "name": "비활성", "description": "투명도 0.38", "tokens": ["state.disabled"] }
+  ],
+  "sizes": [{ "name": "md", "height": 32, "description": "칸 32, 누르는 영역 44 — 칸 사이 space.3 이라 누르는 영역이 겹치지 않는다" }],
+  "tokens": ["color.borderStrong", "color.accentStrong", "color.surface", "color.focus", "radius.full", "space.3", "size.touch", "state.disabled"],
+  "motion": [
+    { "trigger": "누름", "pattern": "칸 0.97배", "tokens": ["motion.press.scale", "motion.spring.snappy"], "reduced": "투명도 0.72" }
+  ],
+  "haptics": [{ "trigger": "고름", "token": "haptic.selection" }],
+  "a11y": {
+    "role": "radiogroup + radio",
+    "label": "label + 칸마다 색 이름 (색만으로 고르지 않게)",
+    "keyboard": ["Tab 은 고른 칸 하나로 (없으면 첫 칸)", "← → (↑ ↓) 로 옮기면 바로 골라짐, 꺼진 칸은 건너뜀", "Home · End"],
+    "minTouch": 44,
+    "largeText": "칸 크기는 고정이고 글이 없다 — 이름은 읽어 주기만 한다",
+    "notes": ["색 이름을 화면에도 보여야 하면 부르는 쪽이 고른 칸 이름을 옆에 적는다"]
+  },
+  "platform": {
+    "web": "div role=radiogroup flex-wrap gap space.3 + button role=radio size 32 rounded-full, style 배경색 = option.color, 고름은 ring 2 accentStrong + ring-offset 2 surface",
+    "swiftui": "HStack(spacing: TenseigoSpace.s3) { ForEach(options) { Circle().fill(Color(o.color)).frame(width: 32, height: 32).padding(2).overlay(Circle().stroke(TenseigoColor.accentStrong, lineWidth: selected ? 2 : 0)).accessibilityLabel(o.label).accessibilityAddTraits(selected ? .isSelected : []) } }",
+    "compose": "Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s3)) { options.forEach { Box(Modifier.size(32.dp).selectable(selected, role = Role.RadioButton) { pick(it) }.border(if (selected) 2.dp else 0.dp, TenseigoColor.accentStrong, CircleShape).padding(2.dp).background(Color(it.color), CircleShape).semantics { contentDescription = it.label }) } }"
+  }
+}

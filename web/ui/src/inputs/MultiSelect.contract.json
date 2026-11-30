@@ -1,0 +1,114 @@
+{
+  "name": "MultiSelect",
+  "category": "inputs",
+  "summary": "여러 개 고르기 — Select 와 같은 칸을 누르면 목록이 열리고, 칸을 고를 때마다 ✓ 가 켜지고 꺼진다. 고른 것은 칸 안의 지울 수 있는 태그, 많으면 \"N개 선택됨\".",
+  "anatomy": [
+    { "name": "label", "description": "위 라벨" },
+    { "name": "field", "description": "입력칸 모양 상자 (Select 와 같은 높이 · 테두리 · 포커스 고리) — 앞 아이콘 · 태그 · 안내 글자 또는 찾는 글자 · 아래 꺾쇠" },
+    { "name": "token", "description": "고른 것 하나 — Tag(sm, × 로 지움). maxTags 를 넘으면 태그 대신 \"N개 선택됨\" 한 줄 (wrapTags 면 줄이지 않고 줄을 바꿔 칸이 자란다)" },
+    { "name": "listbox", "description": "목록 겹침 (aria-multiselectable) — surfaceRaised + elevation.3, Select 목록과 같은 모양" },
+    { "name": "option", "description": "칸 하나 (높이 44). 앞 표시(prefix) · 라벨 · 고름 체크. 묶음 머리글은 Select 와 같다" },
+    { "name": "help", "description": "도움말 줄 (두 줄 자리). max 에 닿으면 \"최대 N개까지 선택할 수 있어요\"" }
+  ],
+  "props": [
+    { "name": "label", "type": "string", "required": true, "description": "라벨" },
+    { "name": "id", "type": "string", "description": "칸(버튼 · 찾기 칸)의 id — 오류 요약(ErrorSummary)의 링크 · 바깥 <label for> 가 가리킨다. 없으면 자동 id (전과 같다)" },
+    { "name": "hideLabel", "type": "boolean", "default": "false", "description": "라벨을 눈에서만 숨김 (읽어 주는 이름은 그대로)" },
+    { "name": "options", "type": "SelectOption[] (value · label · prefix? · keywords? · disabled? · group? · avatar? · thumbnail? · description? · lang?)", "required": true, "description": "고를 것들 — Select 와 같은 모양 (얼굴 · 작은 그림 · 한 줄 설명 · 목록 칸 라벨의 lang 포함)" },
+    { "name": "value", "type": "string[]", "description": "고른 값들 (제어). 고른 순서대로" },
+    { "name": "defaultValue", "type": "string[]", "default": "[]", "description": "처음 값" },
+    { "name": "onValueChange", "type": "event(string[])", "description": "고르거나 뺐을 때" },
+    { "name": "open", "type": "boolean", "description": "목록 열림 (제어, onOpenChange 와 함께)" },
+    { "name": "defaultOpen", "type": "boolean", "default": "false", "description": "비제어 시작값" },
+    { "name": "onOpenChange", "type": "event(boolean)", "description": "열림 변화" },
+    { "name": "max", "type": "number", "description": "고를 수 있는 최대 개수 — 닿으면 고르지 않은 칸은 고를 수 없고 도움말 줄에 알린다" },
+    { "name": "maxTags", "type": "number", "default": "2", "description": "칸 안에 태그로 보일 최대 개수. 넘으면 \"N개 선택됨\"" },
+    { "name": "wrapTags", "type": "boolean", "default": "false", "description": "고른 것을 모두 태그로 보이고 칸이 여러 줄로 자란다(TagInput 과 같은 칸) — maxTags 요약을 쓰지 않는다. 목록이 길어 열어서는 고른 것을 찾기 어렵거나, 바꿀 수 없을 때(disabled)도 붙은 것을 보여야 할 때" },
+    { "name": "tagTone", "type": "TagTone ('neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'wrong')", "default": "'neutral'", "description": "고른 것 태그의 색 (Tag tone). 없으면 전과 같다" },
+    { "name": "searchable", "type": "boolean", "default": "false", "description": "글자를 쳐서 목록을 좁힌다 (Combobox 와 같은 규칙, 입력기 조합이 끝난 뒤에 좁힘)" },
+    { "name": "placeholder", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '선택해 주세요')", "description": "안 골랐을 때 글자" },
+    { "name": "emptyText", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '맞는 항목이 없어요')", "description": "찾기에서 맞는 것이 없을 때" },
+    { "name": "help", "type": "slot(text)", "description": "도움말 (주면 max 알림보다 이긴다)" },
+    { "name": "reserveHelp", "type": "boolean", "default": "true", "description": "도움말 줄 자리를 늘 잡아 둘지 (Select 와 같다)" },
+    { "name": "status", "type": "'default' | 'error' | 'success'", "default": "'default'", "description": "상태" },
+    { "name": "leadingIcon", "type": "icon", "description": "앞 아이콘" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "비활성 — 태그의 × 도 없어진다" },
+    { "name": "name", "type": "string", "description": "폼 이름 — 고른 값마다 같은 이름의 숨은 입력" },
+    { "name": "labelHelp", "type": "slot", "description": "라벨 옆 \"?\" 도움말 (HelpTip)" },
+    { "name": "presentation", "type": "'popover' | 'auto' | 'sheet'", "default": "'popover'", "description": "popover: 칸 아래 목록(지금과 같다). auto: 휴대폰(굵은 포인터 · sm 보다 좁은 화면)에서는 아래 시트로 — 고르는 동안 열려 있고 닫기(×)·바깥·Esc 로 닫는다. 화면이 뜬 뒤에 정한다(서버·첫 그림은 popover). sheet: 늘 시트" }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "Select 와 같은 칸 — 흰 바탕 + 1pt borderInput 테두리, 안내 글자 textSubtle", "tokens": ["color.surface", "color.borderInput", "color.textSubtle"] },
+    { "id": "focused", "name": "포커스", "description": "accentStrong 테두리 + 바깥 4pt accentSoft 고리", "tokens": ["color.accentStrong", "color.accentSoft"] },
+    { "id": "filled", "name": "고름", "description": "고른 것이 Tag(sm, neutral) 로 칸 안에 줄지어 선다. maxTags 를 넘으면 \"N개 선택됨\" 글자 하나", "tokens": ["color.surface2", "color.textMuted"] },
+    { "id": "expanded", "name": "열림", "description": "꺾쇠가 위로 돌고 목록이 나타남. 목록은 열린 채로 여러 칸을 고른다", "tokens": ["color.surfaceRaised", "elevation.3"] },
+    { "id": "selected", "name": "고른 칸", "description": "목록 칸 글자 accentStrong + ✓", "tokens": ["color.accentStrong"] },
+    { "id": "atLimit", "name": "최대 개수", "description": "max 에 닿으면 고르지 않은 칸이 흐려지고(state.disabled) 도움말 줄에 알림", "tokens": ["state.disabled"] },
+    { "id": "error", "name": "오류", "description": "Select 와 같다 — danger 테두리 + 옅은 고리, 도움말 danger 색", "tokens": ["color.danger", "color.focus"] },
+    { "id": "disabled", "name": "비활성", "description": "surface2 바탕 + border 테두리, 글자 textSubtle, 태그 × 없음", "tokens": ["color.surface2", "color.border", "color.textSubtle"] }
+  ],
+  "sizes": [
+    { "name": "field", "height": 48, "description": "textField.height (백오피스 36)" },
+    { "name": "token", "height": 24, "description": "Tag sm" },
+    { "name": "option", "height": 44 }
+  ],
+  "tokens": [
+    "textField.height",
+    "textField.paddingX",
+    "textField.accessorySize",
+    "textField.helpMinHeight",
+    "color.surface",
+    "color.surfaceRaised",
+    "color.surface2",
+    "color.borderInput",
+    "color.border",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.textSubtle",
+    "color.textMuted",
+    "radius.md",
+    "radius.sm",
+    "radius.full",
+    "elevation.3",
+    "type.body",
+    "type.label",
+    "type.caption",
+    "icon.size.sm",
+    "state.disabled",
+    "size.touch"
+  ],
+  "motion": [
+    { "trigger": "열림", "pattern": "투명도 0 → 1 + 위로 4pt 에서 제자리 (Select 와 같다)", "tokens": ["motion.duration.fast", "motion.ease.enter"], "reduced": "투명도만" },
+    { "trigger": "닫힘", "pattern": "투명도 1 → 0", "tokens": ["motion.duration.fast", "motion.ease.exit"], "reduced": "투명도만" },
+    { "trigger": "칸 고름 · 뺌", "pattern": "✓ 가 나타나고 사라짐", "tokens": ["motion.duration.fast", "motion.ease.standard"], "reduced": "그대로" },
+    { "trigger": "꺾쇠", "pattern": "180° 돎", "tokens": ["motion.duration.fast", "motion.ease.standard"], "reduced": "그대로" }
+  ],
+  "haptics": [{ "trigger": "칸 고름 · 뺌", "token": "haptic.selection" }],
+  "a11y": {
+    "role": "combobox (aria-haspopup=listbox) + listbox(aria-multiselectable) / option(aria-selected)",
+    "label": "label + 고른 개수 (\"N개 선택됨\"). 태그의 × 는 \"<이름> 지우기\"",
+    "keyboard": [
+      "↓ · ↑ 로 열고 옮기기",
+      "Home · End (찾기 칸이 아닐 때)",
+      "Enter 로 고르기 · 빼기 — 목록은 열린 채 (찾기 칸이 아니면 Space 도)",
+      "Esc 닫기 (포커스는 칸으로)",
+      "글자를 치면 그 글자로 시작하는 칸으로 (찾기 칸이면 좁히기)",
+      "찾기 칸에서 글자가 비었을 때 Backspace 는 마지막으로 고른 것을 뺀다",
+      "Tab 은 닫고 다음으로 — 태그의 × 도 Tab 으로 닿는다"
+    ],
+    "minTouch": 44,
+    "largeText": "칸 높이는 최소값이고 태그는 한 줄 — 넘치는 태그 이름은 말줄임. 목록 칸은 44 최소, 글이 커지면 같이 커진다.",
+    "notes": [
+      "presentation 으로 시트로 열면 role=dialog 시트 안에 같은 listbox(aria-multiselectable) — 찾기 되면 시트 안 찾기 칸이 포커스를 갖는다",
+      "포커스는 칸에 남고 목록 칸은 aria-activedescendant 로 가리킨다",
+      "태그를 지우면 포커스는 칸으로 돌아온다",
+      "태그를 줄일지는 개수(maxTags)로 정한다 — 첫 그림을 서버와 같게 하려고 너비를 재지 않는다",
+      "목록은 Select 와 같이 칸 옆 DOM 에 두고 최상위 층(popover=manual)에 띄운다 — 대화창·시트 안에서도 그 위에 뜬다"
+    ]
+  },
+  "platform": {
+    "web": "<button role=combobox> 또는 찾기면 <input role=combobox> + 칸 옆 최상위 층(popover)의 <ul role=listbox aria-multiselectable>, 태그는 Tag. wrapTags 면 칸이 flex-wrap 으로 자란다(최소 높이는 칸 높이)",
+    "swiftui": "TextField 상자 모양 라벨 + .sheet 의 List(selection: Set) — 칸 안 태그는 Tag 뷰, 찾기는 .searchable. wrapTags 는 태그를 흐름 배치(Layout 으로 줄바꿈)해 칸 높이를 늘린다 — disabled 여도 태그는 보이고 × 만 없다",
+    "compose": "ExposedDropdownMenuBox + 상자 모양 BasicTextField(readOnly) + DropdownMenu 의 Checkbox 줄 — 칸 안 태그는 Tag(InputChip). wrapTags 는 FlowRow 로 줄을 바꿔 칸 높이를 늘린다 — disabled 여도 태그는 보이고 × 만 없다"
+  }
+}

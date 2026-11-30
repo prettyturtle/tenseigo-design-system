@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tenseigo.dev/schemas/component-contract.json",
+  "title": "Tenseigo 컴포넌트 계약",
+  "description": "플랫폼 중립 계약 — 웹은 이 계약의 첫 구현이고 iOS(SwiftUI)·Android(Compose) 는 같은 계약을 보고 만든다. 크기 단위 pt = 웹 px = Android dp. 웹 전용 타입(className, style, ReactNode, 이벤트 객체)은 쓰지 않는다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "category", "summary", "anatomy", "props", "states", "tokens", "motion", "haptics", "a11y", "platform"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$", "description": "부품 이름 = 파일 이름" },
+    "category": {
+      "type": "string",
+      "enum": ["foundations", "actions", "inputs", "feedback", "overlays", "navigation", "data-display", "learning", "stamps", "marketing"],
+      "description": "백오피스는 웹 전용이라 계약이 없다"
+    },
+    "summary": { "type": "string", "minLength": 10 },
+    "anatomy": {
+      "type": "array",
+      "minItems": 1,
+      "description": "부분 이름 — 세 플랫폼이 같은 이름으로 부른다",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "description"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "type", "description"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9.]*$" },
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "description": "중립 타입만: string · boolean · number · pt · ms · deg · icon · slot(내용 자리) · action(누르면 부르는 일) · event(값) · 'a' | 'b' 같은 열거 · 계약에 정의한 데이터 이름",
+            "not": { "pattern": "ReactNode|JSX|className|CSSProperties|HTMLElement|MouseEvent|KeyboardEvent|PointerEvent|=>|Ref<|LucideIcon|style" }
+          },
+          "default": { "type": "string" },
+          "required": { "type": "boolean" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "values"],
+        "properties": {
+          "name": { "type": "string" },
+          "values": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "표준 상태 이름을 먼저 쓴다: default · hover(웹 장식) · pressed · focused · disabled · loading · selected · checked · expanded · correct · wrong · error · success · readOnly · filled · entering · exiting",
+            "pattern": "^[a-z][A-Za-z0-9]*$"
+          },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "tokens": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "sizes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "height"],
+        "properties": {
+          "name": { "type": "string" },
+          "height": { "type": "number", "minimum": 0, "description": "pt. 큰 글자 설정에서는 최소값이다" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "tokens": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+)*$" } },
+    "motion": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["trigger", "pattern", "tokens", "reduced"],
+        "properties": {
+          "trigger": { "type": "string", "description": "상태 전환 (예: 누름, 꺼짐 → 켜짐)" },
+          "pattern": { "type": "string" },
+          "tokens": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^motion\\." } },
+          "reduced": { "type": "string", "description": "동작 줄이기에서 — 이동·확대 대신 투명도" }
+        }
+      }
+    },
+    "haptics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["trigger", "token"],
+        "properties": {
+          "trigger": { "type": "string" },
+          "token": { "type": "string", "pattern": "^haptic\\." }
+        }
+      }
+    },
+    "gestures": {
+      "type": "array",
+      "description": "터치 우선: 누르기 말고 다른 손짓(길게 누르기·끌기·스와이프)을 쓰면 버튼 같은 대체 수단을 함께 적는다",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gesture", "action", "alternative"],
+        "properties": {
+          "gesture": { "type": "string", "enum": ["tap", "longPress", "drag", "swipe", "pinch"] },
+          "action": { "type": "string" },
+          "alternative": { "type": "string" }
+        }
+      }
+    },
+    "a11y": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "label", "keyboard", "minTouch", "largeText"],
+      "properties": {
+        "role": { "type": "string" },
+        "label": { "type": "string", "description": "읽어 주는 이름" },
+        "keyboard": { "type": "array", "items": { "type": "string" }, "description": "키보드·스위치 제어 (접근성 보조로만 — 키보드 전용 기능 금지)" },
+        "minTouch": { "type": "number", "description": "pt. 누를 수 있는 부품은 44 이상, 누를 수 없는 부품은 0", "anyOf": [{ "const": 0 }, { "minimum": 44 }] },
+        "largeText": { "type": "string", "description": "큰 글자 설정(Dynamic Type · fontScale)에서 어떻게 되는지 — 고정 높이로 글을 자르지 않는다" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["web", "swiftui", "compose"],
+      "properties": {
+        "web": { "type": "string" },
+        "swiftui": { "type": "string", "minLength": 10 },
+        "compose": { "type": "string", "minLength": 10 },
+        "notes": { "type": "array", "items": { "type": "string" }, "description": "플랫폼 간 주의점" }
+      }
+    }
+  }
+}

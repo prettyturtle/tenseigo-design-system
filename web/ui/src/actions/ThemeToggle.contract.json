@@ -1,0 +1,85 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ThemeToggle",
+  "category": "actions",
+  "summary": "라이트 모드 ↔ 다크 모드 전환 버튼. IconButton(outline) 위에 해·달이 겹쳐 돌며 바뀐다. 누르면 앱 전체 모드가 바뀐다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "IconButton"
+    },
+    {
+      "name": "sun",
+      "description": "밝은 화면일 때 보임"
+    },
+    {
+      "name": "moon",
+      "description": "다크 모드일 때 보임"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '다크 모드')",
+      "description": "읽어 주는 이름 (고정). 켜짐 = 다크 모드"
+    },
+    {
+      "name": "variant",
+      "type": "'filled' | 'tonal' | 'outline' | 'ghost'",
+      "default": "'outline'",
+      "description": "IconButton 종류"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "'md'",
+      "description": "크기"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "밝은 화면",
+      "description": "해 보임, aria-pressed=false"
+    },
+    {
+      "id": "selected",
+      "name": "다크 모드",
+      "description": "달 보임, aria-pressed=true"
+    }
+  ],
+  "tokens": [
+    "iconButton.size",
+    "color.borderStrong",
+    "motion.spring.snappy",
+    "motion.duration.deliberate"
+  ],
+  "motion": [
+    {
+      "trigger": "전환",
+      "pattern": "해·달이 90° 돌며 0.5배로 사라지고 나타남. 화면 색은 700ms 동안 건너감",
+      "tokens": [
+        "motion.spring.snappy",
+        "motion.duration.deliberate",
+        "motion.ease.standard"
+      ],
+      "reduced": "아이콘은 투명도만, 화면 색은 그대로 건너감"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "button (aria-pressed)",
+    "label": "'다크 모드'",
+    "keyboard": [
+      "Space · Enter"
+    ],
+    "minTouch": 44,
+    "largeText": "IconButton 과 같다."
+  },
+  "platform": {
+    "web": "ThemeProvider.toggleTheme → <html data-theme>. 서버에서 그리는 앱은 ThemeProvider 에 cookie 를 주고 서버가 parseThemeCookie 로 읽어 initial 로 넘겨, 서버와 브라우저의 첫 그림(aria-pressed·해/달)을 같게 한다",
+    "swiftui": "앱 설정의 preferredColorScheme 를 바꾸는 Button",
+    "compose": "앱 상태의 darkTheme 를 바꾸는 IconToggleButton"
+  }
+}

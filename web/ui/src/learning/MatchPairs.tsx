@@ -1,0 +1,151 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { useControllable } from '../inputs/hooks.ts';
+import { announce, useAnnounce } from '../lib/announce.ts';
+import { cn } from '../lib/cn.ts';
+import { haptic } from '../lib/haptics.ts';
+import { useMotionTokens } from '../lib/motion.ts';
+import { shuffleBySeed } from '../lib/random.ts';
+import { rubyPlain } from '../lib/ruby.ts';
+import { fill } from '../lib/uiText.ts';
+import { useLearnText, useUiText } from '../theme/UiTextProvider.tsx';
+import { ChoiceShell, type ChoiceState } from './ChoiceCard.tsx';
+import { RubyText } from './RubyText.tsx';
+
+export interface MatchPair {
+  /** 짝 이름 — 낱말과 뜻이 같은 id 면 짝 */
+  id: string;
+  /** 일본어 낱말 (`{猫|ねこ}` 표기) */
+  word: string;
+  /** 낱말 아래 한국어 발음 줄 */
+  pron?: string;
+  /** 뜻 (화면 언어) */
+  meaning: string;
+}
+
+export interface MatchStats {
+  /** 짝 수 */
+  pairs: number;
+  /** 낱말 하나 + 뜻 하나를 고른 횟수 */
+  attempts: number;
+  /** 그중 짝이 아니었던 횟수 */
+  mistakes: number;
+}
+
+/** 씨앗이 같으면 늘 같은 순서로 섞는다 — 서버와 브라우저의 첫 그림이 같도록 Math.random 을 쓰지 않는다. 원본은 그대로 */
+export { shuffleBySeed };
+
+type Side = 'word' | 'meaning';
+
+function Tile({ side, pair, state, result, onPress, disabled }: { side: Side; pair: MatchPair; state: ChoiceState; result?: string; onPress: () => void; disabled?: boolean }) {
+  // 진동은 누를 때 MatchPairs 가 한 번만 울린다 (짝을 맞히면 두 칸이 함께 바뀐다)
+  return (
+    <ChoiceShell state={state} layout="tile" markAt="tile" haptics={false} aria-pressed={state === 'selected'} disabled={disabled} onSelect={onPress}>
+      {side === 'word' ? (
+        <span className="block">
+          <span className="block text-ja-line">
+            <RubyText>{pair.word}</RubyText>
+          </span>
+          {pair.pron && (
+            <span aria-hidden className="pron">
+              {pair.pron}
+            </span>
+          )}
+        </span>
+      ) : (
+        <span className="block text-body font-semibold">{pair.meaning}</span>
+      )}
+      {/* 이름은 안의 글자 그대로(낱말은 RubyText 의 lang=ja 로 일본어 음성이 읽음) + 채점 결과 */}
+      {result && <span className="sr-only">, {result}</span>}
+    </ChoiceShell>
+  );
+}
+
+export interface MatchPairsProps {
+  pairs: MatchPair[];
+  /** 뜻 줄을 섞는 씨앗 — 바꾸면 순서가 바뀐다. 낱말 줄은 넘긴 순서 그대로 */
+  seed?: number;
+  /** 맞힌 짝의 id (제어) */
+  matched?: string[];
+  defaultMatched?: string[];
+  onMatchedChange?: (matched: string[]) => void;
+  /** 모든 짝을 맞혔을 때 */
+  onComplete?: (stats: MatchStats) => void;
+  /** 두 줄의 이름 — 기본 "낱말" · "뜻" */
+  wordsLabel?: string;
+  meaningsLabel?: string;
+  disabled?: boolean;
+  className?: string;
+}
+
+/**
+ * 짝 맞추기 — 왼쪽 낱말 줄과 오른쪽 뜻 줄에서 하나씩 누른다. 짝이면 둘 다 정답 칠(○)로 남아 더 누를 수 없고,
+ * 아니면 둘 다 「오답」 패턴(좌우 흔들림 뒤 ✓)을 잠깐 보이고 돌아온다. 칠·누름·도장은 ChoiceCard 와 같은 껍데기(ChoiceShell)다.
+ * 두 줄의 칸 높이는 같게 맞춘다(auto-rows-fr) — 후리가나·발음 줄로 낱말 칸이 높아도 줄끼리 어긋나지 않는다.
+ * 같은 줄에서 다시 누르면 고른 것을 바꾸고, 고른 칸을 또 누르면 풀린다. 결과는 앱 공용 알림 영역(announce)으로 읽어 준다
+ */
+export function MatchPairs({ pairs, seed = 1, matched: matchedProp, defaultMatched = [], onMatchedChange, onComplete, wordsLabel, meaningsLabel, disabled, className }: MatchPairsProps) {
+  const t = useUiText();
+  const L = useLearnText();
+  const m = useMotionTokens();
+  const [matched, setMatched] = useControllable(matchedProp, defaultMatched, onMatchedChange);
+  const [sel, setSel] = useState<{ side: Side; id: string } | null>(null);
+  const [wrong, setWrong] = useState<{ word: string; meaning: string } | null>(null);
+  useAnnounce();
+  const stats = useRef({ attempts: 0, mistakes: 0 });
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const meanings = shuffleBySeed(pairs, seed);
+
+  const press = (side: Side, id: string) => {
+    clearTimeout(timer.current);
+    setWrong(null);
+    if (!sel || sel.side === side) {
+      const off = sel?.side === side && sel.id === id;
+      if (!off) haptic('selection');
+      setSel(off ? null : { side, id });
+      return;
+    }
+    const word = side === 'word' ? id : sel.id;
+    const meaning = side === 'meaning' ? id : sel.id;
+    setSel(null);
+    stats.current.attempts++;
+    if (word === meaning) {
+      const next = [...matched, word];
+      const p = pairs.find((x) => x.id === word)!;
+      haptic('success');
+      setMatched(next);
+      const done = pairs.every((x) => next.includes(x.id));
+      announce(done ? t.matchDone : fill(t.matchHit, { word: rubyPlain(p.word), meaning: p.meaning }));
+      if (done) onComplete?.({ pairs: pairs.length, ...stats.current });
+    } else {
+      stats.current.mistakes++;
+      haptic('error');
+      setWrong({ word, meaning });
+      announce(t.matchMiss);
+      // ✓ 가 찍힌 것을 보여 준 뒤 돌아온다 — 흔들림(slow) + 보여 주는 시간(deliberate)
+      timer.current = setTimeout(() => setWrong(null), (m.duration('slow') + m.duration('deliberate')) * 1000);
+    }
+  };
+
+  const stateOf = (side: Side, id: string): ChoiceState =>
+    matched.includes(id) ? 'correct' : wrong?.[side] === id ? 'wrong' : sel?.side === side && sel.id === id ? 'selected' : 'idle';
+  const resultOf = (state: ChoiceState) => (state === 'correct' ? L.correct : state === 'wrong' ? L.wrong : undefined);
+
+  return (
+    <div role="group" aria-label={t.matchPairs} className={cn('grid grid-cols-2 gap-3', className)}>
+      <div role="group" aria-label={wordsLabel ?? t.matchWords} className="grid auto-rows-fr gap-2">
+        {pairs.map((p) => {
+          const s = stateOf('word', p.id);
+          return <Tile key={p.id} side="word" pair={p} state={s} result={resultOf(s)} disabled={disabled} onPress={() => press('word', p.id)} />;
+        })}
+      </div>
+      <div role="group" aria-label={meaningsLabel ?? t.matchMeanings} className="grid auto-rows-fr gap-2">
+        {meanings.map((p) => {
+          const s = stateOf('meaning', p.id);
+          return <Tile key={p.id} side="meaning" pair={p} state={s} result={resultOf(s)} disabled={disabled} onPress={() => press('meaning', p.id)} />;
+        })}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ErrorSummary",
+  "category": "feedback",
+  "summary": "긴 폼 맨 위의 오류 모음(GOV.UK error summary). 제출이 막히면 나타나 스스로 포커스를 받고, 「N개 항목을 확인해 주세요」 아래의 링크를 누르면 그 칸으로 포커스가 간다. 모양은 InlineAlert(danger) 그대로.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "InlineAlert danger 상자 — dangerSoft 바탕, 오류 아이콘"
+    },
+    {
+      "name": "title",
+      "description": "제목(h2) — 확인할 칸 수"
+    },
+    {
+      "name": "list",
+      "description": "칸마다 오류 문구 링크 (그 칸의 id 로 간다)"
+    }
+  ],
+  "props": [
+    {
+      "name": "errors",
+      "type": "ErrorSummaryItem[] = { id, message }",
+      "required": true,
+      "description": "고칠 칸의 id 와 그 칸의 오류 문구. 비면 사라진다"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "description": "제목 (기본 사전 「{n}개 항목을 확인해 주세요」)"
+    },
+    {
+      "name": "focusKey",
+      "type": "string | number",
+      "description": "제출할 때마다 바꾼다 — 열린 채 다시 제출해도 포커스를 다시 받고 주의 움직임을 한 번 더"
+    },
+    {
+      "name": "headingLevel",
+      "type": "2 | 3",
+      "default": "2",
+      "description": "제목 단계"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "숨김",
+      "description": "오류가 없으면 그리지 않는다"
+    },
+    {
+      "id": "error",
+      "name": "오류 있음",
+      "description": "나타나며 포커스를 받는다",
+      "tokens": [
+        "color.dangerSoft",
+        "color.danger"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.dangerSoft",
+    "color.danger",
+    "color.focus",
+    "radius.lg",
+    "space.1",
+    "space.2",
+    "space.4",
+    "motion.duration.slow",
+    "motion.spring.snappy",
+    "motion.spring.bouncy"
+  ],
+  "motion": [
+    {
+      "trigger": "숨김 → 오류 있음 · focusKey 바뀜",
+      "pattern": "InlineAlert danger 와 같음 — 자리가 열리고 상자가 튕기며 앉고 아이콘이 좌우로 한 번 흔들림",
+      "tokens": [
+        "motion.spring.snappy",
+        "motion.spring.bouncy",
+        "motion.duration.slow"
+      ],
+      "reduced": "투명도로만 나타난다"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "숨김 → 오류 있음",
+      "token": "haptic.error"
+    }
+  ],
+  "a11y": {
+    "role": "alert (InlineAlert danger) + tabindex=-1, 제목으로 이름",
+    "label": "제목 그대로",
+    "keyboard": [
+      "나타나면 포커스가 상자로 온다 — 다음 Tab 은 첫 링크",
+      "링크에서 Enter 를 누르면 그 칸으로 포커스가 가고 라벨이 보이게 화면이 맞춰진다"
+    ],
+    "minTouch": 0,
+    "largeText": "글자 크기대로 늘어나고 문구는 줄을 바꾼다",
+    "notes": [
+      "칸 아래 도움말 줄의 오류 문구와 같은 말을 쓴다",
+      "주소의 # 를 바꾸지 않는다 — 앱 라우터를 건드리지 않게"
+    ]
+  },
+  "platform": {
+    "web": "InlineAlert(danger) 안의 h2 + 링크 목록. 링크를 누르면 getElementById(id).focus() 후 라벨로 scrollIntoView",
+    "swiftui": "폼 위 TInlineAlert(.danger) + Button 목록 — 누르면 @FocusState 를 그 칸으로, ScrollViewReader 로 칸까지. 나타날 때 AccessibilityFocusState 로 제목에",
+    "compose": "폼 위 TInlineAlert(Danger) + 글자 버튼 목록 — 누르면 FocusRequester 로 그 칸에, BringIntoViewRequester 로 칸까지. 나타날 때 제목에 포커스"
+  }
+}

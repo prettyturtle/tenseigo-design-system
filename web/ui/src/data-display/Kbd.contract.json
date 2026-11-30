@@ -1,0 +1,82 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Kbd",
+  "category": "data-display",
+  "summary": "키보드 단축키 표시 (⌘ K). 하드웨어 키보드가 있는 화면(웹 · iPad · Chromebook)에서만 보이고, 터치 전용 화면에는 그리지 않는다.",
+  "anatomy": [
+    {
+      "name": "key",
+      "description": "키 하나 — 면 + 아래쪽이 조금 두꺼운 선"
+    },
+    {
+      "name": "group",
+      "description": "함께 누르는 키 묶음"
+    }
+  ],
+  "props": [
+    {
+      "name": "keys",
+      "type": "string | string[]",
+      "required": true,
+      "description": "키 (예: ['⌘', 'K'])"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "읽어 주는 이름 (기호만 있을 때, 예: Command K)"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "default": "'md'",
+      "description": "높이 20 · 24"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "면 + borderStrong 선",
+      "tokens": [
+        "color.surface",
+        "color.borderStrong"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 20
+    },
+    {
+      "name": "md",
+      "height": 24
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.borderStrong",
+    "color.textMuted",
+    "font.mono",
+    "type.caption",
+    "radius.sm",
+    "space.1"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "text (<kbd>)",
+    "label": "label 이 있으면 그것, 없으면 키 글자",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "키 상자가 글자 따라 커짐",
+    "notes": [
+      "단축키는 보조 수단 — 같은 일을 하는 버튼이 늘 있어야 한다"
+    ]
+  },
+  "platform": {
+    "web": "<kbd> 안에 <kbd> 키마다",
+    "swiftui": "하드웨어 키보드 단축키는 .keyboardShortcut 로 등록 — 시스템 ⌘ 길게 누르기 목록이 보여 주므로 화면에 그리지 않는 게 기본, 그려야 하면 Text + RoundedRectangle.stroke",
+    "compose": "Modifier.onKeyEvent 로 등록, 표시가 필요하면 Text + border(1.dp, borderStrong, RoundedCornerShape(radius.sm))"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$description": "계절 · spring. 강조색만 바꾼다.",
+  "light": {
+    "color": {
+      "$type": "color",
+      "accent": { "$value": "{sakura.500}" },
+      "accentStrong": { "$value": "{sakura.700}" },
+      "accentSoft": { "$value": "{sakura.100}" },
+      "selection": { "$value": "{sakura.100}" },
+      "wash": { "$value": "{sakura.50}" }
+    }
+  },
+  "dark": {
+    "color": {
+      "$type": "color",
+      "accent": { "$value": "{sakura.400}" },
+      "accentStrong": { "$value": "{sakura.200}" },
+      "accentSoft": { "$value": "{sakura.900}" },
+      "selection": { "$value": "{sakura.700}" },
+      "wash": { "$value": "{sakura.950}" }
+    }
+  }
+}

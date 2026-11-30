@@ -1,0 +1,159 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Badge",
+  "category": "feedback",
+  "summary": "작은 상태 꼬리표 — 글자 라벨(오늘, 계절 이벤트), 숫자(알림 수, 99+), 점(새 소식) 세 모양. 누를 수 없다(누르는 꼬리표는 Chip). 숫자가 바뀌면 톡 튀어 눈에 띈다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "알약 모양 면"
+    },
+    {
+      "name": "icon",
+      "description": "앞 아이콘 (선택)"
+    },
+    {
+      "name": "text",
+      "description": "글자 또는 숫자 (고정폭 숫자)"
+    }
+  ],
+  "props": [
+    {
+      "name": "tone",
+      "type": "'accent' | 'soft' | 'neutral' | 'success' | 'warning' | 'danger'",
+      "default": "'accent'",
+      "description": "색"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "default": "'sm'",
+      "description": "20 · 24pt"
+    },
+    {
+      "name": "icon",
+      "type": "icon",
+      "description": "앞 아이콘"
+    },
+    {
+      "name": "children",
+      "type": "slot",
+      "description": "글자 라벨"
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "description": "주면 숫자 배지"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "99",
+      "description": "넘으면 'max+'"
+    },
+    {
+      "name": "dot",
+      "type": "boolean",
+      "default": "false",
+      "description": "글자 없는 점 (8pt)"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "숫자·점 배지의 읽어 주는 이름 (예: 읽지 않은 알림 3개)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "tone",
+      "values": [
+        "accent",
+        "soft",
+        "neutral",
+        "success",
+        "warning",
+        "danger"
+      ]
+    },
+    {
+      "name": "kind",
+      "values": [
+        "label",
+        "count",
+        "dot"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "정지"
+    },
+    {
+      "id": "entering",
+      "name": "숫자 바뀜",
+      "description": "1.25 → 1 bouncy",
+      "tokens": [
+        "motion.spring.bouncy"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 20
+    },
+    {
+      "name": "md",
+      "height": 24
+    },
+    {
+      "name": "dot",
+      "height": 8
+    }
+  ],
+  "tokens": [
+    "color.accentStrong",
+    "color.onAccent",
+    "color.accentSoft",
+    "color.surface2",
+    "color.textMuted",
+    "color.successSoft",
+    "color.success",
+    "color.warningSoft",
+    "color.warning",
+    "color.danger",
+    "color.onDanger",
+    "radius.full",
+    "type.caption",
+    "icon.size.sm"
+  ],
+  "motion": [
+    {
+      "trigger": "숫자 바뀜",
+      "pattern": "1.25배에서 bouncy 로 내려앉음 (확대는 레이아웃 밖)",
+      "tokens": [
+        "motion.spring.bouncy"
+      ],
+      "reduced": "투명도 0.4 → 1"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "글자 라벨은 일반 글 · 숫자·점은 label 을 주면 img",
+    "label": "글자 라벨은 그대로, 숫자·점은 label",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "높이는 최소값 — 글자가 커지면 함께 커진다.",
+    "notes": [
+      "아이콘 위에 얹는 숫자 배지는 아이콘 버튼의 label 에도 수를 넣는다 (예: '알림, 읽지 않음 3개')"
+    ]
+  },
+  "platform": {
+    "web": "inline-flex 알약 + Motion scale",
+    "swiftui": "Text().font(caption.bold).monospacedDigit().padding(.horizontal).background(Capsule()) — 탭 아이템 숫자는 .badge(n) 대신 같은 모양 오버레이",
+    "compose": "Box(Modifier.background(shape = CircleShape)) + Text(fontFeatureSettings = \"tnum\") — BadgedBox 의 Badge 는 크기가 달라 모양만 덮어씀",
+    "notes": []
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "name": "@tenseigo/ui",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tenseigo 공유 부품 — React 19 + Tailwind v4. 부품 하나 = 파일 하나, 하위 경로로 하나씩 가져다 쓴다.",
+  "license": "MIT",
+  "author": "prettyturtle",
+  "homepage": "https://prettyturtle.github.io/tenseigo-design-system/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prettyturtle/tenseigo-design-system.git",
+    "directory": "web/ui"
+  },
+  "bugs": {
+    "url": "https://github.com/prettyturtle/tenseigo-design-system/issues"
+  },
+  "keywords": [
+    "react",
+    "tailwindcss",
+    "design-system",
+    "components",
+    "korean",
+    "japanese"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "brand",
+    "contract.schema.json"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./styles.css": {
+      "tenseigo-source": "./src/styles.css",
+      "default": "./dist/styles.css"
+    },
+    "./contract.schema.json": "./contract.schema.json",
+    "./lib/*": {
+      "tenseigo-source": "./src/lib/*.ts",
+      "types": "./dist/lib/*.d.ts",
+      "default": "./dist/lib/*.js"
+    },
+    "./*.contract.json": {
+      "tenseigo-source": "./src/*.contract.json",
+      "default": "./dist/*.contract.json"
+    },
+    "./backoffice/fuzzy": {
+      "tenseigo-source": "./src/backoffice/fuzzy.ts",
+      "types": "./dist/backoffice/fuzzy.d.ts",
+      "default": "./dist/backoffice/fuzzy.js"
+    },
+    "./backoffice/table": {
+      "tenseigo-source": "./src/backoffice/table.ts",
+      "types": "./dist/backoffice/table.d.ts",
+      "default": "./dist/backoffice/table.js"
+    },
+    "./feedback/alertTones": {
+      "tenseigo-source": "./src/feedback/alertTones.ts",
+      "types": "./dist/feedback/alertTones.d.ts",
+      "default": "./dist/feedback/alertTones.js"
+    },
+    "./inputs/choiceCard": {
+      "tenseigo-source": "./src/inputs/choiceCard.ts",
+      "types": "./dist/inputs/choiceCard.d.ts",
+      "default": "./dist/inputs/choiceCard.js"
+    },
+    "./inputs/hooks": {
+      "tenseigo-source": "./src/inputs/hooks.ts",
+      "types": "./dist/inputs/hooks.d.ts",
+      "default": "./dist/inputs/hooks.js"
+    },
+    "./inputs/mask": {
+      "tenseigo-source": "./src/inputs/mask.ts",
+      "types": "./dist/inputs/mask.d.ts",
+      "default": "./dist/inputs/mask.js"
+    },
+    "./inputs/mention": {
+      "tenseigo-source": "./src/inputs/mention.ts",
+      "types": "./dist/inputs/mention.d.ts",
+      "default": "./dist/inputs/mention.js"
+    },
+    "./marketing/pricing": {
+      "tenseigo-source": "./src/marketing/pricing.ts",
+      "types": "./dist/marketing/pricing.d.ts",
+      "default": "./dist/marketing/pricing.js"
+    },
+    "./marketing/reveal": {
+      "tenseigo-source": "./src/marketing/reveal.ts",
+      "types": "./dist/marketing/reveal.d.ts",
+      "default": "./dist/marketing/reveal.js"
+    },
+    "./overlays/floating": {
+      "tenseigo-source": "./src/overlays/floating.ts",
+      "types": "./dist/overlays/floating.d.ts",
+      "default": "./dist/overlays/floating.js"
+    },
+    "./overlays/modal": {
+      "tenseigo-source": "./src/overlays/modal.ts",
+      "types": "./dist/overlays/modal.d.ts",
+      "default": "./dist/overlays/modal.js"
+    },
+    "./overlays/particles": {
+      "tenseigo-source": "./src/overlays/particles.ts",
+      "types": "./dist/overlays/particles.d.ts",
+      "default": "./dist/overlays/particles.js"
+    },
+    "./stamps/brush": {
+      "tenseigo-source": "./src/stamps/brush.ts",
+      "types": "./dist/stamps/brush.d.ts",
+      "default": "./dist/stamps/brush.js"
+    },
+    "./stamps/glyphs": {
+      "tenseigo-source": "./src/stamps/glyphs.ts",
+      "types": "./dist/stamps/glyphs.d.ts",
+      "default": "./dist/stamps/glyphs.js"
+    },
+    "./stamps/sets": {
+      "tenseigo-source": "./src/stamps/sets.ts",
+      "types": "./dist/stamps/sets.d.ts",
+      "default": "./dist/stamps/sets.js"
+    },
+    "./brand/*": "./brand/*",
+    "./*": {
+      "tenseigo-source": "./src/*.tsx",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/lint.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@tenseigo/design-tokens": "workspace:^",
+    "lucide-react": "^1.63.0",
+    "motion": "^13.5.1",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}

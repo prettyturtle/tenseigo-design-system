@@ -1,0 +1,665 @@
+{
+  "$description": "2층 · 의미. 기본 모드 = light × spring × app. 다른 모드는 modes/*.json 이 덮어쓴다.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$value": "{neutral.50}",
+      "$description": "화면 바탕"
+    },
+    "surface": {
+      "$value": "{neutral.0}",
+      "$description": "카드, 시트 같은 면"
+    },
+    "surfaceRaised": {
+      "$value": "{neutral.0}",
+      "$description": "한 단계 위의 면 (시트·다이얼로그)"
+    },
+    "surface2": {
+      "$value": "{neutral.100}",
+      "$description": "눌림·세그먼트 바탕 같은 옅은 면"
+    },
+    "text": {
+      "$value": "{neutral.950}",
+      "$description": "본문"
+    },
+    "textMuted": {
+      "$value": "{neutral.600}",
+      "$description": "보조 설명"
+    },
+    "textSubtle": {
+      "$value": "{neutral.500}",
+      "$description": "힌트, 캡션"
+    },
+    "primary": {
+      "$value": "{neutral.950}",
+      "$description": "주요 버튼 (먹색)"
+    },
+    "onPrimary": {
+      "$value": "{neutral.0}",
+      "$description": "주요 버튼 위 글자"
+    },
+    "accent": {
+      "$value": "{sakura.500}",
+      "$description": "계절 포인트 · 그래픽, 채움 (3:1)"
+    },
+    "accentStrong": {
+      "$value": "{sakura.700}",
+      "$description": "계절 포인트 · 글자, 포커스 (4.5:1)"
+    },
+    "accentSoft": {
+      "$value": "{sakura.100}",
+      "$description": "포인트의 옅은 바탕"
+    },
+    "selection": {
+      "$value": "{sakura.100}",
+      "$description": "글을 끌어서 고른 칠(::selection). 밝은 화면은 accentSoft 와 같고, 어두운 화면은 accentSoft 가 바탕과 거의 같아 보여 계절색 700 을 쓴다"
+    },
+    "wash": {
+      "$value": "{sakura.50}",
+      "$description": "첫 화면 같은 넓은 면의 계절 물빛"
+    },
+    "onAccent": {
+      "$value": "{neutral.0}",
+      "$description": "accentStrong 위 글자"
+    },
+    "correct": {
+      "$value": "{vermilion.600}",
+      "$description": "정답 ○ 도장 · 朱色"
+    },
+    "correctSoft": {
+      "$value": "{vermilion.50}",
+      "$description": "정답 시트 바탕"
+    },
+    "onCorrect": {
+      "$value": "{neutral.0}",
+      "$description": "correct 위 글자"
+    },
+    "wrong": {
+      "$value": "{slate.600}",
+      "$description": "오답 ✓ · 겁주지 않는 먹색"
+    },
+    "wrongSoft": {
+      "$value": "{slate.50}",
+      "$description": "오답 시트 바탕"
+    },
+    "onWrong": {
+      "$value": "{neutral.0}",
+      "$description": "wrong 위 글자"
+    },
+    "border": {
+      "$value": "{neutral.200}",
+      "$description": "머리카락 구분선"
+    },
+    "borderStrong": {
+      "$value": "{neutral.300}",
+      "$description": "입력칸 테두리"
+    },
+    "borderInput": {
+      "$value": "{neutral.460}",
+      "$description": "조작 요소 경계 — 입력칸·체크박스·라디오·스위치 (WCAG 1.4.11, 바탕 대비 3:1 이상). borderStrong 은 장식용"
+    },
+    "knob": {
+      "$value": "{neutral.0}",
+      "$description": "스위치·슬라이더 손잡이. 라이트 흰색, 다크 먹색 — 켜짐(accentStrong) · 꺼짐(borderInput) 바탕 위 3:1 이상"
+    },
+    "danger": {
+      "$value": "{crimson.600}",
+      "$description": "되돌릴 수 없는 일, 오류 글자"
+    },
+    "dangerSoft": {
+      "$value": "{crimson.50}",
+      "$description": "오류 알림 바탕"
+    },
+    "onDanger": {
+      "$value": "{neutral.0}",
+      "$description": "danger 위 글자"
+    },
+    "success": {
+      "$value": "{green.600}",
+      "$description": "완료, 저장됨"
+    },
+    "successSoft": {
+      "$value": "{green.50}",
+      "$description": "성공 알림 바탕"
+    },
+    "warning": {
+      "$value": "{amber.700}",
+      "$description": "주의 글자"
+    },
+    "warningSoft": {
+      "$value": "{amber.50}",
+      "$description": "주의 알림 바탕"
+    },
+    "focus": {
+      "$value": "{color.accentStrong}",
+      "$description": "키보드 포커스 고리"
+    },
+    "furigana": {
+      "$value": "{color.textMuted}",
+      "$description": "후리가나 글자"
+    },
+    "pron": {
+      "$value": "{color.textMuted}",
+      "$description": "한국어 발음 줄"
+    },
+    "scrim": {
+      "$value": "{alpha.scrimLight}",
+      "$description": "시트·다이얼로그 뒤 어둡게"
+    },
+    "season": {
+      "$description": "계절 고정색 — 지금 계절과 무관하게 그 계절의 accentStrong. 계절 도장처럼 네 계절을 나란히 보일 때",
+      "spring": {
+        "$value": "{sakura.700}"
+      },
+      "summer": {
+        "$value": "{sky.700}"
+      },
+      "autumn": {
+        "$value": "{maple.700}"
+      },
+      "winter": {
+        "$value": "{indigo.700}"
+      }
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "sans": {
+      "$value": [
+        "Pretendard Variable",
+        "Pretendard",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Apple SD Gothic Neo",
+        "Noto Sans KR",
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "jp": {
+      "$value": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Hiragino Kaku Gothic ProN",
+        "Yu Gothic",
+        "sans-serif"
+      ]
+    },
+    "mono": {
+      "$value": [
+        "ui-monospace",
+        "SF Mono",
+        "SFMono-Regular",
+        "Menlo",
+        "Consolas",
+        "monospace"
+      ]
+    }
+  },
+  "type": {
+    "$description": "크기/행간 단위는 웹 px = iOS pt = Android sp. 기본은 앱(app) 밀도.",
+    "display": {
+      "size": {
+        "$type": "dimension",
+        "$value": "34px"
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": "42px"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "-0.03em"
+      }
+    },
+    "title": {
+      "size": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": "34px"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "-0.025em"
+      }
+    },
+    "headline": {
+      "size": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "-0.015em"
+      }
+    },
+    "jaLine": {
+      "size": {
+        "$type": "dimension",
+        "$value": "22px"
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": "38px"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "0em"
+      }
+    },
+    "body": {
+      "size": {
+        "$type": "dimension",
+        "$value": "17px"
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "-0.01em"
+      }
+    },
+    "label": {
+      "size": {
+        "$type": "dimension",
+        "$value": "15px"
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "-0.01em"
+      }
+    },
+    "caption": {
+      "size": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "0em"
+      }
+    },
+    "pron": {
+      "size": {
+        "$type": "dimension",
+        "$value": "13px"
+      },
+      "lineHeight": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "0.01em"
+      }
+    },
+    "ruby": {
+      "scale": {
+        "$type": "number",
+        "$value": 0.5,
+        "$description": "후리가나 = 본문의 0.5배"
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "후리가나와 한자 사이 틈 (글리프 간격 약 4px, 최소 1px 보장)"
+      },
+      "top": {
+        "$type": "dimension",
+        "$value": "2.5px",
+        "$description": "후리가나 위 여백 (윗줄과의 틈)"
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "tracking": {
+        "$type": "dimension",
+        "$value": "0.02em"
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "$description": "4 단위 격자",
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "5": {
+      "$value": "20px"
+    },
+    "6": {
+      "$value": "24px"
+    },
+    "8": {
+      "$value": "32px"
+    },
+    "10": {
+      "$value": "40px"
+    },
+    "12": {
+      "$value": "48px"
+    },
+    "16": {
+      "$value": "64px"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "8px"
+    },
+    "md": {
+      "$value": "12px"
+    },
+    "lg": {
+      "$value": "16px"
+    },
+    "xl": {
+      "$value": "24px"
+    },
+    "full": {
+      "$value": "999px"
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "$description": "세 플랫폼에서 똑같이 그리도록 y · blur · 투명도 세 값만 쓴다",
+    "1": {
+      "$value": {
+        "color": "rgba(17, 17, 19, 0.06)",
+        "offsetX": "0px",
+        "offsetY": "1px",
+        "blur": "3px",
+        "spread": "0px"
+      }
+    },
+    "2": {
+      "$value": {
+        "color": "rgba(17, 17, 19, 0.08)",
+        "offsetX": "0px",
+        "offsetY": "6px",
+        "blur": "16px",
+        "spread": "0px"
+      }
+    },
+    "3": {
+      "$value": {
+        "color": "rgba(17, 17, 19, 0.14)",
+        "offsetX": "0px",
+        "offsetY": "16px",
+        "blur": "40px",
+        "spread": "0px"
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "touch": {
+      "$value": "44px",
+      "$description": "최소 터치 영역"
+    },
+    "control": {
+      "$value": "48px",
+      "$description": "입력칸 높이 (앱 48 · 사이트 48 · 백오피스 36)"
+    }
+  },
+  "state": {
+    "$type": "number",
+    "$description": "상태 겹 — 내용 색(currentColor)을 이 비율로 덮는다. Compose 의 state layer, SwiftUI 의 overlay 와 같다",
+    "hover": {
+      "$value": 0.08,
+      "$description": "마우스 올림 (웹 장식, 기능 없음)"
+    },
+    "pressed": {
+      "$value": 0.12,
+      "$description": "누름 (백오피스처럼 확대가 없을 때) · 옅은 채움 바탕"
+    },
+    "disabled": {
+      "$value": 0.38,
+      "$description": "비활성 부품 투명도"
+    },
+    "dimmed": {
+      "$value": 0.22,
+      "$description": "말하지 않는 사람 흐리게 — 학습 화면 무대에서 다른 인물이 말하는 동안 그 밖의 인물을 이 비율만큼 어둡게(밝기 1 − 0.22). 밝은 화면 scrim(alpha.scrimLight)과 같은 비율"
+    }
+  },
+  "icon": {
+    "$description": "아이콘 — lucide 기반 선 아이콘",
+    "stroke": {
+      "$type": "number",
+      "$value": 1.75,
+      "$description": "선 굵기"
+    },
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "16px"
+      },
+      "md": {
+        "$value": "20px"
+      },
+      "lg": {
+        "$value": "24px"
+      }
+    }
+  },
+  "breakpoint": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "640px"
+    },
+    "md": {
+      "$value": "768px"
+    },
+    "lg": {
+      "$value": "1024px"
+    },
+    "xl": {
+      "$value": "1280px"
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "instant": {
+        "$value": "80ms",
+        "$description": "누름 반응, 색 변화"
+      },
+      "fast": {
+        "$value": "150ms",
+        "$description": "칩 선택, 토글, 작은 아이콘"
+      },
+      "base": {
+        "$value": "240ms",
+        "$description": "카드 등장, 화면 안의 전환"
+      },
+      "slow": {
+        "$value": "400ms",
+        "$description": "시트, 화면 전환"
+      },
+      "deliberate": {
+        "$value": "700ms",
+        "$description": "축하, 단계 완료"
+      }
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [
+          0.2,
+          0,
+          0,
+          1
+        ],
+        "$description": "대부분의 변화"
+      },
+      "enter": {
+        "$value": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "$description": "들어오는 것"
+      },
+      "exit": {
+        "$value": [
+          0.3,
+          0,
+          1,
+          1
+        ],
+        "$description": "나가는 것"
+      },
+      "emphasized": {
+        "$value": [
+          0.05,
+          0.7,
+          0.1,
+          1
+        ],
+        "$description": "화면 전환, 큰 이동"
+      }
+    },
+    "spring": {
+      "$type": "spring",
+      "$description": "SwiftUI (response, dampingFraction) 가 정본. Compose stiffness = (2π/response)², 웹 linear() 는 빌드 때 계산",
+      "snappy": {
+        "$value": {
+          "response": 0.3,
+          "dampingFraction": 0.85
+        },
+        "$description": "버튼 복귀, 타일 이동"
+      },
+      "gentle": {
+        "$value": {
+          "response": 0.5,
+          "dampingFraction": 1
+        },
+        "$description": "시트, 카드 확장"
+      },
+      "bouncy": {
+        "$value": {
+          "response": 0.45,
+          "dampingFraction": 0.6
+        },
+        "$description": "정답 도장, 하트, 하나마루"
+      }
+    },
+    "press": {
+      "scale": {
+        "$type": "number",
+        "$value": 0.97,
+        "$description": "누름 — 0.97배로 살짝 눌림"
+      },
+      "scaleIcon": {
+        "$type": "number",
+        "$value": 0.9,
+        "$description": "아이콘 버튼 누름"
+      },
+      "opacityReduced": {
+        "$type": "number",
+        "$value": 0.72,
+        "$description": "동작 줄이기에서 누름 — 크기 대신 투명도"
+      }
+    },
+    "stagger": {
+      "$type": "duration",
+      "$value": "30ms",
+      "$description": "목록 등장 간격"
+    }
+  },
+  "haptic": {
+    "$type": "haptic",
+    "$description": "진동. 웹은 지원 기기에서만 navigator.vibrate 로 흉내 낸다",
+    "selection": {
+      "$value": {
+        "ios": "UISelectionFeedbackGenerator",
+        "android": "HapticFeedbackConstants.SEGMENT_TICK",
+        "web": null
+      },
+      "$description": "선택 변경"
+    },
+    "success": {
+      "$value": {
+        "ios": "UINotificationFeedbackGenerator.success",
+        "android": "HapticFeedbackConstants.CONFIRM",
+        "web": [
+          12
+        ]
+      },
+      "$description": "정답, 저장"
+    },
+    "error": {
+      "$value": {
+        "ios": "UINotificationFeedbackGenerator.error",
+        "android": "HapticFeedbackConstants.REJECT",
+        "web": [
+          10,
+          60,
+          10
+        ]
+      },
+      "$description": "오답, 실패"
+    }
+  }
+}

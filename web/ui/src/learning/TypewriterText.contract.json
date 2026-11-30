@@ -1,0 +1,45 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "TypewriterText",
+  "category": "learning",
+  "summary": "비주얼 노벨처럼 한 글자씩 나타나는 대사. 후리가나가 붙은 조각은 통째로 한 칸, 누르면 끝까지. 서버 그림은 전부이고 화면이 뜬 뒤에만 다시 쓴다. 화면 읽기는 처음부터 전부를 한 번 읽는다.",
+  "anatomy": [
+    { "name": "text", "description": "보이는 대사 — 숨긴 글자도 자리를 잡아 줄바꿈 · 높이가 처음부터 같다" },
+    { "name": "ruby", "description": "후리가나 조각 — RubyText 그대로, 한 칸으로 나타남" },
+    { "name": "accessibleText", "description": "화면 읽기용 전체 대사 (눈에는 안 보임)" }
+  ],
+  "props": [
+    { "name": "text", "type": "string", "description": "대사 — `{漢字|かんじ}` 표기. 웹은 children, segments 와 둘 중 하나" },
+    { "name": "segments", "type": "RubySegment[] = { text, reading? }", "description": "이미 나눈 조각" },
+    { "name": "lang", "type": "'ja' | 'ko'", "default": "'ja'", "description": "글의 언어 — 일본어 대사 · 한국어 해설. 글자 나누기도 이 언어로" },
+    { "name": "animate", "type": "boolean", "default": "true", "description": "false 면 처음부터 전부" },
+    { "name": "speed", "type": "number", "default": "12.5", "description": "초당 칸 수 — 기본은 한 칸에 motion.duration.instant(80ms)" },
+    { "name": "finished", "type": "boolean", "default": "false", "description": "주면 바로 끝까지 — 부모의 「다음」 버튼 첫 누름" },
+    { "name": "onDone", "type": "action", "description": "다 보였을 때 한 번 (글이 바뀌면 다시 한 번). 건너뛰어도 · 움직이지 않아도 부른다" },
+    { "name": "showReading", "type": "boolean", "default": "true", "description": "false 면 후리가나를 숨긴다" }
+  ],
+  "states": [
+    { "id": "default", "name": "전부 보임", "description": "서버 그림 · 첫 그림 · 끝남" },
+    { "id": "entering", "name": "쓰는 중", "description": "앞에서부터 한 칸씩 나타남. 누르거나 Enter · Space 면 끝까지", "tokens": ["motion.duration.instant"] },
+    { "id": "focused", "name": "포커스", "description": "animate 일 때 키보드로 닿는다", "tokens": ["color.focus"] }
+  ],
+  "tokens": ["type.jaLine", "type.ruby", "color.text", "color.focus", "motion.duration.instant"],
+  "motion": [
+    { "trigger": "글이 바뀜 (화면이 뜬 뒤)", "pattern": "한 칸에 instant(80ms)씩 앞에서부터 나타남 — 숨긴 글자는 자리를 지킨다", "tokens": ["motion.duration.instant"], "reduced": "움직이지 않고 바로 전부 (onDone 도 바로)" }
+  ],
+  "haptics": [],
+  "gestures": [{ "gesture": "tap", "action": "쓰는 중이면 끝까지 보이기 (그 누름은 부모로 번지지 않음)", "alternative": "Enter · Space, finished 속성" }],
+  "a11y": {
+    "role": "글자 (animate 면 포커스를 받는 칸)",
+    "label": "대사 전체 — 숨은 글자로 처음부터 한 번",
+    "keyboard": ["Tab 으로 닿고 Enter · Space 로 끝까지"],
+    "minTouch": 0,
+    "largeText": "감싼 글자 크기를 따르고, 숨긴 글자도 자리를 잡아 커져도 줄바꿈이 그대로",
+    "notes": ["움직이는 사본은 aria-hidden — 한 글자씩 알리지 않는다 (aria-live 없음)", "같은 글을 다시 쓰려면 key 를 바꿔 새로 그린다"]
+  },
+  "platform": {
+    "web": "서버 그림은 전부, useLayoutEffect 에서 지우고 setInterval(1000/speed) 로 칸을 늘림. 글자 나누기는 Intl.Segmenter(lang, grapheme), 없으면 코드 포인트",
+    "swiftui": "Text 를 AttributedString 으로 그리고 남은 글자에 .foregroundColor(.clear) — 자리 유지. Task + Task.sleep 으로 칸을 늘리고 accessibilityLabel 은 전체 대사. 글자 나누기는 String 의 Character(그래핌)",
+    "compose": "buildAnnotatedString 으로 남은 글자를 Color.Transparent — 자리 유지. LaunchedEffect(text) { while (n < total) { delay(1000 / speed); n++ } }, semantics { contentDescription = 전체 }. 글자 나누기는 BreakIterator.getCharacterInstance()"
+  }
+}

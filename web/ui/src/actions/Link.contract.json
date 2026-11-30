@@ -1,0 +1,136 @@
+{
+  "name": "Link",
+  "category": "actions",
+  "summary": "글자 링크. 문장 속 링크는 늘 밑줄, 혼자 서는 링크는 › 와 누르는 모양. 바깥 사이트는 ↗ 와 \"새 창\".",
+  "anatomy": [
+    {
+      "name": "text",
+      "description": "글자 accentStrong"
+    },
+    {
+      "name": "underline",
+      "description": "밑줄 (문장 속은 늘, 올리면 굵어짐)"
+    },
+    {
+      "name": "icon",
+      "description": "› (혼자 서는 링크) · ↗ (바깥)"
+    }
+  ],
+  "props": [
+    {
+      "name": "href",
+      "type": "string",
+      "required": true,
+      "description": "주소 — 사용자가 넣은 주소는 safeHref(lib/url)로 걸러 http · https · mailto 만 넘긴다"
+    },
+    {
+      "name": "children",
+      "type": "slot(text)",
+      "required": true,
+      "description": "글자"
+    },
+    {
+      "name": "variant",
+      "type": "'inline' | 'standalone' | 'subtle'",
+      "default": "'inline'",
+      "description": "문장 속 · 혼자 서는 · 바닥 줄의 흐린 링크"
+    },
+    {
+      "name": "external",
+      "type": "boolean",
+      "default": "false",
+      "description": "바깥 사이트 — 새 창, ↗, \"새 창\" 읽기"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "inline",
+        "standalone",
+        "subtle"
+      ],
+      "description": "문장 속(밑줄) · 혼자 서는(› + 누름) · subtle(textMuted 글자, 밑줄 없음, 누르는 높이 44 — 사이트 바닥 · 약관 줄처럼 링크만 모인 줄)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "accentStrong 글자 (바탕과 4.5:1)",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "hover",
+      "name": "마우스 올림 (웹만)",
+      "description": "밑줄이 굵어짐 (장식)"
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "혼자 서는 링크 0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.accentStrong",
+    "color.focus",
+    "type.label",
+    "icon.size.sm",
+    "radius.sm",
+    "size.touch",
+    "color.textMuted"
+  ],
+  "motion": [
+    {
+      "trigger": "누름 (혼자 서는)",
+      "pattern": "0.97배",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    },
+    {
+      "trigger": "올림",
+      "pattern": "밑줄 굵기",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "link",
+    "label": "글자 (+ \"새 창\")",
+    "keyboard": [
+      "Tab 으로 이동",
+      "Enter 로 열기"
+    ],
+    "minTouch": 44,
+    "largeText": "글자 크기를 따라 커진다. 문장 속 링크는 문장과 함께 줄바꿈.",
+    "notes": [
+      "색만으로 링크임을 알리지 않는다 — 문장 속은 밑줄",
+      "문장 속 링크는 줄 높이만큼만 누를 수 있다 (WCAG 2.5.8 문장 속 예외), 혼자 서는 링크는 44"
+    ]
+  },
+  "platform": {
+    "web": "<a> — 바깥은 target=_blank, rel 에 noopener noreferrer 를 더함. external 없이 target 으로 다른 창(이름 붙인 창 포함)을 열어도 rel 을 더하고 「새 창」을 읽는다 (lib/url opensNewWindow)",
+    "swiftui": "Link(destination:) 또는 Text 의 AttributedString 링크 (.underline), 혼자 서는 링크는 Button + openURL. subtle 은 Button(.plain) + textMuted 글자, frame(minHeight: size.touch)",
+    "compose": "Text(buildAnnotatedString { withLink(LinkAnnotation.Url) }) + TextDecoration.Underline, 혼자 서는 링크는 TextButton. subtle 은 TextButton 대신 Text + clickable(minimumInteractiveComponentSize) + textMuted, 밑줄 없음"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "RangeSlider",
+  "category": "inputs",
+  "summary": "범위 고르기 — 손잡이 둘로 [작은 값, 큰 값] 을 고른다. 길·손잡이 모양은 Slider 와 같고, 손잡이는 서로 넘어가지 않는다.",
+  "anatomy": [
+    { "name": "label", "description": "위 라벨" },
+    { "name": "value", "description": "오른쪽 값 글자 (\"<작은 값> ~ <큰 값>\", format 결과)" },
+    { "name": "track", "description": "6pt 길 — 두 손잡이 사이만 채운다" },
+    { "name": "thumb", "description": "24pt 손잡이 둘 (color.knob + elevation.2) — Slider 와 같다" }
+  ],
+  "props": [
+    { "name": "label", "type": "string", "required": true, "description": "라벨 — 손잡이는 \"<라벨> 최소\" · \"<라벨> 최대\" 로 읽힌다" },
+    { "name": "hideLabel", "type": "boolean", "default": "false", "description": "라벨을 눈에서만 숨김" },
+    { "name": "value", "type": "[number, number]", "description": "값 (제어) — [작은 값, 큰 값]" },
+    { "name": "defaultValue", "type": "[number, number]", "default": "[min, max]", "description": "처음 값" },
+    { "name": "onValueChange", "type": "event([number, number])", "description": "바뀔 때" },
+    { "name": "min", "type": "number", "default": "0", "description": "최소" },
+    { "name": "max", "type": "number", "default": "100", "description": "최대" },
+    { "name": "step", "type": "number", "default": "1", "description": "한 칸" },
+    { "name": "minDistance", "type": "number", "default": "0", "description": "두 손잡이 사이 최소 간격 (0 이면 겹칠 수 있다)" },
+    { "name": "bigStep", "type": "number", "default": "범위의 1/10 (step 의 배수)", "description": "PageUp · PageDown 한 번의 폭" },
+    { "name": "format", "type": "formatter(number → string)", "description": "보이고 읽어 주는 값" },
+    { "name": "hideValue", "type": "boolean", "default": "false", "description": "값 글자 숨김" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "비활성" },
+    { "name": "name", "type": "string", "description": "폼 이름 — 같은 이름의 숨은 입력 둘 (작은 값, 큰 값 순서)" }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "두 손잡이 사이 길 accentStrong, 바깥 길 borderInput", "tokens": ["color.accentStrong", "color.borderInput", "color.knob"] },
+    { "id": "pressed", "name": "누름 · 끌기", "description": "끄는 손잡이 1.15배, 다른 손잡이 위로 올라온다", "tokens": ["slider.thumbPressedScale"] },
+    { "id": "focused", "name": "포커스", "description": "손잡이 바깥 2pt focus 고리", "tokens": ["color.focus"] },
+    { "id": "disabled", "name": "비활성", "description": "투명도 0.38, 누를 수 없음", "tokens": ["state.disabled"] }
+  ],
+  "sizes": [
+    { "name": "track", "height": 6 },
+    { "name": "thumb", "height": 24 },
+    { "name": "touch", "height": 44, "description": "누르는 줄 높이" }
+  ],
+  "tokens": ["slider", "color.accentStrong", "color.borderInput", "color.knob", "color.focus", "color.text", "color.textMuted", "elevation.2", "type.label", "type.caption", "font.mono", "size.touch", "state.disabled"],
+  "motion": [{ "trigger": "누름 · 끌기", "pattern": "손잡이 1 → 1.15배", "tokens": ["motion.spring.snappy"], "reduced": "확대 없음" }],
+  "haptics": [{ "trigger": "한 칸 넘어갈 때", "token": "haptic.selection" }],
+  "a11y": {
+    "role": "group(label) 안의 slider 둘",
+    "label": "\"<label> 최소\" · \"<label> 최대\", 값은 aria-valuetext(format). 작은 손잡이의 최댓값은 큰 손잡이 값(− minDistance), 큰 손잡이의 최솟값은 작은 손잡이 값(+ minDistance)",
+    "keyboard": ["← → ↑ ↓ 한 칸", "PageUp · PageDown 큰 폭 (bigStep)", "Home · End 처음 · 끝 (다른 손잡이를 넘지 않는다)", "Tab 으로 작은 손잡이 → 큰 손잡이"],
+    "minTouch": 44,
+    "largeText": "라벨·값 글자만 커지고 길·손잡이는 그대로.",
+    "notes": [
+      "길 아무 곳이나 누르면 가까운 손잡이가 그리로 간다 — 끌지 않아도 된다",
+      "두 손잡이가 겹치면 누른 쪽 방향의 손잡이가 움직인다",
+      "값 줄은 눈으로만 본다 (손잡이마다 값을 읽어 주므로 두 번 읽지 않는다)"
+    ]
+  },
+  "platform": {
+    "web": "<div role=group> 안 <div role=slider> 둘 — 끌기는 길에 pointer capture, 길·손잡이는 Slider 토큰",
+    "swiftui": "맞춤 범위 Slider (GeometryReader + 손잡이 둘의 DragGesture) — 각 손잡이에 .accessibilityValue · .accessibilityAdjustableAction",
+    "compose": "RangeSlider + SliderDefaults.colors(토큰) · thumb/track 슬롯으로 6 · 24 크기"
+  }
+}

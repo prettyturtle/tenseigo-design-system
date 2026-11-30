@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "RollingNumber",
+  "category": "data-display",
+  "summary": "값이 바뀌면 자리마다 숫자 띠가 새 값까지 굴러가는 숫자 (경험치가 오를 때). 성적 숫자 패턴 — deliberate + standard. 고정 폭 숫자라 굴러도 옆 글자가 밀리지 않는다.",
+  "anatomy": [
+    { "name": "digit", "description": "자리 하나 — 0~9 띠를 한 줄 높이로 잘라 보여 줌" },
+    { "name": "symbol", "description": "묶음 쉼표 · 부호 · 소수점 — 굴리지 않음" }
+  ],
+  "props": [
+    { "name": "value", "type": "number", "required": true, "description": "보여 줄 값" },
+    { "name": "fractionDigits", "type": "number", "default": "0", "description": "소수 자리 수" },
+    { "name": "grouping", "type": "boolean", "default": "true", "description": "세 자리마다 묶음 표시 (화면 언어를 따름)" },
+    { "name": "from", "type": "number", "description": "처음 뜰 때 이 값에서 value 까지 굴러간다. 서버 · 첫 그림은 from 에 멈춘 띠(하이드레이션이 같다), 화면이 뜬 뒤 굴러감. 자리는 처음부터 value 의 자리라 폭이 그대로이고, from 에 없는 앞자리는 빈 칸에서 굴러 나옴. 읽어 주는 값은 처음부터 value" }
+  ],
+  "states": [
+    { "id": "default", "name": "멈춤", "description": "마지막 값에 멈춘 띠" },
+    { "id": "rolling", "name": "구름", "description": "바뀐 자리만 새 숫자까지 굴러감" }
+  ],
+  "tokens": ["motion.duration.deliberate", "motion.ease.standard"],
+  "motion": [
+    { "trigger": "값 바뀜", "pattern": "성적 숫자 — 자리마다 띠가 새 숫자까지 세로로 굴러감", "tokens": ["motion.duration.deliberate", "motion.ease.standard"], "reduced": "바로 새 값" },
+    { "trigger": "처음 뜸 (from 을 줄 때)", "pattern": "from 에 멈춘 띠가 화면이 뜬 뒤 value 까지 굴러감", "tokens": ["motion.duration.deliberate", "motion.ease.standard"], "reduced": "바로 value" }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "글",
+    "label": "마지막 값 하나 (「1,234」) — 굴러가는 띠는 읽지 않음",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "감싼 글자 크기를 따르고, 띠 높이도 한 줄 높이(1lh)라 같이 커짐",
+    "notes": ["바뀐 값을 알려야 하면 감싸는 쪽이 알림(라이브 영역)을 둔다"]
+  },
+  "platform": {
+    "web": "자리마다 0~9 세로 띠 + translate(0, -n×10%) 전환, tabular-nums",
+    "swiftui": "Text(value, format: .number).monospacedDigit().contentTransition(.numericText(value:)) + withAnimation(.timingCurve(standard, duration: deliberate))",
+    "compose": "자리마다 AnimatedContent(targetState = digit, transitionSpec = slideInVertically + slideOutVertically, tween(deliberate, standard)) — 글꼴 fontFeatureSettings = \"tnum\""
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "name": "SignaturePad",
+  "category": "inputs",
+  "summary": "서명 칸 — 손가락 · 펜 · 마우스로 그린다(펜은 힘만큼 굵게). 한 획 되돌리기 · 초기화, 결과는 PNG. 그리기 어려우면 이름을 쳐서 서명한다.",
+  "anatomy": [
+    {
+      "name": "mode",
+      "description": "SegmentedControl — 직접 서명 · 이름 입력 (allowTyped)"
+    },
+    {
+      "name": "typed",
+      "description": "이름 칸 (TextField) — 이름 입력일 때"
+    },
+    {
+      "name": "pad",
+      "description": "서명 칸 — 입력칸 상자(radius.md) 높이 size.touch×4, 서명 줄(점선) · 빈 칸 안내"
+    },
+    {
+      "name": "actions",
+      "description": "한 획 되돌리기 · 초기화 (Button ghost sm)"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "칸 이름",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "SignatureValue (mode · strokes · typed)",
+      "description": "서명 상태(제어) — onValueChange 의 detail 을 다시 넘긴다"
+    },
+    {
+      "name": "defaultValue",
+      "type": "SignatureValue 일부",
+      "description": "처음 서명(비제어) — 저장해 둔 서명을 고칠 때"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(png | null · mode · strokes · typed)",
+      "description": "서명이 바뀔 때 — 투명 바탕 PNG(칸의 2배). 잉크는 밝은 화면 글자색. 비었거나 칸이 그려지지 않았으면 null"
+    },
+    {
+      "name": "allowTyped",
+      "type": "boolean",
+      "description": "이름 입력으로 대신하기",
+      "default": "true"
+    },
+    {
+      "name": "defaultMode",
+      "type": "'draw' | 'type'",
+      "description": "처음 방식",
+      "default": "'draw'"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "폼 이름 — PNG data URL. 칸이 그려지지 않았으면(숨은 탭) 빈 값이고, 칸이 처음 보일 때 채운다"
+    },
+    {
+      "name": "help",
+      "type": "slot(text)",
+      "description": "도움말 · 오류"
+    },
+    {
+      "name": "reserveHelp",
+      "type": "boolean",
+      "description": "도움말 줄 자리를 늘 잡아 둘지",
+      "default": "true"
+    },
+    {
+      "name": "status",
+      "type": "'default' | 'error' | 'success'",
+      "description": "상태",
+      "default": "'default'"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "description": "라벨을 눈에서만 숨김",
+      "default": "false"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "비활성",
+      "default": "false"
+    },
+    {
+      "name": "labelHelp",
+      "type": "slot",
+      "description": "라벨 옆 「?」 도움말"
+    }
+  ],
+  "states": [
+    {
+      "id": "empty",
+      "name": "빔",
+      "description": "가운데 「여기에 서명해 주세요」, 버튼 꺼짐",
+      "tokens": [
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "drawing",
+      "name": "그리는 중",
+      "description": "글자색 잉크(color.text)",
+      "tokens": [
+        "color.text"
+      ]
+    },
+    {
+      "id": "signed",
+      "name": "서명함",
+      "description": "버튼 켜짐, 「서명했어요」 를 조용히 읽음",
+      "tokens": [
+        "color.text"
+      ]
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "danger 테두리 + 도움말 (꼭 받아야 하는데 빔)",
+      "tokens": [
+        "color.danger"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38, 그릴 수 없음",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "pad",
+      "height": 176
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.borderInput",
+    "color.borderStrong",
+    "color.text",
+    "color.textSubtle",
+    "color.danger",
+    "radius.md",
+    "size.touch",
+    "space.6",
+    "type.body",
+    "state.disabled"
+  ],
+  "motion": [],
+  "haptics": [
+    {
+      "trigger": "초기화",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "group + img(서명 칸) + radiogroup(방식)",
+    "label": "칸 라벨 — 서명 칸은 「{라벨} — 손가락이나 펜으로 서명해 주세요」",
+    "keyboard": [
+      "Tab 으로 방식 · 이름 칸 · 버튼",
+      "그리기는 포인터 전용 — 키보드 · 화면 읽기는 「이름 입력」 으로 서명한다 (allowTyped 를 끄면 다른 길을 화면이 준다)"
+    ],
+    "minTouch": 44,
+    "largeText": "칸 높이는 그대로, 안내 · 버튼 글자는 커진다",
+    "notes": [
+      "그은 획은 칸 크기에 대한 비율로 들고 있어 칸 폭이 바뀌어도 같은 서명이다",
+      "내보내는 PNG 잉크는 밝은 화면 글자색 — 다크 모드에서 서명해도 문서에 그대로 쓸 수 있다"
+    ]
+  },
+  "platform": {
+    "web": "<canvas> + Pointer Events(setPointerCapture · getCoalescedEvents · pressure), 기기 배율로 다시 그림, toDataURL('image/png')",
+    "swiftui": "PencilKit PKCanvasView(drawingPolicy .anyInput, PKInkingTool .pen) 또는 Canvas + DragGesture — 내보내기는 PKDrawing.image(from:scale:2) 를 밝은 화면 잉크로. 상태는 @Binding<SignatureValue>(mode · strokes · typed) — 획은 칸에 대한 비율 점이라 PKDrawing 과 따로 들고 저장한다",
+    "compose": "Canvas + pointerInput(detectDragGestures, PointerInputChange.pressure) — 내보내기는 ImageBitmap 에 다시 그려 PNG. 상태는 value: SignatureValue + onValueChange 로 올려 든다(hoisting)",
+    "notes": [
+      "폼으로 보내는 값은 PNG data URL 이다 — 서버는 「data:image/png;base64,」 로 시작하는지와 크기 상한을 확인한 뒤 저장한다"
+    ]
+  }
+}

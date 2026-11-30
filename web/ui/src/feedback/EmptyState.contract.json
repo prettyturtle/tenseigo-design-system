@@ -1,0 +1,143 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "EmptyState",
+  "category": "feedback",
+  "summary": "비어 있을 때 — 무엇이 비었는지, 왜인지, 다음에 무엇을 하면 되는지를 한자리에서 말한다. '데이터 없음' 대신 '아직 모은 단어가 없어요' 처럼 사람 말로, 버튼으로 다음 행동을 바로 잇는다.",
+  "anatomy": [
+    {
+      "name": "art",
+      "description": "tone 색 동그라미(기본 accentSoft) 안 아이콘, 또는 도장·캐릭터 그림"
+    },
+    {
+      "name": "title",
+      "description": "무엇이 비었나"
+    },
+    {
+      "name": "description",
+      "description": "왜 · 어떻게 채우나"
+    },
+    {
+      "name": "action",
+      "description": "버튼 1~2개"
+    }
+  ],
+  "props": [
+    {
+      "name": "icon",
+      "type": "icon",
+      "description": "동그라미 안 아이콘"
+    },
+    {
+      "name": "art",
+      "type": "slot",
+      "description": "아이콘 대신 그림"
+    },
+    {
+      "name": "title",
+      "type": "slot",
+      "required": true,
+      "description": "제목"
+    },
+    {
+      "name": "description",
+      "type": "slot",
+      "description": "설명"
+    },
+    {
+      "name": "action",
+      "type": "slot",
+      "description": "버튼"
+    },
+    {
+      "name": "size",
+      "type": "'md' | 'sm'",
+      "default": "'md'",
+      "description": "sm 은 카드·목록 안"
+    },
+    {
+      "name": "tone",
+      "type": "'accent' | 'success' | 'danger' | 'neutral'",
+      "default": "'accent'",
+      "description": "아이콘 동그라미 색 — accent 계절색 · success 초록 · danger 빨강 · neutral 무채(surface2)"
+    },
+    {
+      "name": "headingLevel",
+      "type": "1 | 2 | 3 | 4",
+      "description": "주면 제목이 그 단계의 제목으로 읽힌다 (모양은 그대로). 안 주면 일반 글"
+    }
+  ],
+  "variants": [
+    {
+      "name": "size",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "description": "md 는 화면 한가운데, sm 은 카드 안"
+    },
+    {
+      "name": "tone",
+      "values": [
+        "accent",
+        "success",
+        "danger",
+        "neutral"
+      ],
+      "description": "동그라미 바탕 · 아이콘 색만 바뀐다 (accentSoft/accentStrong · successSoft/success · dangerSoft/danger · surface2/textMuted)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "정지 — 움직임 없음"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "md.art",
+      "height": 64
+    },
+    {
+      "name": "sm.art",
+      "height": 48
+    }
+  ],
+  "tokens": [
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.surface2",
+    "color.danger",
+    "color.dangerSoft",
+    "color.success",
+    "color.successSoft",
+    "color.text",
+    "color.textMuted",
+    "radius.full",
+    "type.headline",
+    "type.label",
+    "type.caption",
+    "icon.size.md",
+    "icon.size.lg"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "없음 (일반 글) — headingLevel 을 주면 제목이 heading(aria-level)으로 읽힌다. 단계는 화면 구조에 맞게 부모가 정한다",
+    "label": "title + description",
+    "keyboard": [
+      "버튼은 Tab 으로"
+    ],
+    "minTouch": 0,
+    "largeText": "폭 최대 384pt 안에서 줄바꿈, 높이는 내용만큼.",
+    "notes": [
+      "그림은 장식 — 같은 뜻을 제목이 말한다"
+    ]
+  },
+  "platform": {
+    "web": "flex 세로 가운데 — headingLevel 이면 제목 <p> 에 role=heading aria-level (모양을 바꾸지 않으려고 <h*> 를 쓰지 않는다)",
+    "swiftui": "ContentUnavailableView 대신 자체 VStack (같은 크기·색) — 시스템 모양은 글꼴·간격이 달라서. tone 은 동그라미 바탕 · 아이콘 색, headingLevel 이면 제목에 .accessibilityAddTraits(.isHeader)",
+    "compose": "Column(horizontalAlignment = CenterHorizontally) + 같은 토큰. tone 은 동그라미 바탕 · 아이콘 색, headingLevel 이면 제목 Modifier.semantics { heading() }",
+    "notes": []
+  }
+}

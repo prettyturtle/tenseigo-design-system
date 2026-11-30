@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ScreenTop",
+  "category": "navigation",
+  "summary": "화면 내용 맨 위의 큰 제목 칸 — 위 부제 · 큰 제목 · 아래 부제, 오른쪽 그림, 아래 버튼 하나. 위 막대(TopBar) 바로 아래에 놓고 내용과 같이 흘러간다.",
+  "anatomy": [
+    { "name": "upperSubtitle", "description": "제목 위 label textMuted 한 줄 (날짜 · 분류 · 단계)" },
+    { "name": "title", "description": "type.title 큰 제목 — 진짜 제목 요소(h1~h3)" },
+    { "name": "lowerSubtitle", "description": "제목 아래 body textMuted 설명" },
+    { "name": "art", "description": "오른쪽 그림 자리 — 글 칸 세로 가운데, 줄지 않는다" },
+    { "name": "bottom", "description": "아래 버튼 · 링크 하나 (space.4 띄움)" }
+  ],
+  "props": [
+    { "name": "title", "type": "slot", "required": true, "description": "큰 제목" },
+    { "name": "headingLevel", "type": "1 | 2 | 3", "default": "1", "description": "제목 단계 — TopBar 가 이미 h1 이면 2" },
+    { "name": "upperSubtitle", "type": "slot", "description": "제목 위 한 줄" },
+    { "name": "lowerSubtitle", "type": "slot", "description": "제목 아래 설명" },
+    { "name": "art", "type": "slot", "description": "오른쪽 그림 (크기는 넘기는 쪽 — 64 안팎)" },
+    { "name": "bottom", "type": "slot", "description": "아래 버튼 · 링크 하나" },
+    { "name": "inset", "type": "boolean", "default": "true", "description": "화면 가장자리 여백 space.5 를 둔다" }
+  ],
+  "states": [{ "id": "default", "name": "기본", "description": "정지 — 움직임 없음", "tokens": ["color.text", "color.textMuted"] }],
+  "tokens": ["color.text", "color.textMuted", "type.title", "type.body", "type.label", "space.1", "space.2", "space.4", "space.5", "space.6"],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "제목은 heading (h1~h3), 나머지는 글",
+    "label": "title",
+    "keyboard": ["안의 버튼 · 링크만 Tab 으로"],
+    "minTouch": 0,
+    "largeText": "글은 줄을 바꿔 높이가 늘고, 그림은 크기 그대로 오른쪽에 남는다. 320 폭에서도 가로로 밀리지 않는다.",
+    "notes": ["읽는 순서는 보이는 순서와 같다 — 위 부제 → 제목 → 아래 부제 → 그림 → 버튼", "그림이 뜻을 가지면 넘기는 쪽이 alt 를 준다"]
+  },
+  "platform": {
+    "web": "flex(글 칸 flex-1 min-w-0 + 그림 shrink-0), 가장자리 px space.5 · 위아래 space.6",
+    "swiftui": "VStack(alignment: .leading) { HStack { VStack(텍스트) Spacer() art } bottom } .padding(.horizontal, space.5) — 제목 .accessibilityAddTraits(.isHeader)",
+    "compose": "Column { Row(verticalAlignment = CenterVertically) { Column(Modifier.weight(1f)) art } bottom } + padding(horizontal = space.5), 제목 semantics { heading() }"
+  }
+}

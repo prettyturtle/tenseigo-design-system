@@ -1,0 +1,184 @@
+{
+  "name": "Switch",
+  "category": "inputs",
+  "summary": "켜고 끄기 (설정). 누르는 동안 손잡이가 옆으로 늘어나고, 놓으면 snappy 스프링으로 미끄러진다.",
+  "anatomy": [
+    {
+      "name": "label",
+      "description": "왼쪽 글자 (설정 이름)"
+    },
+    {
+      "name": "track",
+      "description": "51×31 길. 꺼짐 borderInput · 켜짐 accentStrong"
+    },
+    {
+      "name": "thumb",
+      "description": "27pt 손잡이 (color.knob), 누르는 동안 32 로 늘어남"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "설정 이름"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "라벨을 눈에서만 숨김"
+    },
+    {
+      "name": "description",
+      "type": "slot(text)",
+      "description": "설명 한 줄"
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "description": "켜짐 (제어)"
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "default": "false",
+      "description": "처음 켜짐"
+    },
+    {
+      "name": "onCheckedChange",
+      "type": "event(boolean)",
+      "description": "바뀔 때"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "description": "줄 너비 — 라벨 왼쪽, 스위치 오른쪽 (설정 목록)"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    },
+    {
+      "name": "labelHelp",
+      "type": "slot",
+      "description": "라벨 옆 \"?\" 도움말 (HelpTip). 특징적인 칸에만"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "꺼짐",
+      "description": "길 borderInput (바탕과 3:1), 손잡이 왼쪽",
+      "tokens": [
+        "color.borderInput",
+        "color.knob"
+      ]
+    },
+    {
+      "id": "checked",
+      "name": "켜짐",
+      "description": "길 accentStrong, 손잡이 오른쪽",
+      "tokens": [
+        "color.accentStrong",
+        "color.knob"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "손잡이가 27 → 32 로 늘어남 (켜짐이면 왼쪽으로)",
+      "tokens": [
+        "switch.thumbPressed"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "track",
+      "height": 31,
+      "description": "폭 51"
+    },
+    {
+      "name": "thumb",
+      "height": 27
+    }
+  ],
+  "tokens": [
+    "switch",
+    "color.borderInput",
+    "color.accentStrong",
+    "color.knob",
+    "color.focus",
+    "elevation.2",
+    "type.body",
+    "type.caption",
+    "size.touch",
+    "state.disabled",
+    "space.1"
+  ],
+  "motion": [
+    {
+      "trigger": "켜고 끔",
+      "pattern": "손잡이가 snappy 로 미끄러지고 길 색이 바뀜",
+      "tokens": [
+        "motion.spring.snappy",
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "손잡이는 바로 옮기고 색만 바뀜"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "손잡이 폭이 늘어남",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "그대로 (폭만 바뀌고 이동 없음)"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "켜고 끔",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "switch (aria-checked)",
+    "label": "label",
+    "keyboard": [
+      "Tab 으로 이동",
+      "Space · Enter 로 바꾸기"
+    ],
+    "minTouch": 44,
+    "largeText": "스위치 크기는 고정, 라벨은 줄바꿈해 왼쪽에서 자란다.",
+    "notes": [
+      "라벨 글자를 눌러도 바뀐다",
+      "켜짐을 색만으로 알리지 않는다 — 손잡이 위치가 함께 바뀐다"
+    ]
+  },
+  "platform": {
+    "web": "<button role=switch> + ::after 손잡이 (translate · width)",
+    "swiftui": "Toggle + 맞춤 ToggleStyle (Capsule + Circle, isPressed 로 손잡이 폭, .animation(snappy)) — 기본 Toggle 색을 토큰으로 덮는 것보다 계약 크기를 맞추기 쉽다",
+    "compose": "Row(Modifier.toggleable(role = Role.Switch)) + Box 길 + 손잡이 offset/width 를 animateDpAsState(snappy.spec())"
+  }
+}

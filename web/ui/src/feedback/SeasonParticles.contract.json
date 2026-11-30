@@ -1,0 +1,74 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "SeasonParticles",
+  "category": "feedback",
+  "summary": "칸 위에 계절 조각(봄 꽃잎 · 여름 반딧불 · 가을 단풍 · 겨울 눈)을 계속 내리는 장식 층. 부모를 가득 덮고, 읽어 주지 않으며 누름을 가로막지 않는다. 화면이 뜬 뒤 시작하고 동작 줄이기에서는 그리지 않는다.",
+  "anatomy": [
+    {
+      "name": "canvas",
+      "description": "부모를 덮는 그림판 (aria-hidden · pointer-events none)"
+    }
+  ],
+  "props": [
+    {
+      "name": "season",
+      "type": "'spring' | 'summer' | 'autumn' | 'winter'",
+      "default": "지금 모드의 계절",
+      "description": "조각 모양"
+    },
+    {
+      "name": "density",
+      "type": "'sparse' | 'normal' | 'dense'",
+      "default": "'normal'",
+      "description": "빽빽함 — 칸 넓이에 비례 (10만 px² 마다 3 · 6 · 12, 많아도 80)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "내림",
+      "description": "화면이 뜬 뒤 시작, 칸이 화면 밖이면 멈춘다"
+    },
+    {
+      "id": "reduced",
+      "name": "동작 줄이기",
+      "description": "그리지 않는다"
+    }
+  ],
+  "tokens": [
+    "color.accent",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.text"
+  ],
+  "motion": [
+    {
+      "trigger": "화면이 뜬 뒤",
+      "pattern": "계절마다 다른 빠르기로 흔들리며 내리고(반딧불은 떠다니며 깜빡임) 칸 아래로 빠지면 위에서 다시",
+      "tokens": [
+        "motion.duration.deliberate"
+      ],
+      "reduced": "그리지 않음"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "none (장식)",
+    "label": "없음 — aria-hidden",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "상관없음 (장식).",
+    "notes": [
+      "누름을 가로막지 않는다 (pointer-events: none)",
+      "동작 줄이기면 아무것도 그리지 않는다"
+    ]
+  },
+  "platform": {
+    "web": "canvas.absolute.inset-0 + fallParticles(overlays/particles.ts — 축하 burstParticles 와 같은 조각 그림 · 색). ResizeObserver 로 다시 맞추고 IntersectionObserver 로 화면 밖이면 멈춘다",
+    "swiftui": "TimelineView(.animation) { Canvas { … } }.allowsHitTesting(false).accessibilityHidden(true) — accessibilityReduceMotion 이면 그리지 않음",
+    "compose": "Canvas(Modifier.fillMaxSize()) + LaunchedEffect { withFrameNanos { … } } — 접근성 동작 줄이기면 그리지 않음, semantics { invisibleToUser() }",
+    "notes": [
+      "앱 화면 위에는 축하 때만 — 계속 내리는 층은 메인 사이트 첫 화면 · 계절 장면 배경용"
+    ]
+  }
+}

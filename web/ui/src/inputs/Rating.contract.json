@@ -1,0 +1,185 @@
+{
+  "name": "Rating",
+  "category": "inputs",
+  "summary": "별점 — 1 ~ max(기본 5) 개 중 고르거나(라디오 묶음), 평균처럼 보여 주기만(반 별까지) 한다.",
+  "anatomy": [
+    {
+      "name": "star",
+      "description": "lucide Star — 채운 별 accentStrong, 빈 별 textSubtle 선"
+    },
+    {
+      "name": "halfStar",
+      "description": "읽기 전용일 때 왼쪽 반만 채운 별"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 이름 (장면 평가)"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "description": "고른 별 수 (제어). 읽기 전용이면 소수 — 가까운 0.5 로 그린다"
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "default": "0",
+      "description": "처음 값 (0 = 안 고름)"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(number)",
+      "description": "골랐을 때"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "5",
+      "description": "별 수"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "default": "'md'",
+      "description": "별 그림 크기 16 · 24. 고르는 별의 누름 칸은 늘 44"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "default": "false",
+      "description": "보여 주기만 (반 별까지)"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    }
+  ],
+  "variants": [
+    {
+      "name": "mode",
+      "values": [
+        "select",
+        "readOnly"
+      ],
+      "description": "고르기(라디오 묶음) · 보여 주기(그림 하나)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "고른 별까지 accentStrong 으로 채움, 나머지는 textSubtle 선",
+      "tokens": [
+        "color.accentStrong",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "별 칸 0.9배 (아이콘 누름)",
+      "tokens": [
+        "motion.press.scaleIcon"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "별 칸 둘레 2pt focus 윤곽",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "readOnly",
+      "name": "읽기 전용",
+      "description": "누를 수 없는 그림. 0.5 단위로 반 별",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 16,
+      "description": "별 그림 (icon.size.sm). 고르기면 누름 칸 44"
+    },
+    {
+      "name": "md",
+      "height": 24,
+      "description": "별 그림 (icon.size.lg). 고르기면 누름 칸 44"
+    }
+  ],
+  "tokens": [
+    "color.accentStrong",
+    "color.textSubtle",
+    "color.focus",
+    "icon.size.sm",
+    "icon.size.lg",
+    "icon.stroke",
+    "size.touch",
+    "state.disabled",
+    "radius.full"
+  ],
+  "motion": [
+    {
+      "trigger": "고름",
+      "pattern": "별 채움 색이 바뀜",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "같음 (색 변화)"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "아이콘 누름 배율",
+      "tokens": [
+        "motion.press.scaleIcon",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "고른 별이 바뀜",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "radiogroup + radio (읽기 전용은 img)",
+    "label": "고르기: label + 별마다 \"3점\" / 읽기 전용: \"평균 평가 — 5점 만점에 3.5점\"",
+    "keyboard": [
+      "Tab 은 고른 별 하나로 (안 골랐으면 첫 별)",
+      "→ ↑ 하나 올림 · ← ↓ 하나 내림 — 옮기면 바로 골라짐",
+      "Home · End 1점 · 만점"
+    ],
+    "minTouch": 44,
+    "largeText": "별 그림은 아이콘 토큰 크기 그대로, 누름 칸 44 는 최소값.",
+    "notes": [
+      "WAI-ARIA APG 라디오 묶음 패턴 — 한 번 고르면 0 으로 되돌리지 않는다",
+      "색만으로 구분하지 않는다 — 빈 별은 선, 채운 별은 면"
+    ]
+  },
+  "platform": {
+    "web": "<div role=radiogroup> 안에 별마다 <button role=radio> (44 칸). 읽기 전용은 role=img 하나에 별 그림, 반 별은 채운 별을 반 폭으로 잘라 겹침",
+    "swiftui": "HStack 의 별마다 Button + .accessibilityAddTraits(.isSelected) 를 묶고 .accessibilityRepresentation { Picker } 또는 accessibilityAdjustableAction 으로 올림·내림. 읽기 전용은 Image(systemName: star / star.leadinghalf.filled) + accessibilityLabel",
+    "compose": "Row(Modifier.selectableGroup()) 의 별마다 Modifier.selectable(role = Role.RadioButton). 읽기 전용은 Row 하나에 Modifier.semantics(mergeDescendants) { contentDescription }"
+  }
+}

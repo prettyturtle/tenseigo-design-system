@@ -1,0 +1,231 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Flashcard",
+  "category": "learning",
+  "summary": "단어 카드. 누르면 뒤집혀 뜻과 예문이 나오고, 오른쪽으로 밀면 \"알아요\", 왼쪽으로 밀면 \"다시 볼래요\". 밀기는 터치 지름길이고 아래 세 버튼이 같은 일을 한다. 두 면이 같은 칸에 겹쳐 높이가 그대로다.",
+  "anatomy": [
+    {
+      "name": "card",
+      "description": "카드 (최소 높이 240) — 앞면·뒷면이 겹쳐 3D 로 돈다"
+    },
+    {
+      "name": "front",
+      "description": "낱말(RubyText, display) + 발음 줄 + \"눌러서 뜻 보기\""
+    },
+    {
+      "name": "back",
+      "description": "뜻(title) + 예문(jaLine) + 예문 뜻"
+    },
+    {
+      "name": "audio",
+      "description": "앞면 오른쪽 위 슬롯 (AudioButton sm)"
+    },
+    {
+      "name": "swipeHint",
+      "description": "미는 쪽에 따라 나타나는 \"알아요\" / \"다시\" 표시"
+    },
+    {
+      "name": "actions",
+      "description": "버튼 세 개 (Button md) — 다시 볼래요 secondary · 뒤집기 ghost(aria-pressed) · 알아요 primary. 밀기·누르기의 대체 동작"
+    }
+  ],
+  "props": [
+    {
+      "name": "word",
+      "type": "string",
+      "required": true,
+      "description": "앞면 낱말 `{先輩|せんぱい}`. 바뀌면 다음 카드로 넘어간다"
+    },
+    {
+      "name": "pron",
+      "type": "string",
+      "description": "발음 줄"
+    },
+    {
+      "name": "meaning",
+      "type": "string",
+      "required": true,
+      "description": "뜻"
+    },
+    {
+      "name": "example",
+      "type": "string",
+      "description": "예문 (일본어)"
+    },
+    {
+      "name": "exampleMeaning",
+      "type": "string",
+      "description": "예문 뜻"
+    },
+    {
+      "name": "flipped",
+      "type": "boolean",
+      "required": true,
+      "description": "뒷면이 보이는지 (제어)"
+    },
+    {
+      "name": "onFlippedChange",
+      "type": "event(boolean)",
+      "required": true,
+      "description": "뒤집기"
+    },
+    {
+      "name": "onAnswer",
+      "type": "event('again' | 'known')",
+      "description": "주면 밀기 + 대체 버튼이 생긴다"
+    },
+    {
+      "name": "audio",
+      "type": "slot",
+      "description": "앞면 소리 버튼"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "앞면",
+      "description": "surface + elevation.2",
+      "tokens": [
+        "color.surface",
+        "elevation.2"
+      ]
+    },
+    {
+      "id": "flipped",
+      "name": "뒷면",
+      "description": "surfaceRaised, Y축 180° 돌아 나타남",
+      "tokens": [
+        "color.surfaceRaised"
+      ]
+    },
+    {
+      "id": "dragging",
+      "name": "미는 중",
+      "description": "손가락을 따라 x 이동 + 최대 10° 기울기, 쪽에 따라 표시",
+      "tokens": [
+        "color.accentStrong",
+        "color.wrong"
+      ]
+    },
+    {
+      "id": "exiting",
+      "name": "넘김",
+      "description": "미는 쪽으로 날아가고 다음 카드가 0.96→1배로 나타남"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "card",
+      "height": 240,
+      "description": "flashcard.minHeight — 큰 글자에서는 늘어남"
+    },
+    {
+      "name": "action",
+      "height": 40,
+      "description": "button.height.md"
+    }
+  ],
+  "tokens": [
+    "flashcard.minHeight",
+    "color.surface",
+    "color.surfaceRaised",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.accentStrong",
+    "color.onAccent",
+    "color.wrong",
+    "color.onWrong",
+    "color.borderStrong",
+    "elevation.2",
+    "radius.xl",
+    "radius.md",
+    "type.display",
+    "type.title",
+    "type.jaLine",
+    "type.pron",
+    "type.caption",
+    "type.label",
+    "button.height.md",
+    "color.focus",
+    "size.touch",
+    "motion.spring.gentle",
+    "motion.spring.snappy",
+    "motion.duration.base",
+    "motion.ease.standard",
+    "button.primary.bg",
+    "button.primary.fg",
+    "button.secondary.bg",
+    "button.secondary.fg",
+    "button.secondary.border",
+    "button.ghost.fg"
+  ],
+  "motion": [
+    {
+      "trigger": "뒤집기",
+      "pattern": "Y축 0°↔180° (gentle), 원근 있음, 보이지 않는 면은 뒷면 숨김",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "돌지 않고 두 면 교차 페이드"
+    },
+    {
+      "trigger": "밀기 / 넘김",
+      "pattern": "놓으면 96pt 넘게 밀었거나 빠르면 그쪽으로 110% 날아감 (gentle), 아니면 제자리로",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "밀기 없음 — 버튼으로만, 카드 교차 페이드"
+    },
+    {
+      "trigger": "다음 카드",
+      "pattern": "0.96→1배 + 투명도 (gentle)",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "알아요",
+      "token": "haptic.success"
+    },
+    {
+      "trigger": "다시 볼래요",
+      "token": "haptic.selection"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "swipe",
+      "action": "오른쪽으로 밀면 알아요, 왼쪽으로 밀면 다시 볼래요",
+      "alternative": "\"알아요\" · \"다시 볼래요\" 버튼"
+    },
+    {
+      "gesture": "tap",
+      "action": "카드를 눌러 뒤집기",
+      "alternative": "\"뒤집기\" 버튼"
+    }
+  ],
+  "a11y": {
+    "role": "button (카드 = 뒤집기) + button ×3",
+    "label": "카드는 보이는 면의 글자 + \"눌러서 뜻 보기\". 숨은 면은 aria-hidden",
+    "keyboard": [
+      "Tab 으로 카드·버튼 이동",
+      "Space · Enter 로 뒤집기·답하기"
+    ],
+    "minTouch": 44,
+    "largeText": "최소 높이 240 에서 글자만큼 늘어난다 (두 면 중 큰 쪽).",
+    "notes": [
+      "밀기(스와이프)는 지름길일 뿐 — \"다시 볼래요\" · \"알아요\" 버튼이 대체 동작",
+      "동작 줄이기에서는 밀기를 끈다"
+    ]
+  },
+  "platform": {
+    "web": "Motion drag=\"x\" + rotateY (perspective, backface-visibility). 두 면은 CSS grid 한 칸에 겹침",
+    "swiftui": "ZStack { front; back.rotation3DEffect(.degrees(180), axis: (0,1,0)) }.rotation3DEffect(flipped ? 180 : 0). DragGesture → offset/rotationEffect, .accessibilityAction(named: \"알아요\"). 아래 버튼은 Button 부품 (secondary · ghost(.accessibilityAddTraits(.isSelected) 뒤집힘) · primary)",
+    "compose": "Box { front; back } + graphicsLayer { rotationY; cameraDistance }. Modifier.draggable(Orientation.Horizontal) 또는 AnchoredDraggable, semantics { customActions }. 아래 버튼은 Button 부품 (secondary · ghost(Modifier.toggleable 뒤집힘) · primary)"
+  }
+}

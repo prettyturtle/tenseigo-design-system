@@ -1,0 +1,185 @@
+{
+  "name": "SegmentedControl",
+  "category": "inputs",
+  "summary": "몇 개 중 하나 고르기 (보기 방식·결제 주기). 칸은 모두 같은 너비이고, 고른 표시가 snappy 스프링으로 옮겨 간다.",
+  "anatomy": [
+    {
+      "name": "track",
+      "description": "surface2 둥근 길, 안쪽 여백 3"
+    },
+    {
+      "name": "thumb",
+      "description": "고른 표시 — surface + elevation.1 + 1pt borderInput, 너비 = 칸 너비"
+    },
+    {
+      "name": "segment",
+      "description": "칸 — 글자 (+ 아이콘). 모든 칸이 같은 너비. 글은 가운데 정렬, 한 줄에 안 들어가면 줄을 바꾼다(320 폭)"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "묶음 이름 (읽어 줌)"
+    },
+    {
+      "name": "options",
+      "type": "SegmentOption[] (value · label · icon? · disabled?)",
+      "required": true,
+      "description": "칸들"
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "고른 값 (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "첫 활성 칸",
+      "description": "처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string)",
+      "description": "고를 때"
+    },
+    {
+      "name": "size",
+      "type": "'md' | 'lg'",
+      "default": "'md'",
+      "description": "칸 높이 30 · 36"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "description": "부모 너비를 채움"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "글자 textMuted",
+      "tokens": [
+        "color.textMuted"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "고름",
+      "description": "손잡이가 그 칸으로, 글자 color.text",
+      "tokens": [
+        "color.text",
+        "color.surface"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "칸 0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "고른 칸 2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "md",
+      "height": 36,
+      "description": "칸 30 + 여백 3×2"
+    },
+    {
+      "name": "lg",
+      "height": 42,
+      "description": "칸 36 + 여백 3×2"
+    }
+  ],
+  "tokens": [
+    "segmented",
+    "color.surface2",
+    "color.surface",
+    "color.borderInput",
+    "color.text",
+    "color.textMuted",
+    "color.focus",
+    "elevation.1",
+    "radius.full",
+    "type.caption",
+    "type.label",
+    "size.touch",
+    "state.disabled"
+  ],
+  "motion": [
+    {
+      "trigger": "고름",
+      "pattern": "손잡이가 (칸 번호 × 칸 너비) 만큼 옮겨 감",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "바로 옮기고 글자 색만 바뀜"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "칸 0.97배",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "고름",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "radiogroup + radio",
+    "label": "label + 칸 글자",
+    "keyboard": [
+      "Tab 은 고른 칸 하나로",
+      "← → (↑ ↓) 로 옮기면 바로 골라짐",
+      "Home · End"
+    ],
+    "minTouch": 44,
+    "largeText": "칸 높이는 최소값. 칸이 좁거나 글이 커져 한 줄에 안 들어가면 낱말 단위로(낱말이 칸보다 길면 글자 단위로) 줄을 바꾸고 칸이 그만큼 높아진다 — 칸 글자를 자르지 않는다. 세 줄 넘게 되면 부모가 Select 로 바꿔 보여 준다.",
+    "notes": [
+      "칸 높이 30 이어도 누르는 영역은 44"
+    ]
+  },
+  "platform": {
+    "web": "auto-cols-fr 격자 + 손잡이 translateX(index × 100%) — 글자 길이를 재지 않는다",
+    "swiftui": "HStack 의 칸을 frame(maxWidth: .infinity) 로 같게, 손잡이는 matchedGeometryEffect(id: selection) + .animation(snappy). Picker(.segmented) 와 같은 규칙",
+    "compose": "Row(Modifier.selectableGroup()) 의 칸을 weight(1f) 로, 손잡이 offset = index × 칸 너비 를 animateDpAsState(snappy)",
+    "notes": [
+      "칸 너비를 글자 길이로 재지 않는다 — 같은 너비 칸이라 손잡이 위치는 칸 번호로 정해진다",
+      "칸이 좁으면(320 폭) 옆 여백이 먼저 4 까지 줄어 글자 자리를 내주고, 그래도 모자라면 글이 가운데 정렬로 줄을 바꾸며 칸이 높아진다. 넓을 때 모양(여백 12·16, 높이 30·36)은 그대로"
+    ]
+  }
+}

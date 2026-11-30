@@ -1,0 +1,94 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "QRCode",
+  "category": "data-display",
+  "summary": "주소·글을 담은 QR 코드 그림. 둘레에 규격의 빈 칸 4칸을 두고 칸은 글자색 · 바탕은 surface 로 칠한다(어두운 화면에서도 밝은 모드 값 — 색을 뒤집은 QR 은 못 읽는 스캐너가 있다).",
+  "anatomy": [
+    {
+      "name": "background",
+      "description": "바탕과 둘레 빈 칸 4칸 (color.surface, 밝은 모드 값)"
+    },
+    {
+      "name": "modules",
+      "description": "검은 칸 (color.text, 밝은 모드 값)"
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "description": "담을 주소나 글 (한글·가나는 UTF-8) — UTF-8 로 L 2953 · M 2331 · Q 1663 · H 1273 바이트까지 (한글 · 가나는 한 글자 3바이트)"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "'QR 코드'",
+      "description": "읽어 주는 이름 — 무엇으로 가는 코드인지 쓰면 좋다"
+    },
+    {
+      "name": "level",
+      "type": "'L' | 'M' | 'Q' | 'H'",
+      "default": "'M'",
+      "description": "오류 정정 수준 — 높을수록 더러워져도 읽히지만 칸이 촘촘하다"
+    },
+    {
+      "name": "size",
+      "type": "pt",
+      "default": "160",
+      "description": "한 변 길이. 칸 하나가 3px 이상이어야 화면에서 잘 읽힌다"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "정지 그림 — 같은 값이면 늘 같은 그림"
+    },
+    {
+      "id": "tooLong",
+      "name": "담을 수 없음",
+      "description": "값이 상한보다 길면 같은 크기의 surface2 칸에 「QR 코드를 만들지 못했어요」 안내(textMuted). 읽기에는 이름 + 안내",
+      "tokens": [
+        "color.surface2",
+        "color.textMuted"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "default",
+      "height": 160,
+      "description": "size 로 바꾼다"
+    }
+  ],
+  "tokens": [
+    "color.text",
+    "color.surface",
+    "radius.md",
+    "color.surface2",
+    "color.textMuted",
+    "type.caption"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "img",
+    "label": "label (기본 'QR 코드')",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "그림이라 글자 크기와 상관없다. 같은 주소를 글이나 링크로도 함께 보여 준다.",
+    "notes": [
+      "QR 만으로는 화면 읽기 프로그램 사용자가 주소를 알 수 없다 — 옆에 링크나 주소 글을 같이 둔다"
+    ]
+  },
+  "platform": {
+    "web": "svg[role=img] > rect.fill-surface + path.fill-text (가로로 이어진 칸은 막대 하나). 계산은 qrcode-generator 2.0.4, 순수 계산이라 서버·브라우저 그림이 같다",
+    "swiftui": "CIFilter.qrCodeGenerator(message: Data(value.utf8), correctionLevel: \"M\") → Image(interpolation(.none)) + padding(4칸)",
+    "compose": "ZXing QRCodeWriter().encode(value, BarcodeFormat.QR_CODE, …, mapOf(EncodeHintType.CHARACTER_SET to \"UTF-8\", MARGIN to 4)) → Canvas 에 칸을 그린다",
+    "notes": [
+      "세 플랫폼 모두 둘레 4칸 · 어두운 화면에서도 밝은 바탕",
+      "담을 수 없는 길이는 세 플랫폼 모두 그리기 전에 바이트 수로 거르고 같은 안내를 보인다 (라이브러리 오류로 화면이 멈추지 않게)"
+    ]
+  }
+}

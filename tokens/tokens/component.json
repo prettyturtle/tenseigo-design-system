@@ -1,0 +1,639 @@
+{
+  "$description": "3층 · 컴포넌트. 컴포넌트 내부에서만 쓴다. 의미 층을 가리킨다.",
+  "button": {
+    "height": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "32px"
+      },
+      "md": {
+        "$value": "40px"
+      },
+      "lg": {
+        "$value": "52px"
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "bg": {
+        "$value": "{color.primary}"
+      },
+      "fg": {
+        "$value": "{color.onPrimary}"
+      }
+    },
+    "secondary": {
+      "$type": "color",
+      "bg": {
+        "$value": "{color.surface}"
+      },
+      "fg": {
+        "$value": "{color.text}"
+      },
+      "border": {
+        "$value": "{color.borderStrong}"
+      }
+    },
+    "ghost": {
+      "$type": "color",
+      "fg": {
+        "$value": "{color.text}"
+      }
+    },
+    "danger": {
+      "$type": "color",
+      "bg": {
+        "$value": "{color.danger}"
+      },
+      "fg": {
+        "$value": "{color.onDanger}"
+      }
+    }
+  },
+  "socialButton": {
+    "$type": "color",
+    "kakao": {
+      "bg": {
+        "$value": "#FEE500",
+        "$description": "카카오 로그인 버튼 지침(developers.kakao.com 디자인 가이드) — 컨테이너"
+      },
+      "symbol": {
+        "$value": "#000000",
+        "$description": "말풍선 심볼"
+      },
+      "fg": {
+        "$value": "rgba(0, 0, 0, 0.85)",
+        "$description": "레이블 — 검정 85%"
+      }
+    },
+    "google": {
+      "bg": {
+        "$value": "#FFFFFF",
+        "$description": "Sign in with Google 브랜딩 지침 Light 테마 — 채움"
+      },
+      "border": {
+        "$value": "#747775",
+        "$description": "안쪽 1px 선"
+      },
+      "fg": {
+        "$value": "#1F1F1F",
+        "$description": "글자"
+      }
+    },
+    "googleG": {
+      "$description": "구글 공식 G 로고(signin-assets.zip) 의 색 — 크기·색을 바꾸지 않는다",
+      "red": {
+        "$value": "#FF4641"
+      },
+      "blue": {
+        "$value": "#3186FF"
+      },
+      "teal": {
+        "$value": "#00A5B7"
+      },
+      "green": {
+        "$value": "#0EBC5F"
+      },
+      "lime": {
+        "$value": "#6CC400"
+      },
+      "yellow": {
+        "$value": "#FFCC00"
+      },
+      "yellowLight": {
+        "$value": "#FFD314"
+      },
+      "orange": {
+        "$value": "#FF6A2B"
+      },
+      "pink": {
+        "$value": "#FF5B8B"
+      }
+    }
+  },
+  "iconButton": {
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "32px"
+      },
+      "md": {
+        "$value": "40px"
+      },
+      "lg": {
+        "$value": "48px"
+      }
+    }
+  },
+  "toast": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.primary}"
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{color.onPrimary}"
+    },
+    "icon": {
+      "$type": "color",
+      "$value": "{color.accent}"
+    },
+    "duration": {
+      "$type": "duration",
+      "$value": "4000ms",
+      "$description": "자동 닫힘까지"
+    },
+    "maxWidth": {
+      "$type": "dimension",
+      "$value": "520px",
+      "$description": "한 줄로 읽히는 최대 폭"
+    }
+  },
+  "stamp": {
+    "correct": {
+      "$type": "color",
+      "$value": "{color.correct}"
+    },
+    "wrong": {
+      "$type": "color",
+      "$value": "{color.wrong}"
+    },
+    "stroke": {
+      "$type": "number",
+      "$value": 7,
+      "$description": "100×100 viewBox 기준 선 굵기"
+    },
+    "strokeFine": {
+      "$type": "number",
+      "$value": 4.2,
+      "$description": "하나마루처럼 선이 많은 도장"
+    }
+  },
+  "textField": {
+    "height": {
+      "$type": "dimension",
+      "$value": "{size.control}",
+      "$description": "앱·사이트 48 · 백오피스 36 (밀도)"
+    },
+    "paddingX": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "helpMinHeight": {
+      "$type": "dimension",
+      "$value": "36px",
+      "$description": "도움말 두 줄 자리 — 문구가 바뀌어도 아래가 들썩이지 않게"
+    },
+    "jaSize": {
+      "$type": "dimension",
+      "$value": "22px",
+      "$description": "일본어 답 입력 글자"
+    },
+    "accessorySize": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "뒤 액세서리(지우기·보기·마이크) 보이는 크기 — 터치 영역은 44"
+    },
+    "areaMaxRows": {
+      "$type": "number",
+      "$value": 5,
+      "$description": "여러 줄 입력 최대 줄 수"
+    },
+    "areaLineHeight": {
+      "$type": "dimension",
+      "$value": "24px"
+    }
+  },
+  "otp": {
+    "cellWidth": {
+      "$type": "dimension",
+      "$value": "48px"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "fontSize": {
+      "$type": "dimension",
+      "$value": "22px"
+    }
+  },
+  "chip": {
+    "height": {
+      "$type": "dimension",
+      "$value": "34px"
+    },
+    "paddingX": {
+      "$type": "dimension",
+      "$value": "21px",
+      "$description": "선택돼도 바깥 폭이 그대로: 21+21 = 8+14(체크)+6+14"
+    },
+    "check": {
+      "$type": "dimension",
+      "$value": "14px"
+    }
+  },
+  "switch": {
+    "width": {
+      "$type": "dimension",
+      "$value": "51px"
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": "31px"
+    },
+    "thumb": {
+      "$type": "dimension",
+      "$value": "27px"
+    },
+    "thumbPressed": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "누르는 동안 손잡이가 옆으로 늘어난다"
+    }
+  },
+  "slider": {
+    "trackHeight": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "thumb": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "thumbPressedScale": {
+      "$type": "number",
+      "$value": 1.15
+    }
+  },
+  "segmented": {
+    "height": {
+      "$type": "dimension",
+      "md": {
+        "$value": "30px"
+      },
+      "lg": {
+        "$value": "36px"
+      }
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "3px"
+    }
+  },
+  "checkbox": {
+    "size": {
+      "$type": "dimension",
+      "$value": "22px"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "6px"
+    }
+  },
+  "radio": {
+    "size": {
+      "$type": "dimension",
+      "$value": "22px"
+    }
+  },
+  "stepper": {
+    "width": {
+      "$type": "dimension",
+      "$value": "128px",
+      "$description": "값이 9→10 처럼 바뀌어도 폭 고정"
+    }
+  },
+  "choice": {
+    "minHeight": {
+      "$type": "dimension",
+      "$value": "76px"
+    },
+    "keySize": {
+      "$type": "dimension",
+      "$value": "28px"
+    },
+    "markSize": {
+      "$type": "dimension",
+      "$value": "60px"
+    },
+    "dimOpacity": {
+      "$type": "number",
+      "$value": 0.5,
+      "$description": "흐림 상태 투명도"
+    }
+  },
+  "wordTile": {
+    "minHeight": {
+      "$type": "dimension",
+      "$value": "52px"
+    },
+    "depth": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "아래 두께"
+    }
+  },
+  "answerLine": {
+    "minHeight": {
+      "$type": "dimension",
+      "$value": "72px"
+    }
+  },
+  "audioButton": {
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "32px"
+      },
+      "md": {
+        "$value": "40px"
+      },
+      "lg": {
+        "$value": "56px"
+      }
+    },
+    "slowHeight": {
+      "$type": "dimension",
+      "$value": "36px"
+    },
+    "waveHeight": {
+      "$type": "dimension",
+      "$value": "28px"
+    },
+    "waveBar": {
+      "$type": "dimension",
+      "$value": "3px"
+    }
+  },
+  "speakerBubble": {
+    "avatar": {
+      "$type": "dimension",
+      "$value": "44px"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "tailRadius": {
+      "$type": "dimension",
+      "$value": "6px"
+    }
+  },
+  "progressDots": {
+    "size": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "current": {
+      "$type": "dimension",
+      "$value": "28px"
+    }
+  },
+  "micButton": {
+    "size": {
+      "$type": "dimension",
+      "$value": "72px"
+    },
+    "ringScale": {
+      "$type": "number",
+      "$value": 1.5,
+      "$description": "소리 최대일 때 고리 배율"
+    },
+    "ringRoom": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "버튼 둘레에 늘 비워 두는 자리 — 고리가 가장 커져도(ringScale) 위아래 글자·이웃을 덮지 않게. (size + 8) × (ringScale − 1) / 2"
+    }
+  },
+  "timelineSlot": {
+    "node": {
+      "$type": "dimension",
+      "$value": "18px"
+    },
+    "dateWidth": {
+      "$type": "dimension",
+      "$value": "44px"
+    }
+  },
+  "reportCard": {
+    "segHeight": {
+      "$type": "dimension",
+      "$value": "10px"
+    }
+  },
+  "bondHearts": {
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "16px"
+      },
+      "md": {
+        "$value": "24px"
+      }
+    }
+  },
+  "feedbackSheet": {
+    "badge": {
+      "$type": "dimension",
+      "$value": "52px",
+      "$description": "시트 머리의 도장 원"
+    }
+  },
+  "characterCard": {
+    "art": {
+      "$type": "dimension",
+      "$value": "96px"
+    }
+  },
+  "flashcard": {
+    "minHeight": {
+      "$type": "dimension",
+      "$value": "240px"
+    }
+  },
+  "levelUp": {
+    "badge": {
+      "$type": "dimension",
+      "$value": "112px"
+    }
+  },
+  "dialog": {
+    "width": {
+      "$type": "dimension",
+      "$value": "340px",
+      "$description": "다이얼로그 카드 폭. 좁은 화면에선 100% − space.4×2"
+    },
+    "widthWide": {
+      "$type": "dimension",
+      "$value": "360px",
+      "$description": "축하 변형 — 그림 칸이 있는 카드"
+    }
+  },
+  "sheet": {
+    "maxWidth": {
+      "$type": "dimension",
+      "$value": "560px",
+      "$description": "넓은 화면에서 아래 시트 최대 폭, 가운데 정렬"
+    }
+  },
+  "popover": {
+    "maxWidth": {
+      "$type": "dimension",
+      "$value": "320px",
+      "$description": "Popover · Menu 패널 최대 폭"
+    }
+  },
+  "tooltip": {
+    "maxWidth": {
+      "$type": "dimension",
+      "$value": "240px"
+    },
+    "delay": {
+      "$type": "duration",
+      "$value": "500ms",
+      "$description": "마우스 올림 후 나타나기까지"
+    },
+    "longPress": {
+      "$type": "duration",
+      "$value": "500ms",
+      "$description": "터치 길게 누르기 판정"
+    }
+  },
+  "topBar": {
+    "height": {
+      "$type": "dimension",
+      "$value": "56px"
+    }
+  },
+  "tabBar": {
+    "height": {
+      "$type": "dimension",
+      "$value": "64px"
+    },
+    "indicatorWidth": {
+      "$type": "dimension",
+      "$value": "56px"
+    },
+    "indicatorHeight": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "badge": {
+      "$type": "dimension",
+      "$value": "18px",
+      "$description": "숫자 배지 최소 지름"
+    },
+    "dot": {
+      "$type": "dimension",
+      "$value": "10px"
+    }
+  },
+  "tabs": {
+    "height": {
+      "$type": "dimension",
+      "$value": "44px"
+    },
+    "softHeight": {
+      "$type": "dimension",
+      "$value": "36px"
+    },
+    "indicator": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "밑줄 굵기"
+    }
+  },
+  "sidebar": {
+    "width": {
+      "$type": "dimension",
+      "$value": "240px"
+    },
+    "collapsedWidth": {
+      "$type": "dimension",
+      "$value": "64px"
+    },
+    "itemHeight": {
+      "$type": "dimension",
+      "$value": "44px"
+    }
+  },
+  "steps": {
+    "marker": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "line": {
+      "$type": "dimension",
+      "$value": "2px"
+    }
+  },
+  "pagination": {
+    "item": {
+      "$type": "dimension",
+      "$value": "40px"
+    }
+  },
+  "avatar": {
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "28px"
+      },
+      "md": {
+        "$value": "44px"
+      },
+      "lg": {
+        "$value": "64px"
+      },
+      "xl": {
+        "$value": "96px"
+      }
+    }
+  },
+  "brand": {
+    "$description": "로고 표식 (시안 C .brand-mark) — 둥근 칸 + 오른쪽 아래로 비어져 나온 계절 포인트 점",
+    "mark": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "24px"
+      },
+      "md": {
+        "$value": "28px"
+      }
+    },
+    "dot": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "dotOffset": {
+      "$type": "dimension",
+      "$value": "-6px",
+      "$description": "점이 칸 밖으로 나가는 거리 (오른쪽 · 아래)"
+    }
+  },
+  "accordion": {
+    "minHeight": {
+      "$type": "dimension",
+      "$value": "56px"
+    }
+  },
+  "list": {
+    "minHeight": {
+      "$type": "dimension",
+      "$value": "48px"
+    }
+  },
+  "heatmap": {
+    "cell": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "주 요약 칸"
+    },
+    "dayMin": {
+      "$type": "dimension",
+      "$value": "40px",
+      "$description": "달력 날짜 칸 최소"
+    }
+  }
+}

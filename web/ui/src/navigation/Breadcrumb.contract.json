@@ -1,0 +1,126 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Breadcrumb",
+  "category": "navigation",
+  "summary": "지금 위치까지의 길 (콘텐츠 › 장면 › 1학기). 마지막은 지금 화면이라 누를 수 없다. 길면 가운데를 「…」 로 줄이고 누르면 펼친다.",
+  "anatomy": [
+    {
+      "name": "item",
+      "description": "위 단계 링크 (textMuted)"
+    },
+    {
+      "name": "separator",
+      "description": "› 아이콘 16 (textSubtle)"
+    },
+    {
+      "name": "current",
+      "description": "지금 화면 (text 600)"
+    },
+    {
+      "name": "ellipsis",
+      "description": "줄인 가운데 — 누르면 펼침"
+    }
+  ],
+  "props": [
+    {
+      "name": "items",
+      "type": "{ label, href? }[]",
+      "required": true,
+      "description": "처음부터 지금 화면까지"
+    },
+    {
+      "name": "onNavigate",
+      "type": "action",
+      "description": "위 단계를 누름"
+    },
+    {
+      "name": "maxItems",
+      "type": "number",
+      "default": "0",
+      "description": "이보다 많으면 가운데를 줄임 (0 = 안 줄임)"
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "description": "줄인 가운데를 펼쳤는지 (주면 제어)"
+    },
+    {
+      "name": "onExpandedChange",
+      "type": "event",
+      "description": "펼침이 바뀜"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '위치')",
+      "description": "읽어 주는 이름"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "위 단계 textMuted, 지금 text"
+    },
+    {
+      "id": "hover",
+      "name": "올림 (웹만)",
+      "description": "밑줄 + text"
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "포커스 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "collapsed",
+      "name": "줄임",
+      "description": "처음 1 + … + 끝 maxItems-1"
+    }
+  ],
+  "tokens": [
+    "color.textMuted",
+    "color.text",
+    "color.textSubtle",
+    "color.focus",
+    "type.label",
+    "icon.size.sm",
+    "space.1",
+    "motion.duration.fast",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "올림 · 포커스",
+      "pattern": "색만",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "navigation + ordered list, 지금 화면 aria-current=page",
+    "label": "각 단계 이름",
+    "keyboard": [
+      "Tab 으로 위 단계마다",
+      "Enter 로 이동"
+    ],
+    "minTouch": 44,
+    "largeText": "줄이 넘치면 다음 줄로 감김 (자르지 않음)",
+    "notes": [
+      "글자는 작아도 누르는 영역은 44",
+      "… 버튼 이름: “숨긴 위치 N개 펼치기”"
+    ]
+  },
+  "platform": {
+    "web": "<nav><ol>, 링크는 <a href> 또는 버튼",
+    "swiftui": "앱에서는 쓰지 않음 (NavigationStack 뒤로가 대신함). iPad·Mac 백오피스 화면은 HStack(Button · Image(systemName: chevron.right))",
+    "compose": "앱에서는 쓰지 않음. 큰 화면용은 Row(TextButton · Icon) — 줄임은 같은 규칙"
+  }
+}

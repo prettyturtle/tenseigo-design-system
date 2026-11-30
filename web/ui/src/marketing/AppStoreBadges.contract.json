@@ -1,0 +1,92 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "AppStoreBadges",
+  "category": "marketing",
+  "summary": "App Store · Google Play 배지 링크 묶음. 배지 그림은 부르는 쪽이 각 회사 마케팅 페이지에서 받은 공식 파일을 넘기고, 이 부품은 지침(같은 높이 · 사이 빈 곳 · 비율 · 화면 언어 그림 · 대체 글)을 지킨다.",
+  "anatomy": [
+    {
+      "name": "group",
+      "description": "배지 목록 (사이 space.3 — 높이의 1/4 이상)"
+    },
+    {
+      "name": "badge",
+      "description": "공식 배지 그림 링크 — 높이만 정하고 폭은 그림 비율 그대로"
+    }
+  ],
+  "props": [
+    {
+      "name": "badges",
+      "type": "AppStoreBadge[] (store 'appStore' | 'googlePlay' · href · src 언어별 · alt)",
+      "required": true,
+      "description": "배지. src 를 언어별로 주면 화면 언어에 맞는 그림을 고른다"
+    },
+    {
+      "name": "size",
+      "type": "'md' | 'lg'",
+      "default": "'md'",
+      "description": "높이 40 (Apple 화면 최소) · 48"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "'앱 다운로드'",
+      "description": "묶음의 읽어 주는 이름"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "그림 그대로 — 색·모양을 바꾸지 않는다"
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "초점 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "md",
+      "height": 40
+    },
+    {
+      "name": "lg",
+      "height": 48
+    }
+  ],
+  "tokens": [
+    "space.3",
+    "space.10",
+    "space.12",
+    "color.focus",
+    "radius.sm"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "list > link (img)",
+    "label": "그림의 대체 글 — 기본 「App Store에서 다운로드」 · 「Google Play에서 다운로드」, 그림 속 글과 같게",
+    "keyboard": [
+      "Tab 으로 배지 링크",
+      "Enter 로 스토어 열기"
+    ],
+    "minTouch": 44,
+    "largeText": "그림이라 커지지 않는다. 누르는 영역은 44 이상(hit-area).",
+    "notes": [
+      "배지 그림은 고치지 않는다(색 · 모서리 · 그림자 · 글자 금지) — Apple · Google 배지 지침",
+      "화면 언어와 같은 언어의 배지를 쓴다"
+    ]
+  },
+  "platform": {
+    "web": "ul > li > a > img (높이 h-10 · h-12, 폭 auto). src 가 언어별이면 UiTextProvider 의 언어 태그 → 기본 언어 → en → 처음 것",
+    "swiftui": "앱 안에서는 쓰지 않는다 (스토어 배지는 웹 · 메인 사이트용)",
+    "compose": "앱 안에서는 쓰지 않는다 (스토어 배지는 웹 · 메인 사이트용)",
+    "notes": [
+      "공식 지침: developer.apple.com/app-store/marketing/guidelines · partnermarketinghub.withgoogle.com (Google Play 배지)"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$description": "계절 · winter. 강조색만 바꾼다.",
+  "light": {
+    "color": {
+      "$type": "color",
+      "accent": { "$value": "{indigo.500}" },
+      "accentStrong": { "$value": "{indigo.700}" },
+      "accentSoft": { "$value": "{indigo.100}" },
+      "selection": { "$value": "{indigo.100}" },
+      "wash": { "$value": "{indigo.50}" }
+    }
+  },
+  "dark": {
+    "color": {
+      "$type": "color",
+      "accent": { "$value": "{indigo.400}" },
+      "accentStrong": { "$value": "{indigo.200}" },
+      "accentSoft": { "$value": "{indigo.900}" },
+      "selection": { "$value": "{indigo.700}" },
+      "wash": { "$value": "{indigo.950}" }
+    }
+  }
+}

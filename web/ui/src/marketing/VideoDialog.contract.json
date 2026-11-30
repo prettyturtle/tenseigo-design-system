@@ -1,0 +1,148 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "VideoDialog",
+  "category": "marketing",
+  "summary": "미리보기 그림 + 재생 표시를 누르면 확인 창(Dialog) 안에서 영상을 연다. 저절로 재생하지 않고, 닫으면 영상이 멈추며 포커스는 미리보기로 돌아간다. inline 이면 창을 열지 않고 그 자리에서 영상으로 바뀌어 재생한다.",
+  "anatomy": [
+    {
+      "name": "thumbnail",
+      "description": "미리보기 그림 버튼 (Image onPress, radius.lg)"
+    },
+    {
+      "name": "playMark",
+      "description": "가운데 재생 표시 (장식)"
+    },
+    {
+      "name": "dialog",
+      "description": "Dialog(alert) — 제목 · 설명 · 영상 · 닫기 버튼"
+    },
+    {
+      "name": "video",
+      "description": "기본 조작 막대가 있는 영상 + 자막 트랙"
+    },
+    {
+      "name": "inlineVideo",
+      "description": "inline 일 때 — 미리보기 자리가 같은 비율 · 같은 모서리(radius.lg)의 영상으로 바뀐다"
+    }
+  ],
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "영상 제목 — 창 제목, 미리보기 버튼 이름"
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "required": true,
+      "description": "영상 파일 주소"
+    },
+    {
+      "name": "poster",
+      "type": "string",
+      "required": true,
+      "description": "미리보기 그림"
+    },
+    {
+      "name": "captions",
+      "type": "VideoCaptions[] (src · srcLang · label · default)",
+      "description": "자막 (WebVTT) — 말이 있는 영상이면 꼭"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "창 제목 아래 한 줄"
+    },
+    {
+      "name": "ratio",
+      "type": "string",
+      "default": "'16/9'",
+      "description": "미리보기 · 영상 비율"
+    },
+    {
+      "name": "playLabel",
+      "type": "string",
+      "default": "'{제목} 영상 재생'",
+      "description": "미리보기 버튼 이름"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event(open)",
+      "description": "열림 · 닫힘"
+    },
+    {
+      "name": "inline",
+      "type": "boolean",
+      "default": "false",
+      "description": "창을 열지 않고 그 자리에서 재생 — 누르면 미리보기가 영상으로 바뀌어 바로 재생한다"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "닫힘",
+      "description": "미리보기 그림 + 재생 표시"
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "Image 의 누름 그대로"
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "Dialog 안 영상 — 재생은 사람이 누를 때만, 처음 포커스는 영상"
+    },
+    {
+      "id": "playing",
+      "name": "제자리 재생 (inline)",
+      "description": "미리보기 자리가 기본 조작 막대가 있는 영상으로 바뀌고 재생한다. 포커스는 영상"
+    }
+  ],
+  "tokens": [
+    "color.surfaceRaised",
+    "color.surface2",
+    "color.text",
+    "radius.lg",
+    "radius.full",
+    "dialog.width"
+  ],
+  "motion": [
+    {
+      "trigger": "열림 · 닫힘",
+      "pattern": "Dialog 그대로 (0.94 → 1 gentle, 닫힐 때 0.97 fast)",
+      "tokens": [
+        "motion.duration.base",
+        "motion.duration.fast"
+      ],
+      "reduced": "Dialog 그대로 (투명도만)"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "button → dialog",
+    "label": "미리보기 「{제목} 영상 재생」, 창은 제목",
+    "keyboard": [
+      "Enter · Space 로 열기",
+      "창 안 첫 포커스는 영상 — Space 로 재생",
+      "Esc 로 닫기 — 영상이 멈추고 미리보기로 포커스",
+      "inline 이면 Enter · Space 로 그 자리 재생 — 포커스가 영상으로 가 Space 로 멈춘다"
+    ],
+    "minTouch": 44,
+    "largeText": "창 제목 · 버튼은 글자 크기를 따른다. 영상은 창 폭에 맞춘다.",
+    "notes": [
+      "저절로 재생하지 않는다 — 소리가 갑자기 나지 않게",
+      "자막 트랙(kind=captions)을 넘기면 기본 조작 막대에서 켤 수 있다",
+      "inline 도 사람이 누를 때만 재생한다 (누른 뒤라 소리 나는 재생이 허락된다)"
+    ]
+  },
+  "platform": {
+    "web": "Image(onPress) + Dialog(variant alert, actions 닫기) 안 video[controls playsinline preload=metadata] > source + track. 닫기 요청에서 video.pause(). inline 은 누르면 같은 자리를 video[controls playsinline] 로 바꾸고 focus() · play()",
+    "swiftui": "Button { show = true } label: { AsyncImage(poster).overlay(Image(systemName: \"play.fill\")) }.fullScreenCover { VideoPlayer(player: AVPlayer(url:)) } — 닫을 때 player.pause(). inline 은 같은 자리를 VideoPlayer(player:) 로 바꾸고 player.play() — 화면을 벗어나면 pause()",
+    "compose": "Box(Modifier.clickable { show = true }) { AsyncImage(poster); Icon(Play) }; if (show) Dialog { AndroidView(PlayerView(ExoPlayer)) } — onDismiss 에서 player.pause(). inline 은 같은 자리를 AndroidView(PlayerView) 로 바꾸고 player.play() — DisposableEffect 에서 release()",
+    "notes": [
+      "앱은 OS 영상 재생기(전체 화면)를 쓴다"
+    ]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "$description": "화면 종류 · admin (백오피스). 촘촘하게, 중립색 위주 + 고정 포인트(계절 무관), 스프링 대신 튕김 없는 짧은 곡선, 누름은 색만.",
+  "all": {
+    "type": {
+      "display": {
+        "size": {
+          "$type": "dimension",
+          "$value": "26px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "34px"
+        }
+      },
+      "title": {
+        "size": {
+          "$type": "dimension",
+          "$value": "22px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "30px"
+        }
+      },
+      "headline": {
+        "size": {
+          "$type": "dimension",
+          "$value": "17px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "24px"
+        }
+      },
+      "jaLine": {
+        "size": {
+          "$type": "dimension",
+          "$value": "16px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "28px"
+        }
+      },
+      "body": {
+        "size": {
+          "$type": "dimension",
+          "$value": "14px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "20px"
+        }
+      },
+      "label": {
+        "size": {
+          "$type": "dimension",
+          "$value": "13px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "18px"
+        }
+      },
+      "caption": {
+        "size": {
+          "$type": "dimension",
+          "$value": "12px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "16px"
+        }
+      },
+      "pron": {
+        "size": {
+          "$type": "dimension",
+          "$value": "12px"
+        },
+        "lineHeight": {
+          "$type": "dimension",
+          "$value": "16px"
+        }
+      }
+    },
+    "size": {
+      "control": {
+        "$type": "dimension",
+        "$value": "36px"
+      }
+    },
+    "motion": {
+      "spring": {
+        "$type": "spring",
+        "snappy": {
+          "$value": {
+            "response": 0.2,
+            "dampingFraction": 1
+          }
+        },
+        "gentle": {
+          "$value": {
+            "response": 0.24,
+            "dampingFraction": 1
+          }
+        },
+        "bouncy": {
+          "$value": {
+            "response": 0.2,
+            "dampingFraction": 1
+          }
+        }
+      },
+      "press": {
+        "scale": {
+          "$type": "number",
+          "$value": 1
+        },
+        "scaleIcon": {
+          "$type": "number",
+          "$value": 1
+        }
+      }
+    },
+    "textField": {
+      "paddingX": {
+        "$type": "dimension",
+        "$value": "10px"
+      }
+    }
+  },
+  "light": {
+    "color": {
+      "$type": "color",
+      "accent": {
+        "$value": "{cobalt.600}"
+      },
+      "accentStrong": {
+        "$value": "{cobalt.600}"
+      },
+      "accentSoft": {
+        "$value": "{cobalt.100}"
+      },
+      "wash": {
+        "$value": "{cobalt.100}"
+      },
+      "onAccent": {
+        "$value": "{neutral.0}"
+      }
+    }
+  },
+  "dark": {
+    "color": {
+      "$type": "color",
+      "accent": {
+        "$value": "{cobalt.400}"
+      },
+      "accentStrong": {
+        "$value": "{cobalt.300}"
+      },
+      "accentSoft": {
+        "$value": "{cobalt.900}"
+      },
+      "wash": {
+        "$value": "{cobalt.900}"
+      },
+      "onAccent": {
+        "$value": "{neutral.1000}"
+      }
+    }
+  }
+}

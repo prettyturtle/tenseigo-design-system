@@ -1,0 +1,100 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "AvatarGroup",
+  "category": "data-display",
+  "summary": "겹쳐 놓은 얼굴들 (장면 출연진, 함께 공부하는 친구). 얼굴 사이를 면 색 고리로 끊고, max 를 넘으면 「+N」 하나로 줄인다.",
+  "anatomy": [
+    {
+      "name": "avatar",
+      "description": "Avatar (읽지 않음)"
+    },
+    {
+      "name": "ring",
+      "description": "2 굵기 면 색 고리 — 겹친 경계"
+    },
+    {
+      "name": "overflow",
+      "description": "+N (neutral)"
+    }
+  ],
+  "props": [
+    {
+      "name": "members",
+      "type": "{ name, src?, tone? }[]",
+      "required": true,
+      "description": "사람들"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "4",
+      "description": "보일 칸 수 (+N 포함)"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "'md'",
+      "description": "Avatar 크기"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '함께하는 사람')",
+      "description": "읽어 주는 이름 앞부분"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "모두 보임"
+    },
+    {
+      "id": "overflow",
+      "name": "넘침",
+      "description": "max-1 명 + “+N”"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 28,
+      "description": "겹침 8"
+    },
+    {
+      "name": "md",
+      "height": 44,
+      "description": "겹침 12"
+    },
+    {
+      "name": "lg",
+      "height": 64,
+      "description": "겹침 16"
+    }
+  ],
+  "tokens": [
+    "avatar.size",
+    "color.surface",
+    "color.surface2",
+    "color.accentSoft",
+    "color.accentStrong",
+    "radius.full",
+    "space.2",
+    "space.3",
+    "space.4"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "img (묶음 하나)",
+    "label": "“함께하는 사람 5명: 다이치, 사쿠라, …”",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "Avatar 와 같음"
+  },
+  "platform": {
+    "web": "inline-flex + 음수 margin + ring",
+    "swiftui": "HStack(spacing: -12) { Avatar().overlay(Circle().stroke(surface, lineWidth: 2)) } + .accessibilityElement(children: .ignore).accessibilityLabel(...)",
+    "compose": "Row(horizontalArrangement = spacedBy((-12).dp)) + border(2.dp, surface, CircleShape), semantics(mergeDescendants) { contentDescription }"
+  }
+}

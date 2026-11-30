@@ -1,0 +1,214 @@
+'use client';
+import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useControllable } from '../inputs/hooks.ts';
+import { cn } from '../lib/cn.ts';
+import { useUiText } from '../theme/UiTextProvider.tsx';
+
+export interface ResizablePanel {
+  id: string;
+  content: ReactNode;
+  /** 가장 작은 크기 (%) — 기본 10. Enter 로 접으면 이 크기가 된다 */
+  minSize?: number;
+  /** 가장 큰 크기 (%) — 기본 90 */
+  maxSize?: number;
+  /** 패널의 읽어 주는 이름 (예: 장면 목록) */
+  label?: string;
+}
+
+export interface ResizableProps {
+  panels: ResizablePanel[];
+  /** horizontal = 좌우로 나란히 (목록 | 상세) · vertical = 위아래 */
+  direction?: 'horizontal' | 'vertical';
+  /** 패널 크기(%, 합 100) — 제어 */
+  sizes?: number[];
+  /** 처음 크기. 기본은 똑같이 나눔. 서버 첫 화면도 이 값으로 그린다 */
+  defaultSizes?: number[];
+  onSizesChange?: (sizes: number[]) => void;
+  /** 주면 크기를 브라우저에 저장했다가 다음에 연다 (화면이 뜬 뒤에 적용) */
+  storageKey?: string;
+  /** 가르는 손잡이의 읽어 주는 이름 */
+  handleLabel?: string;
+  className?: string;
+}
+
+const MIN = 10;
+const MAX = 90;
+const STEP = 2;
+const BIG_STEP = 10;
+
+const bounds = (p: ResizablePanel | undefined) => ({ min: p?.minSize ?? MIN, max: p?.maxSize ?? MAX });
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** 손잡이 index(앞 패널 index) 를 delta(%) 만큼 옮긴 크기 — 앞뒤 두 패널만 바뀌고, 둘 다 최소·최대 안에 머문다 */
+export function resizePair(sizes: readonly number[], index: number, delta: number, panels: readonly Pick<ResizablePanel, 'minSize' | 'maxSize'>[] = []): number[] {
+  const a = sizes[index];
+  const b = sizes[index + 1];
+  if (a === undefined || b === undefined) return sizes.slice();
+  const pa = bounds(panels[index] as ResizablePanel);
+  const pb = bounds(panels[index + 1] as ResizablePanel);
+  const total = a + b;
+  const lo = Math.max(pa.min, total - pb.max);
+  const hi = Math.min(pa.max, total - pb.min);
+  const next = Math.min(hi, Math.max(lo, a + delta));
+  const out = sizes.slice();
+  out[index] = round(next);
+  out[index + 1] = round(total - next);
+  return out;
+}
+
+/** 저장해 둔 크기를 믿을 수 있으면 돌려준다 — 개수가 같고, 숫자이고, 합이 100 근처일 때만 */
+export function parseSizes(raw: string | null, count: number): number[] | null {
+  if (!raw) return null;
+  try {
+    const v: unknown = JSON.parse(raw);
+    if (!Array.isArray(v) || v.length !== count || !v.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0)) return null;
+    const sum = (v as number[]).reduce((s, n) => s + n, 0);
+    return Math.abs(sum - 100) < 0.5 ? (v as number[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 키 하나로 바뀌는 앞 패널 크기의 차이(%). 방향에 맞지 않는 화살표·다른 키면 null. Home·End 는 최소·최대까지 */
+export function keyDelta(key: string, shift: boolean, direction: 'horizontal' | 'vertical'): number | 'min' | 'max' | null {
+  const step = shift ? BIG_STEP : STEP;
+  const [less, more] = direction === 'horizontal' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+  if (key === less) return -step;
+  if (key === more) return step;
+  if (key === 'Home') return 'min';
+  if (key === 'End') return 'max';
+  return null;
+}
+
+/**
+ * 끌 수 있는 손잡이로 나눈 패널 (목록 | 상세). 크기는 %, 패널마다 최소·최대가 있다.
+ * 손잡이는 WAI-ARIA 창 나누기(window splitter): 화살표로 조절, Home·End 로 끝까지, Enter 로 앞 패널을 접고 다시 편다.
+ */
+export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, defaultSizes, onSizesChange, storageKey, handleLabel, className }: ResizableProps) {
+  const t = useUiText();
+  const id = useId();
+  const even = panels.map(() => round(100 / panels.length));
+  const [sizes, setSizes] = useControllable(sizesProp, defaultSizes ?? even, onSizesChange);
+  const root = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ index: number; start: number; startSizes: number[]; length: number; pointer: number; last?: number[] } | null>(null);
+  const restore = useRef(new Map<number, number>());
+  const horizontal = direction === 'horizontal';
+
+  // 저장한 크기는 화면이 뜬 뒤에만 읽는다 — 서버와 첫 그림은 defaultSizes 로 같다
+  useEffect(() => {
+    if (!storageKey) return;
+    let saved: number[] | null = null;
+    try {
+      saved = parseSizes(localStorage.getItem(storageKey), panels.length);
+    } catch {
+      /* 저장소를 막은 브라우저 — 기본 크기 그대로 */
+    }
+    if (saved) setSizes(saved);
+    // 처음 한 번만
+  }, [storageKey]);
+  const save = (next: number[]) => {
+    if (!storageKey) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      /* 저장하지 못해도 크기 조절은 된다 */
+    }
+  };
+  const persist = (next: number[]) => {
+    setSizes(next);
+    save(next);
+  };
+  // 끄는 동안은 그리기만 하고, 손을 뗄 때 한 번 저장한다 (움직일 때마다 저장소에 쓰지 않게)
+  const endDrag = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (d?.last) save(d.last);
+  };
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>, index: number) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const box = root.current!.getBoundingClientRect();
+    const handles = [...root.current!.querySelectorAll<HTMLElement>(':scope > [role="separator"]')].reduce((s, h) => s + (horizontal ? h.offsetWidth : h.offsetHeight), 0);
+    drag.current = { index, start: horizontal ? e.clientX : e.clientY, startSizes: sizes.slice(), length: (horizontal ? box.width : box.height) - handles, pointer: e.pointerId };
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.pointer !== e.pointerId || d.length <= 0) return;
+    const delta = (((horizontal ? e.clientX : e.clientY) - d.start) / d.length) * 100;
+    d.last = resizePair(d.startSizes, d.index, delta, panels);
+    setSizes(d.last);
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>, index: number) => {
+    const cur = sizes[index]!;
+    const { min, max } = bounds(panels[index]);
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const back = restore.current.get(index);
+      if (cur > min) {
+        restore.current.set(index, cur);
+        persist(resizePair(sizes, index, min - cur, panels));
+      } else if (back !== undefined) {
+        restore.current.delete(index);
+        persist(resizePair(sizes, index, back - cur, panels));
+      }
+      return;
+    }
+    const d = keyDelta(e.key, e.shiftKey, direction);
+    if (d === null) return;
+    e.preventDefault();
+    persist(resizePair(sizes, index, d === 'min' ? min - cur : d === 'max' ? max - cur : d, panels));
+  };
+
+  return (
+    <div ref={root} className={cn('flex min-h-0 min-w-0', horizontal ? 'flex-row' : 'flex-col', className)}>
+      {panels.map((p, i) => {
+        const panelId = `${id}-${i}`;
+        return [
+          i > 0 && (
+            <div
+              key={`${p.id}-handle`}
+              role="separator"
+              tabIndex={0}
+              aria-label={handleLabel ?? t.resizeHandle}
+              aria-controls={`${id}-${i - 1}`}
+              // 창 나누기의 값은 앞 패널 크기 — 좌우 배치면 손잡이 선은 세로다
+              aria-orientation={horizontal ? 'vertical' : 'horizontal'}
+              aria-valuenow={Math.round(sizes[i - 1] ?? 0)}
+              aria-valuemin={bounds(panels[i - 1]).min}
+              aria-valuemax={bounds(panels[i - 1]).max}
+              onPointerDown={(e) => onPointerDown(e, i - 1)}
+              onPointerMove={onPointerMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onKeyDown={(e) => onKeyDown(e, i - 1)}
+              className={cn(
+                'group relative z-10 flex shrink-0 touch-none items-center justify-center outline-none select-none',
+                horizontal ? 'w-2 cursor-col-resize self-stretch' : 'h-2 cursor-row-resize',
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  'rounded-full bg-border transition-colors duration-fast ease-standard group-hover:bg-border-strong group-focus-visible:bg-focus group-active:bg-accent-strong',
+                  'group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-focus',
+                  horizontal ? 'h-full w-px' : 'h-px w-full',
+                )}
+              />
+            </div>
+          ),
+          <section
+            key={p.id}
+            id={panelId}
+            aria-label={p.label}
+            style={{ flex: `${sizes[i] ?? 0} 1 0%` }}
+            className="min-h-0 min-w-0 overflow-auto"
+          >
+            {p.content}
+          </section>,
+        ];
+      })}
+    </div>
+  );
+}

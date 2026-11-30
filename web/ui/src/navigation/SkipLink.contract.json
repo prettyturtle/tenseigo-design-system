@@ -1,0 +1,72 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "SkipLink",
+  "category": "navigation",
+  "summary": "「본문으로 건너뛰기」 — 페이지 맨 앞의 링크. 평소엔 숨어 있고 키보드 포커스가 오면 왼쪽 위에 나타나, 누르면 본문으로 포커스를 옮긴다.",
+  "anatomy": [
+    {
+      "name": "link",
+      "description": "radius.md 바탕 surface 의 링크 글자 — 포커스가 올 때만 보인다"
+    }
+  ],
+  "props": [
+    {
+      "name": "targetId",
+      "type": "string",
+      "default": "'main'",
+      "description": "건너뛸 곳의 id"
+    },
+    {
+      "name": "children",
+      "type": "slot(text)",
+      "description": "글자 (기본 사전 「본문으로 건너뛰기」)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "숨김",
+      "description": "화면에서만 숨김 (읽어 주기는 됨)"
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "왼쪽 위(space.2)에 떠서 보인다 + 2pt focus 고리",
+      "tokens": [
+        "color.focus",
+        "color.surface"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.focus",
+    "radius.md",
+    "space.2",
+    "space.3"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "link",
+    "label": "글자 그대로",
+    "keyboard": [
+      "페이지에서 첫 Tab 에 나타난다",
+      "Enter 로 본문으로 포커스를 옮긴다 — 다음 Tab 은 본문 안에서 이어진다"
+    ],
+    "minTouch": 0,
+    "largeText": "글자 크기대로 상자가 커진다",
+    "notes": [
+      "포커스를 못 받는 <main> 은 tabindex=-1 을 달아 받게 한다 (탭 순서에는 넣지 않는다)",
+      "주소의 # 를 바꾸지 않는다 — 앱 라우터를 건드리지 않게"
+    ]
+  },
+  "platform": {
+    "web": "<a href=#main> + sr-only → focus:not-sr-only. 누르면 대상 요소 focus()",
+    "swiftui": "해당 없음 — VoiceOver 는 로터(머리글 이동)로 본문에 간다. 화면 제목에 .accessibilityAddTraits(.isHeader) 를 단다",
+    "compose": "해당 없음 — TalkBack 은 제목 이동으로 본문에 간다. 화면 제목에 Modifier.semantics { heading() } 을 단다",
+    "notes": [
+      "웹 전용 부품이다 — 앱에서는 제목(heading) 표시가 같은 일을 한다"
+    ]
+  }
+}

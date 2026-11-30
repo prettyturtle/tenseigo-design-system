@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Highlight",
+  "category": "data-display",
+  "summary": "문장 안의 낱말을 옅은 바탕으로 칠한다. 낱말 · 낱말 여럿 · 직접 정한 자리(코드 포인트)로 찾고, 겹치거나 맞닿은 자리는 하나로 합친다. 일본어는 낱말 경계를 가정하지 않는다.",
+  "anatomy": [
+    { "name": "text", "description": "문장 전체 — 글자 모양은 감싼 글을 따른다" },
+    { "name": "mark", "description": "칠한 조각 — 옅은 바탕 + 작은 모서리, 글자 색은 그대로" }
+  ],
+  "props": [
+    { "name": "text", "type": "string", "required": true, "description": "문장" },
+    { "name": "query", "type": "string | string[]", "description": "찾을 낱말. 글자 그대로 찾는다 (형태소 경계 없음)" },
+    { "name": "ranges", "type": "{ start, end }[]", "description": "직접 정한 자리 — 코드 포인트 단위 [start, end), 그림 글자 하나가 한 칸" },
+    { "name": "ignoreCase", "type": "boolean", "default": "true", "description": "라틴 글자의 대소문자를 가리지 않음 (가나 · 한자에는 영향 없음)" },
+    { "name": "tone", "type": "'accent' | 'correct' | 'wrong' | 'warning'", "default": "'accent'", "description": "칠 색 — 찾은 낱말 · 맞힌 낱말 · 틀린 낱말 · 확인할 곳" }
+  ],
+  "variants": [{ "name": "tone", "values": ["accent", "correct", "wrong", "warning"] }],
+  "states": [
+    { "id": "default", "name": "기본", "description": "칠한 조각 바탕 accentSoft", "tokens": ["color.accentSoft"] },
+    { "id": "correct", "name": "맞힘", "description": "correctSoft 바탕", "tokens": ["color.correctSoft"] },
+    { "id": "wrong", "name": "틀림", "description": "wrongSoft 바탕", "tokens": ["color.wrongSoft"] },
+    { "id": "warning", "name": "확인", "description": "warningSoft 바탕", "tokens": ["color.warningSoft"] }
+  ],
+  "tokens": ["color.accentSoft", "color.correctSoft", "color.wrongSoft", "color.warningSoft", "radius.sm"],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "글 (웹 <mark>)",
+    "label": "문장 그대로 — 칠했다는 글자를 따로 읽지 않는다",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "감싼 글과 함께 커지고, 줄이 바뀌면 칠도 줄마다 이어짐",
+    "notes": ["색만으로 뜻을 전하지 않는다 — 맞힘 · 틀림은 채점 표시와 함께 쓴다", "일본어 문장이면 lang=\"ja\""]
+  },
+  "platform": {
+    "web": "순수 함수 highlightSegments 로 조각을 나누고 <mark> 로 칠함",
+    "swiftui": "AttributedString 에서 같은 범위(코드 포인트 → String.Index)에 .backgroundColor(accentSoft) — Text(attributed)",
+    "compose": "buildAnnotatedString { withStyle(SpanStyle(background = accentSoft)) } — 범위는 코드 포인트를 String 인덱스로 바꿔서"
+  }
+}

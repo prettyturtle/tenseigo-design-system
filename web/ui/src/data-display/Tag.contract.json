@@ -1,0 +1,169 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Tag",
+  "category": "data-display",
+  "summary": "분류 이름표 (문형, 계절 이벤트, 배구부). 고르는 것은 Chip, 상태 숫자는 Badge. 지울 수 있는 태그는 × 버튼을 단다. 모든 색 조합이 글자 대비 4.5 이상.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "알약 radius.full"
+    },
+    {
+      "name": "icon",
+      "description": "앞 아이콘 (선택)"
+    },
+    {
+      "name": "label",
+      "description": "type.caption 600, 한 줄"
+    },
+    {
+      "name": "remove",
+      "description": "× 버튼 (선택, 누르는 영역 44)"
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "type": "string",
+      "required": true,
+      "description": "이름"
+    },
+    {
+      "name": "tone",
+      "type": "'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'wrong'",
+      "default": "'neutral'",
+      "description": "색 (정답 빨강은 도장 전용이라 없음)"
+    },
+    {
+      "name": "variant",
+      "type": "'soft' | 'outline'",
+      "default": "'soft'",
+      "description": "옅은 바탕 · 선"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "default": "'md'",
+      "description": "높이 24 · 32"
+    },
+    {
+      "name": "icon",
+      "type": "icon",
+      "description": "앞 아이콘"
+    },
+    {
+      "name": "onRemove",
+      "type": "action",
+      "description": "주면 × 버튼"
+    },
+    {
+      "name": "removeLabel",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '<이름> 지우기')",
+      "description": "× 이름"
+    }
+  ],
+  "variants": [
+    {
+      "name": "tone",
+      "values": [
+        "neutral",
+        "accent",
+        "success",
+        "warning",
+        "danger",
+        "wrong"
+      ]
+    },
+    {
+      "name": "variant",
+      "values": [
+        "soft",
+        "outline"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "톤별 바탕·글자",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "× 누름",
+      "description": "× 가 0.9배",
+      "tokens": [
+        "motion.press.scaleIcon"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 24
+    },
+    {
+      "name": "md",
+      "height": 32
+    }
+  ],
+  "tokens": [
+    "color.surface2",
+    "color.textMuted",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.accent",
+    "color.successSoft",
+    "color.success",
+    "color.warningSoft",
+    "color.warning",
+    "color.dangerSoft",
+    "color.danger",
+    "color.wrongSoft",
+    "color.wrong",
+    "color.borderStrong",
+    "color.focus",
+    "type.caption",
+    "radius.full",
+    "space.2",
+    "space.3",
+    "icon.size.sm",
+    "motion.press.scaleIcon",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "× 누름",
+      "pattern": "0.9배 → snappy 복귀",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy",
+        "motion.press.scaleIcon"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "text (× 는 button)",
+    "label": "이름 글자, × 는 “<이름> 지우기”",
+    "keyboard": [
+      "(지울 수 있으면) Tab 으로 ×, Enter 로 지움"
+    ],
+    "minTouch": 44,
+    "largeText": "높이 24·32 는 최소 — 글자가 커지면 알약도 커지고 이름은 한 줄 줄임표",
+    "notes": [
+      "× 가 사라지면 포커스는 부모가 다음 태그나 입력칸으로 옮긴다"
+    ]
+  },
+  "platform": {
+    "web": "<span> + <button>×",
+    "swiftui": "HStack { Image; Text; Button(×) }.padding().background(Capsule().fill(tone.soft)) — × 는 .contentShape(Rectangle().inset(by: -12)) 로 44",
+    "compose": "Row(Modifier.clip(CircleShape).background(soft)) { Icon; Text; IconButton(Modifier.minimumInteractiveComponentSize()) }"
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "MatchPairs",
+  "category": "learning",
+  "summary": "짝 맞추기 — 왼쪽 낱말 줄과 오른쪽 뜻 줄에서 하나씩 눌러 짝을 맞춘다. 짝이면 둘 다 정답 칠(○)로 남고, 아니면 「오답」 패턴(흔들린 뒤 ✓)을 잠깐 보이고 돌아온다. 칠·누름·도장은 ChoiceCard 와 같다.",
+  "anatomy": [
+    {
+      "name": "columns",
+      "description": "두 줄 — 낱말(넘긴 순서) · 뜻(seed 로 섞음)"
+    },
+    {
+      "name": "tile",
+      "description": "ChoiceCard 와 같은 칠의 칸(choice.minHeight, radius.lg) — 낱말은 RubyText(jaLine) + 발음 줄, 뜻은 body"
+    },
+    {
+      "name": "mark",
+      "description": "칸 오른쪽 위 작은 도장 자리 — ○ / ✓ (choice.keySize)"
+    },
+    {
+      "name": "announcer",
+      "description": "보이지 않는 polite 알림 줄 — 맞힘 · 아님 · 다 맞힘"
+    }
+  ],
+  "props": [
+    {
+      "name": "pairs",
+      "type": "MatchPair[] ({ id, word, pron?, meaning })",
+      "required": true,
+      "description": "짝 목록 — word 는 `{猫|ねこ}` 표기, 같은 id 의 낱말과 뜻이 짝"
+    },
+    {
+      "name": "seed",
+      "type": "number",
+      "default": "1",
+      "description": "뜻 줄을 섞는 씨앗 — 같은 씨앗이면 늘 같은 순서(서버·브라우저 첫 그림이 같다)"
+    },
+    {
+      "name": "matched",
+      "type": "string[]",
+      "description": "맞힌 짝 id (제어)"
+    },
+    {
+      "name": "defaultMatched",
+      "type": "string[]",
+      "default": "[]",
+      "description": "비제어 처음 값"
+    },
+    {
+      "name": "onMatchedChange",
+      "type": "event",
+      "description": "짝을 맞힐 때마다"
+    },
+    {
+      "name": "onComplete",
+      "type": "event",
+      "description": "모든 짝을 맞혔을 때 ({ pairs, attempts, mistakes })"
+    },
+    {
+      "name": "wordsLabel",
+      "type": "string",
+      "description": "낱말 줄 이름 — 기본 \"낱말\""
+    },
+    {
+      "name": "meaningsLabel",
+      "type": "string",
+      "description": "뜻 줄 이름 — 기본 \"뜻\""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "누를 수 없음"
+    }
+  ],
+  "variants": [],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "ChoiceCard 기본 칠",
+      "tokens": [
+        "color.surface",
+        "color.border",
+        "elevation.1"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "고름",
+      "description": "한쪽 줄에서 고른 칸 — accentSoft 바탕 + accentStrong 테두리",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "correct",
+      "name": "짝 맞힘",
+      "description": "두 칸 모두 correctSoft + correct 테두리 + ○, 더 누를 수 없다",
+      "tokens": [
+        "color.correctSoft",
+        "color.correct",
+        "stamp.correct"
+      ]
+    },
+    {
+      "id": "wrong",
+      "name": "짝 아님",
+      "description": "두 칸 모두 wrongSoft + wrong 테두리, 좌우로 두 번 흔들린 뒤 ✓ — slow + deliberate 뒤 기본으로",
+      "tokens": [
+        "color.wrongSoft",
+        "color.wrong",
+        "stamp.wrong"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.border",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.correct",
+    "color.correctSoft",
+    "color.wrong",
+    "color.wrongSoft",
+    "choice.minHeight",
+    "choice.keySize",
+    "elevation.1",
+    "radius.lg",
+    "type.jaLine",
+    "type.body",
+    "space.2",
+    "space.3",
+    "motion.duration.base",
+    "motion.duration.slow",
+    "motion.duration.deliberate",
+    "motion.ease.standard",
+    "motion.spring.bouncy"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "누름 패턴 — 0.97배 후 snappy 복귀",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy"
+      ],
+      "reduced": "크기 변화 없이 색만"
+    },
+    {
+      "trigger": "짝 맞힘",
+      "pattern": "○ 도장이 찍힘(bouncy)",
+      "tokens": [
+        "motion.spring.bouncy"
+      ],
+      "reduced": "도장 페이드"
+    },
+    {
+      "trigger": "짝 아님",
+      "pattern": "좌우 4pt 두 번 흔들린 뒤 ✓, 잠시 뒤 기본으로",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.duration.deliberate",
+        "motion.ease.standard"
+      ],
+      "reduced": "흔들림 없이 ✓ 페이드"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "고름",
+      "token": "haptic.selection"
+    },
+    {
+      "trigger": "짝 맞힘",
+      "token": "haptic.success"
+    },
+    {
+      "trigger": "짝 아님",
+      "token": "haptic.error"
+    }
+  ],
+  "a11y": {
+    "role": "group(전체) > group(낱말 · 뜻) > button (aria-pressed = 고른 칸)",
+    "label": "칸 안의 글자 그대로(낱말은 lang=ja, 후리가나·발음 줄은 숨김) + 채점 결과 \", 정답\" · \", 오답\"",
+    "keyboard": [
+      "Tab 으로 칸 이동",
+      "Space · Enter 로 고르기 — 같은 칸을 다시 누르면 풀림"
+    ],
+    "minTouch": 44,
+    "largeText": "칸 높이는 choice.minHeight 최소값 — 글이 커지면 칸이 자라고 자르지 않는다",
+    "notes": [
+      "맞힌 칸은 aria-disabled",
+      "결과는 polite 알림으로(짝을 맞혔어요: ねこ — 고양이 · 짝이 아니에요 · 모든 짝을 맞혔어요)",
+      "섞기는 씨앗으로 — 렌더 중 Math.random 을 쓰지 않는다"
+    ]
+  },
+  "platform": {
+    "web": "grid 2열 + 칸은 <button> 안 motion.span(흔들림 transform x). 칠은 ChoiceCard 의 choiceLook, 섞기는 순수 함수 shuffleBySeed(mulberry32)",
+    "swiftui": "HStack { VStack(낱말) ; VStack(뜻) } 의 Button + ChoiceCard 와 같은 ButtonStyle, 흔들림 keyframeAnimator, 맞힌 짝은 Set<String> @Binding",
+    "compose": "Row { Column ; Column } 의 Surface(onClick) + ChoiceCard 칠, 흔들림 Animatable(x). matched 는 hoisting 한 Set<String>"
+  }
+}

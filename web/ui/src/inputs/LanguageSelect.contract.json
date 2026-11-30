@@ -1,0 +1,140 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "LanguageSelect",
+  "category": "inputs",
+  "summary": "화면 언어 고르기. 언어 이름은 그 언어 자신의 말(한국어 · 日本語 · English)로 쓰고, 고른 언어 태그만 넘긴다(저장은 앱이). 위 막대의 아이콘 버튼 + 메뉴인 compact 와 설정 화면의 Select 칸인 field.",
+  "anatomy": [
+    {
+      "name": "trigger",
+      "description": "compact: IconButton(언어 아이콘) · field: Select 칸"
+    },
+    {
+      "name": "list",
+      "description": "언어 목록 — 고른 언어에 체크"
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "description": "지금 언어 태그 (ko · ja …)"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string)",
+      "required": true,
+      "description": "고른 언어 태그"
+    },
+    {
+      "name": "languages",
+      "type": "(string | LanguageOption)[] — LanguageOption = { locale, name }",
+      "default": "['ko', 'ja']",
+      "description": "고를 수 있는 언어. 문자열이면 내장 이름표(ko · ja · en)에서 이름을 찾는다"
+    },
+    {
+      "name": "variant",
+      "type": "'compact' | 'field'",
+      "default": "'compact'",
+      "description": "compact: 아이콘 버튼 + 메뉴 · field: Select 칸"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "칸 · 메뉴 이름 (기본 사전 「화면 언어」)"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "field 에서 라벨을 눈에서만 숨긴다"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "compact",
+        "field"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "IconButton · Select 그대로"
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "메뉴 · 목록이 열림, 지금 언어에 체크",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 state.disabled",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surfaceRaised",
+    "color.text",
+    "color.accentStrong",
+    "color.focus",
+    "size.touch",
+    "radius.md",
+    "radius.lg",
+    "state.disabled"
+  ],
+  "motion": [
+    {
+      "trigger": "닫힘 → 열림",
+      "pattern": "Menu · Select 와 같음",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.enter"
+      ],
+      "reduced": "투명도로만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "언어를 고름 (field)",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "compact: button(aria-haspopup=menu) > menuitemradio · field: Select(listbox)",
+    "label": "compact: 「화면 언어: 한국어」처럼 지금 언어까지 · field: 「화면 언어」",
+    "keyboard": [
+      "compact: Enter · Space 로 메뉴, 위아래 화살표로 옮기고 Enter 로 고른다",
+      "field: Select 와 같음"
+    ],
+    "minTouch": 44,
+    "largeText": "메뉴 · 칸이 글자 크기대로 늘어난다",
+    "notes": [
+      "언어 이름은 화면 언어로 옮기지 않는다 — 지금 화면 글을 못 읽는 사람도 자기 언어를 찾게",
+      "항목마다 그 언어의 lang 을 단다 — 읽기 프로그램이 日本語 를 일본어 발음으로 읽는다 (네이티브: accessibilityLanguage · LocaleSpan)"
+    ]
+  },
+  "platform": {
+    "web": "compact = Menu + IconButton, field = Select. 고르면 onValueChange(locale) — 쿠키 · 계정 설정에 저장하는 것은 앱",
+    "swiftui": "Menu { Picker(selection: $locale) { ForEach(languages) { Text($0.name).environment(\\.locale, Locale(identifier: $0.locale)) } } } label: { Image(systemName: \"globe\") } — 앱은 보통 시스템 설정의 앱 언어로 보낸다",
+    "compose": "TIconButton + DropdownMenu(언어마다 DropdownMenuItem) — 고르면 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))",
+    "notes": [
+      "앱은 OS 의 앱별 언어 설정이 있으므로, 앱 안 언어 고르기는 그 설정을 여는 것으로 대신할 수 있다"
+    ]
+  }
+}

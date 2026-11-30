@@ -1,0 +1,59 @@
+{
+  "name": "@tenseigo/design-tokens",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tenseigo 디자인 토큰 — DTCG JSON 원본에서 CSS 변수, Tailwind v4 @theme, Swift, Kotlin 을 만든다.",
+  "license": "MIT",
+  "author": "prettyturtle",
+  "homepage": "https://prettyturtle.github.io/tenseigo-design-system/foundations/color",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prettyturtle/tenseigo-design-system.git",
+    "directory": "tokens"
+  },
+  "bugs": {
+    "url": "https://github.com/prettyturtle/tenseigo-design-system/issues"
+  },
+  "keywords": [
+    "design-tokens",
+    "tailwindcss",
+    "css-variables",
+    "swift",
+    "kotlin"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/tokens.d.ts",
+      "default": "./dist/tokens.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./theme.css": "./dist/theme.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./swift": "./dist/Tokens.swift",
+    "./kotlin": "./dist/Tokens.kt"
+  },
+  "files": [
+    "dist",
+    "tokens"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "dev": "node --watch-path=./tokens --watch-path=./scripts scripts/build.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/build.ts --check"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "style-dictionary": "5.7.1",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}

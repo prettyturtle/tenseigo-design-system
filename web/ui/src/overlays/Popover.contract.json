@@ -1,0 +1,165 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Popover",
+  "category": "overlays",
+  "summary": "버튼 옆에 붙는 작은 패널 — 단어 뜻, 짧은 설정처럼 그 자리 내용. 누르면 열리고(터치 우선) 바깥 누름·Esc 로 닫힌다. 화면을 막지 않는다. 아래에 자리가 없으면 위로 뒤집히고, 화면 가장자리 12pt 안으로 당겨진다.",
+  "anatomy": [
+    {
+      "name": "trigger",
+      "description": "여는 버튼 (aria-expanded)"
+    },
+    {
+      "name": "panel",
+      "description": "떠 있는 면 — 최대 320pt"
+    },
+    {
+      "name": "title",
+      "description": "제목 (선택, 읽어 주는 이름)"
+    },
+    {
+      "name": "content",
+      "description": "내용"
+    }
+  ],
+  "props": [
+    {
+      "name": "trigger",
+      "type": "slot(triggerProps)",
+      "required": true,
+      "description": "여는 버튼 — 받은 속성을 버튼에 펼쳐 넣는다"
+    },
+    {
+      "name": "children",
+      "type": "slot",
+      "required": true,
+      "description": "패널 내용 (닫기 함수를 받을 수 있다)"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event(boolean)",
+      "description": "열림 변화"
+    },
+    {
+      "name": "placement",
+      "type": "'bottom' | 'top'",
+      "default": "'bottom'",
+      "description": "원하는 쪽. 자리가 모자라면 뒤집힘"
+    },
+    {
+      "name": "align",
+      "type": "'start' | 'center' | 'end'",
+      "default": "'center'",
+      "description": "앵커에 맞추는 쪽"
+    },
+    {
+      "name": "title",
+      "type": "slot",
+      "description": "제목"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "제목이 없을 때 읽어 주는 이름"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "닫힘",
+      "description": "트리거만"
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "앵커 쪽에서 0.96 → 1, 첫 요소로 포커스",
+      "tokens": [
+        "motion.spring.snappy"
+      ]
+    },
+    {
+      "id": "exiting",
+      "name": "닫히는 중",
+      "description": "0.98 로 150ms",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ]
+    }
+  ],
+  "tokens": [
+    "popover.maxWidth",
+    "color.surfaceRaised",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "radius.lg",
+    "elevation.2",
+    "space.4",
+    "space.6",
+    "type.label",
+    "type.caption"
+  ],
+  "motion": [
+    {
+      "trigger": "열기",
+      "pattern": "앵커 쪽에서 4pt · 0.96 → 1 (snappy)",
+      "tokens": [
+        "motion.spring.snappy",
+        "motion.duration.fast",
+        "motion.ease.enter"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "닫기",
+      "pattern": "0.98 로 사라짐",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [],
+  "gestures": [
+    {
+      "gesture": "tap",
+      "action": "바깥 누르기로 닫기",
+      "alternative": "트리거 다시 누르기 · Esc"
+    }
+  ],
+  "a11y": {
+    "role": "트리거 button(aria-haspopup=dialog, aria-expanded) + 패널 dialog (모달 아님)",
+    "label": "title 또는 label",
+    "keyboard": [
+      "Enter·Space 로 열기",
+      "열리면 패널 첫 요소로 포커스",
+      "Esc 로 닫고 트리거로 포커스",
+      "Tab 으로 패널 밖에 나가면 닫힘"
+    ],
+    "minTouch": 44,
+    "largeText": "폭은 최대 320pt 안에서 줄바꿈, 높이는 내용만큼.",
+    "notes": [
+      "마우스 올림으로 열지 않는다 — 누르기가 기본"
+    ]
+  },
+  "platform": {
+    "web": "popover=manual (최상위 층) + 위치 계산(placeFloating), DOM 은 트리거 옆에 남아 모달 다이얼로그 안에서도 동작",
+    "swiftui": ".popover(isPresented:attachmentAnchor:arrowEdge:) + .presentationCompactAdaptation(.popover) — 아이폰에서도 시트가 아닌 말풍선으로",
+    "compose": "Popup(popupPositionProvider = 같은 규칙: 아래 우선 · 뒤집기 · 12dp 안으로) + AnimatedVisibility(scaleIn(0.96, transformOrigin) + fadeIn)",
+    "notes": [
+      "자리 규칙(placeFloating: 아래 우선, 모자라면 위, 가장자리 12pt)은 세 플랫폼 공통"
+    ]
+  }
+}

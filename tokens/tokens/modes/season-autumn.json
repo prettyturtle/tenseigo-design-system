@@ -1,0 +1,23 @@
+{
+  "$description": "계절 · autumn. 강조색만 바꾼다.",
+  "light": {
+    "color": {
+      "$type": "color",
+      "accent": { "$value": "{maple.500}" },
+      "accentStrong": { "$value": "{maple.700}" },
+      "accentSoft": { "$value": "{maple.100}" },
+      "selection": { "$value": "{maple.100}" },
+      "wash": { "$value": "{maple.50}" }
+    }
+  },
+  "dark": {
+    "color": {
+      "$type": "color",
+      "accent": { "$value": "{maple.400}" },
+      "accentStrong": { "$value": "{maple.200}" },
+      "accentSoft": { "$value": "{maple.900}" },
+      "selection": { "$value": "{maple.700}" },
+      "wash": { "$value": "{maple.950}" }
+    }
+  }
+}

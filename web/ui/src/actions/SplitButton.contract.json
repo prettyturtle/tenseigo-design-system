@@ -1,0 +1,60 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "SplitButton",
+  "category": "actions",
+  "summary": "주요 버튼과 붙은 화살표 버튼(「저장 ▾」). 주요 버튼은 늘 하는 일을 바로 하고, 화살표를 누르면 다른 동작 메뉴(Menu)가 열린다. 종류 · 크기는 Button 과 같고, 맞닿은 모서리는 ButtonGroup 의 붙인 묶음처럼 편다.",
+  "anatomy": [
+    { "name": "group", "description": "붙인 버튼 묶음 (role=group)" },
+    { "name": "primaryButton", "description": "주요 버튼 — Button, 끝 모서리를 편다" },
+    { "name": "caret", "description": "화살표(▾) 버튼 — 같은 종류 · 크기의 Button, 좌우 여백만 줄이고 시작 모서리를 편다" },
+    { "name": "menu", "description": "다른 동작 목록 — Menu" }
+  ],
+  "props": [
+    { "name": "label", "type": "string", "required": true, "description": "주요 버튼 글자 (웹은 children)" },
+    { "name": "onPress", "type": "action", "description": "주요 버튼을 눌렀을 때" },
+    { "name": "items", "type": "MenuEntry[]", "required": true, "description": "다른 동작들 — Menu 항목과 같다 (separator 포함)" },
+    { "name": "onSelect", "type": "event(value)", "required": true, "description": "메뉴 항목을 골랐을 때" },
+    { "name": "menuLabel", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '더 보기')", "description": "화살표 버튼과 메뉴의 읽어 주는 이름 — 「저장 방법」처럼 주는 것을 권한다" },
+    { "name": "variant", "type": "'primary' | 'secondary' | 'ghost' | 'danger'", "default": "'primary'", "description": "두 버튼이 같은 종류" },
+    { "name": "size", "type": "'sm' | 'md' | 'lg'", "default": "'md'", "description": "Button 크기 그대로" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "두 버튼 모두 막는다" },
+    { "name": "loading", "type": "boolean", "default": "false", "description": "주요 버튼 로딩 — 그동안 화살표도 막는다" },
+    { "name": "menuDisabled", "type": "boolean", "default": "false", "description": "화살표만 막는다" }
+  ],
+  "variants": [
+    { "name": "variant", "values": ["primary", "secondary", "ghost", "danger"], "description": "채운 종류는 1pt 틈으로 나누고, secondary 는 테두리를 한 줄로 겹친다" },
+    { "name": "size", "values": ["sm", "md", "lg"] }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "두 버튼이 한 덩어리로 보인다" },
+    { "id": "pressed", "name": "누름", "description": "누른 버튼만 0.97배 — 이웃은 그대로", "tokens": ["motion.press.scale", "motion.duration.instant", "motion.spring.snappy"] },
+    { "id": "expanded", "name": "메뉴 열림", "description": "화살표 버튼 aria-expanded, 메뉴는 화살표 아래 끝 정렬" },
+    { "id": "disabled", "name": "비활성", "description": "투명도 state.disabled", "tokens": ["state.disabled"] },
+    { "id": "loading", "name": "로딩", "description": "주요 버튼 스피너 · 화살표 막힘" }
+  ],
+  "sizes": [
+    { "name": "sm", "height": 32 },
+    { "name": "md", "height": 40 },
+    { "name": "lg", "height": 52 }
+  ],
+  "tokens": ["button.height.sm", "button.height.md", "button.height.lg", "button.primary.bg", "button.secondary.border", "radius.sm", "radius.md", "radius.lg", "icon.size.sm", "icon.size.md", "state.disabled", "color.focus"],
+  "motion": [
+    { "trigger": "누름", "pattern": "누름 — 0.97배 후 snappy 복귀 (Button 과 같음)", "tokens": ["motion.duration.instant", "motion.spring.snappy"], "reduced": "확대 없이 투명도" },
+    { "trigger": "메뉴 열림", "pattern": "Menu 와 같음 — 0.96 → 1 snappy", "tokens": ["motion.duration.fast", "motion.spring.snappy"], "reduced": "투명도만" }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "group (button + button[aria-haspopup=menu])",
+    "label": "주요 버튼은 글자, 화살표는 menuLabel",
+    "keyboard": ["Tab 으로 주요 → 화살표", "화살표에서 Enter · Space 로 메뉴 열기, ↑↓ · Home · End 로 옮기고 Enter 로 고르기, Esc 로 닫기 (Menu)"],
+    "minTouch": 44,
+    "largeText": "높이는 최소값 — 글이 커지면 두 버튼이 같이 커진다.",
+    "notes": ["화살표만 있는 버튼이라 읽어 주는 이름을 반드시 준다 (기본 「더 보기」)"]
+  },
+  "platform": {
+    "web": "ButtonGroup attached + Button + Menu(trigger = Button trailingIcon ChevronDown). 채운 종류는 gap 1px",
+    "swiftui": "HStack(spacing: 1) { Button(label, action:).buttonStyle(TButtonStyle(variant)) ; Menu { items } label: { Image(systemName: \"chevron.down\") }.buttonStyle(TButtonStyle(variant)) }.clipShape(RoundedRectangle(cornerRadius: TenseigoRadius.md))",
+    "compose": "Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) { TButton(shape = start-only radius); Box { TButton(shape = end-only radius, onClick = { expanded = true }) { Icon(ChevronDown) }; DropdownMenu(expanded) { items } } }",
+    "notes": ["메뉴의 정렬 · 키보드는 Menu 계약을 따른다"]
+  }
+}

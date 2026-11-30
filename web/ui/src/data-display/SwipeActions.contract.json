@@ -1,0 +1,47 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "SwipeActions",
+  "category": "data-display",
+  "summary": "목록 한 줄을 밀어 동작(삭제 · 보관 …)을 드러낸다. 놓으면 snappy 스프링으로 열리거나 닫히고, 묶음 안에서는 한 줄만 열린다. 같은 동작이 줄 끝 「더 보기」 메뉴에도 있어 밀기가 유일한 길이 아니다.",
+  "anatomy": [
+    { "name": "content", "description": "밀리는 줄 — 부르는 쪽이 넣은 내용 + 끝의 「더 보기」 단추" },
+    { "name": "trailingActions", "description": "왼쪽으로 밀면 오른쪽 끝에서 드러나는 단추들. 첫 번째가 가장 바깥" },
+    { "name": "leadingActions", "description": "오른쪽으로 밀면 왼쪽 끝에서 드러나는 단추들" },
+    { "name": "moreButton", "description": "줄 끝 … 단추 — 같은 동작을 메뉴로 연다 (Menu)" }
+  ],
+  "props": [
+    { "name": "label", "type": "string", "required": true, "description": "줄 이름 — 「{label} 더 보기」로 읽는다" },
+    { "name": "content", "type": "slot", "required": true, "description": "줄 내용" },
+    { "name": "trailing", "type": "SwipeAction[] = { id, label, icon?, tone?: 'danger' | 'accent' | 'neutral', onAction: action }", "description": "왼쪽으로 밀면 드러나는 동작" },
+    { "name": "leading", "type": "SwipeAction[]", "description": "오른쪽으로 밀면 드러나는 동작" },
+    { "name": "fullSwipe", "type": "boolean", "default": "false", "description": "줄 너비의 60% 넘게 밀면 trailing 첫 동작을 바로 한다" },
+    { "name": "disabled", "type": "boolean", "default": "false", "description": "밀 수 없고 메뉴도 꺼진다" }
+  ],
+  "states": [
+    { "id": "default", "name": "닫힘", "description": "동작은 줄 뒤에 숨어 있다" },
+    { "id": "expanded", "name": "열림", "description": "줄이 동작 너비만큼 밀려 있다. 줄을 누르거나 바깥을 누르면 닫힌다", "tokens": ["motion.spring.snappy"] },
+    { "id": "pressed", "name": "끄는 중", "description": "손가락을 바로 따라간다. 동작 너비를 넘으면 덜 따라온다 (끝까지 밀기면 줄 너비까지)" },
+    { "id": "disabled", "name": "비활성", "description": "밀리지 않는다" }
+  ],
+  "tokens": ["color.surface", "color.danger", "color.onDanger", "color.primary", "color.onPrimary", "button", "iconButton.size.sm", "space.1", "size.touch", "motion.spring.snappy"],
+  "motion": [
+    { "trigger": "놓음 → 열림 · 닫힘", "pattern": "줄이 열린 자리나 제자리로 미끄러짐", "tokens": ["motion.spring.snappy"], "reduced": "움직임 없이 바로 그 자리 (끄는 동안은 손을 따라간다)" }
+  ],
+  "haptics": [{ "trigger": "끝까지 밀기 문턱을 넘거나 되돌아올 때", "token": "haptic.selection" }],
+  "gestures": [
+    { "gesture": "swipe", "action": "왼쪽 · 오른쪽으로 밀어 동작을 드러낸다", "alternative": "줄 끝 「더 보기」 메뉴에 같은 동작이 모두 있다" }
+  ],
+  "a11y": {
+    "role": "줄은 부르는 쪽의 역할 그대로, 「더 보기」는 button(aria-haspopup=menu)",
+    "label": "「{label} 더 보기」",
+    "keyboard": ["Tab 으로 「더 보기」 → Enter 로 메뉴 → ↑↓ 로 고르고 Enter"],
+    "minTouch": 44,
+    "largeText": "줄 높이는 내용을 따라 늘어나고, 드러나는 단추도 줄 높이를 채운다.",
+    "notes": ["밀어서 드러나는 단추는 화면 읽기와 Tab 에서 빠진다 — 같은 동작이 메뉴에 있어 두 번 읽지 않게", "세로로 먼저 움직이면 밀기가 아니라 스크롤이다"]
+  },
+  "platform": {
+    "web": "pointer 이벤트 + translate. 가로 · 세로 판정 뒤 setPointerCapture, touch-action: pan-y. 묶음은 SwipeGroup 문맥",
+    "swiftui": "List 안이면 .swipeActions(edge:allowsFullSwipe:) + .contextMenu 로 같은 동작. List 밖이면 DragGesture + offset + spring(response: 0.30, dampingFraction: 0.85)",
+    "compose": "SwipeToDismissBox 대신 AnchoredDraggable(anchors 0 · -동작 너비) + 끝 IconButton 의 DropdownMenu 로 같은 동작"
+  }
+}

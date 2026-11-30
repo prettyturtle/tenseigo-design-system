@@ -1,0 +1,49 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "LoadingOverlay",
+  "category": "feedback",
+  "summary": "저장 · 업로드처럼 잠깐 기다리는 동안 칸(또는 화면 전체)을 반투명 막으로 덮고 가운데 기다림 표시(Spinner)와 글을 띄운다. 덮은 칸은 누를 수 없고 aria-busy 가 걸린다. delay 를 주면 금방 끝나는 일에는 보이지 않는다.",
+  "anatomy": [
+    { "name": "region", "description": "덮을 내용을 감싼 칸 (aria-busy)" },
+    { "name": "blocker", "description": "누름을 막는 투명한 칸 — loading 이 켜진 순간부터" },
+    { "name": "scrim", "description": "반투명 막 (color.scrim) — delay 가 지난 뒤" },
+    { "name": "badge", "description": "가운데 면 — Spinner + 글" }
+  ],
+  "props": [
+    { "name": "loading", "type": "boolean", "required": true, "description": "기다리는 중인가" },
+    { "name": "label", "type": "string", "default": "글 없음 (읽어 주는 이름은 화면 언어의 '불러오는 중')", "description": "기다림 표시 옆 보이는 글 (예: 저장 중)" },
+    { "name": "delay", "type": "ms", "default": "0", "description": "이 시간이 지나도 끝나지 않을 때만 보인다. 그동안에도 누름은 막는다" },
+    { "name": "fullScreen", "type": "boolean", "default": "false", "description": "화면 전체를 덮는다 (최상위 층)" },
+    { "name": "content", "type": "slot", "description": "덮을 내용 (웹은 children)" }
+  ],
+  "variants": [{ "name": "fullScreen", "values": ["false", "true"], "description": "칸 덮개 · 화면 덮개" }],
+  "states": [
+    { "id": "default", "name": "꺼짐", "description": "덮개 없음" },
+    { "id": "loading", "name": "기다리는 중", "description": "막 + 기다림 표시, 덮은 칸 aria-busy", "tokens": ["color.scrim", "color.surfaceRaised", "elevation.2"] },
+    { "id": "entering", "name": "나타남", "description": "delay 뒤 투명도로 나타남", "tokens": ["motion.duration.base", "motion.ease.standard"] },
+    { "id": "exiting", "name": "사라짐", "description": "빠르게 사라짐", "tokens": ["motion.duration.fast", "motion.ease.exit"] }
+  ],
+  "tokens": ["color.scrim", "color.surfaceRaised", "color.border", "color.text", "elevation.2", "radius.lg", "space.3", "space.4", "type.label.size"],
+  "motion": [
+    { "trigger": "꺼짐 → 기다리는 중", "pattern": "막과 면이 투명도로 나타남", "tokens": ["motion.duration.base", "motion.ease.standard"], "reduced": "같음 (투명도만)" },
+    { "trigger": "기다리는 중 → 꺼짐", "pattern": "투명도로 빠르게 사라짐", "tokens": ["motion.duration.fast", "motion.ease.exit"], "reduced": "같음" }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "status (기다림 표시) · 덮은 칸 aria-busy",
+    "label": "label 또는 '불러오는 중'",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "가운데 면은 글 길이만큼 커지고 칸 폭을 넘으면 줄을 바꾼다.",
+    "notes": ["delay 동안은 기다림 표시를 그리지 않아 읽어 주지도 않는다", "누름만 막는다 — 키보드로 같은 일을 다시 하지 않게 하려면 그 버튼에 loading 을 함께 준다"]
+  },
+  "platform": {
+    "web": "relative 칸 + absolute inset-0 막(누름 차단) + AnimatePresence 투명도. fullScreen 은 popover=manual 최상위 층(그때 열린 맨 위 모달이 있으면 그 안). delay 는 화면이 뜬 뒤 타이머로만",
+    "swiftui": "content.overlay { if shown { ZStack { TenseigoColor.scrim; HStack { ProgressView(); Text(label) }.padding().background(TenseigoColor.surfaceRaised, in: RoundedRectangle(cornerRadius: TenseigoRadius.lg)) }.transition(.opacity) } }.allowsHitTesting(!loading).accessibilityAddTraits(loading ? .updatesFrequently : [])",
+    "compose": "Box { content(); if (loading) Box(Modifier.matchParentSize().pointerInput(Unit) {}.semantics { }) { AnimatedVisibility(shown, enter = fadeIn(), exit = fadeOut()) { Surface(color = TenseigoColor.scrim) { Row { CircularProgressIndicator(); Text(label) } } } } }",
+    "notes": [
+      "막 색은 Dialog · Sheet 와 같은 color.scrim",
+      "fullScreen 막이 뜰 때 대화창 · 시트가 열려 있으면 그 창까지 덮어 누름과 Esc(뒤로 가기)를 막는다 — 기다리는 동안 아래 창이 닫히지 않는다. 막이 뜬 뒤에 열린 창(저장 실패 알림 등)은 막 위에 떠서 누를 수 있다. 웹은 맨 위 모달 안에 막을 두고 층 목록에 올린다(모달 밖은 inert 라 그냥 두면 누름이 지나간다). iOS 는 같은 창(sheet · fullScreenCover) 위에 overlay, Android 는 같은 Dialog 창 안에 Box 로 겹친다"
+    ]
+  }
+}

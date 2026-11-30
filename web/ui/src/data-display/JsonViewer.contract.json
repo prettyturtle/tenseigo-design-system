@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "JsonViewer",
+  "category": "data-display",
+  "summary": "접고 펼치는 JSON 나무 — 값의 종류(글자 · 수 · 참거짓 · null)마다 색이 다르고, 지금 줄의 경로와 값을 복사할 수 있다. 큰 배열은 처음 몇 칸만 그리고 「N개 더 보기」로 이어 본다. 모든 값은 글자로만 그린다.",
+  "anatomy": [
+    { "name": "toolbar", "description": "위 줄 — 지금 줄의 경로($.scenes[0].title, mono · caption) + 경로 복사 · 값 복사 (CopyButton)" },
+    { "name": "tree", "description": "줄 목록 — Tab 자리는 하나" },
+    { "name": "row", "description": "줄 하나 (최소 44). 깊이마다 20 씩 들여 씀" },
+    { "name": "toggle", "description": "› 16 (누르는 곳 44), 펼치면 90°. 값 줄은 같은 자리를 비워 맞춤" },
+    { "name": "key", "description": "이름(\"title\") 또는 배열 자리(0) — 배열 자리는 textSubtle" },
+    { "name": "value", "description": "글자 success · 수 accentStrong · 참거짓 warning · null textSubtle. 묶음은 { } · [ ] + 「N개」" },
+    { "name": "more", "description": "「N개 더 보기」 줄 — 누르면 다음 묶음을 이어 그림" }
+  ],
+  "props": [
+    { "name": "value", "type": "JSON 값 (객체 · 배열 · 글자 · 수 · 참거짓 · null)", "required": true, "description": "보일 값" },
+    { "name": "label", "type": "string", "required": true, "description": "읽어 주는 이름 (「장면 원본」)" },
+    { "name": "expandDepth", "type": "number", "default": "1", "description": "처음 펼칠 깊이 — 1 은 맨 위 묶음만, 0 은 모두 닫음" },
+    { "name": "pageSize", "type": "number", "default": "100", "description": "묶음마다 처음 보일 칸 수 — 넘으면 「N개 더 보기」" },
+    { "name": "copyable", "type": "boolean", "default": "true", "description": "위 줄의 경로 · 복사 버튼" }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "surface 면 + 머리카락 테두리", "tokens": ["color.surface", "color.border"] },
+    { "id": "expanded", "name": "펼침", "description": "화살표 90°, 자식 줄이 이어 그려짐" },
+    { "id": "focused", "name": "포커스", "description": "줄 안쪽 포커스 고리 — 위 줄 경로가 이 줄로 바뀜", "tokens": ["color.focus"] },
+    { "id": "pressed", "name": "누름", "description": "묶음 · 더 보기 줄 바탕 surface2", "tokens": ["color.surface2"] }
+  ],
+  "sizes": [{ "name": "row", "height": 44, "description": "큰 글자에서 늘어남" }],
+  "tokens": ["color.surface", "color.surface2", "color.border", "color.text", "color.textMuted", "color.textSubtle", "color.success", "color.accentStrong", "color.warning", "color.focus", "font.mono", "type.label", "type.caption", "radius.md", "radius.sm", "space.5", "size.touch", "motion.spring.snappy", "motion.duration.instant"],
+  "motion": [
+    { "trigger": "펼치기 · 접기", "pattern": "화살표 0° ↔ 90° (줄은 바로 나타남 — 큰 값에서 높이 움직임을 쓰지 않는다)", "tokens": ["motion.spring.snappy"], "reduced": "바로 바뀜" },
+    { "trigger": "누름", "pattern": "바탕 색 변화", "tokens": ["motion.duration.instant"], "reduced": "같음 (색 변화)" }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "tree > treeitem(aria-level · aria-setsize · aria-posinset · aria-expanded) — 펼친 줄만 납작하게 그린다",
+    "label": "줄 글자 그대로 (\"title\": \"첫 인사\"). 묶음은 「N개」, 더 보기 줄은 「N개 더 보기」",
+    "keyboard": [
+      "Tab 으로 들어오면 마지막 포커스 줄 (없으면 첫 줄)",
+      "↓ ↑ 보이는 다음 · 이전 줄, Home · End 처음 · 마지막",
+      "→ 닫힌 묶음은 펼치고, 펼친 묶음은 첫 자식으로 · ← 펼친 묶음은 접고, 그 밖에는 부모로 (Tree 와 같다)",
+      "Enter · Space 로 묶음 펼치기 · 접기, 더 보기 줄이면 이어 보기",
+      "글자를 치면 그 글자로 시작하는 이름의 줄로",
+      "Tab 으로 위 줄의 경로 복사 · 값 복사 버튼"
+    ],
+    "minTouch": 44,
+    "largeText": "줄 높이는 최소값이라 글자를 따라 커지고, 긴 값은 줄을 바꾸지 않고 나무 칸이 옆으로 굴러간다",
+    "notes": ["값은 글자로만 넣는다 — 값 안의 HTML · 스크립트는 해석하지 않고 그대로 보인다", "복사 버튼은 줄 안에 두지 않는다 (줄 하나가 Tab 한 자리)", "글자 값을 복사하면 따옴표 없이, 묶음은 들여 쓴 JSON"]
+  },
+  "platform": {
+    "web": "div[role=tree] 안에 펼친 줄만 div[role=treeitem] 으로 납작하게 + 로빙 tabindex. 위 줄은 CopyButton 둘",
+    "swiftui": "List 에 펼친 줄만 ForEach(깊이만큼 들여쓰기) + DisclosureGroup 대신 줄 탭으로 펼치기, .textSelection(.enabled) · 복사는 UIPasteboard, 색은 Text(foregroundStyle 토큰)",
+    "compose": "LazyColumn 에 펼친 줄만 items(key = 경로) + Modifier.semantics { stateDescription(펼침) }, 복사는 ClipboardManager, 글자는 AnnotatedString 없이 Text 조각",
+    "notes": ["JSON 은 부르는 쪽이 이미 파싱한 값으로 넘긴다 — 틀린 JSON 글자를 고치거나 알리는 일은 이 부품이 하지 않는다"]
+  }
+}

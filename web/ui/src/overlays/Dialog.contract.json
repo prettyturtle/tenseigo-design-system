@@ -1,0 +1,320 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Dialog",
+  "category": "overlays",
+  "summary": "화면 가운데 확인 창. 여섯 변형(알림·확인·위험·세로 버튼·입력·축하)이 같은 열기·닫기를 쓴다. 열리면 뒤를 막고 포커스를 가두며, Esc·뒤로 가기로 닫히고, 닫히면 연 버튼으로 포커스가 돌아간다. 바깥 눌러 닫기는 변형 표를 따르고, 닫지 않는 창은 바깥을 누르면 살짝 튄다.",
+  "anatomy": [
+    {
+      "name": "scrim",
+      "description": "뒤를 덮는 반투명 막 (color.scrim)"
+    },
+    {
+      "name": "card",
+      "description": "가운데 면 — 340pt (축하 360pt), 좁은 화면에서는 양옆 16pt 를 남기고 꽉"
+    },
+    {
+      "name": "art",
+      "description": "축하 변형 위쪽 그림 칸 (위아래 40pt + 도장 112pt) — 하나마루 + 계절 조각, wash → surfaceRaised 그라데이션"
+    },
+    {
+      "name": "title",
+      "description": "제목 (읽어 주는 이름)"
+    },
+    {
+      "name": "description",
+      "description": "설명 (읽어 주는 설명)"
+    },
+    {
+      "name": "body",
+      "description": "내용 자리 — 입력 변형의 입력칸"
+    },
+    {
+      "name": "actions",
+      "description": "버튼 줄. 가로: 취소 왼쪽 · 확인 오른쪽, 길면 확인이 위로 쌓임. 세로: 취소가 맨 아래"
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드 — 열림은 부모 상태"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값. 비제어에서는 닫기 요청이 오면 스스로 닫힌다"
+    },
+    {
+      "name": "onRequestClose",
+      "type": "event(reason: string)",
+      "description": "닫아 달라는 요청 — 누른 버튼의 value · 'outside' · 'escape'. 제어 모드에서는 부모가 open 을 false 로"
+    },
+    {
+      "name": "variant",
+      "type": "'alert' | 'confirm' | 'danger' | 'stacked' | 'input' | 'celebration'",
+      "default": "'confirm'",
+      "description": "변형 (아래 표)"
+    },
+    {
+      "name": "title",
+      "type": "slot",
+      "required": true,
+      "description": "제목"
+    },
+    {
+      "name": "description",
+      "type": "slot",
+      "description": "설명 한두 줄"
+    },
+    {
+      "name": "children",
+      "type": "slot",
+      "description": "설명 아래 내용 (입력칸 등)"
+    },
+    {
+      "name": "actions",
+      "type": "DialogAction[] = { value, label, role: 'cancel' | 'confirm' | 'destructive', disabled, loading }",
+      "description": "버튼들. 넘긴 순서와 상관없이 cancel 이 왼쪽(세로면 맨 아래). 없으면 변형 기본값"
+    },
+    {
+      "name": "onSubmit",
+      "type": "action",
+      "description": "입력 변형: 확인·Enter 로 제출 (검사는 부모). 변환 중 Enter 는 제출이 아님"
+    },
+    {
+      "name": "art",
+      "type": "slot",
+      "description": "축하 변형 그림. 기본 하나마루"
+    },
+    {
+      "name": "particles",
+      "type": "boolean",
+      "default": "true",
+      "description": "축하 변형: 계절 조각을 한 번 흩날림"
+    },
+    {
+      "name": "closeOnOutside",
+      "type": "boolean",
+      "default": "변형 표",
+      "description": "바깥 눌러 닫기 덮어쓰기"
+    },
+    {
+      "name": "onClosed",
+      "type": "action",
+      "description": "닫힘 움직임이 끝난 뒤"
+    }
+  ],
+  "variants": [
+    {
+      "name": "alert",
+      "values": [
+        "확인 1개",
+        "바깥 닫기 ○"
+      ],
+      "description": "알려 주기만 할 때 — 오늘 학습을 마쳤어요"
+    },
+    {
+      "name": "confirm",
+      "values": [
+        "취소 · 확인",
+        "바깥 닫기 ○"
+      ],
+      "description": "고르게 할 때 — 레슨을 그만둘까요?"
+    },
+    {
+      "name": "danger",
+      "values": [
+        "취소 · 위험(빨강)",
+        "처음 포커스 취소",
+        "바깥 닫기 ✕",
+        "alertdialog"
+      ],
+      "description": "되돌릴 수 없는 일 — 기록을 지울까요?"
+    },
+    {
+      "name": "stacked",
+      "values": [
+        "버튼 3개 세로",
+        "취소 맨 아래",
+        "바깥 닫기 ✕"
+      ],
+      "description": "선택지가 셋일 때 — 저장하고 나가기 / 저장 안 하고 나가기 / 취소"
+    },
+    {
+      "name": "input",
+      "values": [
+        "입력칸 + 취소 · 저장",
+        "처음 포커스 입력칸",
+        "바깥 닫기 ✕"
+      ],
+      "description": "닉네임 바꾸기"
+    },
+    {
+      "name": "celebration",
+      "values": [
+        "위쪽 그림 크게 + 버튼 1~2개",
+        "조각 한 번",
+        "바깥 닫기 ○"
+      ],
+      "description": "레벨 업, 인물 해금, 하나마루"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "열리는 중",
+      "description": "0.94배 · 아래 8pt 에서 gentle 스프링으로 떠오름, 막은 240ms 페이드",
+      "tokens": [
+        "motion.spring.gentle",
+        "motion.duration.base"
+      ]
+    },
+    {
+      "id": "default",
+      "name": "열림",
+      "description": "포커스 갇힘. 처음 포커스는 변형 표 (확인 · 취소 · 입력칸)"
+    },
+    {
+      "id": "nudge",
+      "name": "바깥 누름 (닫지 않는 창)",
+      "description": "1 → 1.025 → 1 로 살짝 튐 — 닫히지 않는다는 신호",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ]
+    },
+    {
+      "id": "loading",
+      "name": "처리 중",
+      "description": "버튼 loading — 폭 그대로, 라벨 자리에 스피너"
+    },
+    {
+      "id": "exiting",
+      "name": "닫히는 중",
+      "description": "0.97배로 줄며 150ms 에 사라짐",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "card",
+      "height": 0,
+      "description": "폭 340pt · 안쪽 여백 24 · 모서리 radius.xl. 높이는 내용만큼, 넘치면 창 전체가 스크롤"
+    },
+    {
+      "name": "celebrationArt",
+      "height": 192,
+      "description": "축하 그림 칸 = 도장 112pt + 위아래 space.10"
+    },
+    {
+      "name": "action",
+      "height": 40,
+      "description": "button.height.md, 누르는 영역 44"
+    }
+  ],
+  "tokens": [
+    "dialog.width",
+    "dialog.widthWide",
+    "color.scrim",
+    "color.surfaceRaised",
+    "color.text",
+    "color.textMuted",
+    "color.border",
+    "color.wash",
+    "color.accent",
+    "color.accentStrong",
+    "color.accentSoft",
+    "radius.xl",
+    "elevation.3",
+    "space.4",
+    "space.6",
+    "type.headline",
+    "type.label",
+    "button.height.md",
+    "size.touch",
+    "stamp.correct"
+  ],
+  "motion": [
+    {
+      "trigger": "열기",
+      "pattern": "막 페이드 + 카드 0.94 → 1, 8pt 위로 (gentle 스프링)",
+      "tokens": [
+        "motion.spring.gentle",
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "카드·막 모두 투명도만 (240ms)"
+    },
+    {
+      "trigger": "닫기",
+      "pattern": "카드 0.97배로 줄며 사라짐, 막 페이드",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만 (150ms)"
+    },
+    {
+      "trigger": "바깥 누름 — 닫지 않는 창",
+      "pattern": "1 → 1.025 → 1 튐",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "투명도 1 → 0.7 → 1"
+    },
+    {
+      "trigger": "축하 열기",
+      "pattern": "하나마루 도장이 1.3배에서 찍히며(bouncy) 획을 긋고, 0.9초 뒤 계절 조각이 한 번 흩날림 (2.6–3.6초 뒤 사라짐, 반복 없음)",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.ease.emphasized",
+        "motion.duration.deliberate"
+      ],
+      "reduced": "도장은 다 그려진 채 페이드, 조각 없음"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "축하 변형 열림",
+      "token": "haptic.success"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "tap",
+      "action": "바깥 누르기 — 알림·확인·축하는 닫힘, 나머지는 튐",
+      "alternative": "취소 버튼 · Esc · 뒤로 가기"
+    }
+  ],
+  "a11y": {
+    "role": "dialog (위험 변형은 alertdialog), aria-modal",
+    "label": "title (aria-labelledby) + description (aria-describedby)",
+    "keyboard": [
+      "Tab · Shift+Tab 은 창 안에서만 돈다 (처음 ↔ 끝)",
+      "Esc 로 모든 변형이 닫힌다 (onRequestClose('escape'))",
+      "닫히면 연 요소로 포커스 복귀",
+      "입력 변형: Enter 로 제출, 일본어 입력기 변환 중 Enter 는 제출 아님"
+    ],
+    "minTouch": 44,
+    "largeText": "카드 높이를 고정하지 않는다. 길어지면 창 전체가 스크롤되고, 가로 버튼은 글이 길면 확인이 위로 가도록 두 줄로 쌓인다.",
+    "notes": [
+      "위험 변형은 처음 포커스가 취소 — 실수로 Enter 를 눌러도 지워지지 않는다",
+      "뒤 내용은 inert (화면 읽기 프로그램도 창 밖을 읽지 않는다)",
+      "창 안으로 옮겨 온 토스트(Toaster)를 누르거나 거기서 Esc 를 눌러도 창은 닫히지 않는다 — 토스트만 닫힌다. 안쪽 부품이 이미 쓴 Esc(검색칸 비우기 등)도 창을 닫지 않는다"
+    ]
+  },
+  "platform": {
+    "web": "<dialog> showModal (최상위 층 · inert · Esc) + portal. 전역 리셋이 dialog 의 margin:auto 를 지우므로 화면 전체를 덮고 grid 로 가운데. 열림·닫힘은 Motion variants. 열린 동안 뒤 문서는 굴리지 않는다(html overflow hidden, 사라진 스크롤 막대 폭만큼 오른쪽 여백을 채워 화면이 옆으로 밀리지 않게, 겹쳐 열면 마지막 창이 닫힐 때 푼다) — overlays/modal.ts",
+    "swiftui": "앱 루트 ZStack 오버레이 + 자체 DialogCard (시스템 .alert 은 모양·버튼 순서가 달라 쓰지 않음). .transition(.scale(0.94).combined(with: .opacity)) + spring(gentle), 바깥 누름은 Color.scrim.onTapGesture, 튐은 scaleEffect keyframe. 열린 동안 뒤 화면은 굴리지도 누르지도 못한다 — 화면 전체 scrim 이 제스처를 받고 뒤 ScrollView 는 .scrollDisabled(true)",
+    "compose": "Dialog(properties = DialogProperties(dismissOnClickOutside = 표, usePlatformDefaultWidth = false)) 안에 자체 카드. AnimatedVisibility(scaleIn(0.94) + fadeIn, spring(gentle)), 튐은 Animatable scale. 열린 동안 뒤 화면은 굴리지도 누르지도 못한다 — Dialog 창이 입력을 모두 받는다(따로 할 일 없음)",
+    "notes": [
+      "버튼 순서는 세 플랫폼 모두 취소 왼쪽 · 확인 오른쪽 — 시스템 기본(iOS 는 취소 왼쪽, Android 는 확인 오른쪽)과 상관없이 이 계약을 따른다",
+      "조각: 웹 canvas · SwiftUI Canvas+TimelineView · Compose Canvas+withFrameNanos, 같은 개수·수명·감속 규칙"
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Tooltip",
+  "category": "overlays",
+  "summary": "짧은 이름표. 마우스를 올리거나(0.5초) 키보드 포커스로, 터치에서는 길게 눌러 나타난다. 툴팁만이 정보를 얻는 유일한 길이 되면 안 된다 — 같은 뜻을 트리거의 읽어 주는 이름이나 화면 글자로도 준다. 길게 눌러 띄운 누름은 버튼 누름으로 치지 않는다.",
+  "anatomy": [
+    {
+      "name": "trigger",
+      "description": "대상 (보통 IconButton — label 이 같은 뜻)"
+    },
+    {
+      "name": "bubble",
+      "description": "먹색 작은 면 — 최대 240pt"
+    }
+  ],
+  "props": [
+    {
+      "name": "content",
+      "type": "string",
+      "required": true,
+      "description": "한 줄 글 — 같은 뜻이 트리거 label 에도 있어야 한다"
+    },
+    {
+      "name": "trigger",
+      "type": "slot(triggerProps)",
+      "required": true,
+      "description": "대상 — 받은 속성을 펼쳐 넣는다"
+    },
+    {
+      "name": "kind",
+      "type": "'label' | 'description'",
+      "default": "'label'",
+      "description": "label: 이름을 눈으로 보여 줄 뿐 (읽어 주지 않음) · description: 덧붙이는 설명으로 이어 줌"
+    },
+    {
+      "name": "placement",
+      "type": "'top' | 'bottom'",
+      "default": "'top'",
+      "description": "원하는 쪽. 자리가 모자라면 뒤집힘"
+    },
+    {
+      "name": "align",
+      "type": "'start' | 'center' | 'end'",
+      "default": "'center'",
+      "description": "앵커에 맞추는 쪽"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드 (문서·미리보기용)"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event(boolean)",
+      "description": "열림 변화"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "숨김",
+      "description": "없음"
+    },
+    {
+      "id": "expanded",
+      "name": "보임",
+      "description": "마우스 tooltip.delay(0.5초) · 키보드 포커스 즉시 · 터치 길게 누름 tooltip.longPress(0.5초) → 손 뗀 뒤 1.5초 머묾",
+      "tokens": [
+        "color.primary",
+        "color.onPrimary"
+      ]
+    },
+    {
+      "id": "exiting",
+      "name": "사라짐",
+      "description": "150ms",
+      "tokens": [
+        "motion.duration.fast"
+      ]
+    }
+  ],
+  "tokens": [
+    "tooltip.maxWidth",
+    "tooltip.delay",
+    "tooltip.longPress",
+    "color.primary",
+    "color.onPrimary",
+    "radius.sm",
+    "elevation.2",
+    "type.caption"
+  ],
+  "motion": [
+    {
+      "trigger": "나타남",
+      "pattern": "앵커 쪽에서 4pt · 0.96 → 1",
+      "tokens": [
+        "motion.spring.snappy",
+        "motion.duration.fast"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "사라짐",
+      "pattern": "150ms 페이드",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "터치 길게 누름으로 나타남",
+      "token": "haptic.selection"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "longPress",
+      "action": "길게 눌러 이름표 보기",
+      "alternative": "같은 뜻이 트리거의 읽어 주는 이름·화면 글자에 이미 있다 (툴팁은 보조)"
+    }
+  ],
+  "a11y": {
+    "role": "tooltip (kind=label 은 aria-hidden — 트리거 이름과 같으므로)",
+    "label": "트리거의 label. kind=description 이면 aria-describedby 로 content",
+    "keyboard": [
+      "포커스(키보드)로 나타남, 포커스가 떠나면 사라짐",
+      "Esc 로 숨김 (마우스로 띄운 것도)"
+    ],
+    "minTouch": 0,
+    "largeText": "최대 240pt 에서 줄바꿈, 높이는 내용만큼.",
+    "notes": [
+      "툴팁 위로 마우스를 옮겨도 사라지지 않는다 (WCAG 1.4.13)",
+      "툴팁 안에 버튼·링크를 넣지 않는다 — 그럴 땐 Popover"
+    ]
+  },
+  "platform": {
+    "web": "FloatingPanel (popover=manual, role=tooltip) — 마우스는 pointerType 으로 구분, 터치는 길게 누름 타이머",
+    "swiftui": ".help(content) (iPad 포인터·Mac) + 길게 누름은 .contextMenu 대신 자체 오버레이 말풍선 — 아이폰엔 올림이 없으므로 label 이 기본 정보",
+    "compose": "TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(), tooltip = { PlainTooltip { Text(content) } }) — 길게 누름으로 표시가 기본",
+    "notes": [
+      "터치 기기에서는 툴팁을 못 보는 사용자가 대부분이라고 가정한다"
+    ]
+  }
+}

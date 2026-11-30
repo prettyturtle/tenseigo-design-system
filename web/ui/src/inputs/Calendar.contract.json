@@ -1,0 +1,220 @@
+{
+  "name": "Calendar",
+  "category": "inputs",
+  "summary": "화면에 펼쳐 둔 한 달 달력 — 일정 화면에서 날 하나를 고른다. DatePicker 의 달력과 같은 칸 · 같은 키보드에 점 찍힌 날(일정)과 고를 수 없는 날을 더한다.",
+  "anatomy": [
+    {
+      "name": "header",
+      "description": "\"2026년 11월\" + 이전·다음 달 버튼"
+    },
+    {
+      "name": "weekdays",
+      "description": "일 월 화 수 목 금 토"
+    },
+    {
+      "name": "day",
+      "description": "날짜 칸 — 넓으면 44 동그라미, 좁으면(320 폭) 폭만 칸에 맞춘다. 늘 6주(42칸)"
+    },
+    {
+      "name": "mark",
+      "description": "점 찍힌 날 아래 4pt 점 (space.1)"
+    },
+    {
+      "name": "rangeBand",
+      "description": "기간(range)일 때 시작 ~ 끝 사이를 잇는 accentSoft 띠 — 칸 사이까지 이어지도록 열 전체에 깐다. 시작 · 끝 칸은 고른 날과 같은 동그라미"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 이름 (화면에는 보이지 않는다)"
+    },
+    {
+      "name": "value",
+      "type": "string ('YYYY-MM-DD')",
+      "description": "고른 날 (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "''",
+      "description": "처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string)",
+      "description": "골랐을 때"
+    },
+    {
+      "name": "min",
+      "type": "string ('YYYY-MM-DD')",
+      "description": "고를 수 있는 첫날"
+    },
+    {
+      "name": "max",
+      "type": "string ('YYYY-MM-DD')",
+      "description": "고를 수 있는 마지막 날"
+    },
+    {
+      "name": "disabledDates",
+      "type": "string[] ('YYYY-MM-DD')",
+      "description": "고를 수 없는 날 (쉬는 날 등)"
+    },
+    {
+      "name": "marked",
+      "type": "string[] ('YYYY-MM-DD')",
+      "description": "점을 찍어 둘 날 (일정 · 학습한 날)"
+    },
+    {
+      "name": "markedLabel",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '{date}, 일정 있음')",
+      "description": "점 찍힌 날의 읽어 주는 이름 틀 — {date} 자리에 날짜"
+    },
+    {
+      "name": "today",
+      "type": "string ('YYYY-MM-DD')",
+      "default": "기기 날짜 (하이드레이션 뒤)",
+      "description": "오늘. 서버에서 그리는 화면은 넘긴다 — 고른 날도 today 도 없으면 첫 그림은 같은 크기의 빈 칸이고, 하이드레이션 뒤 이달로 채운다"
+    },
+    {
+      "name": "onMonthChange",
+      "type": "event(string)",
+      "description": "보이는 달이 바뀔 때 'YYYY-MM' (그 달의 일정을 불러올 때)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "이달은 text, 다른 달은 textSubtle (고를 수 있음)",
+      "tokens": [
+        "color.text",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "today",
+      "name": "오늘",
+      "description": "1pt accentStrong 고리",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "고른 날",
+      "description": "accentStrong 동그라미 + onAccent 글자",
+      "tokens": [
+        "color.accentStrong",
+        "color.onAccent"
+      ]
+    },
+    {
+      "id": "marked",
+      "name": "점 찍힌 날",
+      "description": "아래 4pt 점 — accentStrong (고른 날 위에서는 onAccent)",
+      "tokens": [
+        "color.accentStrong",
+        "color.onAccent",
+        "space.1"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "날 칸 둘레 2pt focus 윤곽",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "고를 수 없음",
+      "description": "범위 밖 · disabledDates — 투명도 0.38, 키보드로도 건너뜀",
+      "tokens": [
+        "state.disabled"
+      ]
+    },
+    {
+      "id": "inRange",
+      "name": "기간 안",
+      "description": "시작 · 끝 사이 날 — accentSoft 띠 위에 글자는 그대로, aria-pressed. 끝을 고르기 전에는 포인터가 놓인 날까지 미리 보여 준다(앞이면 둘을 바꿈)",
+      "tokens": [
+        "color.accentSoft"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "day",
+      "height": 44,
+      "description": "size.touch"
+    },
+    {
+      "name": "day compact",
+      "height": 32,
+      "description": "density=compact (CalendarMonth) — 웹 백오피스 기간 고르기. 기간 줄은 위아래 2 씩 띠를 더해 36"
+    }
+  ],
+  "tokens": [
+    "size.touch",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.surface2",
+    "color.accentStrong",
+    "color.onAccent",
+    "color.focus",
+    "radius.full",
+    "type.label",
+    "type.caption",
+    "space.1",
+    "state.disabled",
+    "iconButton.size.sm",
+    "color.accentSoft"
+  ],
+  "motion": [
+    {
+      "trigger": "날짜 누름",
+      "pattern": "0.97배",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "날짜 고름",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "group (label) 안에 날짜 칸 button 묶음 — DatePicker 와 같음",
+    "label": "날짜 칸마다 \"2026년 11월 5일 (목)\", 점 찍힌 날은 \"…, 일정 있음\"",
+    "keyboard": [
+      "Tab 은 고른 날(없으면 보이는 날) 하나로",
+      "← → 하루, ↑ ↓ 한 주",
+      "PageUp · PageDown 한 달",
+      "Home · End 주의 처음 · 끝",
+      "고를 수 없는 날은 건너뜀",
+      "Enter · Space 고르기"
+    ],
+    "minTouch": 44,
+    "largeText": "날짜 칸 44 는 최소값. 달력이 놓인 칸이 308 보다 좁으면(320 폭 화면) 칸 폭만 줄고 높이 44 는 지킨다 — 칸끼리 틈이 없어 줄 전체가 누름 영역이다.",
+    "notes": [
+      "오늘은 aria-current=date, 고른 날은 aria-pressed",
+      "날짜 계산은 지역 달력의 연·월·일(YYYY-MM-DD)만 쓴다 — 시간대 영향 없음",
+      "그리는 중에는 지금 시각을 읽지 않는다 — 오늘 표시는 today 를 넘기거나 하이드레이션 뒤에만"
+    ]
+  },
+  "platform": {
+    "web": "DatePicker 와 같은 달력 칸(CalendarMonth)을 화면에 펼쳐 둔다. 날짜 계산은 지역 시간의 연·월·일만. CalendarMonth 는 range(시작 · 끝 · hover 미리 보기) · density=compact 를 더 받는다 — DateRangePicker 가 쓴다",
+    "swiftui": "DatePicker(selection:in:displayedComponents: .date).datePickerStyle(.graphical) 를 화면에 — 점 찍힌 날 · 고를 수 없는 날이 필요하면 UICalendarView(decorations: · selectionBehavior canSelectDate) 를 UIViewRepresentable 로. 값은 DateComponents. 기간(range) · 촘촘한 칸(compact 32)은 웹 백오피스 DateRangePicker 전용이라 앱에는 없다 — 쓰게 되면 시작 · 끝은 고른 날 동그라미, 사이는 accentSoft 띠",
+    "compose": "Material3 DatePicker(state, selectableDates = …) 를 토큰 색으로 덮어 화면에 — 점은 날 칸을 덮어 그리는 맞춤 칸으로. 값은 LocalDate. 기간(range) · 촘촘한 칸(compact 32)은 웹 백오피스 DateRangePicker 전용이라 앱에는 없다 — 쓰게 되면 시작 · 끝은 고른 날 동그라미, 사이는 accentSoft 띠"
+  }
+}

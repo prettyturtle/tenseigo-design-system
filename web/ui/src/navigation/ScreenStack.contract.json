@@ -1,0 +1,38 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ScreenStack",
+  "category": "navigation",
+  "summary": "학습 앱 화면을 쌓아 앞으로 · 뒤로 옮긴다. 앞으로 가면 새 화면이 오른쪽에서 밀려오고 이전 화면은 살짝 왼쪽으로, 뒤로는 거꾸로. 아래 화면은 숨겨 두기만 해서 돌아오면 스크롤 자리와 입력이 그대로다.",
+  "anatomy": [
+    { "name": "stack", "description": "화면 높이(dvh) 칸 — 넘치는 것은 잘림" },
+    { "name": "screen", "description": "쌓인 화면 하나 (보통 AppScreen) — 맨 위만 보이고, 아래는 숨김 + 읽기 · 포커스에서 빠짐" }
+  ],
+  "props": [
+    { "name": "screens", "type": "StackScreen[]", "required": true, "description": "아래에서 위로 쌓인 화면 { key, node }. 끝에 더하면 앞으로, 끝을 빼면 뒤로, 아래 화면을 맨 위로 되돌리면 그 화면까지 뒤로" }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "맨 위 화면만 보임", "tokens": ["color.bg"] },
+    { "id": "entering", "name": "앞으로", "description": "새 화면 x 100% → 0, 이전 화면 0 → −25% 뒤 숨김", "tokens": ["motion.duration.slow", "motion.ease.emphasized"] },
+    { "id": "exiting", "name": "뒤로", "description": "맨 위 화면 0 → 100% 뒤 사라짐, 아래 화면 −25% → 0", "tokens": ["motion.duration.slow", "motion.ease.emphasized"] }
+  ],
+  "tokens": ["color.bg", "motion.duration.slow", "motion.ease.emphasized", "motion.duration.base", "motion.ease.standard"],
+  "motion": [
+    { "trigger": "앞으로 (push)", "pattern": "화면 전환 (앞으로) — 새 화면이 오른쪽에서 밀려오고 이전 화면은 살짝 왼쪽으로", "tokens": ["motion.duration.slow", "motion.ease.emphasized"], "reduced": "자리 이동 없이 투명도만 (base · standard)" },
+    { "trigger": "뒤로 (pop)", "pattern": "앞으로의 거꾸로 — 맨 위 화면이 오른쪽으로 나가고 아래 화면이 왼쪽에서 제자리로", "tokens": ["motion.duration.slow", "motion.ease.emphasized"], "reduced": "투명도만" }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "화면마다 group (맨 위만 읽힘)",
+    "label": "각 화면의 제목 (화면 안 TopBar 의 h1)",
+    "keyboard": ["앞으로: 새 화면에 포커스", "뒤로: 그 화면에서 마지막으로 머문 곳에 포커스를 돌려줌 (없으면 화면)"],
+    "minTouch": 0,
+    "largeText": "화면 크기와 상관없음 — 각 화면이 큰 글자를 맡는다",
+    "notes": ["아래 화면과 나가는 중인 화면은 inert — 누르기 · 읽기 · Tab 에서 빠진다", "뒤로 가기 버튼은 화면 안 TopBar 의 onBack 이 screens 를 줄인다. 브라우저 뒤로 가기와 잇는 일은 앱의 주소(router)가 한다"]
+  },
+  "platform": {
+    "web": "AnimatePresence + motion.div 화면마다 absolute 겹침, 숨김은 visibility(움직임 끝난 뒤), inert",
+    "swiftui": "NavigationStack(path:) — 밀어 들어오기 · 뒤로 · 가장자리 밀어 뒤로 가기를 시스템이 그대로 한다. 경로 배열이 screens 와 같다",
+    "compose": "Navigation Compose NavHost — enterTransition = slideInHorizontally { it } , exitTransition = slideOutHorizontally { -it / 4 }, pop 은 거꾸로. tween(400, emphasized)",
+    "notes": ["웹은 가장자리 밀어 뒤로 가기가 아직 없다 (iOS Safari 가 같은 손짓을 브라우저 뒤로 가기로 쓴다)"]
+  }
+}

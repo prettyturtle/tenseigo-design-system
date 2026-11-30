@@ -1,0 +1,97 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Testimonial",
+  "category": "marketing",
+  "summary": "사용 후기 카드 — 인용 · 사람(한 글자 동그라미 · 이름 · 한 줄) · 귀퉁이 장식 도장.",
+  "anatomy": [
+    {
+      "name": "quote",
+      "description": "인용 (type.body)"
+    },
+    {
+      "name": "avatar",
+      "description": "한 글자 얼굴 — Avatar (40pt, type.label 굵게, accent 옅은 안쪽 테두리, 읽지 않음)"
+    },
+    {
+      "name": "name",
+      "description": "이름"
+    },
+    {
+      "name": "meta",
+      "description": "이름 아래 한 줄 (학습 n일째 등)"
+    },
+    {
+      "name": "stamp",
+      "description": "오른쪽 위 장식 도장 (다 찍힌 모양)"
+    }
+  ],
+  "props": [
+    {
+      "name": "quote",
+      "type": "string",
+      "required": true,
+      "description": "인용"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "이름"
+    },
+    {
+      "name": "meta",
+      "type": "string",
+      "description": "한 줄"
+    },
+    {
+      "name": "avatar",
+      "type": "string",
+      "description": "동그라미 안 한 글자"
+    },
+    {
+      "name": "stamp",
+      "type": "StampDefinition",
+      "description": "장식 도장"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "정지 — 움직임 없음"
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.accentSoft",
+    "color.accentStrong",
+    "stamp.correct",
+    "radius.xl",
+    "radius.full",
+    "type.body",
+    "type.label",
+    "type.caption",
+    "font.jp",
+    "motion.duration.base"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "figure (blockquote + figcaption)",
+    "label": "인용 + 이름",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "글은 시스템 글자 크기를 따르고 줄이 늘어난다 — 고정 높이 없음. 넓이 기준 칸 나눔이라 글자가 커져도 잘리지 않는다.",
+    "notes": [
+      "아바타 글자와 도장은 장식"
+    ]
+  },
+  "platform": {
+    "web": "figure > blockquote + figcaption",
+    "swiftui": "VStack(alignment: .leading) + overlay(alignment: .topTrailing) { Stamp(animate: false) }, 얼굴은 Avatar 부품 (40pt, .accessibilityHidden(true))",
+    "compose": "Box { Column { … }; Stamp(Modifier.align(TopEnd)) }, 얼굴은 Avatar 부품 (40.dp, clearAndSetSemantics {})"
+  }
+}

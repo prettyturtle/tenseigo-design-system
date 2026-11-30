@@ -1,0 +1,55 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Lightbox",
+  "category": "overlays",
+  "summary": "그림을 눌러 화면 가득 크게 보는 창. Dialog 처럼 최상위 층 모달이라 뒤 화면이 막히고 구르지 않으며, 닫히면 연 그림으로 포커스가 돌아간다. 닫기 버튼 · Esc · 아래로 밀기로 닫고, 여러 장이면 이전/다음 · 옆으로 밀기로 넘긴다(끝에서는 처음으로).",
+  "anatomy": [
+    { "name": "backdrop", "description": "화면 바탕색 막 (불투명)" },
+    { "name": "topBar", "description": "순서 「2 / 5」 + 닫기(×)" },
+    { "name": "stage", "description": "그림 칸 — Image(fill, contain). 끌면 따라오고 손을 떼면 제자리로" },
+    { "name": "bottomBar", "description": "이전 · 설명 · 다음 (여러 장이거나 설명이 있을 때)" },
+    { "name": "liveRegion", "description": "보이지 않는 알림 칸 — 「5개 중 2번째 이미지」 + 대체 글" }
+  ],
+  "props": [
+    { "name": "images", "type": "LightboxImage[]", "required": true, "description": "{ src, alt(비우지 않음), caption }" },
+    { "name": "open", "type": "boolean", "description": "주면 제어 모드" },
+    { "name": "defaultOpen", "type": "boolean", "default": "false", "description": "비제어 시작값" },
+    { "name": "onRequestClose", "type": "event('close' | 'escape' | 'swipe')", "description": "닫아 달라는 요청" },
+    { "name": "index", "type": "number", "description": "지금 보는 그림 (제어) — 그림을 눌러 열 때 그 순서" },
+    { "name": "defaultIndex", "type": "number", "default": "0", "description": "비제어 시작 순서" },
+    { "name": "onIndexChange", "type": "event(index)", "description": "넘겼을 때" },
+    { "name": "label", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '이미지 크게 보기')", "description": "창의 읽어 주는 이름" },
+    { "name": "onClosed", "type": "action", "description": "닫힘 움직임이 끝난 뒤" }
+  ],
+  "states": [
+    { "id": "entering", "name": "열림", "description": "바탕이 투명도로, 그림이 0.96배에서 gentle 스프링으로", "tokens": ["motion.duration.base", "motion.spring.gentle"] },
+    { "id": "default", "name": "보는 중", "description": "그림은 칸 안에 다 보이게(contain), 받는 동안 Skeleton", "tokens": ["color.bg", "color.textMuted"] },
+    { "id": "selected", "name": "넘김", "description": "다른 그림으로 바뀌고 순서를 읽어 준다" },
+    { "id": "exiting", "name": "닫힘", "description": "0.97배로 빠르게 사라짐", "tokens": ["motion.duration.fast", "motion.ease.exit"] }
+  ],
+  "tokens": ["color.bg", "color.textMuted", "iconButton.size.md", "iconButton.size.lg", "space.2", "space.4", "type.label.size", "type.caption.size"],
+  "motion": [
+    { "trigger": "열림", "pattern": "바탕 투명도 + 그림 0.96 → 1 gentle", "tokens": ["motion.duration.base", "motion.spring.gentle", "motion.ease.standard"], "reduced": "투명도만" },
+    { "trigger": "닫힘", "pattern": "0.97배 + 투명도, 빠르게", "tokens": ["motion.duration.fast", "motion.ease.exit"], "reduced": "투명도만" },
+    { "trigger": "끌기", "pattern": "그림이 손가락을 따라오고(한 방향으로 잠김) 손을 떼면 제자리로", "tokens": ["motion.spring.snappy"], "reduced": "끌리지 않는다 — 버튼 · 키만 (Sheet 와 같음)" }
+  ],
+  "haptics": [],
+  "gestures": [
+    { "gesture": "swipe", "action": "아래로 밀어 닫기 (그림 칸 높이의 25% 넘게 또는 빠르게)", "alternative": "닫기(×) 버튼 · Esc · 뒤로 가기" },
+    { "gesture": "swipe", "action": "옆으로 밀어 이전 · 다음 (폭의 20% 넘게 또는 빠르게)", "alternative": "이전 · 다음 버튼 · ←→ 키" }
+  ],
+  "a11y": {
+    "role": "dialog (모달)",
+    "label": "label (기본 '이미지 크게 보기'), 그림은 alt",
+    "keyboard": ["열리면 닫기 버튼으로 포커스", "Esc 로 닫기", "←→ 로 이전 · 다음", "Tab 은 창 안을 돈다", "닫히면 연 그림으로 포커스가 돌아간다"],
+    "minTouch": 44,
+    "largeText": "위 · 아래 막대는 글을 따라 커지고 그림 칸이 남은 높이를 쓴다.",
+    "notes": ["넘길 때마다 「5개 중 2번째 이미지」와 대체 글을 조용히 읽어 준다", "집어서 확대는 아직 없다 — 브라우저 화면 확대만 막지 않는다"]
+  },
+  "platform": {
+    "web": "<dialog> showModal(최상위 층 · 뒤 inert · 뒤 화면 굴림 막음) + useLayer + trapTab — Dialog 와 같은 바탕(overlays/modal.ts). 넘길 때 읽어 주는 말은 앱 공용 알림 영역(announce)으로. 그림은 Image fill contain, 끌기는 Motion drag(dragDirectionLock · dragSnapToOrigin) + swipeIntent",
+    "swiftui": ".fullScreenCover { TabView(selection: $index) { ForEach(images) { AsyncImage(url).scaledToFit() } }.tabViewStyle(.page).gesture(DragGesture().onEnded { if swipeIntent(...) == .close { dismiss() } }) }",
+    "compose": "Dialog(properties = DialogProperties(usePlatformDefaultWidth = false)) { HorizontalPager(state) { AsyncImage(contentScale = ContentScale.Fit) }; Modifier.draggable(Vertical) { onDragStopped -> if (swipeIntent(...) == Close) dismiss() } }",
+    "notes": ["밀기 판정(swipeIntent)은 순수 함수라 세 플랫폼이 같은 문턱을 쓴다"]
+  }
+}

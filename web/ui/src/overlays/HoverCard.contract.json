@@ -1,0 +1,146 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "HoverCard",
+  "category": "overlays",
+  "summary": "링크·이름에 마우스를 올리거나(500ms 뒤) 키보드로 포커스하면 뜨는 미리보기 카드. 터치에서는 한 번 누르면 열리고 다시 누르면 닫힌다. Tooltip 과 달리 안에 링크·버튼을 둘 수 있다. 미리보기일 뿐이라 같은 정보는 트리거가 가는 화면에도 있어야 한다.",
+  "anatomy": [
+    {
+      "name": "trigger",
+      "description": "링크 · 이름 (aria-expanded)"
+    },
+    {
+      "name": "card",
+      "description": "떠 있는 면 — Popover 와 같은 바탕, 최대 320pt"
+    },
+    {
+      "name": "content",
+      "description": "내용 — 링크·버튼을 넣어도 된다"
+    }
+  ],
+  "props": [
+    {
+      "name": "trigger",
+      "type": "slot(triggerProps)",
+      "required": true,
+      "description": "링크·버튼 — 받은 속성을 펼쳐 넣는다"
+    },
+    {
+      "name": "children",
+      "type": "slot",
+      "required": true,
+      "description": "카드 내용"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "카드의 읽어 주는 이름 (예: 하루 미리보기)"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "event(boolean)",
+      "description": "열림 변화"
+    },
+    {
+      "name": "placement",
+      "type": "'bottom' | 'top'",
+      "default": "'bottom'",
+      "description": "원하는 쪽 — 자리가 모자라면 뒤집힌다"
+    },
+    {
+      "name": "align",
+      "type": "'start' | 'center' | 'end'",
+      "default": "'center'",
+      "description": "트리거에 맞추는 쪽"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "닫힘",
+      "description": "트리거만"
+    },
+    {
+      "id": "expanded",
+      "name": "열림",
+      "description": "마우스 올림·포커스 500ms 뒤, 터치는 누르자마자. 포커스는 옮기지 않는다 (Tab 이 트리거 다음 카드 안으로)",
+      "tokens": [
+        "motion.spring.snappy"
+      ]
+    }
+  ],
+  "tokens": [
+    "popover.maxWidth",
+    "tooltip.delay",
+    "color.surfaceRaised",
+    "color.border",
+    "color.text",
+    "radius.lg",
+    "elevation.2",
+    "space.4"
+  ],
+  "motion": [
+    {
+      "trigger": "열기",
+      "pattern": "Popover 와 같다 — 트리거 쪽에서 4pt · 0.96 → 1",
+      "tokens": [
+        "motion.spring.snappy",
+        "motion.duration.fast"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "닫기",
+      "pattern": "0.98 로 사라짐. 마우스가 트리거에서 카드로 옮겨 가는 동안(100ms)은 닫지 않는다",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [],
+  "gestures": [
+    {
+      "gesture": "tap",
+      "action": "터치: 트리거를 누르면 열고 다시 누르면 닫는다 (링크로 가지 않는다) · 바깥 누르면 닫기",
+      "alternative": "카드 안 링크(예: 「프로필 보기」)로 트리거가 가는 화면에 간다 · Esc"
+    }
+  ],
+  "a11y": {
+    "role": "트리거 aria-expanded + aria-controls, 카드 role=group(aria-label)",
+    "label": "label",
+    "keyboard": [
+      "트리거에 키보드 포커스가 오면 500ms 뒤 열린다",
+      "Tab 으로 카드 안 링크·버튼으로 들어간다",
+      "포커스가 트리거·카드 밖으로 나가면 닫힘",
+      "Esc 로 닫힘 — 카드 안에 있었으면 트리거로 포커스"
+    ],
+    "minTouch": 0,
+    "largeText": "높이를 고정하지 않는다. 폭은 최대 320pt 에서 줄바꿈.",
+    "notes": [
+      "마우스 올림만으로 얻는 정보·행동을 만들지 않는다 (WCAG 1.4.13 · DESIGN 5장)",
+      "카드는 포커스를 빼앗지 않는다 — 읽기 프로그램은 트리거 다음에 카드를 읽는다",
+      "트리거가 링크면 키보드 Enter 는 링크로 간다(가로채는 것은 터치 누름뿐)"
+    ]
+  },
+  "platform": {
+    "web": "Popover 와 같은 FloatingPanel(popover=manual) + 마우스 올림 타이머(--tooltip-delay) · focus-visible · 터치 누름 토글",
+    "swiftui": "iOS 는 마우스 올림이 없다 — 누르면 .popover(isPresented:) 로 같은 카드를, iPad 포인터는 .onHover 로 연다. 링크로 가는 일은 카드 안 버튼으로",
+    "compose": "Popup(alignment, onDismissRequest) 안에 같은 카드 — 터치는 clickable 로 토글, 마우스는 Modifier.hoverable + 지연",
+    "notes": [
+      "앱(iOS·Android)은 누르면 여는 Popover 와 같다 — 마우스 올림은 웹 넓은 화면 장식"
+    ]
+  }
+}

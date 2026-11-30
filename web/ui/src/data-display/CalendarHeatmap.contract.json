@@ -1,0 +1,281 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "CalendarHeatmap",
+  "category": "data-display",
+  "summary": "학습 기록 달력. 그날 공부한 양만큼 계절 포인트 색이 진해진다 (없음 · 조금 · 보통 · 많이). 한 달 달력은 날짜를 눌러 고르고, 최근 몇 주 요약은 작은 칸으로.",
+  "anatomy": [
+    {
+      "name": "weekdays",
+      "description": "요일 머리 (month)"
+    },
+    {
+      "name": "day",
+      "description": "날짜 칸 — 정사각형, 단계 색 + 날짜 숫자"
+    },
+    {
+      "name": "today",
+      "description": "오늘 — 숫자 굵게 + 아래 점"
+    },
+    {
+      "name": "legend",
+      "description": "적게 ▢▢▢▢ 많이"
+    }
+  ],
+  "props": [
+    {
+      "name": "data",
+      "type": "{ date: YYYY-MM-DD, value }[]",
+      "required": true,
+      "description": "날짜별 학습량"
+    },
+    {
+      "name": "layout",
+      "type": "'month' | 'weeks'",
+      "default": "'month'",
+      "description": "한 달 달력 · 최근 몇 주 요약"
+    },
+    {
+      "name": "month",
+      "type": "YYYY-MM",
+      "default": "today 의 달",
+      "description": "month 레이아웃의 달"
+    },
+    {
+      "name": "weeks",
+      "type": "number",
+      "default": "12",
+      "description": "weeks 레이아웃의 주 수"
+    },
+    {
+      "name": "today",
+      "type": "YYYY-MM-DD",
+      "default": "기기 날짜 (하이드레이션 뒤)",
+      "description": "오늘 (뒤는 미래로 흐림). 서버에서 그리는 앱은 넘긴다 — 주지 않으면 첫 그림은 같은 크기의 빈 칸이고, 하이드레이션 뒤 기기 날짜로 채운다"
+    },
+    {
+      "name": "selected",
+      "type": "YYYY-MM-DD",
+      "description": "고른 날 (부모가 가짐)"
+    },
+    {
+      "name": "onSelect",
+      "type": "event",
+      "description": "주면 날짜를 누를 수 있음"
+    },
+    {
+      "name": "thresholds",
+      "type": "[number, number]",
+      "default": "[15, 30]",
+      "description": "보통 · 많이가 시작하는 값"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '분')",
+      "description": "읽어 줄 단위"
+    },
+    {
+      "name": "weekStartsOn",
+      "type": "0 | 1",
+      "default": "0",
+      "description": "주 시작 (0 = 일요일)"
+    },
+    {
+      "name": "weekdayLabels",
+      "type": "string[7]",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 일 월 화 수 목 금 토)",
+      "description": "요일 이름 (일요일부터)"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '학습 기록')",
+      "description": "읽어 주는 이름"
+    },
+    {
+      "name": "legend",
+      "type": "boolean",
+      "default": "true",
+      "description": "범례"
+    },
+    {
+      "name": "fixedWeeks",
+      "type": "boolean",
+      "default": "false",
+      "description": "늘 6주(42칸) — 달을 넘겨도 높이 그대로"
+    },
+    {
+      "name": "restDays",
+      "type": "string[] (YYYY-MM-DD)",
+      "description": "보건실 쉬는 날 — month 는 칸 오른쪽 위 반창고(글자 색), weeks 는 칸 가운데 점. 범례에 한 칸이 더해지고 읽기에 \", 보건실 쉬는 날\" · 몇 주 요약에 \"보건실 쉬는 날 N일\". 안 주면 그림이 그대로"
+    }
+  ],
+  "variants": [
+    {
+      "name": "layout",
+      "values": [
+        "month",
+        "weeks"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "empty",
+      "name": "없음",
+      "description": "surface2 + textMuted 숫자",
+      "tokens": [
+        "color.surface2",
+        "color.textMuted"
+      ]
+    },
+    {
+      "id": "level1",
+      "name": "조금",
+      "description": "accent 20% 를 면에 섞음 + text 숫자",
+      "tokens": [
+        "color.accent",
+        "color.surface",
+        "color.text"
+      ]
+    },
+    {
+      "id": "level2",
+      "name": "보통",
+      "description": "accent 45% 섞음 + text 숫자",
+      "tokens": [
+        "color.accent"
+      ]
+    },
+    {
+      "id": "level3",
+      "name": "많이",
+      "description": "accentStrong + onAccent 숫자",
+      "tokens": [
+        "color.accentStrong",
+        "color.onAccent"
+      ]
+    },
+    {
+      "id": "today",
+      "name": "오늘",
+      "description": "숫자 굵게 + 아래 점"
+    },
+    {
+      "id": "selected",
+      "name": "고름",
+      "description": "안쪽 2 text 고리 (크기 그대로)",
+      "tokens": [
+        "color.text"
+      ]
+    },
+    {
+      "id": "future",
+      "name": "미래",
+      "description": "선만 + textSubtle, 누를 수 없음",
+      "tokens": [
+        "color.border",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "rest",
+      "name": "보건실 쉬는 날",
+      "description": "month: 칸 오른쪽 위 반창고(칸 글자 색을 따라 어느 단계에서도 보임) · weeks: 가운데 점(accentStrong, 3단계 칸은 onAccent)",
+      "tokens": [
+        "color.accentStrong",
+        "color.onAccent"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "day (month)",
+      "height": 40,
+      "description": "폭 = (너비 − 간격) / 7, 정사각형, 최소 40"
+    },
+    {
+      "name": "cell (weeks)",
+      "height": 12,
+      "description": "간격 4, 읽기 전용"
+    }
+  ],
+  "tokens": [
+    "heatmap.cell",
+    "heatmap.dayMin",
+    "color.surface",
+    "color.surface2",
+    "color.accent",
+    "color.accentStrong",
+    "color.onAccent",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.border",
+    "color.focus",
+    "type.caption",
+    "radius.md",
+    "radius.sm",
+    "space.1",
+    "motion.duration.base",
+    "motion.ease.standard",
+    "motion.press.scale",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "값 바뀜",
+      "pattern": "칸 색이 부드럽게",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로 (색만)"
+    },
+    {
+      "trigger": "날짜 누름",
+      "pattern": "0.97배 → snappy 복귀",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy",
+        "motion.press.scale"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "날짜 고름",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "group + button(aria-pressed) / weeks 는 img 하나",
+    "label": "“11월 5일 (오늘), 25분 학습” · weeks: “최근 12주 중 46일 학습, 합계 1,320분”",
+    "keyboard": [
+      "(month + onSelect) Tab 으로 날짜마다, Enter 로 고름"
+    ],
+    "minTouch": 44,
+    "largeText": "날짜 숫자가 커지면 칸(정사각형)이 최소 40 위에서 함께 커지고, 좁으면 weeks 요약을 쓴다",
+    "notes": [
+      "색만으로 정보를 주지 않는다 — 날짜마다 이름에 학습량을 담는다",
+      "1·2단계 글자 text, 3단계 onAccent/accentStrong — 다크 × 4계절 모두 4.5 이상",
+      "누르는 영역은 날짜 칸에서 칸 사이 틈(space.1)의 절반씩 넓힌다 — 칸 40 이면 44 가 되고, 이웃 칸의 영역과는 겹치지 않는다. 예외: 320 폭처럼 칸 줄이 좁으면 누르는 폭은 칸 폭 + 틈(약 41 이하)으로 44 에 못 미친다 — 7칸을 한 줄에 두는 달력이라 겹치지 않는 것을 우선한다",
+      "칸 줄이 7×40 보다 좁으면(320 폭) 칸 폭은 줄에 맞춰 줄고 높이 40(heatmap.dayMin)만 지킨다 — 칸끼리 겹치지 않는다",
+      "보건실 쉬는 날은 날짜 읽기 끝에 \", 보건실 쉬는 날\" 을 붙인다 — 그림만으로 알리지 않는다"
+    ]
+  },
+  "platform": {
+    "web": "grid 7열, 섞은 색은 color-mix(in srgb, accent p%, surface)",
+    "swiftui": "LazyVGrid(columns: 7) — 단계 색은 accent.mix(with: surface, by: p) (iOS 18) 또는 미리 섞은 토큰, weeks 는 Canvas 로 칸을 그려 하나의 accessibilityLabel",
+    "compose": "LazyVerticalGrid(GridCells.Fixed(7)) — lerp(surface, accent, p), weeks 는 Canvas + semantics { contentDescription }"
+  }
+}

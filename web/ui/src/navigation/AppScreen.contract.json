@@ -1,0 +1,42 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "AppScreen",
+  "category": "navigation",
+  "summary": "학습 앱 화면 틀 — 위 막대(TopBar) · 굴러가는 본문 · 아래 칸(BottomCTA · TabBar). 높이는 dvh, 화면 가장자리에 닿는 쪽만 안전 영역만큼 띄우고, 위 · 아래 칸은 붙인다(휴대폰 가로면 떼어 흘린다). 넓은 화면에서 본문은 가운데 열.",
+  "anatomy": [
+    { "name": "screen", "description": "화면 바탕(color.bg) — 높이 dvh, 좌우 안전 영역" },
+    { "name": "top", "description": "위 막대 자리 — 위에 붙음. 큰 제목 TopBar 면 큰 제목만큼 올라간 자리에서 붙어 막대 줄만 남는다" },
+    { "name": "content", "description": "본문 — 가운데 열 sheet.maxWidth, 여백 좌우 space.5 · 위 space.4 · 아래 space.8 (끌 수 있음)" },
+    { "name": "bottom", "description": "아래 칸 자리 — 아래에 붙음. 안전 영역은 BottomCTA · TabBar 가 맡는다" },
+    { "name": "aside", "description": "옆 패널 (선택) — 넓은 화면에서 본문 열 오른쪽, 좁은 화면에서 본문 아래" }
+  ],
+  "props": [
+    { "name": "top", "type": "slot", "description": "위 막대 — 보통 TopBar" },
+    { "name": "bottom", "type": "slot", "description": "아래 칸 — BottomCTA 또는 TabBar" },
+    { "name": "children", "type": "slot", "required": true, "description": "본문" },
+    { "name": "scroll", "type": "'page' | 'self'", "default": "'page' (ScreenStack 안에서는 'self')", "description": "문서가 굴러감 · 이 틀이 스스로 굴러감" },
+    { "name": "padded", "type": "boolean", "default": "true", "description": "본문 여백. 끄면 목록 줄처럼 가장자리까지" },
+    { "name": "contentAs", "type": "'main' | 'div'", "default": "'main'", "description": "본문 요소 — 이미 main 안에 놓이면 div" },
+    { "name": "aside", "type": "slot", "description": "옆 패널 — 넓은 화면(breakpoint.lg)에서는 본문 오른쪽 칸(popover.maxWidth 까지, 사이 space.8)에 붙어 따라오고(붙은 위 막대 아래 space.6), 좁은 화면에서는 본문 아래(space.6 띄움)" }
+  ],
+  "states": [
+    { "id": "default", "name": "기본", "description": "위 · 아래 칸이 붙고, 붙은 칸 높이만큼 scroll-padding", "tokens": ["color.bg"] },
+    { "id": "landscape", "name": "휴대폰 가로", "description": "화면 높이 480 미만 · 폭이 높이의 1.5배 이상 — 위 · 아래 칸도 본문과 같이 흘러간다" }
+  ],
+  "tokens": ["color.bg", "color.text", "sheet.maxWidth", "space.4", "space.5", "space.8", "topBar.height"],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "본문은 main (contentAs)",
+    "label": "화면 제목은 top 의 TopBar (h1)",
+    "keyboard": ["Tab 순서 = 위 막대 → 본문 → 아래 칸", "붙은 칸 뒤로 초점이 숨지 않게 scroll-padding 을 칸 높이만큼 준다"],
+    "minTouch": 0,
+    "largeText": "높이를 고정하지 않는다 — 막대 · 아래 칸이 글자 따라 높아지고 scroll-padding 도 다시 잰다",
+    "notes": ["화면 가장자리에 닿는 것만 안전 영역만큼 띄운다 — 위는 TopBar 의 safeArea, 아래는 BottomCTA · TabBar. 칸이 없으면 본문이 max(간격, 안전 영역)", "키보드가 열렸을 때 큰 장식을 접는 판정은 화면(앱)이 한다"]
+  },
+  "platform": {
+    "web": "flex column, min-h-dvh(page) · h-dvh + overflow-y-auto(self). 위 · 아래 칸 sticky, 휴대폰 가로면 static. scroll-padding 은 ResizeObserver 로 잰 칸 높이. aside 면 본문이 lg 에서 두 칸 grid, 옆 패널은 sticky(top = 붙은 위 막대 높이 + space.6)",
+    "swiftui": "NavigationStack 안 ScrollView + .safeAreaInset(edge: .bottom) { BottomCTA } — 안전 영역 · 키보드 피하기를 시스템이 한다. 큰 제목은 .navigationBarTitleDisplayMode(.large). aside 는 넓은 화면(horizontalSizeClass == .regular)에서 HStack 오른쪽 칸, 좁으면 본문 VStack 아래",
+    "compose": "Scaffold(topBar, bottomBar) + contentWindowInsets = WindowInsets.systemBars, 본문 Modifier.imePadding(). 큰 제목은 LargeTopAppBar + exitUntilCollapsedScrollBehavior. aside 는 WindowWidthSizeClass.Expanded 에서 Row 오른쪽 칸, 좁으면 본문 Column 아래"
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "IconButton",
+  "category": "actions",
+  "summary": "아이콘 하나짜리 버튼. 채움·옅은 채움·테두리·투명 네 종류. pressed 를 주면 켜고 끄는 토글(하트 등)이 된다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "원형 바탕"
+    },
+    {
+      "name": "icon",
+      "description": "선 아이콘 (stroke 1.75). 켜지면 속을 채울 수 있다"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 이름"
+    },
+    {
+      "name": "icon",
+      "type": "icon",
+      "description": "아이콘 (내용을 직접 그리려면 content 슬롯)"
+    },
+    {
+      "name": "content",
+      "type": "slot",
+      "description": "icon 대신 그릴 내용 (예: 테마 전환의 해·달 겹침)"
+    },
+    {
+      "name": "variant",
+      "type": "'filled' | 'tonal' | 'outline' | 'ghost'",
+      "default": "'ghost'",
+      "description": "종류"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "'md'",
+      "description": "지름 32 · 40 · 48"
+    },
+    {
+      "name": "pressed",
+      "type": "boolean",
+      "description": "주면 토글 (제어). 상태는 부모가 가진다"
+    },
+    {
+      "name": "defaultPressed",
+      "type": "boolean",
+      "description": "비제어 토글의 처음 상태"
+    },
+    {
+      "name": "onPressedChange",
+      "type": "event(boolean)",
+      "description": "토글이 바뀔 때"
+    },
+    {
+      "name": "fillWhenPressed",
+      "type": "boolean",
+      "default": "false",
+      "description": "켜지면 아이콘 속을 채운다"
+    },
+    {
+      "name": "pop",
+      "type": "boolean",
+      "default": "false",
+      "description": "켜질 때 0.6 → 1 bouncy 스프링으로 튄다"
+    },
+    {
+      "name": "onPress",
+      "type": "action",
+      "description": "누르면 부르는 일. 토글이어도 onPressedChange 와 따로 불린다"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "filled",
+        "tonal",
+        "outline",
+        "ghost"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "종류별 바탕"
+    },
+    {
+      "id": "hover",
+      "name": "올림 (웹 장식)",
+      "description": "상태 겹 8%",
+      "tokens": [
+        "state.hover"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.9배",
+      "tokens": [
+        "motion.press.scaleIcon"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "켜짐",
+      "description": "aria-pressed=true. ghost · outline 은 옅은 강조 바탕(accentSoft) + 강조 글자(accentStrong)로 꺼진 모양과 구분(outline 은 테두리도 accentStrong). 아이콘 채움(하트 등)은 선택",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "2px 포커스 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 32
+    },
+    {
+      "name": "md",
+      "height": 40
+    },
+    {
+      "name": "lg",
+      "height": 48
+    }
+  ],
+  "tokens": [
+    "iconButton.size",
+    "color.primary",
+    "color.onPrimary",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.borderStrong",
+    "color.surface2",
+    "color.focus",
+    "motion.press.scaleIcon",
+    "motion.spring.snappy",
+    "motion.spring.bouncy",
+    "size.touch",
+    "state.hover",
+    "state.pressed",
+    "state.disabled",
+    "icon.size",
+    "icon.stroke"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "누름 — 0.9배로 눌렸다가 스프링으로 복귀",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy",
+        "motion.press.scaleIcon"
+      ],
+      "reduced": "크기 대신 투명도 0.72"
+    },
+    {
+      "trigger": "꺼짐 → 켜짐 (pop)",
+      "pattern": "아이콘 0.6배 → 1배, 속 채움 150ms",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.duration.fast"
+      ],
+      "reduced": "투명도 0.4 → 1"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "토글 켜짐",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "button (토글이면 aria-pressed)",
+    "label": "label 속성 — 아이콘만 있으므로 필수",
+    "keyboard": [
+      "Space · Enter 로 누름·토글"
+    ],
+    "minTouch": 44,
+    "largeText": "아이콘 크기는 고정(16·20·24). 터치 영역 44 이상 유지.",
+    "notes": [
+      "토글의 이름은 상태와 무관하게 고정 (예: '좋아요'), 상태는 pressed 로 알린다"
+    ]
+  },
+  "platform": {
+    "web": "<button aria-pressed> + Motion animate (useElementAnimate — pop). onClick = onPress. 계약의 content 슬롯은 웹에서 children",
+    "swiftui": "Button + Image(systemName:) / 자산 아이콘, .symbolEffect(.bounce) 대신 scaleEffect + .spring(bouncy) 로 계약의 0.6 → 1 을 지킨다",
+    "compose": "IconToggleButton + Icon, animateFloatAsState(bouncy.spec()) 로 scale",
+    "notes": [
+      "토글은 제어(pressed + onPressedChange) · 비제어(defaultPressed) 둘 다 된다."
+    ]
+  }
+}

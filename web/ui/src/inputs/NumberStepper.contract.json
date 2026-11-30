@@ -1,0 +1,264 @@
+{
+  "name": "NumberStepper",
+  "category": "inputs",
+  "summary": "수 고르기 (− 값 +). 폭이 고정이라 자릿수가 바뀌어도 옆이 밀리지 않는다.",
+  "anatomy": [
+    {
+      "name": "label",
+      "description": "위 라벨"
+    },
+    {
+      "name": "box",
+      "description": "입력칸 상자 (폭 stepper.width)"
+    },
+    {
+      "name": "decrement",
+      "description": "− 버튼 (보이는 32, 누르는 44)"
+    },
+    {
+      "name": "value",
+      "description": "가운데 값 + 단위 (같은 폭 숫자)"
+    },
+    {
+      "name": "increment",
+      "description": "+ 버튼"
+    },
+    {
+      "name": "help",
+      "description": "도움말 줄"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "라벨"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "라벨을 눈에서만 숨김 (읽어 주는 이름은 그대로)"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "description": "값 (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "default": "0",
+      "description": "처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(number)",
+      "description": "바뀔 때"
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "default": "0",
+      "description": "최소 (닿으면 − 비활성)"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "99",
+      "description": "최대 (닿으면 + 비활성)"
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "default": "1",
+      "description": "한 번에 바뀌는 양"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "description": "단위"
+    },
+    {
+      "name": "help",
+      "type": "slot(text)",
+      "description": "도움말"
+    },
+    {
+      "name": "reserveHelp",
+      "type": "boolean",
+      "default": "true",
+      "description": "도움말 줄(두 줄 높이, textField.helpMinHeight)을 늘 잡아 둘지. true 면 문구가 생기고 바뀌어도 아래가 들썩이지 않는다. false 면 도움말이 없을 때 자리를 잡지 않는다 (필터 줄처럼 촘촘한 곳 — 오류 문구가 생기면 아래가 밀린다)"
+    },
+    {
+      "name": "status",
+      "type": "'default' | 'error' | 'success'",
+      "default": "'default'",
+      "description": "상태"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    },
+    {
+      "name": "labelHelp",
+      "type": "slot",
+      "description": "라벨 옆 \"?\" 도움말 (HelpTip) — 이 값이 어디에 쓰이는지 + 예시 한 줄. 특징적인 칸에만, 라벨을 숨기면 그리지 않는다"
+    },
+    {
+      "name": "onRemove",
+      "type": "event()",
+      "description": "주면 가장 작을 때 − 자리에 삭제(휴지통) 단추가 온다 — 장바구니 줄. 키보드는 값에서 Delete"
+    },
+    {
+      "name": "removeLabel",
+      "type": "string",
+      "default": "'삭제'",
+      "description": "삭제 단추의 읽어 주는 이름 (묶음 이름은 label 로 이미 읽는다)"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "description": "바꾼 수를 저장하는 중 — 값 자리에 Spinner(sm), 단추와 키보드는 잠근다 (폭은 그대로)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "흰 바탕(surface) + 1pt borderInput 테두리 (바탕과 3:1)",
+      "tokens": [
+        "color.surface",
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "accentStrong 테두리 + 바깥 4pt accentSoft 고리. 테두리 굵기는 그대로라 글자가 움직이지 않는다",
+      "tokens": [
+        "color.accentStrong",
+        "color.accentSoft"
+      ]
+    },
+    {
+      "id": "atLimit",
+      "name": "끝에 닿음",
+      "description": "그쪽 버튼 투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "버튼 0.9배",
+      "tokens": [
+        "motion.press.scaleIcon"
+      ]
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "danger 테두리 + 옅은 danger 고리, 도움말이 danger 색 + × 아이콘, 한 번 흔들림. 포커스가 오면 붉은 고리는 두고 2pt focus 윤곽을 더한다",
+      "tokens": [
+        "color.danger",
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "surface2 바탕 + border 테두리, 글자 textSubtle, 누를 수 없음",
+      "tokens": [
+        "color.surface2",
+        "color.border",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "removable",
+      "name": "삭제 가능 (onRemove + 가장 작음)",
+      "description": "− 대신 휴지통 아이콘 단추 — 누를 수 있다",
+      "tokens": [
+        "color.text"
+      ]
+    },
+    {
+      "id": "loading",
+      "name": "저장 중 (loading)",
+      "description": "값 자리에 Spinner, − + 흐림, aria-busy",
+      "tokens": [
+        "state.disabled",
+        "color.accentStrong"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "box",
+      "height": 48,
+      "description": "textField.height, 폭 stepper.width 128"
+    }
+  ],
+  "tokens": [
+    "stepper.width",
+    "textField.height",
+    "textField.accessorySize",
+    "color.surface",
+    "color.borderInput",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.text",
+    "color.textMuted",
+    "radius.md",
+    "type.body",
+    "type.label",
+    "state.disabled",
+    "size.touch",
+    "textField.helpMinHeight"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "버튼 0.9배",
+      "tokens": [
+        "motion.press.scaleIcon",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "값 바뀜",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "spinbutton (aria-valuenow · min · max · valuetext) + 버튼 둘",
+    "label": "label",
+    "keyboard": [
+      "가운데 값에서 ↑ ↓ 한 칸",
+      "PageUp · PageDown 열 칸",
+      "Home · End 처음 · 끝",
+      "onRemove 를 주면 값에서 Delete = 삭제"
+    ],
+    "minTouch": 44,
+    "largeText": "폭 128 은 최소값 — 글이 커지면 상자가 넓어진다. 숫자는 같은 폭 숫자(tabular).",
+    "notes": [
+      "− · + 버튼은 \"<라벨> 줄이기 · 늘리기\" 로 읽는다",
+      "길게 눌러 계속 바꾸기는 없다 — 큰 폭은 키보드나 TextField",
+      "loading 중에는 aria-busy, Spinner 는 「불러오는 중」 상태로 읽힌다"
+    ]
+  },
+  "platform": {
+    "web": "role=spinbutton 값 + 버튼 둘을 입력칸 상자 안에",
+    "swiftui": "Stepper(value:in:step:) 를 맞춤 HStack(Button − · Text · Button +) 로 그리고 .accessibilityAdjustableAction · onRemove: 가장 작을 때 − 자리에 Image(systemName: \"trash\") Button, .accessibilityAction(named: 삭제). loading: Text 대신 ProgressView, 단추 .disabled",
+    "compose": "Row(IconButton, Text, IconButton) + Modifier.semantics { setProgress / stateDescription } · onRemove: 가장 작을 때 − 자리에 IconButton(휴지통) + customActions(삭제). loading: Text 대신 CircularProgressIndicator(sm), 단추 enabled=false"
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "CheckboxGroup",
+  "category": "inputs",
+  "summary": "여러 개 고르기. 질문 하나(legend) 아래 체크 상자 여러 개를 두고, 고른 값들을 보기 순서대로 돌려준다. 최소·최대 개수를 정할 수 있다.",
+  "anatomy": [
+    {
+      "name": "group",
+      "description": "묶음 — 묶음 라벨(legend) + 체크 상자들 (세로·가로)"
+    },
+    {
+      "name": "legend",
+      "description": "묶음 이름 type.caption 굵게"
+    },
+    {
+      "name": "checkbox",
+      "description": "Checkbox 하나 — 줄 전체가 누르는 곳"
+    },
+    {
+      "name": "help",
+      "description": "도움말·오류 한 줄 type.caption (최소·최대 기본 안내)"
+    },
+    {
+      "name": "card",
+      "description": "variant=card — radius.lg 카드(space.4 안쪽 여백, 1pt border 고리). 안에 체크 상자 · media(그림 · 아이콘) · 라벨 · 설명 · trailing(가격 · 배지)"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "묶음 이름 (질문)"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "라벨을 눈에서만 숨김 (읽어 주는 이름은 그대로)"
+    },
+    {
+      "name": "options",
+      "type": "CheckboxGroupOption[] (value · label · description? · disabled? · media? · trailing?)",
+      "required": true,
+      "description": "고를 것들 — media(그림 · 아이콘) · trailing(가격 · 배지) 은 variant=card 에서만 보인다"
+    },
+    {
+      "name": "value",
+      "type": "string[]",
+      "description": "고른 값들 (제어) — 보기 순서대로"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string[]",
+      "default": "[]",
+      "description": "처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(string[])",
+      "description": "켜고 끌 때"
+    },
+    {
+      "name": "orientation",
+      "type": "'vertical' | 'horizontal'",
+      "default": "'vertical'",
+      "description": "줄 방향"
+    },
+    {
+      "name": "variant",
+      "type": "'default' | 'card'",
+      "default": "'default'",
+      "description": "card — 보기마다 카드 전체가 누르는 곳 (선택 카드). 카드 사이는 늘 space 2 (gap 무시)"
+    },
+    {
+      "name": "gap",
+      "type": "'sm' | 'md'",
+      "description": "줄 사이 간격 — sm = space.1 (백오피스처럼 촘촘한 목록) · md = space.2. 없으면 띄우지 않는다(줄마다 누르는 높이가 이미 있다, 전과 같다)"
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "description": "적어도 이만큼 — 한 번 고른 뒤 모자라면 오류 「{n}개 이상 선택해 주세요」"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "description": "많아야 이만큼 — 닿으면 안 고른 상자를 끄고 「최대 {n}개까지 선택할 수 있어요」"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "default": "false",
+      "description": "오류로 보인다 (제출했는데 비었을 때 등)"
+    },
+    {
+      "name": "help",
+      "type": "slot(text)",
+      "description": "도움말·오류. 주면 최소·최대 기본 안내 대신 이것"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "묶음 전체 비활성"
+    },
+    {
+      "name": "labelHelp",
+      "type": "slot",
+      "description": "묶음 라벨 옆 \"?\" 도움말 (HelpTip)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "orientation",
+      "values": [
+        "vertical",
+        "horizontal"
+      ]
+    },
+    {
+      "name": "variant",
+      "values": [
+        "default",
+        "card"
+      ],
+      "description": "default 는 줄, card 는 보기마다 카드 전체가 누르는 곳(선택 카드 — 배송 방법 · 요금제 · 테마). 세로는 한 줄에 하나(그림은 체크 상자 옆), 가로는 칸 격자(칸 최소 폭 space 40)에 그림을 위 가득"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "Checkbox 와 같다",
+      "tokens": [
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "checked",
+      "name": "켜짐",
+      "description": "accentStrong 으로 채운 상자",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "최대에 닿음 · 비활성",
+      "description": "안 고른 상자 투명도 0.38 + 안내 textMuted",
+      "tokens": [
+        "state.disabled",
+        "color.textMuted"
+      ]
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "상자 테두리 danger + 안내 danger (최소 모자람 · 최대 넘침 · invalid)",
+      "tokens": [
+        "color.danger"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "상자 2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "cardChecked",
+      "name": "카드 고름 (variant=card)",
+      "description": "카드 바탕 accentSoft + 2pt accentStrong 안쪽 고리, 라벨 accentStrong 굵게. 체크 상자는 그대로 켜짐. 왼쪽 막대는 쓰지 않는다",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "row",
+      "height": 44
+    }
+  ],
+  "tokens": [
+    "checkbox",
+    "color.text",
+    "color.textMuted",
+    "color.danger",
+    "color.accentStrong",
+    "color.borderInput",
+    "color.focus",
+    "type.caption",
+    "type.body",
+    "size.touch",
+    "space.1",
+    "space.6",
+    "state.disabled",
+    "color.accentSoft",
+    "color.border",
+    "color.borderStrong",
+    "radius.lg",
+    "space.2",
+    "space.4",
+    "motion.press.scale",
+    "motion.spring.snappy"
+  ],
+  "motion": [
+    {
+      "trigger": "켜짐",
+      "pattern": "Checkbox 와 같다 — 체크가 한 획으로 그어진다",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "카드 누름 (variant=card)",
+      "pattern": "카드 전체 0.97배 → snappy 복귀 (원 · 상자 대신)",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "켜고 끔",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "group(fieldset) + checkbox",
+    "label": "묶음 legend + 각 라벨. 도움말·오류는 묶음 설명(aria-describedby)으로 읽는다",
+    "keyboard": [
+      "Tab 으로 상자마다 옮긴다",
+      "Space 로 켜고 끈다"
+    ],
+    "minTouch": 44,
+    "largeText": "상자는 첫 줄 가운데에 맞춘다. 라벨·설명은 줄바꿈하고 자르지 않는다. 가로 묶음은 다음 줄로 넘어간다.",
+    "notes": [
+      "최대에 닿아 꺼진 상자는 안내 문구로 이유를 함께 읽어 준다",
+      "안내 줄은 비어 있어도 남겨 두어 나중에 생긴 오류도 읽어 준다 (aria-live)",
+      "variant=card 도 fieldset · Tab 으로 상자마다 옮기고 Space 로 켜는 체크 상자 · 숨은 입력 그대로라 읽는 법 · 키보드가 같다. 포커스 고리는 카드 바깥에 그린다. media 는 꾸밈이면 대체 글을 비우고, 뜻이 있으면 라벨에 담는다"
+    ]
+  },
+  "platform": {
+    "web": "<fieldset> + <legend> + Checkbox(숨긴 <input type=checkbox>) 여러 개 + aria-live 안내 줄",
+    "swiftui": "VStack { Text(legend) ; ForEach { TCheckbox } ; Text(help) } .accessibilityElement(children: .contain) .accessibilityLabel(legend) · variant=card: 보기마다 Button(카드 RoundedRectangle(radius.lg) + overlay strokeBorder 1pt border / 고르면 2pt accentStrong, 바탕 accentSoft) 안에 HStack(체크 상자 · media · 글자 · Spacer · trailing), 가로는 LazyVGrid(.adaptive(minimum: space 40)) 에 VStack(media 위). 고른 카드는 .accessibilityAddTraits(.isSelected)",
+    "compose": "Column(Modifier.semantics { contentDescription = legend }) { options.forEach { TCheckbox(Modifier.toggleable(role = Role.Checkbox)) } ; Text(help) } · variant=card: Surface(shape = RoundedCornerShape(radius.lg), border = BorderStroke(1/2pt), color = accentSoft 고름) + Row(체크 상자 · media · 글자 · trailing), 가로는 LazyVerticalGrid(GridCells.Adaptive(space 40)) 에 Column(media 위). 고르기 semantics 는 카드 Modifier 에"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Prose",
+  "category": "data-display",
+  "summary": "긴 글 상자 — 약관 · 개인정보 처리방침 · 도움말 · 문법 메모처럼 그냥 HTML 로 쓴 글에 글자·간격 토큰을 입힌다. 한 줄 길이를 읽기 좋게 묶는다.",
+  "anatomy": [
+    {
+      "name": "heading",
+      "description": "h1 title · h2 headline · h3 body 굵게 · h4 label 굵게 (sm 은 한 단계씩 작게)"
+    },
+    {
+      "name": "paragraph",
+      "description": "p · ul/ol · blockquote · pre · table 사이 간격 space.4 (sm space.3)"
+    },
+    {
+      "name": "list",
+      "description": "점·번호 목록, 들여쓰기 space.6, 표식 textSubtle"
+    },
+    {
+      "name": "quote",
+      "description": "blockquote — 앞 2pt borderStrong 선 + textMuted"
+    },
+    {
+      "name": "code",
+      "description": "code · pre — surface2 바탕, 고정폭 글꼴"
+    },
+    {
+      "name": "link",
+      "description": "a — Link(inline) 와 같은 accentStrong 밑줄"
+    },
+    {
+      "name": "table",
+      "description": "table — Table 과 같은 머리 칸 · 구분선"
+    },
+    {
+      "name": "mark",
+      "description": "mark — accentSoft 바탕 강조"
+    }
+  ],
+  "props": [
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "default": "'md'",
+      "description": "md 문서 · sm 시트·팝오버 안 짧은 설명"
+    },
+    {
+      "name": "measure",
+      "type": "boolean",
+      "default": "true",
+      "description": "한 줄 길이를 약 65글자 폭으로 묶는다"
+    },
+    {
+      "name": "children",
+      "type": "slot",
+      "required": true,
+      "description": "그냥 HTML (h1–h4 · p · ul/ol · blockquote · code/pre · a · hr · table · strong/em · mark)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "size",
+      "values": [
+        "sm",
+        "md"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "보여 주기만 — 안의 링크만 포커스·누름 상태를 가진다",
+      "tokens": [
+        "color.text",
+        "color.accentStrong",
+        "color.focus"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.border",
+    "color.borderStrong",
+    "color.surface2",
+    "color.focus",
+    "type.title",
+    "type.headline",
+    "type.body",
+    "type.label",
+    "type.caption",
+    "font.mono",
+    "radius.sm",
+    "radius.md",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "space.6",
+    "space.8",
+    "space.10"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "없음 (안의 HTML 의미 그대로 — 제목 단계 · 목록 · 표)",
+    "label": "없음",
+    "keyboard": [
+      "안의 링크만 Tab 으로 간다"
+    ],
+    "minTouch": 0,
+    "largeText": "글자 크기대로 늘고, 줄 길이는 글자 폭 기준이라 큰 글자에서도 한 줄 글자 수가 같다",
+    "notes": [
+      "기울임은 한국어·일본어 글꼴에서 비뚤게 합성되므로 em 은 굵기로 강조한다",
+      "제목 단계를 건너뛰지 않는다 (h2 다음 h4 금지) — 읽어 주기가 문서 구조를 단계로 읽는다"
+    ]
+  },
+  "platform": {
+    "web": "<div> 하나에 자식 선택자로 글자·간격 토큰 (안의 요소에 클래스를 달지 않는다)",
+    "swiftui": "Text(AttributedString(markdown:)) 블록을 VStack(spacing: space.4) 로 — 제목은 .font(type.title/headline) + .accessibilityAddTraits(.isHeader)",
+    "compose": "Column(verticalArrangement = spacedBy(space.4)) 에 블록별 Text(AnnotatedString) — 제목은 Modifier.semantics { heading() }",
+    "notes": [
+      "앱은 HTML 대신 마크다운 블록으로 같은 단계·간격을 낸다",
+      "줄바꿈: 한국어는 어절 사이에서만(웹 keep-all · iOS hangulWordPriority · Android WordBreak.Phrase), 일본어는 금칙 strict(웹 line-break: strict · Android Strictness.Strict). 웹은 Prose 가 따로 정하지 않고 styles.css 의 lang 규칙을 물려받는다 — 일본어 글에는 lang=\"ja\""
+    ]
+  }
+}

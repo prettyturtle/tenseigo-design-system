@@ -1,0 +1,174 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "StreakCounter",
+  "category": "learning",
+  "summary": "연속 학습 일수. 오늘 목표를 채우면 불꽃이 켜지고, 일수가 늘어나는 순간 불꽃이 톡 튀며 숫자가 넘어간다. badge(작은 알약)와 card(이번 주 요일 칸) 두 모양.",
+  "anatomy": [
+    {
+      "name": "flame",
+      "description": "불꽃 아이콘 — 오늘 달성이면 accentStrong 채움"
+    },
+    {
+      "name": "count",
+      "description": "일수 — 두 자리 폭을 지키며 위로 넘어감"
+    },
+    {
+      "name": "week",
+      "description": "이번 주 7칸 (card) — 학습함 ✓ · 빠짐 · 오늘 테두리"
+    }
+  ],
+  "props": [
+    {
+      "name": "days",
+      "type": "number",
+      "required": true,
+      "description": "연속 일수"
+    },
+    {
+      "name": "todayDone",
+      "type": "boolean",
+      "default": "false",
+      "description": "오늘 목표 달성"
+    },
+    {
+      "name": "variant",
+      "type": "'badge' | 'card'",
+      "default": "'badge'",
+      "description": "모양"
+    },
+    {
+      "name": "week",
+      "type": "(boolean | null | 'rest')[]",
+      "description": "이번 주 7칸 (월부터) — true 학습 · false 빠짐 · null 아직. 'rest' = 보건실 쉬는 날 — 옅은 포인트 칸 + 반창고, 아래에 범례 한 줄"
+    },
+    {
+      "name": "weekLabels",
+      "type": "string[]",
+      "default": "月火水木金土日",
+      "description": "요일 이름"
+    },
+    {
+      "name": "today",
+      "type": "number",
+      "description": "오늘 칸 번호 (0=월)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "badge",
+        "card"
+      ],
+      "description": "badge 는 머리 막대, card 는 홈·결과 화면"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "오늘 아직",
+      "description": "불꽃 선만, textSubtle",
+      "tokens": [
+        "color.textSubtle",
+        "color.surface2",
+        "color.textMuted"
+      ]
+    },
+    {
+      "id": "done",
+      "name": "오늘 달성",
+      "description": "불꽃 채움 accentStrong, badge 바탕 accentSoft",
+      "tokens": [
+        "color.accentStrong",
+        "color.accentSoft"
+      ]
+    },
+    {
+      "id": "entering",
+      "name": "일수 +1",
+      "description": "불꽃 0.6→1배 bouncy, 숫자 넘어감"
+    },
+    {
+      "id": "rest",
+      "name": "보건실 쉬는 날",
+      "description": "요일 칸이 accentSoft 바탕에 accentStrong 반창고 — 채운 날(진한 칸 + ✓)과 다르고 이어진 날로 읽힌다. 이번 주에 있으면 범례 한 줄, 읽기 \"화, 보건실 쉬는 날\"",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "badge",
+      "height": 28
+    },
+    {
+      "name": "weekDay",
+      "height": 28
+    }
+  ],
+  "tokens": [
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.onAccent",
+    "color.surface",
+    "color.surface2",
+    "color.border",
+    "color.textMuted",
+    "color.textSubtle",
+    "type.title",
+    "type.label",
+    "type.caption",
+    "radius.full",
+    "radius.lg",
+    "icon.size.sm",
+    "icon.size.lg",
+    "motion.spring.bouncy",
+    "motion.spring.snappy",
+    "motion.duration.base",
+    "motion.ease.standard"
+  ],
+  "motion": [
+    {
+      "trigger": "일수 +1",
+      "pattern": "불꽃이 0.6배·−8°에서 bouncy 로 튐, 숫자는 아래에서 올라오고 이전 숫자는 위로 빠짐 (snappy)",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.spring.snappy"
+      ],
+      "reduced": "숫자 교차 페이드, 불꽃은 그대로"
+    },
+    {
+      "trigger": "달성 색",
+      "pattern": "불꽃·바탕 색 바뀜 (base · standard)",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "일수 +1",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "img (일수) + list (요일)",
+    "label": "\"5일 연속 학습, 오늘 목표 달성\" · 요일 \"水, 학습함\"",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "숫자·요일 글자가 배율대로 커지고 요일 칸은 7칸 비율을 지킨다.",
+    "notes": [
+      "숫자 자리는 두 자리 폭을 지켜 9→10 에서도 옆 글자가 밀리지 않는다 (tabular-nums)",
+      "보건실 쉬는 날은 색만이 아니라 반창고 그림과 읽는 이름(\"보건실 쉬는 날\")으로 구분한다. 범례는 화면용이라 숨긴다"
+    ]
+  },
+  "platform": {
+    "web": "Motion AnimatePresence 로 숫자 교체, 겹친 자리 칸으로 폭 고정",
+    "swiftui": "Text(days, format:).contentTransition(.numericText()) + .monospacedDigit(); 불꽃 Image(systemName 대신 공용 SVG).symbolEffect 대신 scaleEffect(.bouncy)",
+    "compose": "AnimatedContent(days, transitionSpec = { slideInVertically { it } togetherWith slideOutVertically { -it } }) + FontFeature \"tnum\""
+  }
+}

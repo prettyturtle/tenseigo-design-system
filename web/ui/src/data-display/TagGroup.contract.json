@@ -1,0 +1,127 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "TagGroup",
+  "category": "data-display",
+  "summary": "태그 묶음 — 정한 줄 수(lines)를 넘으면 남은 태그를 「+N」 하나로 줄이고, 누르면 나머지를 팝오버로 보인다.",
+  "anatomy": [
+    {
+      "name": "list",
+      "description": "Tag 들을 space.2 간격으로 줄바꿈해 늘어놓는다"
+    },
+    {
+      "name": "tag",
+      "description": "Tag 그대로"
+    },
+    {
+      "name": "more",
+      "description": "「+N」 — 테두리(outline) Tag 모양의 단추. 누르면 Popover"
+    },
+    {
+      "name": "rest",
+      "description": "Popover 안의 나머지 태그"
+    }
+  ],
+  "props": [
+    {
+      "name": "tags",
+      "type": "(string | { label, tone?, icon?, lang? })[]",
+      "required": true,
+      "description": "태그. 글자만 주면 묶음의 tone 을 쓴다"
+    },
+    {
+      "name": "lines",
+      "type": "number",
+      "default": "1",
+      "description": "보일 줄 수 — 넘는 태그는 「+N」 으로"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "default": "'md'",
+      "description": "Tag 크기"
+    },
+    {
+      "name": "variant",
+      "type": "'soft' | 'outline'",
+      "default": "'soft'",
+      "description": "Tag 모양"
+    },
+    {
+      "name": "tone",
+      "type": "'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'wrong'",
+      "default": "'neutral'",
+      "description": "글자만 준 태그의 색"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '태그')",
+      "description": "목록의 읽어 주는 이름"
+    }
+  ],
+  "variants": [
+    {
+      "name": "size",
+      "values": ["sm", "md"]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "다 들어가면 모두 보임"
+    },
+    {
+      "id": "overflow",
+      "name": "넘침",
+      "description": "lines 줄에 들어가는 만큼 + 「+N」. 묶음 폭이 바뀌면 다시 센다"
+    },
+    {
+      "id": "expanded",
+      "name": "나머지 열림",
+      "description": "「+N」 을 눌러 나머지 태그를 팝오버로 보임",
+      "tokens": ["color.surfaceRaised", "elevation.2"]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "「+N」 단추의 focus 고리",
+      "tokens": ["color.focus"]
+    }
+  ],
+  "tokens": ["space.2", "radius.full", "color.borderStrong", "color.textMuted", "color.focus", "popover.maxWidth"],
+  "motion": [
+    {
+      "trigger": "「+N」 누름",
+      "pattern": "누름 — 아이콘 단추와 같은 비율로 눌림",
+      "tokens": ["motion.duration.instant", "motion.spring.snappy"],
+      "reduced": "눌림 없이 색만"
+    },
+    {
+      "trigger": "나머지 열기 · 닫기",
+      "pattern": "Popover 와 같음 — 0.96 → 1, 앵커 쪽에서",
+      "tokens": ["motion.spring.snappy", "motion.duration.fast"],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "list > listitem (태그) · 「+N」 은 button(aria-haspopup=dialog, aria-expanded)",
+    "label": "목록은 label, 「+N」 은 “태그 3개 더 보기”, 팝오버는 “나머지 태그 3개”",
+    "keyboard": [
+      "Tab 으로 「+N」 에 오고 Enter · Space 로 나머지를 연다",
+      "Esc 로 닫으면 포커스가 「+N」 으로 돌아온다"
+    ],
+    "minTouch": 44,
+    "largeText": "태그가 커지면 한 줄에 드는 수가 줄고 「+N」 이 늘어난다 — 태그 글자를 자르지 않는다(묶음보다 넓은 태그 하나만 말줄임)",
+    "notes": [
+      "서버와 첫 그림은 태그를 다 그리고 lines 줄 높이로 잘라 둔다 — 화면이 뜬 뒤 재어 「+N」 을 붙이므로 첫 그림과는 마지막 줄 끝만 다르다",
+      "나머지 태그는 「+N」 을 열어야 읽힌다 — 꼭 읽혀야 하는 태그는 앞에 둔다"
+    ]
+  },
+  "platform": {
+    "web": "<ul> flex-wrap + 보이지 않는 재는 줄(ResizeObserver) · 「+N」 은 Popover trigger",
+    "swiftui": "ViewThatFits 또는 Layout 프로토콜로 lines 줄까지 배치하고 나머지 개수를 Button(\"+N\") .popover { FlowLayout(rest) }",
+    "compose": "FlowRow(maxLines = lines, overflow = FlowRowOverflow.expandIndicator { TTag(\"+N\", onClick = { open = true }) }) + Popup"
+  }
+}

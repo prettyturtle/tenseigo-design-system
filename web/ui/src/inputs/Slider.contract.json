@@ -1,0 +1,186 @@
+{
+  "name": "Slider",
+  "category": "inputs",
+  "summary": "범위 고르기 (재생 속도 등). 채운 길은 accentStrong, 남은 길은 borderInput, 손잡이는 누르는 동안 1.15배.",
+  "anatomy": [
+    {
+      "name": "label",
+      "description": "위 라벨"
+    },
+    {
+      "name": "value",
+      "description": "오른쪽 값 글자 (format 결과)"
+    },
+    {
+      "name": "track",
+      "description": "6pt 길 — 채운 부분 + 남은 부분"
+    },
+    {
+      "name": "thumb",
+      "description": "24pt 손잡이 (color.knob + elevation.2)"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "라벨"
+    },
+    {
+      "name": "hideLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "라벨을 눈에서만 숨김 (읽어 주는 이름은 그대로)"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "description": "값 (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "number",
+      "default": "50",
+      "description": "처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event(number)",
+      "description": "바뀔 때"
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "default": "0",
+      "description": "최소"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "100",
+      "description": "최대"
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "default": "1",
+      "description": "한 칸"
+    },
+    {
+      "name": "format",
+      "type": "formatter(number → string)",
+      "description": "보이고 읽어 주는 값 (1.0×)"
+    },
+    {
+      "name": "hideValue",
+      "type": "boolean",
+      "default": "false",
+      "description": "값 글자 숨김"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "채운 길 accentStrong + 남은 길 borderInput",
+      "tokens": [
+        "color.accentStrong",
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름 · 끌기",
+      "description": "손잡이 1.15배",
+      "tokens": [
+        "slider.thumbPressedScale"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "손잡이 바깥 2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "track",
+      "height": 6
+    },
+    {
+      "name": "thumb",
+      "height": 24
+    },
+    {
+      "name": "touch",
+      "height": 44,
+      "description": "누르는 줄 높이"
+    }
+  ],
+  "tokens": [
+    "slider",
+    "color.accentStrong",
+    "color.borderInput",
+    "color.knob",
+    "color.focus",
+    "elevation.2",
+    "type.label",
+    "type.caption",
+    "font.mono",
+    "size.touch",
+    "state.disabled"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "손잡이 1 → 1.15배",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "확대 없음"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "한 칸 넘어갈 때",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "slider",
+    "label": "label, 값은 aria-valuetext(format)",
+    "keyboard": [
+      "← → ↑ ↓ 한 칸",
+      "PageUp · PageDown 큰 폭",
+      "Home · End 처음 · 끝"
+    ],
+    "minTouch": 44,
+    "largeText": "라벨·값 글자만 커지고 길·손잡이는 그대로.",
+    "notes": [
+      "끌기만으로 바꾸지 않아도 되도록 길 아무 곳이나 누르면 그 값으로 간다"
+    ]
+  },
+  "platform": {
+    "web": "<input type=range> — 길·손잡이는 ::-webkit-slider-* / ::-moz-range-* 로",
+    "swiftui": "Slider(value:in:step:) 의 tint 를 accentStrong 으로. 계약 크기(6 · 24)를 맞추려면 맞춤 Slider (GeometryReader + DragGesture)",
+    "compose": "Slider + SliderDefaults.colors(토큰) · thumb/track 슬롯으로 6 · 24 크기"
+  }
+}

@@ -1,0 +1,105 @@
+'use client';
+import { ChevronRight } from 'lucide-react';
+import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import { Icon } from '../icons/Icon.tsx';
+import { cn } from '../lib/cn.ts';
+import { usePress } from '../lib/usePress.ts';
+
+export interface ListProps extends HTMLAttributes<HTMLDivElement> {
+  /** 묶음 제목 (목록 위 작은 글자) */
+  header?: string;
+  /** 목록 아래 도움말 */
+  footer?: string;
+  /** inset = 둥근 면 위에 묶음 (설정 화면) · plain = 면 없이 가장자리까지 */
+  variant?: 'inset' | 'plain';
+  children: ReactNode;
+}
+
+/** 한 줄씩 쌓는 목록. 줄 사이 선은 글자 시작점부터 그어진다 (앞 칸 아래는 비움). */
+export function List({ header, footer, variant = 'inset', className, children, ...rest }: ListProps) {
+  return (
+    <div className={cn('min-w-0', className)} {...rest}>
+      {header && <h3 className="px-4 pb-2 text-caption font-semibold text-text-subtle">{header}</h3>}
+      <ul className={cn('min-w-0 overflow-hidden', variant === 'inset' && 'rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--color-border)]')}>{children}</ul>
+      {footer && <p className="px-4 pt-2 text-caption text-text-muted">{footer}</p>}
+    </div>
+  );
+}
+
+export interface ListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'title'> {
+  title: ReactNode;
+  /** 제목 아래 한두 줄 */
+  description?: ReactNode;
+  /** 앞 칸 (아이콘 · 아바타) */
+  leading?: ReactNode;
+  /** 뒤 칸 (값 글자 · 태그 · 스위치). 눌리는 줄 안에는 다른 버튼을 두지 않는다 */
+  trailing?: ReactNode;
+  /** 줄과 따로 눌리는 뒤 칸 (읽음 · 되돌리기 버튼) — 줄의 누름 영역 밖, › 뒤에 놓인다 */
+  trailingAction?: ReactNode;
+  /** 뒤에 › 를 붙인다 (다른 화면으로 넘어감) */
+  chevron?: boolean;
+  /** 주면 줄 전체가 버튼 */
+  onPress?: (e: MouseEvent<HTMLElement>) => void;
+  /** 주면 줄 전체가 링크 */
+  href?: string;
+  /** 고른 줄 (목록에서 하나 고르기) — 주면 aria-current */
+  selected?: boolean;
+  /** 지우기 같은 위험한 동작 줄 */
+  destructive?: boolean;
+  disabled?: boolean;
+  /** 줄 요소 — 목록(List) 안이면 li(기본). 다른 줄(SwipeActions as="li") 안에 넣을 때는 div — 줄 사이 선은 감싼 줄이 긋는다 */
+  as?: 'li' | 'div';
+}
+
+/** 목록 한 줄 — 앞 칸 · 제목 · 설명 · 뒤 칸. 눌리면 바탕이 옅게 어두워진다 (크기는 그대로). */
+export function ListItem({ title, description, leading, trailing, trailingAction, chevron, onPress, href, selected, destructive, disabled, as: Row = 'li', className, ...rest }: ListItemProps) {
+  const interactive = !!(onPress || href) && !disabled;
+  const hasAction = !!trailingAction;
+  // 줄 사이 선은 목록의 줄(li)이 긋는다 — div 로 다른 줄 안에 들어가면 감싼 줄이 긋는다
+  const divider = Row === 'li' && 'shadow-[inset_0_-1px_0_var(--color-border)] [li:last-child_&]:shadow-none';
+  const { pressProps } = usePress<HTMLElement>({ disabled: !interactive });
+  const row = (
+    <>
+      {leading && <span className={cn('flex shrink-0 items-center py-3 pl-4', destructive ? 'text-danger' : 'text-text-muted')}>{leading}</span>}
+      <span
+        className={cn(
+          'flex min-h-(--list-min-height) min-w-0 flex-1 items-center gap-3 py-3',
+          divider,
+          hasAction ? 'pr-3' : 'pr-4',
+          leading ? 'ml-3' : 'pl-4',
+        )}
+      >
+        <span className="min-w-0 flex-1">
+          <span className={cn('block text-body', destructive ? 'text-danger' : 'text-text',)}>{title}</span>
+          {description && <span className="mt-1 block text-caption text-text-muted">{description}</span>}
+        </span>
+        {trailing && <span className="flex shrink-0 items-center text-body text-text-muted">{trailing}</span>}
+        {chevron && <Icon icon={ChevronRight} size={20} className="shrink-0 text-text-subtle" />}
+      </span>
+    </>
+  );
+  const cls = cn(
+    'flex w-full min-w-0 items-stretch text-left',
+    hasAction && 'flex-1',
+    interactive && 'cursor-pointer transition-colors duration-instant ease-standard -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus data-[pressed]:bg-surface-2 hover:bg-[color-mix(in_srgb,var(--color-surface-2)_50%,transparent)]',
+    selected && !hasAction && 'bg-accent-soft',
+    disabled && 'opacity-38',
+  );
+  return (
+    // 뒤 동작이 있으면 줄과 나란히 놓는다 — 버튼 안에 버튼을 넣지 않고, 고른 줄 바탕은 두 칸에 함께 깐다
+    <Row className={cn('min-w-0', hasAction && 'flex items-stretch', hasAction && selected && 'bg-accent-soft', className)} {...(rest as HTMLAttributes<HTMLElement>)}>
+      {href && interactive ? (
+        <a href={href} aria-current={selected ? 'page' : undefined} onClick={onPress} {...pressProps} className={cls}>
+          {row}
+        </a>
+      ) : onPress ? (
+        <button type="button" aria-current={selected || undefined} disabled={disabled} onClick={onPress} {...pressProps} className={cls}>
+          {row}
+        </button>
+      ) : (
+        <div className={cls}>{row}</div>
+      )}
+      {hasAction && <span className={cn('flex shrink-0 items-center pr-4', divider)}>{trailingAction}</span>}
+    </Row>
+  );
+}

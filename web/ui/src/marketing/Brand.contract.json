@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Brand",
+  "category": "marketing",
+  "summary": "로고 칸(글자색 바탕의 둥근 칸에 한 글자) + 이름 한 덩어리. 사이트 머리(SiteHeader) · 바닥(Footer) 과 같은 그림이고, 앱 · 백오피스 · 문서 사이트 머리도 이것을 쓴다. 누르면 홈으로 가게 하려면 부르는 쪽이 링크로 감싼다.",
+  "anatomy": [
+    { "name": "mark", "description": "로고 칸 (시안 C) — color.primary 바탕 · color.onPrimary 일본어 굵은 글자, radius.sm, 넘침 자름. 오른쪽 아래 모서리로 color.accent 점(brand.dot)이 brand.dotOffset 만큼 비어져 나온다. 모양은 모든 사이트가 같고 글자만 사이트마다. 꾸밈이라 읽지 않음 (BrandMark 로 따로 쓸 수 있음)" },
+    { "name": "wordmark", "description": "이름 글자 (끄면 읽어 주기만 · responsive 면 좁은 칸에서만 숨김)" },
+    { "name": "suffix", "description": "이름 뒤 작은 글 — 어느 화면인지 (선택)" }
+  ],
+  "props": [
+    { "name": "brand", "type": "string", "default": "'Tenseigo'", "description": "이름" },
+    { "name": "mark", "type": "string", "default": "'転'", "description": "로고 칸 한 글자" },
+    { "name": "size", "type": "'sm' | 'md'", "default": "'md'", "description": "md: 로고 칸 28(brand.mark.md) · 글자 type.label · 이름 headline (사이트 · 문서 사이트) · sm: 로고 칸 24(brand.mark.sm) · 글자 type.caption · 이름 body 굵게 (앱 · 백오피스 머리)" },
+    { "name": "wordmark", "type": "boolean | 'responsive'", "default": "true", "description": "이름 글자를 보인다. 끄면 로고 칸만 보이고 이름은 읽어 주기만 한다. responsive 면 좁은 칸(감싼 컨테이너 폭 24rem 미만)에서만 이름을 숨긴다 — 그때는 감싼 링크가 이름을 읽어 준다 (SiteHeader)" },
+    { "name": "suffix", "type": "slot", "description": "이름 뒤 작은 글 (예: 백오피스)" }
+  ],
+  "variants": [{ "name": "size", "values": ["sm", "md"] }],
+  "states": [{ "id": "default", "name": "기본", "description": "늘 같은 모양 — 누름 · 포커스는 감싼 링크가 낸다", "tokens": ["color.text", "color.textMuted", "space.2", "type.label", "type.body", "type.headline", "type.caption", "color.primary", "color.onPrimary", "color.accent", "radius.sm", "font.jp", "brand.mark.sm", "brand.mark.md", "brand.dot", "brand.dotOffset"] }],
+  "sizes": [
+    { "name": "sm", "height": 24, "description": "로고 칸 24" },
+    { "name": "md", "height": 32, "description": "로고 칸 32" }
+  ],
+  "tokens": ["color.text", "color.bg", "color.textMuted", "radius.md", "space.2", "type.label", "type.body", "type.headline", "type.caption"],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "글 (로고 칸은 꾸밈)",
+    "label": "이름 글자 — wordmark 를 꺼도 이름을 읽어 줌. 링크로 감싸면 링크 이름(「Tenseigo 홈」)을 링크가 정한다",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "로고 칸은 고정 크기, 이름 글자는 글자 크기를 따라 커진다"
+  },
+  "platform": {
+    "web": "span flex items-center gap space.2 + BrandMark(relative grid size brand.mark.sm|md, bg color.primary, 글자 color.onPrimary font.jp 굵게, radius.sm, overflow hidden, 오른쪽 아래 점 = absolute right/bottom brand.dotOffset, size brand.dot, color.accent 원) + 이름",
+    "swiftui": "HStack(spacing: TenseigoSpace.s2) { Text(mark).font(TenseigoType.label.bold()).fontDesign(jp).foregroundStyle(TenseigoColor.onPrimary).frame(width: 28, height: 28).background(TenseigoColor.primary).overlay(alignment: .bottomTrailing) { Circle().fill(TenseigoColor.accent).frame(width: 14, height: 14).offset(x: 6, y: 6) }.clipShape(.rect(cornerRadius: TenseigoRadius.sm)).accessibilityHidden(true); Text(brand).font(TenseigoType.headline) } — sm 은 24 · type.caption. 크기는 brand.mark.sm|md · brand.dot · brand.dotOffset 값 그대로. wordmark responsive 는 ViewThatFits(in: .horizontal) { 로고 칸 + 이름; 로고 칸만 } (이름은 .accessibilityLabel 로 남김). mark 는 앱마다 자기 한 글자를 넘긴다",
+    "compose": "Row(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s2), verticalAlignment = CenterVertically) { Box(Modifier.size(28.dp).clip(RoundedCornerShape(TenseigoRadius.sm)).background(TenseigoColor.primary).clearAndSetSemantics {}, contentAlignment = Center) { Text(mark, color = TenseigoColor.onPrimary, fontFamily = TenseigoFont.jp, fontWeight = Bold, style = TenseigoType.label); Box(Modifier.align(BottomEnd).offset(6.dp, 6.dp).size(14.dp).background(TenseigoColor.accent, CircleShape)) }; Text(brand, style = TenseigoType.headline) } — sm 은 24.dp · type.caption, 점은 clip 안에서 잘린다. wordmark responsive 는 BoxWithConstraints 에서 maxWidth < 384.dp(웹 @sm 컨테이너 24rem) 이면 이름을 빼고 semantics { contentDescription = brand }. mark 는 앱마다 자기 한 글자를 넘긴다"
+  }
+}

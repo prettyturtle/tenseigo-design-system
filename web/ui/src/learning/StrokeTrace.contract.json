@@ -1,0 +1,219 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "StrokeTrace",
+  "category": "learning",
+  "summary": "따라 쓰기 칸 — 흐린 본보기 글자 위에 손가락·펜·마우스로 한 획씩 긋고, 획마다 방향과 대략의 자리를 채점해 바로 알려 준다. 획순 보기·다시 쓰기가 붙고, 획 데이터(SVG 경로)는 부르는 쪽이 넘긴다.",
+  "anatomy": [
+    {
+      "name": "pad",
+      "description": "정사각형 그림 칸(radius.xl, surface + border 안쪽 선) — 십자 보조선(점선)"
+    },
+    {
+      "name": "model",
+      "description": "본보기 획 — 아직 안 쓴 획은 흐리게(borderStrong), 다음 획은 한 단계 진하게(textSubtle), 다 쓴 획은 먹 색(text)"
+    },
+    {
+      "name": "startDot",
+      "description": "다음 획의 시작 동그라미(accentStrong)"
+    },
+    {
+      "name": "ink",
+      "description": "지금 긋는 선(accentStrong) · 통과하지 못한 선(wrong, 다시 그으면 사라짐)"
+    },
+    {
+      "name": "orderDemo",
+      "description": "획순 보기 — 획이 차례로 그려지고 시작점에 번호"
+    },
+    {
+      "name": "feedback",
+      "description": "아래 한 줄 — 안내 · 획마다 결과 문구(polite 알림) + 오른쪽 「2/3획」"
+    },
+    {
+      "name": "actions",
+      "description": "「획순 보기」(Button secondary sm) · 「다시 쓰기」(Button ghost sm)"
+    }
+  ],
+  "props": [
+    {
+      "name": "char",
+      "type": "string",
+      "required": true,
+      "description": "쓰는 글자 (く · 日 …) — 읽어 주는 이름에 쓴다 (lang=ja)"
+    },
+    {
+      "name": "strokes",
+      "type": "string[]",
+      "required": true,
+      "description": "획마다 SVG 경로 데이터(d), 쓰는 순서대로. 좌표는 0 ~ box 칸 안. 데이터 묶음은 들어 있지 않다 — KanjiVG(CC BY-SA 3.0) 같은 획 데이터를 쓰려면 사용 허락(출처 표시·같은 조건 배포) 결정이 먼저다"
+    },
+    {
+      "name": "box",
+      "type": "number",
+      "default": "109",
+      "description": "그림 칸 한 변 (viewBox). 109 는 KanjiVG 와 같은 칸"
+    },
+    {
+      "name": "tolerance",
+      "type": "number",
+      "default": "0.15",
+      "description": "허용 거리 — 칸 한 변에 대한 비율"
+    },
+    {
+      "name": "showModel",
+      "type": "boolean",
+      "default": "true",
+      "description": "흐린 본보기와 시작 동그라미를 보인다. 끄면 외워서 쓰기(채점은 같다)"
+    },
+    {
+      "name": "onStroke",
+      "type": "event",
+      "description": "한 획을 채점할 때마다 (획 번호, { ok, reason: 'ok' | 'direction' | 'position' | 'short', distance })"
+    },
+    {
+      "name": "onComplete",
+      "type": "event",
+      "description": "모든 획을 다 썼을 때 ({ strokes, mistakes })"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "읽어 주는 이름 — 기본 \"く 따라 쓰기\""
+    }
+  ],
+  "variants": [
+    {
+      "name": "showModel",
+      "values": [
+        "true",
+        "false"
+      ],
+      "description": "본보기를 보며 따라 쓰기 · 외워서 쓰기"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "쓰기 전",
+      "description": "흐린 본보기 + 첫 획 시작 동그라미 + 안내 문구",
+      "tokens": [
+        "color.surface",
+        "color.border",
+        "color.borderStrong",
+        "color.textSubtle",
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "긋는 중",
+      "description": "손을 대는 동안 선이 accentStrong 으로 따라온다",
+      "tokens": [
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "correct",
+      "name": "획 통과",
+      "description": "그은 선 대신 본보기 획이 먹 색(text)으로 들고 다음 획 동그라미로 옮긴다",
+      "tokens": [
+        "color.text"
+      ]
+    },
+    {
+      "id": "wrong",
+      "name": "획 실패",
+      "description": "그은 선이 wrong 색으로 남고 이유(방향 · 자리 · 짧음)를 알려 준다. 다시 그으면 사라진다",
+      "tokens": [
+        "color.wrong"
+      ]
+    },
+    {
+      "id": "filled",
+      "name": "다 씀",
+      "description": "모든 획이 먹 색, 문구 「다 썼어요」(correct 색), 더 그을 수 없다",
+      "tokens": [
+        "color.correct"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.border",
+    "color.borderStrong",
+    "color.text",
+    "color.textSubtle",
+    "color.textMuted",
+    "color.accentStrong",
+    "color.wrong",
+    "color.correct",
+    "radius.xl",
+    "type.caption",
+    "motion.duration.fast",
+    "motion.duration.deliberate",
+    "motion.ease.standard",
+    "space.2",
+    "space.3"
+  ],
+  "motion": [
+    {
+      "trigger": "획순 보기",
+      "pattern": "획마다 선이 시작점에서 끝점으로 그려진다(pathLength 0 → 1), 획 사이 fast 만큼 쉼",
+      "tokens": [
+        "motion.duration.deliberate",
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "움직임 없이 모든 획을 한 번에 진하게 + 번호"
+    },
+    {
+      "trigger": "획 통과 · 실패",
+      "pattern": "선 색이 바뀐다",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "같음 (색 변화)"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "획 실패",
+      "token": "haptic.error"
+    },
+    {
+      "trigger": "다 씀",
+      "token": "haptic.success"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "drag",
+      "action": "한 획 긋기",
+      "alternative": "그을 수 없는 사람(키보드·스위치)을 위해 「획순 보기」로 보기만 할 수 있고, 문제를 건너뛰는 버튼은 화면이 둔다"
+    }
+  ],
+  "a11y": {
+    "role": "group (그림 칸은 aria-hidden) + 버튼 2개",
+    "label": "\"く 따라 쓰기\" — 글자는 lang=ja",
+    "keyboard": [
+      "Tab 으로 「획순 보기」 · 「다시 쓰기」",
+      "긋기는 포인터(손가락·펜·마우스)로만 — 대신 「획순 보기」로 획 순서를 볼 수 있다"
+    ],
+    "minTouch": 44,
+    "largeText": "그림 칸은 부모 폭을 채우는 정사각형이라 글자 크기와 상관없다. 문구 줄과 버튼은 줄바꿈하고 자르지 않는다",
+    "notes": [
+      "획마다 결과 문구는 polite 로 알린다(잘 썼어요 · 방향이 반대예요 · 자리가 달라요 · 조금 더 길게)",
+      "색만으로 알리지 않는다 — 결과는 늘 문구로도",
+      "손가락으로 긋는 동안 화면이 밀리지 않게 touch-action: none"
+    ]
+  },
+  "platform": {
+    "web": "<svg viewBox> 위 pointer 이벤트(setPointerCapture) — 좌표는 칸 크기로 나눠 viewBox 단위. 본보기 획은 <path>, 채점용 점은 getPointAtLength 로 32점. 채점은 순수 함수 scoreStroke(그은 점, 본보기 점, { box, tolerance })",
+    "swiftui": "Canvas 위 DragGesture(minimumDistance: 0) 로 점을 모으고, 본보기는 Path(SVG d 파서)로 그린다. 획순 보기는 .trim(from: 0, to: progress) 를 withAnimation 으로. 채점은 같은 scoreStroke 식(길이 기준 24점 다시 찍기 + 평균 거리 + 거꾸로 짝짓기)",
+    "compose": "Canvas + Modifier.pointerInput { detectDragGestures } 로 점을 모으고, 본보기는 PathParser().parsePathString(d).toPath(). 획순 보기는 PathMeasure.getSegment 로 0 → 1. 채점은 같은 식",
+    "notes": [
+      "hako-debt: 채점은 점 평균 거리뿐이다(꺾임·삐침·모양 비교 없음). 실제 한자 데이터에서 잘못 통과·잘못 실패가 보고되면 DTW 같은 모양 비교로 바꾼다",
+      "획 굵기는 칸 한 변의 7%(viewBox 비율) — 토큰이 아니라 그림 칸 기하"
+    ]
+  }
+}

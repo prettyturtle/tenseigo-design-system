@@ -1,0 +1,101 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Spinner",
+  "category": "feedback",
+  "summary": "기다림 표시. 옅은 고리 위 짧은 호가 0.7초에 한 바퀴씩 돈다. 얼마나 남았는지 알면 Progress, 내용 모양을 알면 Skeleton 을 쓴다. 버튼 안 로딩은 Button 의 loading 이 맡는다.",
+  "anatomy": [
+    {
+      "name": "track",
+      "description": "옅은 고리 (현재 글자색 18%)"
+    },
+    {
+      "name": "arc",
+      "description": "도는 호 (현재 글자색)"
+    }
+  ],
+  "props": [
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "'md'",
+      "description": "16 · 24 · 40pt"
+    },
+    {
+      "name": "tone",
+      "type": "'current' | 'accent' | 'muted'",
+      "default": "'accent'",
+      "description": "current 는 둘레 글자색"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '불러오는 중')",
+      "description": "읽어 주는 이름"
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "default": "false",
+      "description": "옆에 같은 뜻의 글자가 있으면 숨김"
+    }
+  ],
+  "states": [
+    {
+      "id": "loading",
+      "name": "도는 중",
+      "description": "0.7초에 한 바퀴, 직선 속도",
+      "tokens": [
+        "motion.duration.deliberate"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 16
+    },
+    {
+      "name": "md",
+      "height": 24
+    },
+    {
+      "name": "lg",
+      "height": 40
+    }
+  ],
+  "tokens": [
+    "color.accentStrong",
+    "color.textMuted",
+    "icon.size.sm",
+    "motion.duration.deliberate"
+  ],
+  "motion": [
+    {
+      "trigger": "도는 중",
+      "pattern": "한 바퀴 700ms, 일정한 속도 (곡선 없이)",
+      "tokens": [
+        "motion.duration.deliberate"
+      ],
+      "reduced": "돌지 않고 투명도 1 → 0.35 → 1 숨쉬기 (1.4초)"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "status",
+    "label": "label (기본 '불러오는 중')",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "크기는 pt 고정 — 옆 글자에 맞추려면 부모가 size 를 고른다.",
+    "notes": [
+      "2초 넘게 걸리면 Skeleton 이나 Progress 로 바꿀 것을 검토"
+    ]
+  },
+  "platform": {
+    "web": "SVG 두 원 + Motion rotate (linear, 무한)",
+    "swiftui": "Circle().trim(0, 0.28).stroke + rotationEffect + .animation(.linear(duration: 0.7).repeatForever(autoreverses: false))",
+    "compose": "Canvas drawArc + rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(700, easing = LinearEasing)))",
+    "notes": [
+      "회전만은 일정한 속도(linear)가 맞다 — 곡선 토큰을 쓰지 않는 유일한 자리"
+    ]
+  }
+}

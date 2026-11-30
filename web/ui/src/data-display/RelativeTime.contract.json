@@ -1,0 +1,68 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "RelativeTime",
+  "category": "data-display",
+  "summary": "「방금 · 3분 전 · 어제 · 11월 3일」 같은 상대 시간. 서버 첫 그림은 날짜(시간대를 정해 둔)이고 화면이 뜬 뒤 상대 시간으로 바뀌어 하이드레이션이 어긋나지 않는다.",
+  "anatomy": [
+    {
+      "name": "time",
+      "description": "<time dateTime> 글자 — 숫자 폭을 맞춘다. 마우스를 올리면 정확한 날짜·시각"
+    }
+  ],
+  "props": [
+    {
+      "name": "date",
+      "type": "string (ISO 날짜·시각)",
+      "required": true,
+      "description": "가리킬 때"
+    },
+    {
+      "name": "serverNow",
+      "type": "string (ISO)",
+      "description": "서버가 아는 지금 — 주면 첫 그림부터 상대 시간"
+    },
+    {
+      "name": "timeZone",
+      "type": "string",
+      "default": "'Asia/Seoul'",
+      "description": "날짜 경계·시각의 시간대 (기기 시간대를 쓰지 않는다)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "상대 시간",
+      "description": "방금 · n분 전 · (같은 날) n시간 전 · 어제 · m월 d일 · (다른 해) y년 m월 d일"
+    },
+    {
+      "id": "loading",
+      "name": "첫 그림",
+      "description": "serverNow 가 없으면 y년 m월 d일 — 화면이 뜬 뒤 바뀐다"
+    }
+  ],
+  "tokens": [
+    "type.caption",
+    "color.textSubtle"
+  ],
+  "motion": [],
+  "haptics": [],
+  "a11y": {
+    "role": "time",
+    "label": "보이는 글자 그대로. 정확한 날짜·시각은 title",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "글자 크기대로",
+    "notes": [
+      "1분마다 다시 세지만 읽어 주기는 다시 하지 않는다 (aria-live 없음)",
+      "문구는 화면 언어 사전을 따른다 (ko · ja)"
+    ]
+  },
+  "platform": {
+    "web": "<time dateTime title> — 첫 그림은 사전 틀 + Intl(en-US, timeZone 고정) 날짜, 하이드레이션 뒤 상대 시간",
+    "swiftui": "Text(label) 을 TimelineView(.everyMinute) 안에 — 문구는 같은 사전 틀, Calendar(timeZone:) 로 날짜 경계",
+    "compose": "LaunchedEffect 로 1분마다 now 를 갱신해 Text(label) — 문구는 같은 사전 틀, ZoneId 로 날짜 경계",
+    "notes": [
+      "상대 시간 계산은 lib/relativeTime 한 곳 — AuditLog 와 같은 글자"
+    ]
+  }
+}

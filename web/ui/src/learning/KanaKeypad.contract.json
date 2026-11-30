@@ -1,0 +1,166 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "KanaKeypad",
+  "category": "learning",
+  "summary": "화면 가나 자판 — 50음 표 그대로 행마다 다섯 칸에 히라가나·가타카나 전환, 한 글자 지우기, ん · ー · ゛ · ゜ · 小 키. 친 글자는 제어 값으로 내보낸다.",
+  "anatomy": [
+    {
+      "name": "scriptSwitch",
+      "description": "히라가나 · 가타카나 (SegmentedControl md)"
+    },
+    {
+      "name": "backspace",
+      "description": "한 글자 지우기 (IconButton outline md)"
+    },
+    {
+      "name": "grid",
+      "description": "행마다 다섯 칸 — あ행 ~ わ행, 빈 칸(や행 い·え 자리 등)은 비워 둔다"
+    },
+    {
+      "name": "key",
+      "description": "가나 키 (Button secondary md, 글자는 type.headline Noto Sans JP)"
+    },
+    {
+      "name": "markKeys",
+      "description": "맨 아래 줄 ん · ー · ゛(탁음) · ゜(반탁음) · 小(작은 글자) — 표시를 달 수 없을 때는 흐림"
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "type": "string",
+      "description": "친 글자 (제어)"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "default": "''",
+      "description": "비제어 처음 값"
+    },
+    {
+      "name": "onValueChange",
+      "type": "event",
+      "description": "값이 바뀔 때"
+    },
+    {
+      "name": "script",
+      "type": "'hiragana' | 'katakana'",
+      "description": "가나 종류 (제어)"
+    },
+    {
+      "name": "defaultScript",
+      "type": "'hiragana' | 'katakana'",
+      "default": "'hiragana'",
+      "description": "비제어 처음 가나 종류"
+    },
+    {
+      "name": "onScriptChange",
+      "type": "event",
+      "description": "가나 종류가 바뀔 때"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "읽어 주는 자판 이름 — 기본 \"가나 자판\""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "누를 수 없음"
+    }
+  ],
+  "variants": [
+    {
+      "name": "script",
+      "values": [
+        "hiragana",
+        "katakana"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "키는 Button secondary 와 같은 칠",
+      "tokens": [
+        "button.secondary.bg",
+        "button.secondary.fg",
+        "button.secondary.border"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "Button 누름 패턴(0.97배)",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "표시 불가",
+      "description": "마지막 글자에 ゛ ゜ 小 를 달 수 없을 때 그 키만 state.disabled 투명도(aria-disabled — 방향키로는 그대로 지나감)",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "tokens": [
+    "button.secondary.bg",
+    "button.secondary.fg",
+    "button.secondary.border",
+    "button.height.md",
+    "radius.md",
+    "type.headline",
+    "font.jp",
+    "state.disabled",
+    "color.focus",
+    "space.1",
+    "space.3",
+    "motion.press.scale",
+    "motion.spring.snappy"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "Button 누름 패턴 — 0.97배 후 snappy 복귀",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy"
+      ],
+      "reduced": "크기 변화 없이 투명도만"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "grid (row · gridcell 안에 button) + radiogroup(가나 종류) + button(지우기)",
+    "label": "자판 \"가나 자판\", 가나 키는 글자 그대로(lang=ja), 표시 키는 \"탁음 ゛ · 반탁음 ゜ · 작은 글자 · 장음 ー\", 지우기는 \"한 글자 지우기\"",
+    "keyboard": [
+      "Tab 은 자판에 한 번만 멈춘다(마지막에 있던 키)",
+      "←→↑↓ 로 키 이동(빈 칸은 건너뛰고 끝에서 멈춤)",
+      "Home · End = 줄 처음 · 끝, Ctrl+Home · Ctrl+End = 자판 처음 · 끝",
+      "Space · Enter 로 누르기"
+    ],
+    "minTouch": 44,
+    "largeText": "키 높이는 button.height.md 최소값 — 글이 커지면 키도 커진다. 다섯 칸은 부모 폭을 나눠 쓴다",
+    "notes": [
+      "친 글자는 화면에 보이는 입력칸이 읽어 준다 — 자판은 값을 내보내기만 한다",
+      "hako-debt: 플릭 입력(휴대폰 12키)은 없다. 좁은 화면에서 자판이 길다는 말이 나오면 12키 + 플릭을 더한다"
+    ]
+  },
+  "platform": {
+    "web": "div role=grid > row > gridcell > Button(secondary). 탭 멈춤 하나(roving tabindex). 표시 달기는 순수 함수 markKana · applyMark",
+    "swiftui": "LazyVGrid(columns: 5) 의 Button(.bordered) 들 + 위 Picker(.segmented). 포커스는 @FocusState 로 칸 이동, .accessibilityElement(children: .contain) 묶음",
+    "compose": "LazyVerticalGrid(GridCells.Fixed(5)) 의 OutlinedButton 들 + SegmentedButton. 방향키는 Modifier.onKeyEvent + FocusRequester, semantics { collectionInfo }"
+  }
+}

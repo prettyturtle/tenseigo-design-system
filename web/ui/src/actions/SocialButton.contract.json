@@ -1,0 +1,191 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "SocialButton",
+  "category": "actions",
+  "summary": "카카오·구글 로그인 버튼. 색·로고는 각 회사 버튼 지침 값이라 바꿀 수 없고 어두운 화면에서도 그대로다(모서리는 카카오 지침 12 에 구글도 맞춤). 누름·로딩·크기는 Button 과 같다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "바탕 면 — 카카오는 노랑, 구글은 흰 면 + 안쪽 1px 선. 모서리 radius.md(12)"
+    },
+    {
+      "name": "logo",
+      "description": "카카오 말풍선 심볼 · 구글 G 로고. 회사 공식 그림 그대로 (장식이라 읽히지 않음)"
+    },
+    {
+      "name": "label",
+      "description": "회사 지침이 허용한 글. 구글 글은 Google Sans Medium(없으면 앱 글꼴)"
+    }
+  ],
+  "props": [
+    {
+      "name": "provider",
+      "type": "'kakao' | 'google'",
+      "required": true,
+      "description": "어느 회사의 로그인인가"
+    },
+    {
+      "name": "size",
+      "type": "'md' | 'lg'",
+      "default": "'lg'",
+      "description": "높이 40 · 52"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "description": "부모 너비를 꽉 채운다"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "description": "로딩 중. 누름을 막고(aria-busy) Spinner(sm · 글자색)를 겹친다. 너비는 그대로 — Button 과 같다"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성. 투명도 0.38"
+    },
+    {
+      "name": "children",
+      "type": "slot(text)",
+      "required": true,
+      "description": "버튼 글 — 지침이 허용한 문구만(카카오 「카카오 로그인」·「로그인」, 구글 「Google 계정으로 로그인」·「Google 계정으로 계속」). 화면 글 사전에서 꺼낸다"
+    },
+    {
+      "name": "onPress",
+      "type": "action",
+      "description": "누르면 부르는 일"
+    }
+  ],
+  "variants": [
+    {
+      "name": "provider",
+      "values": [
+        "kakao",
+        "google"
+      ],
+      "description": "카카오(노랑 #FEE500) · 구글(흰 면, Light 테마)"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "회사 지침의 기본 색",
+      "tokens": [
+        "socialButton.kakao.bg",
+        "socialButton.google.bg"
+      ]
+    },
+    {
+      "id": "hover",
+      "name": "올림 (웹 장식)",
+      "description": "상태 겹 — 내용 색을 8% 덮는다. 기능은 없다",
+      "tokens": [
+        "state.hover"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배 (Button 과 같음)",
+      "tokens": [
+        "motion.press.scale",
+        "state.pressed"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "2px 포커스 고리, 2px 띄움",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 state.disabled(0.38), 누를 수 없음",
+      "tokens": [
+        "state.disabled"
+      ]
+    },
+    {
+      "id": "loading",
+      "name": "로딩",
+      "description": "라벨 투명 + 스피너, 너비 고정, aria-busy, 누름 무시"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "md",
+      "height": 40,
+      "description": "글자 type.label 500"
+    },
+    {
+      "name": "lg",
+      "height": 52,
+      "description": "글자 type.body 500"
+    }
+  ],
+  "tokens": [
+    "socialButton.kakao",
+    "socialButton.google",
+    "socialButton.googleG",
+    "button.height",
+    "radius.md",
+    "type.label",
+    "type.body",
+    "color.focus",
+    "motion.press.scale",
+    "motion.spring.snappy",
+    "motion.duration.fast",
+    "motion.ease.standard",
+    "size.touch",
+    "state.hover",
+    "state.pressed",
+    "state.disabled",
+    "icon.size"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "누름 — 0.97배로 눌렸다가 스프링으로 복귀 (최소 100ms 보임)",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy",
+        "motion.press.scale"
+      ],
+      "reduced": "크기 대신 투명도 0.72"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "button",
+    "label": "버튼 글 (로고는 장식이라 숨김)",
+    "keyboard": [
+      "Tab 으로 이동",
+      "Space · Enter 로 누름 (누름 모양도 같이)"
+    ],
+    "minTouch": 44,
+    "largeText": "높이는 최소값(40·52). 글이 커지면 버튼이 같이 커지고 자르지 않는다.",
+    "notes": [
+      "로딩 중엔 aria-busy, 글은 읽힌다",
+      "카카오 글은 검정 85% on #FEE500, 구글 글은 #1F1F1F on 흰 면 — 둘 다 4.5:1 이상 (빌드의 대비 검사 쌍)",
+      "구글 지침은 구글 버튼을 다른 로그인 방식보다 덜 눈에 띄게 하지 않도록 요구한다 — 다른 로그인 버튼과 같은 크기로 나란히 둔다"
+    ]
+  },
+  "platform": {
+    "web": "Button 의 껍데기(ButtonShell — 누름 · 꺼짐 · 로딩)에 회사 모양만 넘긴다, 로고는 인라인 SVG. 구글 G 는 공식 SVG 의 마스크·블러·원뿔 그라데이션을 그대로 옮기고(색은 토큰 변수), 같은 화면에 여러 개 있어도 id 가 겹치지 않는다",
+    "swiftui": "Button + ButtonStyle (Button 과 같은 스타일 — 로딩은 TSpinner(size: .sm, tone: .current, decorative: true) overlay). 로고는 회사 공식 자산(구글 G 는 공식 PNG/PDF, 카카오는 공식 심볼) — 구글 G 의 마스크·블러·원뿔 그라데이션은 SVG 변환이 안 되므로 SwiftUI 에서 다시 그리지 않는다. 색은 TenseigoTokens.socialButton*",
+    "compose": "Surface(onClick) (Button 과 같은 바탕 — 로딩은 TSpinner(size = TSpinnerSize.Sm, tone = TSpinnerTone.Current, decorative = true)) + 공식 자산 로고(구글 G 는 공식 PNG, 카카오는 공식 심볼 — 구글 G 는 필터·그라데이션이 벡터로 옮겨지지 않아 비트맵). 색은 TenseigoTokens.socialButton*",
+    "notes": [
+      "글꼴: 구글 최신 지침(영문)의 버튼 글꼴은 Google Sans Medium 이다(한국어판 문서는 옛 Roboto). 웹은 Google Fonts 의 기존 글꼴 링크에 Google Sans 500 을 더해 불러오고, 한글은 앱 글꼴로 넘어간다. iOS·Android 는 Google Sans 를 앱에 넣는 것을 다음에 정한다.",
+      "안쪽 여백·글자 사이 간격은 Button 값(md px-4 · lg px-6, 간격 8)이고 글자 크기도 Button 의 type.label·type.body 다. 구글 지침은 왼쪽 12 · 로고와 글 10 · 글자 14/20 이라 다르다. 구글 모서리는 카카오 지침의 12 에 맞춘 우리 선택이다.",
+      "회사 지침이 바뀌면 이 부품의 색·로고를 지침대로 따라 고친다 (우리 디자인 값이 아니다)"
+    ]
+  }
+}

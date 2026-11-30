@@ -1,0 +1,292 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "FeedbackSheet",
+  "category": "learning",
+  "summary": "채점 결과 시트 (overlays/Sheet 위). 정답은 ○ 도장 + 대사 다시 듣기, 부분 정답은 △ + 바른 답, 오답은 ✓ + 바른 답 + 이유 설명. 시트는 gentle 스프링으로 올라오고 도장은 시트가 자리 잡을 즈음 찍힌다.",
+  "anatomy": [
+    {
+      "name": "sheet",
+      "description": "overlays/Sheet — 손잡이 · 바깥 어둡게 · 아래 버튼 자리"
+    },
+    {
+      "name": "badge",
+      "description": "결과 원 (52pt) + 도장 (○ correctSoft / ✓ wrongSoft)"
+    },
+    {
+      "name": "heading",
+      "description": "제목 (정답이면 correct 색) + 한 줄 (정답: 설명 / 오답: \"정답: …\")"
+    },
+    {
+      "name": "explanation",
+      "description": "이유 설명 본문"
+    },
+    {
+      "name": "actions",
+      "description": "다시 듣기(선택, 보조) + 계속/다시 풀기(주요)"
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true,
+      "description": "열림 (부모 상태)"
+    },
+    {
+      "name": "onRequestClose",
+      "type": "event('handle' | 'drag' | 'close' | 'outside' | 'escape')",
+      "required": true,
+      "description": "닫아 달라는 요청"
+    },
+    {
+      "name": "result",
+      "type": "'correct' | 'partial' | 'wrong'",
+      "required": true,
+      "description": "채점 결과 (partial = △ 부분 정답)"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "정답 '정답이에요' · 부분 정답 '거의 맞았어요' · 오답 '아쉬워요, 거의 다 왔어요'",
+      "description": "큰 제목"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "description": "정답일 때 한 줄"
+    },
+    {
+      "name": "answer",
+      "type": "string",
+      "description": "부분 정답·오답일 때 바른 답 `{疲|つか}` 표기"
+    },
+    {
+      "name": "answerLabel",
+      "type": "string",
+      "default": "'정답' (화면 언어)",
+      "description": "바른 답 앞 머리 글자 (화면 언어에 맞춰)"
+    },
+    {
+      "name": "answerLang",
+      "type": "'ja' | 'ko'",
+      "default": "'ja'",
+      "description": "바른 답의 언어 — ko 면 일본어 글꼴·후리가나 표기 없이(한국어 뜻을 고르는 문제)"
+    },
+    {
+      "name": "myAnswer",
+      "type": "string",
+      "description": "학습자가 낸 답 (부분 정답·오답일 때). 주면 「내 답」 · 「정답」 두 줄이 되고, 서로 다른 글자를 내 답은 wrongSoft, 정답은 correctSoft 바탕으로 칠한다(Highlight, 글자 단위 최장 공통 부분). 안 주면 그림이 그대로. 바른 답은 한자 그대로와 읽기(가나) 가운데 내 답에 가까운 쪽으로 보여, 한자를 가나로 쓴 것을 틀린 곳으로 칠하지 않는다"
+    },
+    {
+      "name": "myAnswerLabel",
+      "type": "string",
+      "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '내 답')",
+      "description": "「내 답」 머리 글자"
+    },
+    {
+      "name": "explanation",
+      "type": "string",
+      "description": "이유 설명"
+    },
+    {
+      "name": "continueLabel",
+      "type": "string",
+      "default": "정답·부분 정답 '계속' · 오답 '다시 풀기'",
+      "description": "주요 버튼 글자"
+    },
+    {
+      "name": "onContinue",
+      "type": "action",
+      "required": true,
+      "description": "주요 버튼"
+    },
+    {
+      "name": "onReplay",
+      "type": "action",
+      "description": "주면 \"다시 듣기\" 버튼이 생긴다"
+    },
+    {
+      "name": "replayLabel",
+      "type": "string",
+      "default": "'다시 듣기' (화면 언어)",
+      "description": "보조 버튼 글자"
+    },
+    {
+      "name": "contained",
+      "type": "boolean",
+      "default": "false",
+      "description": "화면 대신 가장 가까운 틀 안에 (미리보기)"
+    },
+    {
+      "name": "dismissible",
+      "type": "boolean",
+      "default": "true",
+      "description": "false 면 버튼으로만 닫힘 — 손잡이가 없고 끌리지 않음 (Esc 는 onRequestClose)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "result",
+      "values": [
+        "correct",
+        "partial",
+        "wrong"
+      ],
+      "description": "정답 · 부분 정답 · 오답"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "올라옴",
+      "description": "바깥이 어두워지고 시트가 아래에서 gentle 로 올라옴, 160ms 뒤 도장",
+      "tokens": [
+        "color.scrim",
+        "color.surfaceRaised"
+      ]
+    },
+    {
+      "id": "correct",
+      "name": "정답",
+      "description": "correctSoft 원 + ○, correct 색 제목",
+      "tokens": [
+        "color.correctSoft",
+        "color.correct",
+        "stamp.correct"
+      ]
+    },
+    {
+      "id": "partial",
+      "name": "부분 정답",
+      "description": "correctSoft 원 + △ (朱色), 본문 색 제목 + 바른 답",
+      "tokens": [
+        "color.correctSoft",
+        "stamp.correct",
+        "color.text"
+      ]
+    },
+    {
+      "id": "wrong",
+      "name": "오답",
+      "description": "wrongSoft 원 + ✓ (먹색), 본문 색 제목 + 바른 답",
+      "tokens": [
+        "color.wrongSoft",
+        "color.wrong",
+        "stamp.wrong"
+      ]
+    },
+    {
+      "id": "exiting",
+      "name": "내려감",
+      "description": "시트가 base · exit 로 빠짐"
+    },
+    {
+      "id": "compared",
+      "name": "내 답 견주기",
+      "description": "myAnswer 가 있을 때 — 「내 답: …」 줄(다른 글자 wrongSoft) + 「정답: …」 줄(고칠 글자 correctSoft). 정답은 후리가나 없이 한자 · 가나 중 내 답에 가까운 쪽",
+      "tokens": [
+        "color.wrongSoft",
+        "color.correctSoft"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "badge",
+      "height": 52,
+      "description": "feedbackSheet.badge · 도장 40"
+    },
+    {
+      "name": "action",
+      "height": 52,
+      "description": "Button lg"
+    }
+  ],
+  "tokens": [
+    "feedbackSheet.badge",
+    "color.correct",
+    "color.correctSoft",
+    "color.wrong",
+    "color.wrongSoft",
+    "color.text",
+    "color.textMuted",
+    "color.surfaceRaised",
+    "color.scrim",
+    "stamp.correct",
+    "stamp.wrong",
+    "type.headline",
+    "type.caption",
+    "type.body",
+    "radius.xl",
+    "radius.full",
+    "space.3",
+    "space.4",
+    "space.5",
+    "motion.spring.gentle",
+    "motion.spring.bouncy",
+    "motion.duration.base",
+    "motion.duration.slow",
+    "motion.ease.exit",
+    "motion.ease.standard"
+  ],
+  "motion": [
+    {
+      "trigger": "열림",
+      "pattern": "정답 패턴 — 시트가 아래에서 올라옴(gentle) → 도장이 1.3배에서 찍힘(bouncy, 160ms 뒤)",
+      "tokens": [
+        "motion.spring.gentle",
+        "motion.spring.bouncy"
+      ],
+      "reduced": "시트·도장 모두 페이드"
+    },
+    {
+      "trigger": "닫힘",
+      "pattern": "아래로 빠짐 (base · exit), 바깥 어둠 걷힘",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.exit"
+      ],
+      "reduced": "페이드"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "정답·부분 정답 시트 열림",
+      "token": "haptic.success"
+    },
+    {
+      "trigger": "오답 시트 열림",
+      "token": "haptic.error"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "drag",
+      "action": "손잡이를 끌어내려 닫기 (dismissible)",
+      "alternative": "주요 버튼 · 손잡이 누르기 · Esc"
+    }
+  ],
+  "a11y": {
+    "role": "dialog (Sheet) — 이름 \"채점 결과: 정답이에요\"",
+    "label": "\"채점 결과: <제목>\"",
+    "keyboard": [
+      "열리면 주요 버튼에 포커스",
+      "Tab 은 시트 안에 갇힘 (모달)",
+      "Esc 로 닫기 요청",
+      "닫히면 연 요소로 포커스 복귀"
+    ],
+    "minTouch": 44,
+    "largeText": "본문이 길어지면 시트 안이 스크롤되고 버튼 줄은 아래에 남는다 (Sheet footer). 원 52 고정.",
+    "notes": [
+      "결과를 색만으로 알리지 않는다 — 제목 글자 + 도장 모양 (○ / △ / ✓)",
+      "도장은 장식 (제목이 같은 뜻)",
+      "열린 뒤 시트가 올라오는 동안(motion.duration.slow)은 주요 버튼과 바깥 누름(닫기 요청 — 바깥·손잡이·Esc)을 받지 않는다 — 「확인」을 두 번 눌러 결과를 못 보고 넘어가지 않게. 동작 줄이기면 바로 받는다",
+      "내 답의 칠은 바탕색만이라 대비가 바뀌지 않고 읽어 주는 글자를 더하지 않는다 — 두 줄을 차례로 읽으면 차이를 알 수 있다"
+    ]
+  },
+  "platform": {
+    "web": "overlays/Sheet + Stamp + Button",
+    "swiftui": ".sheet(isPresented:) + .presentationDetents([.medium]) + .presentationDragIndicator(.visible). 내용은 VStack { HStack { badge; heading }; explanation }, 버튼은 .safeAreaInset(edge: .bottom)",
+    "compose": "ModalBottomSheet(onDismissRequest, sheetState) { … } — 버튼 줄은 Column 아래 고정. 열릴 때 LocalHapticFeedback / View.performHapticFeedback(CONFIRM | REJECT)"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Skeleton",
+  "category": "feedback",
+  "summary": "불러오는 동안 내용 자리를 같은 크기로 미리 잡아 두는 회색 모양. 자리를 지켜서 내용이 들어와도 화면이 들썩이지 않는다. 투명도만 천천히 숨 쉰다.",
+  "anatomy": [
+    {
+      "name": "line",
+      "description": "글 줄 — 그 글자 토큰의 줄 높이 안 가운데 60% 높이 막대"
+    },
+    {
+      "name": "circle",
+      "description": "얼굴·아이콘 자리"
+    },
+    {
+      "name": "rect",
+      "description": "카드·그림 자리"
+    }
+  ],
+  "props": [
+    {
+      "name": "shape",
+      "type": "'text' | 'circle' | 'rect'",
+      "default": "'text'",
+      "description": "모양"
+    },
+    {
+      "name": "lines",
+      "type": "number",
+      "default": "1",
+      "description": "text: 줄 수 (마지막 줄 60%)"
+    },
+    {
+      "name": "type",
+      "type": "'body' | 'label' | 'caption' | 'headline' | 'jaLine'",
+      "default": "'body'",
+      "description": "text: 흉내 낼 글자 크기 — 큰 글자에서 함께 커진다"
+    },
+    {
+      "name": "width",
+      "type": "pt",
+      "description": "circle·rect 크기. rect 는 비우면 부모 폭"
+    },
+    {
+      "name": "height",
+      "type": "pt",
+      "default": "width 또는 40",
+      "description": "rect 높이"
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "default": "false",
+      "description": "rect: 부모 칸을 가득 채운다 (width·height 무시) — 부모가 크기를 정한 그림 자리용"
+    }
+  ],
+  "states": [
+    {
+      "id": "loading",
+      "name": "숨쉬기",
+      "description": "투명도 1 → 0.55 → 1, 1.4초 반복",
+      "tokens": [
+        "motion.duration.deliberate",
+        "motion.ease.standard"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface2",
+    "radius.sm",
+    "radius.md",
+    "radius.full",
+    "type.body",
+    "type.label",
+    "type.caption",
+    "type.headline",
+    "type.jaLine"
+  ],
+  "motion": [
+    {
+      "trigger": "숨쉬기",
+      "pattern": "투명도 1 → 0.55 → 1 (1.4초)",
+      "tokens": [
+        "motion.duration.deliberate",
+        "motion.ease.standard"
+      ],
+      "reduced": "같음 — 이미 투명도만 쓴다"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "없음 (aria-hidden) — 감싸는 영역에 aria-busy=true",
+    "label": "감싸는 영역이 '불러오는 중' 을 알린다",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "text 모양의 줄 높이는 글자 토큰(1lh)을 따라 커진다 — 내용이 들어와도 높이가 같다.",
+    "notes": [
+      "번쩍이는 빛줄기(shimmer)는 쓰지 않는다 — 웹 그라데이션 이동은 네이티브와 맞추기 어렵고 어지럽다"
+    ]
+  },
+  "platform": {
+    "web": "줄 높이 h-lh + Motion opacity 반복",
+    "swiftui": "RoundedRectangle(fill: surface2) — 글 줄은 .redacted(reason: .placeholder) 와 같은 줄 높이, opacity 반복은 .phaseAnimator",
+    "compose": "Box(Modifier.background(surface2, shape)) + rememberInfiniteTransition alpha, 글 줄 높이는 LocalTextStyle.lineHeight",
+    "notes": [
+      "fill: SwiftUI 는 .frame(maxWidth: .infinity, maxHeight: .infinity), Compose 는 Modifier.fillMaxSize()"
+    ]
+  }
+}

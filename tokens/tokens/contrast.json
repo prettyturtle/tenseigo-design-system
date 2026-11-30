@@ -1,0 +1,345 @@
+{
+  "$description": "빌드 때 모든 모드 조합(light/dark × 4계절 × app/site/admin)에서 검사하는 글자·UI 대비 쌍. text = 4.5 이상, ui = 3 이상. 하나라도 어기면 빌드가 실패한다.",
+  "pairs": [
+    {
+      "fg": "color.text",
+      "bg": "color.bg",
+      "kind": "text"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.surface",
+      "kind": "text"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.surfaceRaised",
+      "kind": "text"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.surface2",
+      "kind": "text"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.accentSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.selection",
+      "kind": "text"
+    },
+    {
+      "fg": "color.textMuted",
+      "bg": "color.bg",
+      "kind": "text"
+    },
+    {
+      "fg": "color.textMuted",
+      "bg": "color.surface",
+      "kind": "text"
+    },
+    {
+      "fg": "color.textMuted",
+      "bg": "color.surface2",
+      "kind": "text"
+    },
+    {
+      "fg": "color.textSubtle",
+      "bg": "color.bg",
+      "kind": "text"
+    },
+    {
+      "fg": "color.textSubtle",
+      "bg": "color.surface",
+      "kind": "text"
+    },
+    {
+      "fg": "color.furigana",
+      "bg": "color.bg",
+      "kind": "text"
+    },
+    {
+      "fg": "color.furigana",
+      "bg": "color.surface",
+      "kind": "text"
+    },
+    {
+      "fg": "color.onPrimary",
+      "bg": "color.primary",
+      "kind": "text"
+    },
+    {
+      "fg": "color.onAccent",
+      "bg": "color.accentStrong",
+      "kind": "text"
+    },
+    {
+      "fg": "color.accentStrong",
+      "bg": "color.bg",
+      "kind": "text"
+    },
+    {
+      "fg": "color.accentStrong",
+      "bg": "color.surface",
+      "kind": "text"
+    },
+    {
+      "fg": "color.accentStrong",
+      "bg": "color.accentSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.onCorrect",
+      "bg": "color.correct",
+      "kind": "text"
+    },
+    {
+      "fg": "color.onWrong",
+      "bg": "color.wrong",
+      "kind": "text"
+    },
+    {
+      "fg": "color.onDanger",
+      "bg": "color.danger",
+      "kind": "text"
+    },
+    {
+      "fg": "color.danger",
+      "bg": "color.surface",
+      "kind": "text"
+    },
+    {
+      "fg": "color.danger",
+      "bg": "color.dangerSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.success",
+      "bg": "color.surface",
+      "kind": "text"
+    },
+    {
+      "fg": "color.success",
+      "bg": "color.successSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.warning",
+      "bg": "color.surface",
+      "kind": "text"
+    },
+    {
+      "fg": "color.warning",
+      "bg": "color.warningSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.correctSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.wrongSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.accent",
+      "bg": "color.bg",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.accent",
+      "bg": "color.surface",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.focus",
+      "bg": "color.bg",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.focus",
+      "bg": "color.surface",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.correct",
+      "bg": "color.surface",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.correct",
+      "bg": "color.bg",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.correct",
+      "bg": "color.correctSoft",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.wrong",
+      "bg": "color.surface",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.wrong",
+      "bg": "color.wrongSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.primary",
+      "bg": "color.bg",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.accentStrong",
+      "bg": "color.surface2",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.successSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.warningSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.text",
+      "bg": "color.dangerSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.borderInput",
+      "bg": "color.surface",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.borderInput",
+      "bg": "color.bg",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.borderInput",
+      "bg": "color.surface2",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.borderInput",
+      "bg": "color.surfaceRaised",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.textMuted",
+      "bg": "color.accentSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.textMuted",
+      "bg": "color.correctSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.textMuted",
+      "bg": "color.wrongSoft",
+      "kind": "text"
+    },
+    {
+      "fg": "color.textMuted",
+      "bg": "color.surfaceRaised",
+      "kind": "text"
+    },
+    {
+      "fg": "color.correct",
+      "bg": "color.surfaceRaised",
+      "kind": "text"
+    },
+    {
+      "fg": "color.surface",
+      "bg": "color.wrong",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.textSubtle",
+      "bg": "color.surface2",
+      "kind": "text"
+    },
+    {
+      "fg": "color.knob",
+      "bg": "color.accentStrong",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.knob",
+      "bg": "color.borderInput",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.accent",
+      "bg": "color.accentSoft",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.season.spring",
+      "bg": "color.surface",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.season.spring",
+      "bg": "color.bg",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.season.summer",
+      "bg": "color.surface",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.season.summer",
+      "bg": "color.bg",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.season.autumn",
+      "bg": "color.surface",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.season.autumn",
+      "bg": "color.bg",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.season.winter",
+      "bg": "color.surface",
+      "kind": "ui"
+    },
+    {
+      "fg": "color.season.winter",
+      "bg": "color.bg",
+      "kind": "ui"
+    },
+    {
+      "fg": "socialButton.kakao.fg",
+      "bg": "socialButton.kakao.bg",
+      "kind": "text"
+    },
+    {
+      "fg": "socialButton.google.fg",
+      "bg": "socialButton.google.bg",
+      "kind": "text"
+    },
+    {
+      "fg": "socialButton.google.border",
+      "bg": "socialButton.google.bg",
+      "kind": "ui"
+    }
+  ]
+}

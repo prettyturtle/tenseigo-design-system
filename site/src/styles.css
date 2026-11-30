@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "@tenseigo/design-tokens/theme.css";
+/* 공통 CSS 도 원본을 직접 — Tailwind 의 @import 해석은 vite 의 tenseigo-source 조건을 따르지 않아 패키지 이름으로 쓰면 dist 를 읽는다 */
+@import "../../web/ui/src/styles.css";
+
+/* 공유 부품의 클래스도 훑게 한다 (Tailwind 는 기본으로 이 앱 폴더만 본다) */
+@source "../../web/ui/src";
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 72px;
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-selection);
+    color: var(--color-text);
+  }
+  :focus-visible {
+    outline-color: var(--color-focus);
+  }
+}

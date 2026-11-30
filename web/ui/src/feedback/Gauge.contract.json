@@ -1,0 +1,53 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Gauge",
+  "category": "feedback",
+  "summary": "반원 게이지 — 범위 안의 값(점수 · 정확도 · 사용량)을 왼쪽에서 오른쪽으로 채운다. 양 끝 아래 최소 · 최대, 원하면 기준 눈금. 얼마나 끝났는지(진행)는 Progress 를 쓴다.",
+  "anatomy": [
+    { "name": "track", "description": "surface2 반원 길 (둥근 끝)" },
+    { "name": "fill", "description": "값만큼 채운 호 — tone 색" },
+    { "name": "threshold", "description": "기준 눈금 — 길을 가로지르는 textSubtle 짧은 선(바탕색 테)" },
+    { "name": "value", "description": "가운데 아래 값 글자 (sm label · md headline · lg title)" },
+    { "name": "range", "description": "양 끝 아래 caption textSubtle 최소 · 최대" }
+  ],
+  "props": [
+    { "name": "value", "type": "number", "required": true, "description": "값 — 범위 밖이면 끝으로 자른다" },
+    { "name": "min", "type": "number", "default": "0", "description": "최소" },
+    { "name": "max", "type": "number", "default": "100", "description": "최대" },
+    { "name": "label", "type": "string", "required": true, "description": "읽어 주는 이름 (예: 말하기 점수)" },
+    { "name": "valueText", "type": "string", "description": "읽어 주는 값이자 가운데 글자 (예: 72점). 기준 눈금의 뜻도 여기에" },
+    { "name": "showValue", "type": "boolean", "default": "true", "description": "가운데에 값을 보여 준다" },
+    { "name": "children", "type": "slot", "description": "가운데 자리를 바꾼다" },
+    { "name": "minLabel", "type": "slot", "default": "min", "description": "왼쪽 끝 아래 글자 (없음이면 숨김)" },
+    { "name": "maxLabel", "type": "slot", "default": "max", "description": "오른쪽 끝 아래 글자" },
+    { "name": "thresholds", "type": "number[]", "description": "기준 눈금 값들 — 범위 안의 것만 그린다" },
+    { "name": "tone", "type": "'accent' | 'success' | 'warning' | 'danger'", "default": "'accent'", "description": "채움 색" },
+    { "name": "size", "type": "'sm' | 'md' | 'lg'", "default": "'md'", "description": "폭 96 · 160 · 224" }
+  ],
+  "variants": [
+    { "name": "size", "values": ["sm", "md", "lg"] },
+    { "name": "tone", "values": ["accent", "success", "warning", "danger"], "description": "accent 기본(accentStrong) · 그 밖은 상태 색" }
+  ],
+  "states": [{ "id": "default", "name": "기본", "description": "값만큼 채움. 0 이면 채움을 숨긴다(둥근 끝 점이 남지 않게)", "tokens": ["color.surface2", "color.accentStrong", "color.textSubtle"] }],
+  "sizes": [
+    { "name": "sm", "height": 52, "description": "폭 96 · 선 8" },
+    { "name": "md", "height": 86, "description": "폭 160 · 선 12" },
+    { "name": "lg", "height": 120, "description": "폭 224 · 선 16" }
+  ],
+  "tokens": ["color.surface2", "color.surface", "color.accentStrong", "color.success", "color.warning", "color.danger", "color.text", "color.textSubtle", "type.title", "type.headline", "type.label", "type.caption", "space.1", "space.2"],
+  "motion": [{ "trigger": "값이 바뀜", "pattern": "진행 막대 — 채움이 스프링으로 따라감", "tokens": ["motion.spring.gentle"], "reduced": "짧은 페이드 전환(fade) 으로 바로 그 값" }],
+  "haptics": [],
+  "a11y": {
+    "role": "meter (aria-valuemin · max · now · valuetext)",
+    "label": "label",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "반원 크기는 그대로, 값 · 범위 글자만 커진다.",
+    "notes": ["반원 · 눈금 · 글자는 장식(aria-hidden) — 같은 뜻을 meter 가 말한다", "색만으로 상태를 말하지 않는다 — 좋음 · 나쁨은 valueText 에 글로"]
+  },
+  "platform": {
+    "web": "SVG 반원 path(pathLength 0–1) + motion 스프링, role=meter 를 감싼 div 에",
+    "swiftui": "Gauge(value:in:) .gaugeStyle(.accessoryCircular) 대신 자체 Path(arc 180°) + trim(to:) — 시스템 모양은 크기 · 색이 달라서. accessibilityValue 로 값",
+    "compose": "Canvas drawArc(startAngle = 180, sweep = 180 × 비율, Stroke(cap = Round)) + semantics { progressBarRangeInfo · stateDescription }"
+  }
+}

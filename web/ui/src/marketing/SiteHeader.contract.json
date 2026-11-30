@@ -1,0 +1,57 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "SiteHeader",
+  "category": "marketing",
+  "summary": "메인 사이트 위 막대 — 로고 · 메뉴 · 오른쪽 동작. 위에 붙어 있고 내려 읽으면 바탕 · 아래 선 · 그림자가 생긴다. 좁은 칸에서는 메뉴가 「메뉴」 단추 아래 시트로 접힌다. 메뉴에 panel 을 주면 넓은 칸에서는 누르면 아래로 펼치는 큰 메뉴, 메뉴 시트에서는 펼침 묶음이 된다.",
+  "anatomy": [
+    { "name": "logo", "description": "홈 링크 — Brand (wordmark=\"responsive\": 좁은 칸에서는 로고 칸만) — Footer 와 같은 로고 (또는 바꾼 로고)" },
+    { "name": "nav", "description": "메뉴 링크 (ghost Button 모양). 지금 페이지는 accentStrong 굵은 글자" },
+    { "name": "panel", "description": "펼침 메뉴 — 넓은 칸: 메뉴 버튼(▾) 아래 Popover 안에 묶음 제목 + 링크 목록(List, 설명 한 줄) 여러 열. 메뉴 시트: Accordion(flush) 한 줄을 펼치면 같은 링크 목록" },
+    { "name": "actions", "description": "보조 동작 — ThemeToggle · 로그인. 좁은 칸에서는 메뉴 시트 아래로" },
+    { "name": "cta", "description": "주요 동작 한 개 — 늘 막대 오른쪽" },
+    { "name": "menuButton", "description": "좁은 칸의 ☰ 단추 — 메뉴를 아래 시트(List)로 연다" }
+  ],
+  "props": [
+    { "name": "nav", "type": "SiteNavLink[] = { label, href, panel?: { title?, links: { label, href, description? }[] }[] }", "required": true, "description": "메뉴. panel 이 있으면 누르면 펼치는 메뉴가 되고, href 는 지금 페이지 판정에만 쓴다" },
+    { "name": "currentPath", "type": "string", "description": "지금 주소 — 같거나 그 아래 주소인 메뉴에 aria-current. 한 페이지 안 앵커 메뉴(#pricing)는 # 뒤가 같을 때만" },
+    { "name": "brand", "type": "string", "default": "'Tenseigo'", "description": "이름" },
+    { "name": "mark", "type": "string", "default": "'転'", "description": "로고 칸 한 글자" },
+    { "name": "logo", "type": "slot", "description": "로고 자리를 통째로 바꿀 때" },
+    { "name": "homeHref", "type": "string", "default": "'/'", "description": "로고 링크" },
+    { "name": "actions", "type": "slot", "description": "보조 동작 (ThemeToggle · 로그인) — 좁은 칸에서는 메뉴 시트 안으로" },
+    { "name": "cta", "type": "slot", "description": "늘 막대에 남는 주요 동작 한 개" },
+    { "name": "sticky", "type": "boolean", "default": "true", "description": "화면 위에 붙는다" },
+    { "name": "scrolled", "type": "boolean", "description": "스크롤 상태를 부르는 쪽이 정할 때. 없으면 화면이 뜬 뒤 창 스크롤을 본다" },
+    { "name": "navLabel", "type": "string", "default": "'주 메뉴'", "description": "메뉴의 읽어 주는 이름" }
+  ],
+  "states": [
+    { "id": "default", "name": "맨 위", "description": "바탕 · 선 없이 첫 화면 위에 떠 있다" },
+    { "id": "filled", "name": "내려 읽는 중", "description": "bg 바탕 + 아래 선 + elevation.1", "tokens": ["color.bg", "color.border", "elevation.1"] },
+    { "id": "selected", "name": "지금 페이지", "description": "메뉴 글자 accentStrong · 굵게", "tokens": ["color.accentStrong"] },
+    { "id": "expanded", "name": "메뉴 열림", "description": "좁은 칸에서 아래 시트에 메뉴 목록" },
+    { "id": "panelOpen", "name": "펼침 메뉴 열림", "description": "메뉴 버튼 ▾ 가 뒤집히고 아래에 Popover. 묶음 주소 아래이거나 안 링크가 지금 페이지면 메뉴 버튼도 accentStrong 굵은 글자", "tokens": ["color.surfaceRaised", "elevation.2", "popover.maxWidth"] }
+  ],
+  "sizes": [
+    { "name": "bar", "height": 64, "description": "최소 높이 + 위 안전 영역" }
+  ],
+  "tokens": ["color.bg", "color.border", "color.text", "color.accentStrong", "elevation.1", "type.headline", "type.label", "radius.md", "space.6", "space.12", "size.touch", "button.height.md", "iconButton.size.md", "breakpoint.md", "color.surfaceRaised", "elevation.2", "popover.maxWidth"],
+  "motion": [
+    { "trigger": "맨 위 ↔ 내려 읽는 중", "pattern": "바탕 · 선 · 그림자가 스르륵", "tokens": ["motion.duration.base", "motion.ease.standard"], "reduced": "같음 (색 변화만)" },
+    { "trigger": "메뉴 열기", "pattern": "Sheet 와 같음", "tokens": ["motion.spring.gentle"], "reduced": "페이드" },
+    { "trigger": "펼침 메뉴 열기", "pattern": "Popover 와 같음 (0.96 → 1 snappy) · ▾ 가 base 로 뒤집힘", "tokens": ["motion.spring.snappy", "motion.duration.base", "motion.ease.standard"], "reduced": "페이드 · ▾ 는 바로" }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "banner (header) + navigation",
+    "label": "메뉴는 「주 메뉴」, 로고는 「{brand} 홈」, ☰ 은 「메뉴」",
+    "keyboard": ["Tab 으로 로고 → 메뉴 → 동작", "☰ 은 Enter 로 시트, Esc 로 닫기", "펼침 메뉴 버튼은 Enter · Space 로 열고 첫 링크로 포커스, Esc 로 닫으면 버튼으로 돌아온다"],
+    "minTouch": 44,
+    "largeText": "높이는 최소값이라 글이 커지면 막대도 커진다. 좁은 칸(48rem 아래)에서는 메뉴 · 보조 동작이 ☰ 시트로, 24rem 아래에서는 로고 이름이 숨고 글자 칸만 남는다(읽어 주는 이름은 그대로).",
+    "notes": ["지금 페이지는 aria-current=page (색만으로 알리지 않게 굵기도)", "스크롤 상태는 화면이 뜬 뒤에만 읽는다 — 서버와 첫 그림은 맨 위 모양", "펼침 메뉴 버튼은 aria-expanded, 지금 페이지 묶음이면 aria-current=true (굵기도 바뀜)", "메뉴 시트 안 펼침 묶음은 지금 페이지가 들어 있으면 처음부터 펼쳐 둔다"]
+  },
+  "platform": {
+    "web": "sticky header + @container(48rem) 에서 nav ↔ ☰. 로고는 Brand wordmark=\"responsive\". 메뉴 시트는 Sheet + List. panel 은 넓은 칸에서 Popover(align start) + List, 시트 안에서는 Accordion(flush)",
+    "swiftui": "앱에는 없다 (사이트 전용). 같은 메뉴가 필요하면 NavigationStack 툴바 + Menu 로 같은 순서 · 같은 문구. panel 은 Menu 안 Section(title) 묶음으로 같은 순서",
+    "compose": "앱에는 없다 (사이트 전용). 같은 메뉴가 필요하면 TopAppBar + DropdownMenu 로 같은 순서 · 같은 문구. panel 은 DropdownMenu 안 묶음 제목 + DropdownMenuItem 으로 같은 순서"
+  }
+}

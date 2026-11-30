@@ -1,0 +1,191 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "KanaCard",
+  "category": "learning",
+  "summary": "가나 카드(かるた) — 「글자 놀이」에서 소리를 듣고 고르는 큰 가나 한 장. 칠·누름·흔들림·도장은 ChoiceCard 와 같고, 세로로 긴 카드 가운데에 가나 하나를 크게 둔다.",
+  "anatomy": [
+    {
+      "name": "surface",
+      "description": "세로로 긴 카드 면(3:4) + 안쪽 테두리 (상태별 칠은 ChoiceCard 와 같다)"
+    },
+    {
+      "name": "index",
+      "description": "왼쪽 위 작은 카드 번호 (선택)"
+    },
+    {
+      "name": "kana",
+      "description": "가운데 큰 가나 (type.display, Noto Sans JP) — 다섯 글자 넘으면 type.title"
+    },
+    {
+      "name": "mark",
+      "description": "오른쪽 아래 도장 자리 — ○ / ✓"
+    }
+  ],
+  "props": [
+    {
+      "name": "kana",
+      "type": "string",
+      "required": true,
+      "description": "카드의 가나 (か · きゃ · っ …)"
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "description": "카드 번호 (1부터)"
+    },
+    {
+      "name": "state",
+      "type": "'idle' | 'selected' | 'correct' | 'wrong' | 'dim'",
+      "default": "'idle'",
+      "description": "ChoiceCard 와 같은 다섯 상태"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "읽어 주는 이름의 앞부분(화면 언어로) — 기본 \"카드 2\". 가나(lang=ja)와 채점 결과는 늘 뒤에 붙는다"
+    },
+    {
+      "name": "readonly",
+      "type": "boolean",
+      "default": "false",
+      "description": "누를 수 없는 그림 카드(role=img) — 보여 주기만 할 때(가나 보고 소리 고르기의 문제 카드)"
+    },
+    {
+      "name": "onSelect",
+      "type": "action",
+      "description": "누르면 (채점된 카드는 부르지 않는다)"
+    }
+  ],
+  "variants": [],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "surface + border 테두리 + elevation.1",
+      "tokens": [
+        "color.surface",
+        "color.border",
+        "elevation.1"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "선택",
+      "description": "accentSoft 바탕 + accentStrong 테두리",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "correct",
+      "name": "정답",
+      "description": "correctSoft 바탕 + correct 테두리 + ○ 도장",
+      "tokens": [
+        "color.correctSoft",
+        "color.correct",
+        "stamp.correct"
+      ]
+    },
+    {
+      "id": "wrong",
+      "name": "오답",
+      "description": "wrongSoft 바탕 + wrong 테두리, 좌우로 두 번 흔들린 뒤 ✓",
+      "tokens": [
+        "color.wrongSoft",
+        "color.wrong",
+        "stamp.wrong"
+      ]
+    },
+    {
+      "id": "dimmed",
+      "name": "흐림",
+      "description": "다른 카드가 채점된 뒤 choice.dimOpacity",
+      "tokens": [
+        "choice.dimOpacity"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface",
+    "color.border",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.correct",
+    "color.correctSoft",
+    "color.wrong",
+    "color.wrongSoft",
+    "choice.dimOpacity",
+    "choice.markSize",
+    "elevation.1",
+    "radius.lg",
+    "type.display",
+    "type.caption",
+    "motion.duration.base",
+    "motion.duration.slow",
+    "motion.ease.standard",
+    "motion.spring.bouncy",
+    "type.title"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "누름 패턴 — 0.97배 후 snappy 복귀",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy"
+      ],
+      "reduced": "크기 변화 없이 색만"
+    },
+    {
+      "trigger": "정답",
+      "pattern": "○ 도장이 1.3배에서 찍힘(bouncy)",
+      "tokens": [
+        "motion.spring.bouncy"
+      ],
+      "reduced": "도장 페이드"
+    },
+    {
+      "trigger": "오답",
+      "pattern": "좌우 4pt 두 번 흔들린 뒤 ✓",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.ease.standard"
+      ],
+      "reduced": "흔들림 없이 ✓ 페이드"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "선택",
+      "token": "haptic.selection"
+    },
+    {
+      "trigger": "정답",
+      "token": "haptic.success"
+    },
+    {
+      "trigger": "오답",
+      "token": "haptic.error"
+    }
+  ],
+  "a11y": {
+    "role": "button (aria-pressed = 고른 카드) · readonly 면 img",
+    "label": "보이지 않는 글자로 \"카드 2, か, 정답\" — 가나는 lang=ja 로 일본어 음성이 읽는다. readonly 는 role=img + aria-labelledby",
+    "keyboard": [
+      "Tab 으로 카드 이동",
+      "Space · Enter 로 고르기"
+    ],
+    "minTouch": 44,
+    "largeText": "가나는 type.display 로 커지고, 카드는 폭에 맞춰 3:4 를 지킨다",
+    "notes": [
+      "채점 결과는 부모가 live region 으로 알린다",
+      "채점된 카드는 aria-disabled"
+    ]
+  },
+  "platform": {
+    "web": "<button> + 안쪽 motion.span(aspect 3/4, 흔들림 transform x). 칠은 ChoiceCard 의 choiceLook. 이름은 sr-only 글자(가나 lang=ja), readonly 는 div role=img",
+    "swiftui": "Button + ButtonStyle, .aspectRatio(3/4) 카드에 Text(kana).font(display) — 다섯 글자 넘으면 .font(title). 테두리 .overlay(strokeBorder), 흔들림 keyframeAnimator, 도장 overlay(alignment: .bottomTrailing). readonly 면 Button 대신 같은 모양의 View + .accessibilityElement(children: .combine)·.accessibilityAddTraits(.isImage). 이름은 가나를 ja 로(.accessibilityLabel 에 Text(kana).environment(\\.locale, ja))",
+    "compose": "Surface(onClick, shape = RoundedCornerShape(radius.lg), border) + Modifier.aspectRatio(3f/4f), 가운데 Text(display, 다섯 글자 넘으면 title). 흔들림 Animatable(x). readonly 면 onClick 없는 Surface + semantics { role = Role.Image; contentDescription }, 가나는 LocaleSpan(ja)"
+  }
+}

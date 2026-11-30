@@ -1,0 +1,246 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "List",
+  "category": "data-display",
+  "summary": "한 줄씩 쌓는 목록 (설정, 단어장, 장면 목록). 줄은 앞 칸 · 제목 · 설명 · 뒤 칸 · ›. 줄 사이 선은 글자 시작점부터, 눌리면 바탕만 옅게 어두워진다.",
+  "anatomy": [
+    {
+      "name": "header",
+      "description": "묶음 제목 type.caption 600"
+    },
+    {
+      "name": "container",
+      "description": "inset = 둥근 면 · plain = 면 없음"
+    },
+    {
+      "name": "item",
+      "description": "ListItem 한 줄 (최소 48)"
+    },
+    {
+      "name": "leading",
+      "description": "아이콘 · 아바타"
+    },
+    {
+      "name": "title",
+      "description": "type.body"
+    },
+    {
+      "name": "description",
+      "description": "type.caption textMuted"
+    },
+    {
+      "name": "trailing",
+      "description": "값 글자 · 태그"
+    },
+    {
+      "name": "chevron",
+      "description": "› (다른 화면으로)"
+    },
+    {
+      "name": "separator",
+      "description": "글자 시작점부터 머리카락 선"
+    },
+    {
+      "name": "footer",
+      "description": "도움말"
+    },
+    {
+      "name": "trailingAction",
+      "description": "줄과 따로 눌리는 뒤 칸 — 줄 버튼 안에 버튼을 넣지 않고 나란히 놓는다 (오른쪽 space.4)"
+    }
+  ],
+  "props": [
+    {
+      "name": "header",
+      "type": "string",
+      "description": "List — 묶음 제목"
+    },
+    {
+      "name": "footer",
+      "type": "string",
+      "description": "List — 아래 도움말"
+    },
+    {
+      "name": "variant",
+      "type": "'inset' | 'plain'",
+      "default": "'inset'",
+      "description": "List — 모양"
+    },
+    {
+      "name": "title",
+      "type": "slot",
+      "required": true,
+      "description": "ListItem — 제목 (글자 또는 글자 + 꼬리표)"
+    },
+    {
+      "name": "description",
+      "type": "slot",
+      "description": "ListItem — 설명 (글자 또는 「작성자 · 지난 시간」 같은 한 줄)"
+    },
+    {
+      "name": "leading",
+      "type": "slot",
+      "description": "ListItem — 앞 칸"
+    },
+    {
+      "name": "trailing",
+      "type": "slot",
+      "description": "ListItem — 뒤 칸 (눌리는 줄이면 버튼 금지)"
+    },
+    {
+      "name": "trailingAction",
+      "type": "slot",
+      "description": "ListItem — 줄과 따로 눌리는 뒤 칸 (되돌리기 · 읽음 버튼). 줄의 누름 영역 밖, › 뒤에 놓이고 줄 사이 선은 이어진다"
+    },
+    {
+      "name": "chevron",
+      "type": "boolean",
+      "default": "false",
+      "description": "ListItem — ›"
+    },
+    {
+      "name": "onPress",
+      "type": "action",
+      "description": "ListItem — 줄 전체가 버튼"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "description": "ListItem — 줄 전체가 링크"
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "description": "ListItem — 고른 줄 (aria-current)"
+    },
+    {
+      "name": "destructive",
+      "type": "boolean",
+      "default": "false",
+      "description": "ListItem — 위험한 동작 (danger 글자)"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "ListItem — 비활성"
+    },
+    {
+      "name": "as",
+      "type": "'li' | 'div'",
+      "default": "'li'",
+      "description": "ListItem — 줄 요소. 다른 줄(SwipeActions as=li) 안에 넣을 때 div — 줄 사이 선은 감싼 줄이 긋고, 줄마다 「목록, 1개」로 읽히지 않는다"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "inset",
+        "plain"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "면 위 글자"
+    },
+    {
+      "id": "hover",
+      "name": "올림 (웹만)",
+      "description": "바탕 surface2 반"
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "바탕 surface2 (크기 그대로)",
+      "tokens": [
+        "color.surface2"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "고름",
+      "description": "바탕 accentSoft",
+      "tokens": [
+        "color.accentSoft"
+      ]
+    },
+    {
+      "id": "destructive",
+      "name": "위험",
+      "description": "제목·아이콘 danger",
+      "tokens": [
+        "color.danger"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "item",
+      "height": 48,
+      "description": "설명이 있으면 내용만큼 늘어남"
+    }
+  ],
+  "tokens": [
+    "list.minHeight",
+    "color.surface",
+    "color.surface2",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.accentSoft",
+    "color.danger",
+    "color.focus",
+    "type.body",
+    "type.caption",
+    "radius.lg",
+    "space.3",
+    "space.4",
+    "icon.size.md",
+    "motion.duration.instant",
+    "state.disabled",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "바탕 색만 instant 로",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "list · listitem (+ button/link)",
+    "label": "제목 + 설명 + 뒤 칸 글자",
+    "keyboard": [
+      "(눌리는 줄) Tab · Enter"
+    ],
+    "minTouch": 44,
+    "largeText": "줄 높이 48 은 최소 — 제목·설명이 늘어나면 줄이 높아진다",
+    "notes": [
+      "줄 높이 최소 48 — 큰 글자에서 늘어남",
+      "뒤 칸에 스위치를 두면 줄 자체는 누르지 않는 줄로"
+    ]
+  },
+  "platform": {
+    "web": "<ul> + <li><button|a|div>, 선은 inset box-shadow. trailingAction 이 있으면 <li> 가 가로 줄이 되어 줄 요소 옆에 따로 눌리는 칸을 둔다 (고른 줄 바탕은 <li> 에). as=div 면 <div> 로 그리고 줄 사이 선을 긋지 않는다 (감싼 li 가 긋는다)",
+    "swiftui": "List { Section(header:footer:) { … } }.listStyle(.insetGrouped) — 행 = Label/HStack, 선 시작점은 .alignmentGuide(.listRowSeparatorLeading). trailingAction 은 행 HStack 끝의 Button 을 .buttonStyle(.borderless) 로 — 행 탭과 따로 눌린다. 밀어서 동작(SwipeActions)이 붙은 행도 같은 행 하나 — .swipeActions 를 행에 바로 단다 (목록 속 목록을 만들지 않는다)",
+    "compose": "LazyColumn 안 ListItem(headlineContent, supportingContent, leadingContent, trailingContent) — 색은 토큰, 선은 HorizontalDivider(start = 글자 시작). trailingAction 은 행 Row 의 clickable 밖 마지막 칸 (IconButton) — 행 클릭과 따로 눌린다. 밀어서 동작(SwipeActions)이 붙은 행은 SwipeToDismissBox 안에 TListItem 하나 — 목록 속 목록을 만들지 않는다"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Wizard",
+  "category": "navigation",
+  "summary": "여러 단계로 나눈 입력 흐름 — Steps + 지금 단계 제목 · 내용 + 이전 · 다음(마지막은 완료). 다음은 그 단계의 검사(비동기 가능)를 통과해야 넘어가고, 단계가 바뀌면 포커스가 새 단계 제목으로 가며 진행을 읽어 준다.",
+  "anatomy": [
+    {
+      "name": "steps",
+      "description": "Steps — 단계 표시, 끝낸 단계를 눌러 돌아간다"
+    },
+    {
+      "name": "heading",
+      "description": "지금 단계 제목(h2, headline)"
+    },
+    {
+      "name": "content",
+      "description": "지금 단계 내용"
+    },
+    {
+      "name": "actions",
+      "description": "inline: 이전(secondary) · 다음/완료(primary) 줄 · bottom: BottomCTA"
+    }
+  ],
+  "props": [
+    {
+      "name": "steps",
+      "type": "WizardStep[] = StepItem + { content: slot, validate?: action }",
+      "required": true,
+      "description": "단계들. validate 가 false 를 돌려주면 넘어가지 않는다 (비동기 가능)"
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "description": "지금 단계 (0부터) — 주면 제어"
+    },
+    {
+      "name": "defaultCurrent",
+      "type": "number",
+      "default": "0",
+      "description": "비제어 처음 단계"
+    },
+    {
+      "name": "onCurrentChange",
+      "type": "event(number)",
+      "description": "단계가 바뀜"
+    },
+    {
+      "name": "onFinish",
+      "type": "action",
+      "required": true,
+      "description": "마지막 단계 「완료」 — 검사를 통과하면. 비동기면 끝날 때까지 버튼이 기다림 표시"
+    },
+    {
+      "name": "guard",
+      "type": "action",
+      "description": "단계를 옮기기 직전 (앞뒤 모두) — false 면 막는다 (저장하지 않은 내용 확인 등)"
+    },
+    {
+      "name": "actions",
+      "type": "'inline' | 'bottom'",
+      "default": "'inline'",
+      "description": "inline: 내용 아래 버튼 줄 · bottom: 모바일 화면 아래 BottomCTA"
+    },
+    {
+      "name": "headingLevel",
+      "type": "2 | 3",
+      "default": "2",
+      "description": "단계 제목 단계"
+    },
+    {
+      "name": "backLabel",
+      "type": "string",
+      "description": "기본 사전 「이전」"
+    },
+    {
+      "name": "nextLabel",
+      "type": "string",
+      "description": "기본 사전 「다음」"
+    },
+    {
+      "name": "finishLabel",
+      "type": "string",
+      "description": "기본 사전 「완료」"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "진행 단계의 읽어 주는 이름 (기본 「진행 단계」)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "actions",
+      "values": [
+        "inline",
+        "bottom"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "단계 입력 중",
+      "description": "첫 단계에서는 이전을 누를 수 없다"
+    },
+    {
+      "id": "loading",
+      "name": "검사 · 완료 중",
+      "description": "다음 · 완료 버튼이 기다림 표시, 이전은 잠김"
+    },
+    {
+      "id": "error",
+      "name": "검사 실패",
+      "description": "넘어가지 않는다 — 오류 표시는 단계 내용(칸 · ErrorSummary)이 한다"
+    }
+  ],
+  "tokens": [
+    "color.text",
+    "space.2",
+    "space.4",
+    "space.6",
+    "motion.spring.gentle"
+  ],
+  "motion": [
+    {
+      "trigger": "다음 단계로",
+      "pattern": "Steps 의 단계 사이 선이 gentle 스프링으로 차오름",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "선이 바로 채워진다"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "다음 단계로 (Steps)",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "Steps(list) + section(단계 제목으로 이름) + button",
+    "label": "단계 제목",
+    "keyboard": [
+      "단계가 바뀌면 포커스가 새 단계 제목으로 간다 — 다음 Tab 은 그 단계의 첫 칸",
+      "끝낸 단계 표시는 버튼이라 Tab · Enter 로 돌아간다"
+    ],
+    "minTouch": 44,
+    "largeText": "버튼 줄은 감겨 내려간다",
+    "notes": [
+      "단계가 바뀌면 공용 알림 영역(announce)으로 「3단계 중 2단계, 생일」을 읽어 준다",
+      "첫 그림에서는 포커스를 옮기지 않는다"
+    ]
+  },
+  "platform": {
+    "web": "Steps + section + Button(BottomCTA). 검사는 step.validate 또는 내용 안 useWizardValidation(fn)",
+    "swiftui": "VStack { TSteps(current:); TabView(selection: $current) 대신 switch current { … } } + TBottomCTA — 다음을 누르면 await step.validate() 후 current += 1, AccessibilityFocusState 로 제목에",
+    "compose": "Column { TSteps(current); when (current) { … } } + TBottomCTA — 다음을 누르면 scope.launch { if (step.validate()) current++ }, 제목에 FocusRequester",
+    "notes": [
+      "앱은 보통 actions=bottom(BottomCTA), 백오피스 · 사이트 폼은 inline"
+    ]
+  }
+}

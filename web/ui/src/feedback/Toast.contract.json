@@ -1,0 +1,178 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Toast",
+  "category": "feedback",
+  "summary": "전역(화면 단위) 알림. 어디서든 toast() 를 부르면 앱 루트의 Toaster 가 화면 아래 가운데에 쌓아 보여 주고, 4초 뒤 스스로 닫힌다. 실행 취소 같은 행동을 하나 붙일 수 있다.",
+  "anatomy": [
+    {
+      "name": "viewport",
+      "description": "화면 아래 가운데 고정 영역. 앱에 하나"
+    },
+    {
+      "name": "toast",
+      "description": "알약 모양 면 (먹색 바탕)"
+    },
+    {
+      "name": "icon",
+      "description": "종류 동그라미"
+    },
+    {
+      "name": "message",
+      "description": "한 줄 문구 (넘치면 줄바꿈)"
+    },
+    {
+      "name": "action",
+      "description": "행동 버튼 하나 (선택)"
+    }
+  ],
+  "props": [
+    {
+      "name": "message",
+      "type": "string",
+      "required": true,
+      "description": "문구 (한 줄 권장, 넘치면 줄바꿈)"
+    },
+    {
+      "name": "tone",
+      "type": "'neutral' | 'success' | 'danger'",
+      "default": "'neutral'",
+      "description": "아이콘 동그라미 색"
+    },
+    {
+      "name": "icon",
+      "type": "icon",
+      "description": "아이콘 바꾸기"
+    },
+    {
+      "name": "action",
+      "type": "{ label: string, run: action }",
+      "description": "예: 실행 취소. 누르면 실행하고 닫힌다"
+    },
+    {
+      "name": "duration",
+      "type": "ms",
+      "default": "4000",
+      "description": "자동 닫힘. Infinity 면 직접 닫을 때까지"
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "같은 id 면 새로 쌓지 않고 바꾼다"
+    },
+    {
+      "name": "viewport.max",
+      "type": "number",
+      "default": "3",
+      "description": "한 번에 보이는 최대 개수"
+    },
+    {
+      "name": "viewport.offset",
+      "type": "pt",
+      "default": "16",
+      "description": "아래에서 띄우는 거리 (탭바 높이만큼)"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "들어옴",
+      "description": "아래에서 24px 올라오며 0.96 → 1"
+    },
+    {
+      "id": "default",
+      "name": "머묾",
+      "description": "올림·포커스 중엔 타이머 멈춤"
+    },
+    {
+      "id": "stacked",
+      "name": "쌓임",
+      "description": "새 것이 아래, 위의 것은 위로 밀림 (스프링 layout)"
+    },
+    {
+      "id": "exiting",
+      "name": "나감",
+      "description": "8px 내려가며 사라짐 (exit 150ms)"
+    }
+  ],
+  "tokens": [
+    "toast.bg",
+    "toast.fg",
+    "toast.icon",
+    "toast.duration",
+    "color.success",
+    "color.danger",
+    "radius.xl",
+    "elevation.3",
+    "type.label",
+    "motion.spring.gentle",
+    "motion.duration.fast",
+    "motion.ease.exit",
+    "toast.maxWidth",
+    "size.touch",
+    "state.pressed",
+    "icon.size"
+  ],
+  "motion": [
+    {
+      "trigger": "등장",
+      "pattern": "아래에서 올라옴 + 0.96 → 1",
+      "tokens": [
+        "motion.spring.gentle",
+        "motion.duration.base"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "쌓임 변화",
+      "pattern": "남은 토스트가 스프링으로 자리 이동",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "즉시 이동"
+    },
+    {
+      "trigger": "닫힘",
+      "pattern": "8px 내려가며 사라짐",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "danger 토스트",
+      "token": "haptic.error"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "swipe",
+      "action": "(선택) 아래로 밀어 닫기 — 네이티브 관례",
+      "alternative": "자동 닫힘 4초 · 행동 버튼 · Esc"
+    }
+  ],
+  "a11y": {
+    "role": "region '알림' 안의 늘 있는 polite 알림 목록 (danger 한 장은 alert)",
+    "label": "문구",
+    "keyboard": [
+      "행동 버튼은 Tab 으로 갈 수 있다",
+      "Esc 로 가장 최근 토스트 닫기 (영역에 포커스가 있을 때)"
+    ],
+    "minTouch": 44,
+    "largeText": "최소 높이 44, 글이 커지면 줄바꿈하며 높아진다. 최대 폭 toast.maxWidth.",
+    "notes": [
+      "포커스·올림 동안 자동 닫힘을 멈춰 읽을 시간을 준다 (WCAG 2.2.1)",
+      "모달(Dialog · Sheet · Lightbox · CommandPalette) 안으로 옮겨 떠 있을 때 토스트를 누르거나 Esc 를 눌러도 그 모달은 닫히지 않는다 — 영역에 data-toaster 표시, 모달은 그 안의 이벤트를 거른다"
+    ]
+  },
+  "platform": {
+    "web": "toast() 저장소 + <Toaster> (portal, fixed). 모달 dialog 가 떠 있으면 그 밖은 inert 라 맨 위 모달 안으로 portal",
+    "swiftui": "앱 루트 ZStack 오버레이 + @Observable ToastCenter, .transition(.move(edge: .bottom).combined(with: .opacity)) + gentle 스프링",
+    "compose": "앱 루트 Box + SnackbarHostState 대신 자체 ToastHost (같은 모양·시간), AnimatedVisibility(slideInVertically + fadeIn)",
+    "notes": [
+      "쌓임 재배치는 웹 Motion layout · SwiftUI .animation(gentle, value: list) · Compose LazyColumn animateItem 으로 같은 스프링을 쓴다."
+    ]
+  }
+}

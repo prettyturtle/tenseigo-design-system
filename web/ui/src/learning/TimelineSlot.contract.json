@@ -1,0 +1,201 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "TimelineSlot",
+  "category": "learning",
+  "summary": "학기 시간표의 장면 칸. 날짜 · 세로 선의 마디 · 장면 카드 세 칸이고, 상태는 끝냄 · 열림(오늘) · 잠김. 열린 칸은 마디가 숨 쉬듯 퍼지고 카드가 포인트 색으로 강조된다.",
+  "anatomy": [
+    {
+      "name": "date",
+      "description": "월 · 일 · 요일 세 줄 (44pt 칸, 오른쪽 맞춤)"
+    },
+    {
+      "name": "rail",
+      "description": "세로 선 + 마디(18pt 원). 첫·끝 칸은 선을 마디까지만"
+    },
+    {
+      "name": "card",
+      "description": "장면 제목(일본어) + 한국어 설명 + 표시 슬롯"
+    }
+  ],
+  "props": [
+    {
+      "name": "state",
+      "type": "'done' | 'open' | 'locked'",
+      "required": true,
+      "description": "끝냄 · 열림 · 잠김"
+    },
+    {
+      "name": "month",
+      "type": "string",
+      "required": true,
+      "description": "예: 4月"
+    },
+    {
+      "name": "day",
+      "type": "string | number",
+      "required": true,
+      "description": "예: 14"
+    },
+    {
+      "name": "weekday",
+      "type": "string",
+      "description": "예: 火. 없으면 날짜 두 줄 (장면은 요일을 두지 않는다)"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "description": "장면 제목 (일본어)"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "description": "한국어 설명 (잠김이면 언제 열리는지)"
+    },
+    {
+      "name": "badge",
+      "type": "slot",
+      "description": "제목 옆 표시 (예: 계절 이벤트)"
+    },
+    {
+      "name": "position",
+      "type": "'first' | 'middle' | 'last' | 'only'",
+      "default": "'middle'",
+      "description": "세로 선을 어디까지 그을지"
+    },
+    {
+      "name": "layoutId",
+      "type": "string",
+      "description": "장면 진입 공유 요소 전환의 짝 이름"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "읽어 주는 이름 전체 — 화면 언어에 맞춰. 기본은 날짜·제목·설명·상태를 이은 한국어"
+    },
+    {
+      "name": "onPress",
+      "type": "action",
+      "description": "장면으로 들어가기 (잠김은 부르지 않음)"
+    }
+  ],
+  "states": [
+    {
+      "id": "done",
+      "name": "끝냄",
+      "description": "accentStrong 마디 + ✓",
+      "tokens": [
+        "color.accentStrong",
+        "color.onAccent"
+      ]
+    },
+    {
+      "id": "open",
+      "name": "열림 (오늘)",
+      "description": "테두리 마디 + 퍼지는 고리, 카드 accentSoft + 큰 제목",
+      "tokens": [
+        "color.accentStrong",
+        "color.accent",
+        "color.accentSoft",
+        "type.headline"
+      ]
+    },
+    {
+      "id": "locked",
+      "name": "잠김",
+      "description": "surface2 마디 + 자물쇠, 글자 textSubtle, 누를 수 없음",
+      "tokens": [
+        "color.surface2",
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배 (끝냄·열림만)",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "node",
+      "height": 18,
+      "description": "timelineSlot.node · 날짜 칸 폭 timelineSlot.dateWidth 44"
+    }
+  ],
+  "tokens": [
+    "timelineSlot.node",
+    "timelineSlot.dateWidth",
+    "color.accent",
+    "color.accentStrong",
+    "color.accentSoft",
+    "color.onAccent",
+    "color.surface",
+    "color.surface2",
+    "color.borderStrong",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "type.headline",
+    "type.body",
+    "type.caption",
+    "radius.md",
+    "color.focus",
+    "motion.press.scale",
+    "motion.spring.snappy",
+    "motion.duration.deliberate",
+    "motion.ease.standard",
+    "motion.duration.slow",
+    "motion.spring.gentle"
+  ],
+  "motion": [
+    {
+      "trigger": "열림 마디",
+      "pattern": "고리가 0.8→1.5배로 퍼지며 사라짐 (deliberate × 2, 한 박자 쉬고 반복)",
+      "tokens": [
+        "motion.duration.deliberate",
+        "motion.ease.standard"
+      ],
+      "reduced": "고리 없음"
+    },
+    {
+      "trigger": "장면 진입",
+      "pattern": "카드가 그대로 커지며 장면 제목 화면이 됨 (공유 요소 전환, slow + gentle)",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.spring.gentle"
+      ],
+      "reduced": "페이드 전환"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "0.97배 → snappy",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "button (잠김은 aria-disabled, 오늘은 aria-current=\"date\")",
+    "label": "\"4月 14일 火, 先輩にあいさつ, 선배에게 인사하기 · 오늘, 오늘 열림\"",
+    "keyboard": [
+      "Tab 으로 이동 (잠김도 포커스되어 이유를 읽음)",
+      "Space · Enter 로 장면 들어가기"
+    ],
+    "minTouch": 44,
+    "largeText": "날짜 칸 폭 44 고정(숫자만 커짐), 카드 글자는 줄바꿈하며 칸이 늘어난다.",
+    "notes": [
+      "상태를 색만으로 알리지 않는다 — 마디 아이콘(✓ · 점 · 자물쇠)과 읽는 이름"
+    ]
+  },
+  "platform": {
+    "web": "<button> 3칸 grid. 공유 요소 전환은 Motion layoutId",
+    "swiftui": "Button { HStack(alignment: .top) { date; rail; card } }. 카드 .matchedGeometryEffect(id: scene.id) → 장면 제목 화면. 고리 .phaseAnimator",
+    "compose": "Row(Modifier.clickable(enabled = state != locked)) { … }. 카드 Modifier.sharedBounds(…) (SharedTransitionLayout). 고리 rememberInfiniteTransition"
+  }
+}

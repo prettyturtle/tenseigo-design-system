@@ -1,0 +1,227 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Button",
+  "category": "actions",
+  "summary": "글자 버튼. 주요·보조·투명·위험 네 종류, sm·md·lg 세 크기, 로딩 중에도 너비가 변하지 않는다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "바탕 면 + 테두리(보조)"
+    },
+    {
+      "name": "label",
+      "description": "글자. 로딩 중엔 자리만 지킨다"
+    },
+    {
+      "name": "leadingIcon",
+      "description": "앞 아이콘 (선택)"
+    },
+    {
+      "name": "trailingIcon",
+      "description": "뒤 아이콘 (선택)"
+    },
+    {
+      "name": "spinner",
+      "description": "로딩 표시 — Spinner(sm · 글자색 · 장식): 옅은 고리 위 짧은 호가 돈다. 라벨 위 가운데에 겹친다"
+    }
+  ],
+  "props": [
+    {
+      "name": "variant",
+      "type": "'primary' | 'secondary' | 'ghost' | 'danger'",
+      "default": "'primary'",
+      "description": "종류"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "'md'",
+      "description": "높이 32 · 40 · 52"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "description": "로딩 중. 누름을 막고 스피너를 겹친다. 너비는 그대로"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성. 투명도 0.38"
+    },
+    {
+      "name": "leadingIcon",
+      "type": "icon",
+      "description": "앞 아이콘"
+    },
+    {
+      "name": "trailingIcon",
+      "type": "icon",
+      "description": "뒤 아이콘"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "default": "false",
+      "description": "부모 너비를 꽉 채운다"
+    },
+    {
+      "name": "onPress",
+      "type": "action",
+      "description": "누르면 부르는 일 (로딩 중엔 부르지 않음)"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "description": "웹: 주면 같은 모양의 링크(<a>)가 된다 — 다른 화면으로 옮기는 버튼. 링크라서 Enter 로만 눌리고(Space 는 스크롤), ref 는 <a> 를 가리킨다. 꺼짐(disabled·loading)이면 주소를 떼어 누를 수 없다. 앱은 onPress 로 화면을 옮긴다"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "primary",
+        "secondary",
+        "ghost",
+        "danger"
+      ],
+      "description": "주요(먹색) · 보조(테두리) · 투명 · 위험"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "종류별 바탕",
+      "tokens": [
+        "button.primary.bg",
+        "button.secondary.bg"
+      ]
+    },
+    {
+      "id": "hover",
+      "name": "올림 (웹 장식)",
+      "description": "상태 겹 — 내용 색을 8% 덮는다. 기능은 없다",
+      "tokens": [
+        "state.hover"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배 (백오피스는 확대 대신 상태 겹 12%)",
+      "tokens": [
+        "motion.press.scale",
+        "state.pressed"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "2px 포커스 고리, 2px 띄움",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 state.disabled(0.38), 누를 수 없음",
+      "tokens": [
+        "state.disabled"
+      ]
+    },
+    {
+      "id": "loading",
+      "name": "로딩",
+      "description": "라벨 투명 + 스피너, 너비 고정, aria-busy"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 32,
+      "description": "글자 type.caption 600"
+    },
+    {
+      "name": "md",
+      "height": 40,
+      "description": "글자 type.label"
+    },
+    {
+      "name": "lg",
+      "height": 52,
+      "description": "글자 type.body 600"
+    }
+  ],
+  "tokens": [
+    "button.height",
+    "button.primary",
+    "button.secondary",
+    "button.ghost",
+    "button.danger",
+    "radius.sm",
+    "radius.md",
+    "radius.lg",
+    "type.label",
+    "type.caption",
+    "type.body",
+    "color.focus",
+    "motion.press.scale",
+    "motion.spring.snappy",
+    "motion.duration.fast",
+    "motion.ease.standard",
+    "size.touch",
+    "state.hover",
+    "state.pressed",
+    "state.disabled",
+    "icon.size",
+    "icon.stroke"
+  ],
+  "motion": [
+    {
+      "trigger": "누름",
+      "pattern": "누름 — 0.97배로 눌렸다가 스프링으로 복귀 (최소 100ms 보임)",
+      "tokens": [
+        "motion.duration.instant",
+        "motion.spring.snappy",
+        "motion.press.scale"
+      ],
+      "reduced": "크기 대신 투명도 0.72"
+    },
+    {
+      "trigger": "색 변화 (올림·종류)",
+      "pattern": "색만 바뀜",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "button",
+    "label": "라벨 글자",
+    "keyboard": [
+      "Tab 으로 이동",
+      "Space · Enter 로 누름 (누름 모양도 같이)"
+    ],
+    "minTouch": 44,
+    "largeText": "높이는 최소값(32·40·52). 글이 커지면 버튼이 같이 커지고 자르지 않는다. 한 줄 유지, 넘치면 부모가 줄바꿈 배치.",
+    "notes": [
+      "sm·md 는 눈에 보이는 높이가 44 보다 작아도 누를 수 있는 영역은 44×44",
+      "로딩 중엔 aria-busy, 라벨은 읽힌다"
+    ]
+  },
+  "platform": {
+    "web": "<button> + pressable 유틸리티",
+    "swiftui": "Button + ButtonStyle (configuration.isPressed 로 scaleEffect(TenseigoSprings.pressScale), .animation(snappy)). 로딩은 라벨 opacity 0 위에 TSpinner(size: .sm, tone: .current, decorative: true) 를 overlay",
+    "compose": "Surface(onClick) + interactionSource.collectIsPressedAsState() 로 graphicsLayer scale, animateFloatAsState(snappy.spec()). 로딩은 라벨 alpha 0 위에 TSpinner(size = TSpinnerSize.Sm, tone = TSpinnerTone.Current, decorative = true) 를 Box 로 겹침",
+    "notes": [
+      "웹 올림 색은 장식(상태 겹 state.hover)일 뿐, iOS 에는 없다. Android 는 Material state layer 가 같은 값.",
+      "로딩 표시는 Spinner 부품 그대로다(2026-11-27, 예전의 3/4 고리에서 바꿈) — 버튼마다 따로 그리지 않는다. 웹은 SocialButton 과 같은 껍데기(ButtonShell)를 쓴다"
+    ]
+  }
+}

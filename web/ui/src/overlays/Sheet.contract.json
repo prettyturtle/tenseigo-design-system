@@ -1,0 +1,300 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Sheet",
+  "category": "overlays",
+  "summary": "아래에서 올라오는 시트. 손잡이를 끌어내리거나 눌러서(버튼 대체) 닫는다. 정답·오답 시트(FeedbackSheet), 설정, 긴 선택 목록의 바탕. 아래 안전 영역만큼 안쪽 여백이 늘고, 넓은 화면에서는 가운데 최대 560pt. 웹 넓은 화면에서는 side=\"right\" 로 오른쪽에서 나오는 패널(백오피스 상세 패널), side=\"left\" 로 그 거울인 왼쪽 서랍(문서 사이트 메뉴)으로 쓴다 — 화면 높이를 다 쓰고 폭은 최대 560pt, 손잡이 대신 닫기(×)가 늘 있다.",
+  "anatomy": [
+    {
+      "name": "scrim",
+      "description": "뒤를 덮는 막"
+    },
+    {
+      "name": "panel",
+      "description": "위 모서리 radius.xl 인 면"
+    },
+    {
+      "name": "handle",
+      "description": "끌기 손잡이 40×4 — 누르면 닫히는 버튼이기도 하다 (누르는 영역 44)"
+    },
+    {
+      "name": "header",
+      "description": "제목 · 설명 · 닫기(×) — 여기를 잡고 끌 수 있다"
+    },
+    {
+      "name": "content",
+      "description": "내용. 길면 이 칸만 스크롤"
+    },
+    {
+      "name": "footer",
+      "description": "아래 버튼 자리 — 스크롤돼도 남는다, 안전 영역만큼 아래 여백"
+    }
+  ],
+  "props": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "주면 제어 모드 — 열림은 부모 상태"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "default": "false",
+      "description": "비제어 시작값. 비제어에서는 닫기 요청이 오면 스스로 닫힌다"
+    },
+    {
+      "name": "onRequestClose",
+      "type": "event('handle' | 'drag' | 'close' | 'outside' | 'escape')",
+      "description": "닫아 달라는 요청. 제어 모드에서는 부모가 open 을 false 로"
+    },
+    {
+      "name": "title",
+      "type": "slot",
+      "description": "제목"
+    },
+    {
+      "name": "description",
+      "type": "slot",
+      "description": "설명"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "제목이 없을 때 읽어 주는 이름"
+    },
+    {
+      "name": "children",
+      "type": "slot",
+      "description": "내용"
+    },
+    {
+      "name": "footer",
+      "type": "slot",
+      "description": "아래 버튼 자리"
+    },
+    {
+      "name": "dismissible",
+      "type": "boolean",
+      "default": "true",
+      "description": "false 면 버튼으로만 닫힘 — 손잡이를 그리지 않고(자리 높이는 같음) 끌리지 않으며, 바깥을 누르면 튐. Esc 는 접근성 때문에 onRequestClose('escape') 를 그대로 부른다"
+    },
+    {
+      "name": "showClose",
+      "type": "boolean",
+      "default": "false",
+      "description": "제목 줄 닫기(×)"
+    },
+    {
+      "name": "contained",
+      "type": "boolean",
+      "default": "false",
+      "description": "화면이 아니라 부모 틀 안에 띄움 (휴대폰 틀 미리보기). 모달 아님"
+    },
+    {
+      "name": "side",
+      "type": "'bottom' | 'right' | 'left'",
+      "default": "'bottom'",
+      "description": "bottom: 아래에서 올라오는 시트 · right: 오른쪽에서 나오는 패널(웹 넓은 화면) · left: 왼쪽에서 나오는 서랍(right 의 거울). right·left 는 끌기·손잡이가 없고 닫기(×)가 늘 보인다"
+    },
+    {
+      "name": "snapPoints",
+      "type": "('half' | 'full' | number)[]",
+      "description": "주면 내용 길이와 상관없이 이 높이들 중 하나로 멈춘다(비율은 0–1, 기준은 화면 − 48pt). 손잡이를 끌어 높이를 옮기고 누르면 다음 높이로, 가장 낮은 높이에서 더 내리면 닫힌다. 둘 이상이면 닫기(×)가 기본으로 보인다. 없으면 지금과 같다"
+    },
+    {
+      "name": "snapIndex",
+      "type": "number",
+      "description": "지금 멈춘 높이의 자리(낮은 것부터). 주면 제어 모드"
+    },
+    {
+      "name": "defaultSnapIndex",
+      "type": "number",
+      "default": "0",
+      "description": "비제어 시작 자리 — 0 은 가장 낮은 높이"
+    },
+    {
+      "name": "onSnapIndexChange",
+      "type": "event(number)",
+      "description": "끌어서 놓거나 손잡이로 높이가 바뀔 때"
+    },
+    {
+      "name": "onClosed",
+      "type": "action",
+      "description": "닫힘 움직임이 끝난 뒤"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "올라오는 중",
+      "description": "아래 100% 에서 gentle 스프링으로",
+      "tokens": [
+        "motion.spring.gentle"
+      ]
+    },
+    {
+      "id": "default",
+      "name": "열림",
+      "description": "포커스는 [data-autofocus] 또는 시트 자체"
+    },
+    {
+      "id": "dragging",
+      "name": "끄는 중",
+      "description": "손가락을 따라 내려감 (위로는 거의 안 감)"
+    },
+    {
+      "id": "snapped",
+      "name": "멈춤 높이 (snapPoints)",
+      "description": "정해 둔 높이 중 하나에 멈춤 — 끌다 놓으면 가까운 높이로, 빠르게 튕기면 그쪽 다음 높이로 gentle 스프링",
+      "tokens": [
+        "motion.spring.gentle"
+      ]
+    },
+    {
+      "id": "nudge",
+      "name": "바깥 누름 (dismissible=false)",
+      "description": "8pt 위로 튐",
+      "tokens": [
+        "motion.duration.base"
+      ]
+    },
+    {
+      "id": "exiting",
+      "name": "내려가는 중",
+      "description": "100% 아래로 240ms",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.exit"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "handle",
+      "height": 24,
+      "description": "손잡이 줄 24pt, 누르는 영역 44"
+    },
+    {
+      "name": "maxWidth",
+      "height": 0,
+      "description": "넓은 화면 최대 폭 560pt, 위 여백 48pt 를 남기는 최대 높이"
+    }
+  ],
+  "tokens": [
+    "sheet.maxWidth",
+    "color.scrim",
+    "color.surfaceRaised",
+    "color.borderStrong",
+    "color.border",
+    "color.text",
+    "color.textMuted",
+    "color.focus",
+    "radius.xl",
+    "elevation.3",
+    "space.5",
+    "space.12",
+    "type.headline",
+    "type.label",
+    "size.touch"
+  ],
+  "motion": [
+    {
+      "trigger": "열기",
+      "pattern": "아래에서 올라옴 (gentle 스프링), 막 400ms 페이드",
+      "tokens": [
+        "motion.spring.gentle",
+        "motion.duration.slow"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "닫기",
+      "pattern": "아래로 내려감",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    },
+    {
+      "trigger": "끌어서 놓기",
+      "pattern": "높이의 30% 넘게 또는 빠르게 튕기면 닫힘, 아니면 스프링으로 제자리",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "끌기 없음 — 손잡이 누르기로만 닫힘"
+    },
+    {
+      "trigger": "멈춤 높이 사이 옮기기 (snapPoints)",
+      "pattern": "손가락을 따라 높이가 바뀌고, 놓으면 가까운(튕기면 그쪽) 높이로 스프링. 가장 낮은 높이 아래로 30% 넘게 또는 빠르게 내리면 닫힘",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "끌기 없음 — 손잡이 누르기로 높이가 바로 바뀐다"
+    },
+    {
+      "trigger": "바깥 누름 — 닫지 않는 시트",
+      "pattern": "8pt 위로 튐",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "투명도 1 → 0.8 → 1"
+    },
+    {
+      "trigger": "열기·닫기 (side=right · left)",
+      "pattern": "오른쪽(left 는 왼쪽) 100% 에서 gentle 스프링으로 들어오고, 같은 쪽으로 240ms 나간다",
+      "tokens": [
+        "motion.spring.gentle",
+        "motion.duration.base",
+        "motion.ease.exit"
+      ],
+      "reduced": "투명도만"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "끌어서 닫힘 임계 넘음",
+      "token": "haptic.selection"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "drag",
+      "action": "손잡이·제목 줄을 끌어내려 닫기",
+      "alternative": "손잡이 누르기 (버튼 '시트 닫기') · 닫기(×) · Esc — snapPoints 가 있으면 손잡이 누르기는 다음 높이, 닫기는 닫기(×) · 바깥 · Esc"
+    },
+    {
+      "gesture": "tap",
+      "action": "바깥 누르기로 닫기",
+      "alternative": "손잡이 누르기 · Esc"
+    }
+  ],
+  "a11y": {
+    "role": "dialog, aria-modal (contained 는 모달 아님)",
+    "label": "title 또는 label",
+    "keyboard": [
+      "Tab 은 시트 안에서만 돈다",
+      "Esc 로 닫힘",
+      "손잡이는 버튼 — Enter·Space 로 닫힘",
+      "snapPoints 가 있으면 손잡이 버튼이 「시트 펼치기」·「시트 접기」 — Enter·Space 로 다음 높이, ↑ ↓ 로 한 칸씩",
+      "닫히면 연 요소로 포커스 복귀"
+    ],
+    "minTouch": 44,
+    "largeText": "높이를 고정하지 않는다. 내용 칸이 스크롤되고 제목 줄·버튼 줄은 남는다. 최대 높이는 화면 - 48pt.",
+    "notes": [
+      "끌기는 대체 수단(손잡이 버튼)이 항상 있다",
+      "dismissible=false 에서는 손잡이가 없고 끌리지 않으며, 버튼(정답 시트의 '계속')과 Esc 로만 닫힌다"
+    ]
+  },
+  "platform": {
+    "web": "<dialog> showModal + Motion drag='y' (dragControls 로 손잡이·제목 줄에서만 시작). contained 는 div role=dialog. 모달(contained 가 아님)이면 열린 동안 뒤 문서는 굴리지 않는다(스크롤 막대 폭만큼 여백 보정) — Dialog 와 같은 overlays/modal.ts",
+    "swiftui": ".sheet + presentationDetents([.medium, .large]) + presentationDragIndicator(.visible) + presentationCornerRadius(24). 닫기 막기는 interactiveDismissDisabled + presentationDragIndicator(.hidden). 손잡이 누르기 대체는 접근성 액션(.accessibilityAction(named: '닫기')). snapPoints 는 presentationDetents([.fraction(f), .medium, .large], selection: $detent)",
+    "compose": "ModalBottomSheet(sheetState, dragHandle = { 자체 손잡이 + Modifier.clickable(onClickLabel = '시트 닫기') }, shape = RoundedCornerShape(top = 24.dp)), confirmValueChange 로 닫기 막기(이때 dragHandle = null). WindowInsets.navigationBars 패딩. snapPoints 는 AnchoredDraggable(anchors = 높이들) 위의 자체 시트 — ModalBottomSheet 는 두 단계(partial · expanded)뿐",
+    "notes": [
+      "시스템 시트를 쓰되 모서리·손잡이 크기·스프링은 이 계약 값으로 덮는다",
+      "아래 안전 영역: 웹 env(safe-area-inset-bottom), iOS safeAreaInset, Android navigationBars",
+      "side=right · left 는 웹 넓은 화면(백오피스 · 문서 사이트)용 — 앱은 아래 시트만 쓴다. iPad 에서 필요하면 .inspector(isPresented:) 로 옮긴다",
+      "시트 안으로 옮겨 온 토스트(Toaster)의 누름·Esc 는 바깥 누름·닫기 요청으로 받지 않는다 — 토스트만 닫힌다"
+    ]
+  }
+}

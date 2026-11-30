@@ -1,0 +1,97 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "CharacterReaction",
+  "category": "learning",
+  "summary": "인물 반응 틀 — 넘겨받은 상태별 그림(기본 · 기쁨 · 걱정 · 생각 · 놀람) 중 지금 상태의 것을 보이고, 바뀔 때 겹쳐서 스르륵 바꾼다. 소리도 글도 스스로 내지 않는다.",
+  "anatomy": [
+    {
+      "name": "frame",
+      "description": "정사각형 틀(radius.xl, surface2 바탕) — 크기는 부모가 정한다"
+    },
+    {
+      "name": "art",
+      "description": "지금 상태의 그림(그림 파일·캐릭터 그림). 없는 상태는 기본 그림"
+    }
+  ],
+  "props": [
+    {
+      "name": "state",
+      "type": "'idle' | 'happy' | 'worried' | 'thinking' | 'surprised'",
+      "required": true,
+      "description": "지금 반응"
+    },
+    {
+      "name": "art",
+      "type": "slot",
+      "required": true,
+      "description": "상태마다 그림 — idle 은 반드시, 나머지는 없으면 idle 그림. 캐릭터 그림은 부르는 쪽이 넘긴다(들어 있지 않다)"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "읽어 주는 이름(예: \"하루, 기뻐요\"). 없으면 꾸밈으로 숨긴다"
+    }
+  ],
+  "variants": [
+    {
+      "name": "state",
+      "values": [
+        "idle",
+        "happy",
+        "worried",
+        "thinking",
+        "surprised"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본(idle)",
+      "description": "기본 그림",
+      "tokens": [
+        "color.surface2",
+        "radius.xl"
+      ]
+    },
+    {
+      "id": "entering",
+      "name": "바뀜",
+      "description": "새 그림이 투명도 0 → 1, 앞 그림은 1 → 0 으로 겹쳐 바뀐다",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ]
+    }
+  ],
+  "tokens": [
+    "color.surface2",
+    "radius.xl",
+    "motion.duration.base",
+    "motion.ease.standard"
+  ],
+  "motion": [
+    {
+      "trigger": "상태가 바뀜",
+      "pattern": "겹쳐서 스르륵(크로스페이드)",
+      "tokens": [
+        "motion.duration.base",
+        "motion.ease.standard"
+      ],
+      "reduced": "바로 바뀐다(시간 0)"
+    }
+  ],
+  "haptics": [],
+  "a11y": {
+    "role": "img (label 이 있을 때) · 없으면 aria-hidden",
+    "label": "label 그대로 — 상태가 바뀌어도 스스로 알리지 않는다(알릴 일은 부르는 쪽 글이 맡는다)",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "틀은 부모 크기를 따르고 글이 없어 영향이 없다"
+  },
+  "platform": {
+    "web": "span(grid) 안에 AnimatePresence 로 상태별 그림을 같은 칸(col/row 1)에 겹쳐 투명도 전환",
+    "swiftui": "ZStack { art(state).id(state).transition(.opacity) }.animation(reduceMotion ? nil : .easeInOut(duration: base), value: state). label 이 없으면 .accessibilityHidden(true)",
+    "compose": "Crossfade(targetState = state, animationSpec = if (reduced) snap() else tween(base, easing = standard)) { art(it) }. label 이 없으면 Modifier.clearAndSetSemantics {}"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "BondHearts",
+  "category": "learning",
+  "summary": "인연 하트. 인연이 깊어지면 새 하트가 bouncy 스프링으로 안에서부터 차오르고 고리가 한 번 퍼진다. 빈 하트는 선만 그린다.",
+  "anatomy": [
+    {
+      "name": "heart",
+      "description": "하트 원본 path (24×24, 세 플랫폼 공용) — 채움 + 선"
+    },
+    {
+      "name": "pop",
+      "description": "새로 채워진 하트 둘레에 한 번 퍼지는 고리"
+    }
+  ],
+  "props": [
+    {
+      "name": "value",
+      "type": "number",
+      "required": true,
+      "description": "채운 하트 수"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "5",
+      "description": "하트 수"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "default": "'md'",
+      "description": "16 · 24"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "'인연'",
+      "description": "읽어 주는 이름 앞부분 → \"인연 3/5\""
+    }
+  ],
+  "variants": [
+    {
+      "name": "size",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "description": "sm 은 이름 줄·말풍선 머리, md 는 인물 카드"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "빈 하트",
+      "description": "textSubtle 선",
+      "tokens": [
+        "color.textSubtle"
+      ]
+    },
+    {
+      "id": "filled",
+      "name": "채운 하트",
+      "description": "accent 채움 + accent 선",
+      "tokens": [
+        "color.accent"
+      ]
+    },
+    {
+      "id": "entering",
+      "name": "방금 채움",
+      "description": "채움이 0→1배 bouncy + 고리 퍼짐",
+      "tokens": [
+        "color.accent"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "sm",
+      "height": 16
+    },
+    {
+      "name": "md",
+      "height": 24
+    }
+  ],
+  "tokens": [
+    "bondHearts.size",
+    "color.accent",
+    "color.textSubtle",
+    "motion.spring.bouncy",
+    "motion.duration.slow",
+    "motion.ease.enter"
+  ],
+  "motion": [
+    {
+      "trigger": "인연 +1",
+      "pattern": "하트 안쪽이 0→1배로 차오름 (bouncy) + 고리 0.4→1.3배 퍼지며 사라짐 (slow × 1.5 · enter)",
+      "tokens": [
+        "motion.spring.bouncy",
+        "motion.duration.slow",
+        "motion.ease.enter"
+      ],
+      "reduced": "채움이 투명도로, 고리 없음"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "인연 +1",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "img",
+    "label": "\"인연 3/5\"",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "하트 크기 고정 (16·24). 정보는 읽는 이름으로.",
+    "notes": [
+      "값이 바뀌는 순간은 부모(인연 화면)가 알린다 — 하트는 그림"
+    ]
+  },
+  "platform": {
+    "web": "SVG path 둘 (채움 motion.path scale + 선)",
+    "swiftui": "Shape(path: HEART_PATH) .fill(accent).scaleEffect(on ? 1 : 0).animation(.bouncy) + .stroke; 고리 Circle().stroke().scaleEffect/opacity keyframe",
+    "compose": "PathParser().parsePathString(HEART_PATH) → Canvas drawPath; scale = animateFloatAsState(if (on) 1f else 0f, bouncy.spec())"
+  }
+}

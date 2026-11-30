@@ -1,0 +1,254 @@
+{
+  "name": "Checkbox",
+  "category": "inputs",
+  "summary": "체크 상자. 라벨까지 줄 전체가 누르는 곳(높이 44 이상)이고, 켜지면 체크가 한 획으로 그어진다.",
+  "anatomy": [
+    {
+      "name": "box",
+      "description": "22pt 상자, 모서리 6. 꺼짐: 2pt borderInput 테두리 · 켜짐: accentStrong 채움"
+    },
+    {
+      "name": "check",
+      "description": "체크 획 (켜짐) 또는 가로줄 (일부)"
+    },
+    {
+      "name": "label",
+      "description": "오른쪽 글자 type.body"
+    },
+    {
+      "name": "description",
+      "description": "아래 설명 한 줄 (선택)"
+    }
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "slot(text)",
+      "required": true,
+      "description": "라벨"
+    },
+    {
+      "name": "description",
+      "type": "slot(text)",
+      "description": "설명"
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "description": "켜짐 (제어)"
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "default": "false",
+      "description": "처음 켜짐"
+    },
+    {
+      "name": "onCheckedChange",
+      "type": "event(boolean)",
+      "description": "바뀔 때"
+    },
+    {
+      "name": "indeterminate",
+      "type": "boolean",
+      "default": "false",
+      "description": "일부만 골랐을 때 (―)"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "default": "false",
+      "description": "꼭 골라야 하는데 안 골랐을 때 — danger 테두리"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    },
+    {
+      "name": "variant",
+      "type": "'default' | 'card'",
+      "default": "'default'",
+      "description": "card — 카드 전체가 누르는 곳 (보통 CheckboxGroup variant=card 가 만든다)"
+    },
+    {
+      "name": "media",
+      "type": "slot",
+      "description": "card: 그림 · 아이콘 칸"
+    },
+    {
+      "name": "trailing",
+      "type": "slot",
+      "description": "card: 오른쪽 끝 칸 (가격 · 배지)"
+    },
+    {
+      "name": "cardLayout",
+      "type": "'row' | 'column'",
+      "default": "'row'",
+      "description": "card: row 는 한 줄, column 은 그림을 위에 두고 아래에 상자 · 글자"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "꺼짐",
+      "description": "surface 바탕 + 2pt borderInput 테두리 (3:1)",
+      "tokens": [
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "checked",
+      "name": "켜짐",
+      "description": "accentStrong 채움 + onAccent 체크",
+      "tokens": [
+        "color.accentStrong",
+        "color.onAccent"
+      ]
+    },
+    {
+      "id": "indeterminate",
+      "name": "일부",
+      "description": "켜짐 색 + 가로줄"
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "상자가 0.9배",
+      "tokens": [
+        "motion.press.scaleIcon"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "상자 바깥 2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "error",
+      "name": "오류",
+      "description": "danger 테두리",
+      "tokens": [
+        "color.danger"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "줄 전체 투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    },
+    {
+      "id": "cardChecked",
+      "name": "카드 고름 (variant=card)",
+      "description": "카드 바탕 accentSoft + 2pt accentStrong 안쪽 고리, 라벨 accentStrong 굵게. 체크 상자는 그대로 켜짐. 왼쪽 막대는 쓰지 않는다",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "box",
+      "height": 22
+    },
+    {
+      "name": "row",
+      "height": 44,
+      "description": "누르는 줄 최소 높이"
+    }
+  ],
+  "tokens": [
+    "checkbox",
+    "color.surface",
+    "color.borderInput",
+    "color.accentStrong",
+    "color.onAccent",
+    "color.danger",
+    "color.focus",
+    "color.text",
+    "color.textMuted",
+    "type.body",
+    "type.caption",
+    "size.touch",
+    "state.disabled",
+    "color.accentSoft",
+    "color.border",
+    "color.borderStrong",
+    "radius.lg",
+    "space.4",
+    "motion.press.scale",
+    "motion.spring.snappy"
+  ],
+  "motion": [
+    {
+      "trigger": "켜짐",
+      "pattern": "체크가 한 획으로 그어짐 (Path.trim 0 → 1) + 채움 색",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "획 없이 투명도로"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "상자 0.9배 → snappy 복귀",
+      "tokens": [
+        "motion.press.scaleIcon",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    },
+    {
+      "trigger": "카드 누름 (variant=card)",
+      "pattern": "카드 전체 0.97배 → snappy 복귀 (원 · 상자 대신)",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "켜고 끔",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "checkbox (일부는 aria-checked=mixed)",
+    "label": "label",
+    "keyboard": [
+      "Tab 으로 이동",
+      "Space 로 바꾸기"
+    ],
+    "minTouch": 44,
+    "largeText": "상자는 첫 줄 가운데에 맞춘다. 라벨·설명은 줄바꿈하고 자르지 않는다.",
+    "notes": [
+      "라벨 글자를 눌러도 바뀐다 (줄 전체가 누르는 곳)",
+      "설명은 aria-describedby"
+    ]
+  },
+  "platform": {
+    "web": "숨긴 <input type=checkbox> + 그린 상자 (peer). 체크는 pathLength=1 + stroke-dashoffset",
+    "swiftui": "Toggle + 맞춤 ToggleStyle (RoundedRectangle + Path.trim(from:0,to: isOn ? 1 : 0)), 줄 전체 contentShape · variant=card 는 CheckboxGroup 과 같은 카드",
+    "compose": "Row(Modifier.toggleable(role = Role.Checkbox)) + Canvas 로 상자와 체크 (PathMeasure 로 획 그리기) · variant=card 는 CheckboxGroup 과 같은 카드"
+  },
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "default",
+        "card"
+      ],
+      "description": "default 는 줄, card 는 카드 전체가 누르는 곳"
+    }
+  ]
+}

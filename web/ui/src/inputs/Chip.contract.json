@@ -1,0 +1,237 @@
+{
+  "name": "Chip",
+  "category": "inputs",
+  "summary": "칩 — 선택 칩(고르면 체크) · 필터 칩(고르면 채워짐, 개수). 골라도 바깥 너비가 변하지 않는다.",
+  "anatomy": [
+    {
+      "name": "container",
+      "description": "34pt 둥근 칩, 좌우 여백 21"
+    },
+    {
+      "name": "check",
+      "description": "선택 칩: 왼쪽 여백 안에 나타나는 체크 (또는 앞 아이콘 자리)"
+    },
+    {
+      "name": "label",
+      "description": "글자 type.label 500. 고르면 7 만큼 옮겨 감 (translate, 레이아웃 밖)"
+    },
+    {
+      "name": "count",
+      "description": "필터 칩: 개수"
+    }
+  ],
+  "props": [
+    {
+      "name": "children",
+      "type": "slot(text)",
+      "required": true,
+      "description": "글자"
+    },
+    {
+      "name": "variant",
+      "type": "'choice' | 'filter'",
+      "default": "'choice'",
+      "description": "선택 칩 · 필터 칩"
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "description": "고름 (제어)"
+    },
+    {
+      "name": "defaultSelected",
+      "type": "boolean",
+      "default": "false",
+      "description": "처음 고름"
+    },
+    {
+      "name": "onSelectedChange",
+      "type": "event(boolean)",
+      "description": "바뀔 때"
+    },
+    {
+      "name": "count",
+      "type": "number | string",
+      "description": "필터 칩 개수 — 자리 구분을 넣은 글자로 줘도 된다"
+    },
+    {
+      "name": "size",
+      "type": "'md' | 'sm'",
+      "default": "'md'",
+      "description": "md = 34 · sm = 28, 글자 type.caption, 좌우 여백 10 — 표 위 필터 막대처럼 촘촘한 곳. sm 선택 칩(choice)은 좌우 여백 18(space 4.5) — 체크 자리를 늘 잡아 두어 고르든 안 고르든 폭이 같고, 고르면 글자 오른쪽에 8 이 남는다 (필터 칩은 10)"
+    },
+    {
+      "name": "icon",
+      "type": "icon",
+      "description": "앞 아이콘 (선택 칩은 고르면 체크로 바뀜)"
+    },
+    {
+      "name": "toggle",
+      "type": "boolean",
+      "default": "true",
+      "description": "false 면 행동 칩 — 누르면 일을 하는 평범한 버튼(답변 예시 칩 등). aria-pressed 가 없고 고름 모양을 그리지 않는다"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "비활성"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "choice",
+        "filter"
+      ],
+      "description": "선택: accentSoft 바탕 + accentStrong 글자 + 체크 · 필터: color.text 로 채우고 글자 color.bg"
+    },
+    {
+      "name": "size",
+      "values": [
+        "md",
+        "sm"
+      ],
+      "description": "md 34 (chip.height, 여백 chip.paddingX) · sm 28 (space 7, 여백 필터 10 · 선택 18, type.caption) — 체크 자리 · 글자 옮김은 같은 여백 셈을 따른다"
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "기본",
+      "description": "1pt borderInput 테두리",
+      "tokens": [
+        "color.borderInput"
+      ]
+    },
+    {
+      "id": "selected",
+      "name": "고름 (선택)",
+      "description": "accentSoft 바탕 + accentStrong 글자 + 체크",
+      "tokens": [
+        "color.accentSoft",
+        "color.accentStrong"
+      ]
+    },
+    {
+      "id": "selectedFilter",
+      "name": "고름 (필터)",
+      "description": "color.text 로 채움 + color.bg 글자",
+      "tokens": [
+        "color.text",
+        "color.bg"
+      ]
+    },
+    {
+      "id": "pressed",
+      "name": "누름",
+      "description": "0.97배",
+      "tokens": [
+        "motion.press.scale"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "2pt focus 고리",
+      "tokens": [
+        "color.focus"
+      ]
+    },
+    {
+      "id": "disabled",
+      "name": "비활성",
+      "description": "투명도 0.38",
+      "tokens": [
+        "state.disabled"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "md",
+      "height": 34
+    },
+    {
+      "name": "sm",
+      "height": 28
+    }
+  ],
+  "tokens": [
+    "chip.height",
+    "chip.paddingX",
+    "icon.size.sm",
+    "space.1",
+    "color.borderInput",
+    "color.accentSoft",
+    "color.accentStrong",
+    "color.accent",
+    "color.text",
+    "color.bg",
+    "color.textMuted",
+    "color.surface2",
+    "color.focus",
+    "radius.full",
+    "type.label",
+    "type.caption",
+    "size.touch",
+    "state.disabled"
+  ],
+  "motion": [
+    {
+      "trigger": "고름",
+      "pattern": "체크가 0.5 → 1배로 나타나고 글자가 7 옮겨 감 — 너비는 그대로",
+      "tokens": [
+        "motion.spring.snappy"
+      ],
+      "reduced": "체크는 투명도로, 글자는 바로 옮김"
+    },
+    {
+      "trigger": "색",
+      "pattern": "바탕·글자 색",
+      "tokens": [
+        "motion.duration.fast",
+        "motion.ease.standard"
+      ],
+      "reduced": "그대로"
+    },
+    {
+      "trigger": "누름",
+      "pattern": "0.97배",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도 0.72"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "고름",
+      "token": "haptic.selection"
+    }
+  ],
+  "a11y": {
+    "role": "button (aria-pressed). toggle=false 인 행동 칩은 aria-pressed 없는 button",
+    "label": "글자 (+ 개수)",
+    "keyboard": [
+      "Tab 으로 이동",
+      "Space · Enter 로 고르기"
+    ],
+    "minTouch": 44,
+    "largeText": "높이 34 는 최소값, 글이 커지면 칩이 커지고 줄바꿈 배치는 부모 몫. 글자는 한 줄.",
+    "notes": [
+      "여러 칩은 role=group + aria-label 로 묶는다",
+      "고름을 색만으로 알리지 않는다 — 체크(선택) · 채움 반전(필터)"
+    ]
+  },
+  "platform": {
+    "web": "<button aria-pressed>. 체크는 왼쪽 여백 안에 겹치고 글자는 translate 로 옮긴다",
+    "swiftui": "Button + 맞춤 스타일 (Capsule). 체크 자리는 overlay(alignment: .leading), 글자는 .offset(x:) 로 — frame 폭이 바뀌지 않게. size sm 은 높이 28 · 여백 10 · Font caption · sm choice 는 좌우 여백 18 (체크 자리를 늘 잡아 폭 고정)",
+    "compose": "Surface(onClick, shape = CircleShape) + Box 로 체크 겹침, 글자는 Modifier.offset { } (레이아웃 밖). FilterChip 은 폭이 바뀌므로 쓰지 않는다. size sm 은 높이 28.dp · 여백 10.dp · 글자 caption · sm choice 는 좌우 여백 18.dp (체크 자리를 늘 잡아 폭 고정)",
+    "notes": [
+      "고름 표시로 굵기·테두리·여백을 바꾸지 않는다 — 글자 이동은 레이아웃 밖 offset 으로"
+    ]
+  }
+}

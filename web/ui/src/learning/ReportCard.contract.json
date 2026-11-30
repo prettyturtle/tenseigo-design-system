@@ -1,0 +1,181 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "ReportCard",
+  "category": "learning",
+  "summary": "통지표 5단계 성적. 줄마다 과목 · 다섯 칸 막대 · 성적 이름. 칸은 왼쪽부터 차례로 차오르고, replay 를 바꾸면 즉시 비운 뒤 처음부터 다시 채운다. onGradeChange 를 주면 칸을 눌러·끌어 성적을 바꾼다.",
+  "anatomy": [
+    {
+      "name": "row",
+      "description": "한 과목 줄"
+    },
+    {
+      "name": "subject",
+      "description": "과목 (일본어) + 한국어 이름"
+    },
+    {
+      "name": "track",
+      "description": "다섯 칸 막대 (칸 높이 10, 누를 수 있는 높이 44)"
+    },
+    {
+      "name": "grade",
+      "description": "성적 숫자 + 이름 — 다섯 이름을 겹쳐 두어 폭 고정"
+    },
+    {
+      "name": "legend",
+      "description": "아래 눈금 설명"
+    }
+  ],
+  "props": [
+    {
+      "name": "rows",
+      "type": "{ subject, label, grade: 1–5 }[]",
+      "required": true,
+      "description": "과목 줄"
+    },
+    {
+      "name": "legend",
+      "type": "boolean",
+      "default": "true",
+      "description": "눈금 설명"
+    },
+    {
+      "name": "onGradeChange",
+      "type": "event(row: number, grade: 1–5)",
+      "description": "주면 바꿀 수 있는 슬라이더가 된다"
+    },
+    {
+      "name": "replay",
+      "type": "number",
+      "default": "0",
+      "description": "바뀔 때마다 즉시 비우고 다시 채운다"
+    },
+    {
+      "name": "animate",
+      "type": "boolean",
+      "default": "true",
+      "description": "false 면 채우는 움직임 없이"
+    }
+  ],
+  "states": [
+    {
+      "id": "entering",
+      "name": "채우는 중",
+      "description": "칸이 왼쪽→오른쪽, 줄은 위→아래 순서로 차오름",
+      "tokens": [
+        "color.accent"
+      ]
+    },
+    {
+      "id": "filled",
+      "name": "채움",
+      "description": "성적 수만큼 accent 칸",
+      "tokens": [
+        "color.accent",
+        "color.surface2"
+      ]
+    },
+    {
+      "id": "changing",
+      "name": "바꾸기",
+      "description": "누르거나 끈 칸까지 채움 (바로, 순서 없이)",
+      "tokens": [
+        "color.accent"
+      ]
+    },
+    {
+      "id": "focused",
+      "name": "포커스",
+      "description": "막대 둘레 포커스 고리 (편집 가능일 때)",
+      "tokens": [
+        "color.focus"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "segment",
+      "height": 10,
+      "description": "reportCard.segHeight — 누를 수 있는 줄 높이 44"
+    }
+  ],
+  "tokens": [
+    "reportCard.segHeight",
+    "color.accent",
+    "color.surface2",
+    "color.text",
+    "color.textMuted",
+    "color.textSubtle",
+    "color.border",
+    "type.label",
+    "type.body",
+    "type.caption",
+    "font.jp",
+    "radius.sm",
+    "color.focus",
+    "size.touch",
+    "motion.duration.slow",
+    "motion.duration.fast",
+    "motion.duration.base",
+    "motion.ease.emphasized"
+  ],
+  "motion": [
+    {
+      "trigger": "채우기",
+      "pattern": "칸마다 scaleX 0→1 (slow · emphasized), 칸 간격 fast/2, 줄 간격 fast",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.duration.fast",
+        "motion.ease.emphasized"
+      ],
+      "reduced": "칸이 투명도로 나타남"
+    },
+    {
+      "trigger": "다시 채우기",
+      "pattern": "전환 없이 즉시 비운 뒤 다시 채우기 (이전 움직임을 끊는다)",
+      "tokens": [
+        "motion.duration.slow"
+      ],
+      "reduced": "같음 (투명도)"
+    },
+    {
+      "trigger": "성적 바꾸기",
+      "pattern": "바뀐 칸만 채우거나 비움 (slow · emphasized, 지연 없음)",
+      "tokens": [
+        "motion.duration.slow",
+        "motion.ease.emphasized"
+      ],
+      "reduced": "투명도"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "성적 바꾸기",
+      "token": "haptic.selection"
+    }
+  ],
+  "gestures": [
+    {
+      "gesture": "drag",
+      "action": "막대를 끌어 성적 바꾸기 (편집할 때)",
+      "alternative": "칸 누르기 · ← → · Home · End"
+    }
+  ],
+  "a11y": {
+    "role": "읽기 전용: img (\"듣기 5단계 중 4\") · 편집: slider (aria-valuemin 1 · max 5 · valuetext \"4 よい\")",
+    "label": "과목 한국어 이름 + \"성적\"",
+    "keyboard": [
+      "← ↓ 한 단계 내림, → ↑ 올림",
+      "Home 1, End 5"
+    ],
+    "minTouch": 44,
+    "largeText": "칸 높이 10·줄 높이 44 는 고정, 과목·성적 글자가 커지면 줄이 늘어난다. 성적 칸은 다섯 이름 중 가장 긴 폭.",
+    "notes": [
+      "칸 폭이 44 보다 좁을 수 있어 막대 전체를 하나의 44pt 높이 슬라이더로 만들고, 누른 곳·끈 곳에서 가장 가까운 칸을 고른다"
+    ]
+  },
+  "platform": {
+    "web": "Motion scaleX (origin left). 다시 채우기는 key 를 바꿔 새로 그림",
+    "swiftui": "HStack(spacing 4) { ForEach(1...5) { RoundedRectangle.fill(surface2).overlay(alignment: .leading) { fill.scaleEffect(x: on ? 1 : 0, anchor: .leading) } } }. 편집은 .accessibilityAdjustableAction + DragGesture(minimumDistance: 0)",
+    "compose": "Row { repeat(5) { Box(Modifier.drawBehind { drawRect(width = size.width * progress) }) } }. 편집은 Modifier.pointerInput(detectHorizontalDragGestures) + semantics { setProgress }"
+  }
+}

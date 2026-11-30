@@ -1,0 +1,201 @@
+{
+  "$schema": "../../contract.schema.json",
+  "name": "Progress",
+  "category": "feedback",
+  "summary": "진행 막대 · 고리. 채워질 때 gentle 스프링으로 따라가고, 얼마나 남았는지 모르면 조각이 흐른다(indeterminate). 채움은 accentStrong, 바탕은 surface2.",
+  "anatomy": [
+    {
+      "name": "track",
+      "description": "바탕 (surface2)"
+    },
+    {
+      "name": "indicator",
+      "description": "채움 (accentStrong) — 막대는 둥근 끝, 고리는 12시에서 시계 방향"
+    },
+    {
+      "name": "label",
+      "description": "이름 + 값 (막대 위, 선택) · 고리 가운데 백분율"
+    },
+    {
+      "name": "threshold",
+      "description": "기준 눈금 (선택) — 길을 가로지르는 textSubtle 2pt 선, 둘레 1pt 바탕색(surface) 테. 막대는 위아래로 space.1 넘치고, 고리는 바깥으로 굵기의 1/3 넘친다 (Gauge 와 같은 모양)"
+    }
+  ],
+  "props": [
+    {
+      "name": "variant",
+      "type": "'bar' | 'ring'",
+      "default": "'bar'",
+      "description": "모양"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "default": "0",
+      "description": "현재 값"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "100",
+      "description": "끝 값"
+    },
+    {
+      "name": "indeterminate",
+      "type": "boolean",
+      "default": "false",
+      "description": "남은 양을 모를 때"
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "'md'",
+      "description": "막대 4 · 8 · 12pt / 고리 24 · 48 · 72pt"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "description": "읽어 주는 이름 (예: 수업 진행)"
+    },
+    {
+      "name": "valueText",
+      "type": "string",
+      "default": "'3 / 8'",
+      "description": "읽어 주는 값"
+    },
+    {
+      "name": "showLabel",
+      "type": "boolean",
+      "default": "false",
+      "description": "막대 위에 이름과 값을 글자로"
+    },
+    {
+      "name": "children",
+      "type": "slot",
+      "description": "고리 가운데 내용 (기본 백분율)"
+    },
+    {
+      "name": "thresholds",
+      "type": "number[]",
+      "description": "기준 눈금 값들 (예: 목표 80) — 0~max 안의 것만 그리고, 모름(indeterminate)에는 그리지 않는다. 보이기만 하므로 뜻은 valueText 에도 적는다 (Gauge 와 같은 이름)"
+    }
+  ],
+  "variants": [
+    {
+      "name": "variant",
+      "values": [
+        "bar",
+        "ring"
+      ]
+    },
+    {
+      "name": "mode",
+      "values": [
+        "determinate",
+        "indeterminate"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "default",
+      "name": "진행",
+      "description": "value/max 만큼 채움"
+    },
+    {
+      "id": "loading",
+      "name": "모름",
+      "description": "막대: 40% 조각이 왼쪽→오른쪽 반복 · 고리: 30% 호가 돈다",
+      "tokens": [
+        "motion.duration.deliberate"
+      ]
+    },
+    {
+      "id": "success",
+      "name": "다 참",
+      "description": "100% — 부모가 이어서 도장·시트 같은 다음 움직임을 연다"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "bar.sm",
+      "height": 4
+    },
+    {
+      "name": "bar.md",
+      "height": 8
+    },
+    {
+      "name": "bar.lg",
+      "height": 12
+    },
+    {
+      "name": "ring.sm",
+      "height": 24,
+      "description": "글자 없음"
+    },
+    {
+      "name": "ring.md",
+      "height": 48
+    },
+    {
+      "name": "ring.lg",
+      "height": 72
+    }
+  ],
+  "tokens": [
+    "color.surface2",
+    "color.accentStrong",
+    "color.text",
+    "color.textMuted",
+    "radius.full",
+    "type.caption",
+    "type.label",
+    "color.textSubtle",
+    "color.surface",
+    "space.1"
+  ],
+  "motion": [
+    {
+      "trigger": "값 바뀜",
+      "pattern": "gentle 스프링으로 따라감 (진행 막대 패턴)",
+      "tokens": [
+        "motion.spring.gentle"
+      ],
+      "reduced": "짧은 페이드 길이로 따라감 (폭 변화는 정보라서 남긴다)"
+    },
+    {
+      "trigger": "모름",
+      "pattern": "조각이 1.4초마다 흐름 · 고리 1.05초에 한 바퀴",
+      "tokens": [
+        "motion.duration.deliberate",
+        "motion.ease.standard"
+      ],
+      "reduced": "흐름·회전 대신 투명도 숨쉬기"
+    }
+  ],
+  "haptics": [
+    {
+      "trigger": "100% 도달 (수업 끝)",
+      "token": "haptic.success"
+    }
+  ],
+  "a11y": {
+    "role": "progressbar",
+    "label": "label",
+    "keyboard": [],
+    "minTouch": 0,
+    "largeText": "막대 두께는 그대로, 위 글자 줄은 커진다. 고리 가운데 글자는 caption·label 토큰을 따른다.",
+    "notes": [
+      "aria-valuenow · aria-valuetext ('3 / 8'), 모름은 값 없이 aria-busy",
+      "기준 눈금은 읽어 주지 않는다 — 목표가 뜻이 있으면 valueText 에 「3 / 8, 목표 6」처럼 적는다"
+    ]
+  },
+  "platform": {
+    "web": "막대: 꽉 찬 채움을 x 로 밀어 둔다(폭을 바꾸지 않아 레이아웃이 그대로) + Motion 스프링 · 고리: SVG circle pathLength · 값 글자는 가장 넓은 값의 자리를 잡아 둔다 · 기준 눈금: 막대는 바깥 칸에 겹친 2px 선(border + ring surface), 고리는 SVG 선 두 겹(surface 4 · textSubtle 2)",
+    "swiftui": "자체 Capsule 두 겹 + .animation(.spring(gentle), value:) · 고리는 Circle().trim(from: 0, to: p).rotation(-90°). ProgressView 는 모양이 달라 쓰지 않음 · 기준 눈금: 막대 위 overlay 로 Capsule 2pt(textSubtle) + 1pt surface 테, 고리는 Path 로 반지름 방향 짧은 선(바깥으로 굵기/3)",
+    "compose": "자체 Canvas (drawRoundRect · drawArc(startAngle = -90f)) + animateFloatAsState(spring(gentle)) — LinearProgressIndicator 는 끝 모양이 달라 쓰지 않음 · 기준 눈금: 같은 Canvas 에 drawLine 두 번(surface 4dp → textSubtle 2dp), 막대는 위아래 4dp 넘치게",
+    "notes": []
+  }
+}
