@@ -96,6 +96,9 @@ jobs:
           name: release
           path: .release/
       - run: node scripts/release.ts publish
+        env:
+          # npm 은 OIDC 교환이 실패해도 상세 로그에만 이유를 남기고 넘어간다(ENEEDAUTH 만 보임) — 원인이 보이게
+          NPM_CONFIG_LOGLEVEL: verbose
 
   # 올라간 버전마다 git 태그와 GitHub 릴리스 — 저장소 쓰기 권한만. 올릴 게 없던 push 에도 돌아 앞에서 빠진 태그·릴리스를 메운다
   tag:
