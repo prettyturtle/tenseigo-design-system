@@ -1,0 +1,243 @@
+import { CodeBlock, CodeTabs, PageHeader, Section, type PageMeta } from '../../kit';
+
+export const meta: PageMeta = {
+  title: '시작하기',
+  category: 'foundations',
+  order: 0,
+  description: '처음 쓰는 앱에서 설치부터 첫 화면까지 한 번에 끝내요. 설치, CSS 세 줄, Vite · Next.js 설정, 밀도 고르기, 글꼴, 요구 사항을 다뤄요.',
+  status: 'stable',
+};
+
+const DENSITIES: [string, string][] = [
+  ['app', '앱 화면의 기본 밀도예요. 밀도를 따로 정하지 않으면 이 값이에요.'],
+  ['site', '소개 사이트용이에요.'],
+  ['admin', '관리 화면용이에요. 촘촘하고 튕김이 없어요.'],
+];
+
+const REQUIREMENTS = [
+  'React 19 이상, Tailwind CSS v4 (v3 는 지원하지 않아요)',
+  '최근 2년 안의 Chrome · Safari · Firefox (popover, :focus-visible, CSS @layer 를 써요)',
+  'TypeScript 를 쓰면 skipLibCheck: true (Vite · Next 기본값) — 부품이 쓰는 motion 13.5 의 타입 파일이 @types/react 19.3 과 맞지 않는 곳이 있어요',
+  '기본 설정은 부품 전체의 클래스를 만들어 CSS 가 160KB(gzip 26KB) 안팎이에요. 쓰는 분류만 남기려면 styles.css 대신 web/ui/src/styles.css 내용을 앱에 두고 @source "../node_modules/@tenseigo/ui/dist/actions"; 처럼 필요한 분류만 가리켜요',
+];
+
+export default function GettingStartedPage() {
+  return (
+    <>
+      <PageHeader meta={meta} />
+
+      <Section title="설치" description="React 19 와 Tailwind CSS v4 가 있는 앱에 패키지 두 개를 더해요. 두 패키지는 늘 같은 버전으로 나가므로 함께 올려요.">
+        <CodeTabs
+          label="설치 명령"
+          items={[
+            { label: 'pnpm', lang: 'sh', code: 'pnpm add @tenseigo/ui @tenseigo/design-tokens' },
+            { label: 'npm', lang: 'sh', code: 'npm install @tenseigo/ui @tenseigo/design-tokens' },
+          ]}
+        />
+        <ul className="mt-4 flex flex-col gap-1 text-[15px] leading-[24px] text-text-muted">
+          <li>
+            <b className="font-semibold text-text">@tenseigo/ui</b> — React 부품, 도우미 훅, 공통 CSS, 디자인 정본(DESIGN.md)
+          </li>
+          <li>
+            <b className="font-semibold text-text">@tenseigo/design-tokens</b> — CSS 변수, Tailwind v4 @theme, JS 값, Tokens.swift, Tokens.kt
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="CSS 세 줄" description="앱의 진입 CSS 맨 위에 이 순서로 둬요. styles.css 가 부품 안의 클래스를 Tailwind 에 스스로 알리므로 @source 줄은 따로 쓰지 않아요.">
+        <CodeBlock
+          lang="css"
+          code={`@import "tailwindcss";\n@import "@tenseigo/design-tokens/theme.css";\n@import "@tenseigo/ui/styles.css";`}
+        />
+      </Section>
+
+      <Section title="첫 부품" description="부품은 하위 경로로 하나씩 가져와요. 부품마다 정확한 가져오기 줄은 각 페이지 맨 위에 있어요.">
+        <CodeBlock
+          lang="tsx"
+          code={`import { Button } from '@tenseigo/ui/actions/Button';
+import { Toaster, toast } from '@tenseigo/ui/feedback/Toast';
+import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <Button onClick={() => toast('저장했어요')}>저장하기</Button>
+      <Toaster />
+    </ThemeProvider>
+  );
+}`}
+        />
+      </Section>
+
+      <Section
+        title="밀도 고르기"
+        description="밀도는 화면의 촘촘함이에요. ThemeProvider 가 <html> 의 data-density 로 걸고, 토큰이 이 속성을 보고 값을 바꿔요. 밝기와 계절은 사용자가 바꾸지만, 밀도는 보통 앱이 정해요."
+      >
+        <dl className="divide-y divide-border rounded-xl border border-border bg-surface px-5">
+          {DENSITIES.map(([k, v]) => (
+            <div key={k} className="grid gap-1 py-3 sm:grid-cols-[calc(var(--spacing)*40)_minmax(0,1fr)] sm:gap-4">
+              <dt className="font-mono text-label font-semibold">{k}</dt>
+              <dd className="text-[15px] leading-[24px] text-text-muted">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-6 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">
+          밀도가 정해진 앱(특히 관리 화면)은 <b className="font-semibold text-text">두 곳 모두</b>에 같은 값을 줘요. 첫 화면 스크립트에는 makeThemeInitScript, ThemeProvider 에는 defaults 로요.
+        </p>
+        <CodeBlock
+          lang="tsx"
+          className="mt-3"
+          code={`import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
+
+// 1. 첫 화면 스크립트 — 화면이 그려지기 전에 <html> 에 밀도를 건다
+const themeInit = makeThemeInitScript({ density: 'admin' });
+
+// 2. ThemeProvider — 첫 화면 뒤로 이어받는다
+<ThemeProvider defaults={{ density: 'admin' }}>…</ThemeProvider>`}
+        />
+
+        <ul className="mt-6 flex max-w-[68ch] flex-col gap-2 text-[15px] leading-[24px] text-text-muted">
+          <li>
+            <b className="font-semibold text-text">ThemeProvider 에만 주면 어긋나요.</b> 기본 첫 화면 스크립트(themeInitScript)가 건 app 이 이겨서 앱 밀도로 그려지고, 개발 모드에서는 콘솔에 경고가 나요.
+          </li>
+          <li>
+            <b className="font-semibold text-text">저장값이 남아요.</b> 한 번 연 브라우저는 저장된 값이 우선이라, 밀도를 바꿔도 예전 값으로 보일 수 있어요. 저장 키(storageKey)를 바꾸거나 브라우저 저장소를 지워요. 첫 화면 스크립트와 ThemeProvider 의 storageKey 는 같게 맞춰요.
+          </li>
+          <li>
+            <b className="font-semibold text-text">개발 모드에서는 경고가 나요.</b> 두 값이 어긋나면 콘솔에 경고가 떠요.
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="Vite" description="브라우저에서만 그리는 앱이에요. 저장된 밝기 · 계절을 첫 화면이 그려지기 전에 <html> 에 걸어야 화면이 번쩍이지 않아요.">
+        <CodeTabs
+          label="Vite 설정"
+          items={[
+            {
+              label: '일반 앱',
+              lang: 'ts',
+              code: `// vite.config.ts
+import tailwindcss from '@tailwindcss/vite';
+import { themeInitScript } from '@tenseigo/ui/lib/themeInit';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    { name: 'theme-init', transformIndexHtml: () => [{ tag: 'script', children: themeInitScript, injectTo: 'head-prepend' }] },
+  ],
+});`,
+            },
+            {
+              label: '관리 화면 앱',
+              lang: 'ts',
+              code: `// vite.config.ts
+import tailwindcss from '@tailwindcss/vite';
+import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+const themeInit = makeThemeInitScript({ density: 'admin' });
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    { name: 'theme-init', transformIndexHtml: () => [{ tag: 'script', children: themeInit, injectTo: 'head-prepend' }] },
+  ],
+});
+
+// main.tsx — ThemeProvider 에도 같은 밀도를
+// <ThemeProvider defaults={{ density: 'admin' }}><App /></ThemeProvider>`,
+            },
+          ]}
+        />
+      </Section>
+
+      <Section
+        title="Next.js (App Router)"
+        description="설정 없이 서버 부품에서도 바로 써요. 배포물이 JS + .d.ts 이고 부품 파일마다 'use client' 가 있어 transpilePackages 가 필요 없어요."
+      >
+        <CodeTabs
+          label="Next.js 설정"
+          items={[
+            {
+              label: '일반 앱',
+              lang: 'tsx',
+              code: `// app/layout.tsx
+import { themeInitScript } from '@tenseigo/ui/lib/themeInit';
+import { ThemeInitScript } from '@tenseigo/ui/theme/ThemeInitScript';
+import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
+import './globals.css';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    // 첫 화면 스크립트가 <html> 의 data-theme 등을 미리 바꾸므로 이 경고 하나만 끈다
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <ThemeInitScript script={themeInitScript} />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}`,
+            },
+            {
+              label: '관리 화면 앱',
+              lang: 'tsx',
+              code: `// app/layout.tsx
+import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
+import { ThemeInitScript } from '@tenseigo/ui/theme/ThemeInitScript';
+import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
+import './globals.css';
+
+// 첫 화면 스크립트와 ThemeProvider 둘 다에 같은 밀도를 준다
+const themeInit = makeThemeInitScript({ density: 'admin' });
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    // 첫 화면 스크립트가 <html> 의 data-theme 등을 미리 바꾸므로 이 경고 하나만 끈다
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <ThemeInitScript script={themeInit} />
+      </head>
+      <body>
+        <ThemeProvider defaults={{ density: 'admin' }}>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}`,
+            },
+          ]}
+        />
+        <p className="mt-4 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">
+          서버가 첫 그림부터 사용자의 밝기 · 계절로 그리게 하려면 ThemeProvider 의 cookie(상태를 쿠키에 적기)와 initial(서버가 parseThemeCookie 로 읽은 값)을 함께 써요.
+        </p>
+      </Section>
+
+      <Section
+        title="글꼴"
+        description="한국어는 Pretendard, 일본어는 Noto Sans JP 예요. 가장 빠른 시작은 CDN 이에요. 실제 서비스라면 쓰는 글자만 잘라 자기 서버에 두고 미리 불러오기를 걸어요(DESIGN.md 3장 「글꼴 불러오기」)."
+      >
+        <CodeBlock
+          lang="html"
+          code={`<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" />`}
+        />
+      </Section>
+
+      <Section title="요구 사항">
+        <ul className="flex max-w-[68ch] list-disc flex-col gap-2 pl-5 text-[15px] leading-[24px] text-text-muted">
+          {REQUIREMENTS.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+      </Section>
+    </>
+  );
+}

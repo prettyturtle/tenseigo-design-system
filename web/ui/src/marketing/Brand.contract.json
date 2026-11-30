@@ -4,7 +4,7 @@
   "category": "marketing",
   "summary": "로고 칸(글자색 바탕의 둥근 칸에 한 글자) + 이름 한 덩어리. 사이트 머리(SiteHeader) · 바닥(Footer) 과 같은 그림이고, 앱 · 백오피스 · 문서 사이트 머리도 이것을 쓴다. 누르면 홈으로 가게 하려면 부르는 쪽이 링크로 감싼다.",
   "anatomy": [
-    { "name": "mark", "description": "로고 칸 (시안 C) — color.primary 바탕 · color.onPrimary 일본어 굵은 글자, radius.sm, 넘침 자름. 오른쪽 아래 모서리로 color.accent 점(brand.dot)이 brand.dotOffset 만큼 비어져 나온다. 모양은 모든 사이트가 같고 글자만 사이트마다. 꾸밈이라 읽지 않음 (BrandMark 로 따로 쓸 수 있음)" },
+    { "name": "mark", "description": "로고 칸 (시안 C) — color.primary 바탕 · color.onPrimary 굵은 글자 한 자(일본어 · 영어 · 한국어 중 그 앱에 맞는 것), radius.sm, 넘침 자름. 오른쪽 아래 모서리로 color.accent 점(brand.dot)이 brand.dotOffset 만큼 비어져 나온다. 모양은 이 디자인 시스템을 쓰는 모든 앱이 같고 글자만 앱마다. 꾸밈이라 읽지 않음 (BrandMark 로 따로 쓸 수 있음)" },
     { "name": "wordmark", "description": "이름 글자 (끄면 읽어 주기만 · responsive 면 좁은 칸에서만 숨김)" },
     { "name": "suffix", "description": "이름 뒤 작은 글 — 어느 화면인지 (선택)" }
   ],

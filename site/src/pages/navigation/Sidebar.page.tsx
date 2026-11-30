@@ -1,5 +1,6 @@
 import { IconButton } from '@tenseigo/ui/actions/IconButton';
 import { Avatar } from '@tenseigo/ui/data-display/Avatar';
+import { Brand } from '@tenseigo/ui/marketing/Brand';
 import { Sidebar, type SidebarSection } from '@tenseigo/ui/navigation/Sidebar';
 import contract from '@tenseigo/ui/navigation/Sidebar.contract.json';
 import { BarChart3, Clapperboard, FileAudio, Flag, Home, PanelLeftClose, PanelLeftOpen, Settings, Users } from 'lucide-react';
@@ -39,15 +40,6 @@ const SECTIONS: SidebarSection[] = [
 
 const LABEL: Record<string, string> = Object.fromEntries(SECTIONS.flatMap((s) => s.items.map((i) => [i.id, i.label])));
 
-function Brand({ collapsed }: { collapsed: boolean }) {
-  return (
-    <span className="flex items-center gap-2 text-[15px] font-bold">
-      <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary text-[13px] text-on-primary">天</span>
-      {!collapsed && 'Tenseigo 관리'}
-    </span>
-  );
-}
-
 function AdminDemo() {
   const [value, setValue] = useState('scenes');
   const [collapsed, setCollapsed] = useState(false);
@@ -59,7 +51,7 @@ function AdminDemo() {
         value={value}
         onChange={setValue}
         collapsed={collapsed}
-        header={<Brand collapsed={collapsed} />}
+        header={<Brand size="sm" wordmark={!collapsed} suffix={collapsed ? undefined : '백오피스'} />}
         footer={
           <div className={collapsed ? 'grid place-items-center' : 'flex items-center gap-2 px-2'}>
             <Avatar name="Mina Kim" size="sm" tone="neutral" decorative />
@@ -92,7 +84,15 @@ export default function SidebarPage() {
         <Example
           align="stretch"
           title="백오피스 메뉴"
-          description="선택한 항목도 굵기를 바꾸지 않아 이름 폭이 그대로입니다. 접힘 상태(collapsed)도 부모가 가집니다."
+          description={
+            <>
+              선택한 항목도 굵기를 바꾸지 않아 이름 폭이 그대로입니다. 접힘 상태(collapsed)도 부모가 가집니다. 옆 메뉴 머리(header)의 로고는{' '}
+              <Link to="/$category/$slug" params={{ category: 'marketing', slug: 'brand' }} className="font-semibold text-accent-strong underline underline-offset-4">
+                Brand
+              </Link>
+              를 씁니다. 백오피스 머리는 size=&quot;sm&quot;, 어느 화면인지는 suffix 로 적습니다.
+            </>
+          }
           code={{
             web: `const [value, setValue] = useState('scenes');
 const [collapsed, setCollapsed] = useState(false);
@@ -107,7 +107,7 @@ const [collapsed, setCollapsed] = useState(false);
   value={value}
   onChange={setValue}
   collapsed={collapsed}
-  header={<Brand />}
+  header={<Brand size="sm" suffix="백오피스" />} // @tenseigo/ui/marketing/Brand
 />`,
             swift: `@State private var value = "scenes"
 @State private var collapsed = false
@@ -122,7 +122,7 @@ TSidebar(
   ],
   value: $value,
   collapsed: collapsed,
-  header: { Brand() }
+  header: { TBrand(size: .sm, suffix: "백오피스") }
 )`,
             kotlin: `var value by remember { mutableStateOf("scenes") }
 var collapsed by remember { mutableStateOf(false) }
@@ -138,7 +138,7 @@ TSidebar(
   value = value,
   onChange = { value = it },
   collapsed = collapsed,
-  header = { Brand() },
+  header = { TBrand(size = TBrandSize.Sm, suffix = "백오피스") },
 )`,
           }}
         >

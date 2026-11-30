@@ -218,6 +218,38 @@ TLightbox(open = open, images = photos, index = index, onIndexChange = { index =
         >
           <PhotoGridDemo />
         </Example>
+
+        <Example
+          title="그림 격자 — 칸 최소 폭으로"
+          description="Image 는 칸 폭을 채우고 ratio 로 높이를 정하므로 칸 폭이 곧 그림 크기입니다. 화면 너비별 열 개수(md:grid-cols-3 처럼)로 짜면 넓은 화면에서 그림이 지나치게 커집니다. 칸 최소 폭을 정하고 auto-fill 로 채우면 화면이 넓을수록 크기는 그대로 두고 열만 늘어납니다. 카드 안의 그림도 같습니다(Card 문서 「그림 카드 격자」)."
+          code={{
+            web: `<ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))] gap-4">
+  {photos.map((p) => (
+    <li key={p.src} className="min-w-0">
+      <Image src={p.src} alt={p.alt} ratio="1/1" />
+    </li>
+  ))}
+</ul>`,
+            swift: `LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: TenseigoSpace.s4)], spacing: TenseigoSpace.s4) {
+  ForEach(photos) { p in TImage(src: p.src, alt: p.alt, ratio: 1) }
+}`,
+            kotlin: `LazyVerticalGrid(
+  columns = GridCells.Adaptive(minSize = 180.dp),
+  horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s4),
+  verticalArrangement = Arrangement.spacedBy(TenseigoSpace.s4),
+) {
+  items(photos, key = { it.src }) { p -> TImage(src = p.src, alt = p.alt, ratio = 1f) }
+}`,
+          }}
+        >
+          <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))] gap-4">
+            {[asset('/characters/sakura.png'), asset('/characters/kenta.png'), asset('/characters/daichi.png'), asset('/characters/tanaka.png')].map((src) => (
+              <li key={src} className="min-w-0">
+                <Image src={src} alt="" ratio="1/1" objectPosition="top" />
+              </li>
+            ))}
+          </ul>
+        </Example>
       </Section>
 
       <Section title="접근성">

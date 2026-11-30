@@ -70,10 +70,10 @@ export default function BrandPage() {
         </Example>
       </Section>
 
-      <Section title="사이트마다 한 글자">
+      <Section title="앱마다 한 글자">
         <Example
           title="모양은 하나, 칸 안 글자만 다르게"
-          description="로고 칸의 모양(primary 바탕의 둥근 칸 · 오른쪽 아래로 비어져 나온 계절 포인트 점 · 크기)은 모든 화면이 같은 Brand 를 씁니다. 칸 안 한 글자만 각 사이트가 mark 로 자기 글자를 넘깁니다. 아래는 mark 를 바꿔 본 예시입니다."
+          description="로고 칸의 모양(primary 바탕의 둥근 칸 · 오른쪽 아래로 비어져 나온 계절 포인트 점 · 크기)은 이 디자인 시스템을 쓰는 모든 앱이 같은 Brand 를 씁니다. 칸 안의 굵은 글자 한 자만 각 앱이 mark 로 자기 글자를 넘깁니다. 일본어 · 영어 · 한국어 중 그 앱에 맞는 글자를 고릅니다(Tenseigo 는 転). 아래는 mark 를 바꿔 본 예시입니다."
           code={{
             web: `<Brand />                          {/* 기본 mark — 転 */}
 <Brand size="sm" mark="A" suffix="사이트 A" />

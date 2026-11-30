@@ -135,9 +135,19 @@ function Settings() {
   );
 }
 
-// 밀도가 정해진 앱은 기본값으로
+import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
+import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
+
+// 밀도가 정해진 앱은 첫 화면 스크립트와 기본값에 같은 밀도를 줍니다 (관리 화면이면 'admin')
+const themeInitScript = makeThemeInitScript({ density: 'site' });
 <ThemeProvider defaults={{ density: 'site' }}>…</ThemeProvider>
 ```
+
+밀도가 정해진 앱(특히 관리 화면)은 **둘 다** 줍니다.
+
+- 첫 화면 스크립트(`makeThemeInitScript({ density: 'admin' })`)와 `ThemeProvider defaults={{ density: 'admin' }}` 를 함께 줍니다. 한쪽만 주면 스크립트가 건 값이 이깁니다. 스크립트를 기본(`themeInitScript`)으로 두고 `ThemeProvider` 에만 `admin` 을 주면 스크립트의 `app` 이 이겨서 `app` 으로 그려집니다.
+- 한 번 열린 브라우저에는 저장된 밀도가 남아 있어 기본값보다 먼저 쓰입니다. `storageKey` 를 바꾸거나 브라우저 저장소를 지웁니다.
+- 둘이 어긋나면 개발 모드에서 콘솔에 경고가 한 번 나옵니다.
 
 앱 화면의 클래스도 `dark:` · `reduced:` · `admin:` 변형으로 모드를 따라갑니다.
 
@@ -189,14 +199,17 @@ import { UiTextProvider } from '@tenseigo/ui/theme/UiTextProvider';
 
 <br>
 
-저장된 밝기 · 계절을 첫 화면이 그려지기 전에 `<html>` 에 걸어야 화면이 번쩍이지 않습니다.
+저장된 밝기 · 계절을 첫 화면이 그려지기 전에 `<html>` 에 걸어야 화면이 번쩍이지 않습니다. 밀도가 정해진 앱(관리 화면 등)은 `makeThemeInitScript({ density: 'admin' })` 로 만든 스크립트를 쓰고 `ThemeProvider` 에도 같은 `defaults` 를 줍니다.
 
 ```ts
 // vite.config.ts
 import tailwindcss from '@tailwindcss/vite';
-import { themeInitScript } from '@tenseigo/ui/lib/themeInit';
+import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+
+// 관리 화면이면 'admin' — 아래 ThemeProvider 의 defaults 와 같은 값
+const themeInitScript = makeThemeInitScript({ density: 'admin' });
 
 export default defineConfig({
   plugins: [
@@ -205,6 +218,13 @@ export default defineConfig({
     { name: 'theme-init', transformIndexHtml: () => [{ tag: 'script', children: themeInitScript, injectTo: 'head-prepend' }] },
   ],
 });
+```
+
+```tsx
+// src/main.tsx
+<ThemeProvider defaults={{ density: 'admin' }}>
+  <App />
+</ThemeProvider>
 ```
 
 </details>
@@ -218,10 +238,13 @@ export default defineConfig({
 
 ```tsx
 // app/layout.tsx
-import { themeInitScript } from '@tenseigo/ui/lib/themeInit';
+import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
 import { ThemeInitScript } from '@tenseigo/ui/theme/ThemeInitScript';
 import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
 import './globals.css';
+
+// 관리 화면이면 'admin' — 아래 ThemeProvider 의 defaults 와 같은 값
+const themeInitScript = makeThemeInitScript({ density: 'admin' });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -231,7 +254,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeInitScript script={themeInitScript} />
       </head>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider defaults={{ density: 'admin' }}>{children}</ThemeProvider>
       </body>
     </html>
   );

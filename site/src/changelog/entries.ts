@@ -34,6 +34,19 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: '문서 사이트에 「시작하기」 페이지를 더했습니다 — 설치, CSS, Vite · Next.js 설정, 밀도 고르기를 한곳에서 봅니다', page: '/foundations/getting-started' },
+      { type: 'added', text: 'ThemeProvider 에 준 밀도(defaults.density)와 실제로 그린 밀도가 다르면 개발 모드에서 콘솔 경고를 냅니다. 관리 화면 앱은 첫 화면 스크립트(makeThemeInitScript)에도 같은 밀도를 줘야 합니다' },
+      { type: 'added', text: 'AdminShell 문서에 본문을 굴리는 칸을 넣은 예제와, 옆 메뉴 · 위 막대 · PageHeader · 본문을 한 화면으로 짠 예제를 더했습니다', page: '/backoffice/admin-shell' },
+      { type: 'added', text: 'Card · Image 문서에 그림 카드를 칸 최소 폭으로 늘어놓는 격자 예제를 더했습니다 — 넓은 화면에서 그림이 지나치게 커지지 않습니다', page: '/data-display/card' },
+      { type: 'changed', text: '로고 칸의 한 글자는 일본어 · 영어 · 한국어 중 앱에 맞게 고릅니다. 다른 앱의 파비콘은 같은 틀에 자기 글자를 넣습니다(DESIGN.md 3장)', page: '/marketing/brand' },
+      { type: 'changed', text: 'DESIGN.md 에서 학습 화면에서 나온 결정에 「학습 화면 규칙」 표시를 붙였습니다 — 어느 앱이든 학습 화면을 만들 때 따릅니다' },
+      { type: 'changed', text: 'Sidebar · AdminShell 예제의 옆 메뉴 머리 로고를 Brand 부품으로 바꿨습니다', page: '/navigation/sidebar' },
+      { type: 'fixed', text: 'Vite 로 빌드한 운영 화면에서도 DataTable 의 개발용 경고가 콘솔에 나오던 문제를 고쳤습니다', page: '/backoffice/data-table' },
+    ],
+  },
+  {
     version: '0.1.1',
     date: '2026-11-30',
     items: [

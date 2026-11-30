@@ -5,6 +5,7 @@ import { IconButton } from '../actions/IconButton.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { CheckboxGroup } from '../inputs/CheckboxGroup.tsx';
 import { cn } from '../lib/cn.ts';
+import { isProduction } from '../lib/env.ts';
 import { Pagination } from '../navigation/Pagination.tsx';
 import { Popover } from '../overlays/Popover.tsx';
 import { Tooltip } from '../overlays/Tooltip.tsx';
@@ -434,7 +435,7 @@ export function DataTable<T>({
   const cellOf = (c: DataTableColumn<T>, row: T) => (c.cell ? c.cell(row) : String((row as Record<string, unknown>)[c.key] ?? ''));
   const cardMax = height === 'auto' ? (maxHeight === 'none' ? undefined : (maxHeight ?? `min(70vh, ${HEAD_PX + 12 * rowPx}px)`)) : height;
   const tabAt = Math.min(focusIdx, visible.length - 1);
-  if (layout === 'cards' && virtualFixed && !warnedCardsVirtual && (typeof process === 'undefined' || process.env.NODE_ENV !== 'production')) {
+  if (layout === 'cards' && virtualFixed && !warnedCardsVirtual && !isProduction()) {
     warnedCardsVirtual = true;
     console.warn('DataTable: layout="cards" 와 virtualize(숫자 height)를 함께 주면 카드 대신 표로 그립니다 — 보이는 행만 그리기는 고정 행 높이가 있어야 합니다');
   }

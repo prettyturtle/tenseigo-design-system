@@ -71,3 +71,32 @@ export function parseThemeCookie(value: string | undefined): ThemeCookieState {
   if (typeof raw.reducedMotion === 'boolean') out.reducedMotion = raw.reducedMotion;
   return out;
 }
+
+export interface FirstDensityInput {
+  /** ThemeProvider defaults.density */
+  want?: string;
+  /** 저장소에 저장된 밀도 */
+  stored?: string;
+  /** 첫 화면 스크립트가 <html data-density> 에 건 값 */
+  html?: string;
+  /** 쿠키에서 읽은 initial.density */
+  initial?: string;
+  storageKey: string;
+}
+
+/**
+ * 첫 밀도와, defaults.density 와 다르게 그렸을 때의 경고 문구(아니면 null). 우선순위는 ThemeProvider 와 같다 — initial > 저장값 > html > defaults > app.
+ * 저장값 · 쿠키는 ThemeProvider 가 앞서 그린 밀도를 적은 것일 수 있어, 그때도 첫 화면 스크립트를 함께 의심하게 한다
+ */
+export function firstDensity({ want, stored, html, initial, storageKey }: FirstDensityInput): { density: (typeof COOKIE_VALUES.density)[number]; warning: string | null } {
+  const ok = (v: string | undefined) => COOKIE_VALUES.density.find((d) => d === v);
+  const density = ok(initial) ?? ok(stored) ?? ok(html) ?? ok(want) ?? 'app';
+  if (want === undefined || want === density) return { density, warning: null };
+  const script = `첫 화면 스크립트가 makeThemeInitScript({ density: '${want}' }) 인지 확인하세요 — 아니면 스크립트의 밀도가 이겨요.`;
+  const causes = ok(initial)
+    ? [`쿠키(initial)에 '${density}' 이 적혀 있어요. 사용자가 직접 고른 값이 아니라면 앞서 그린 밀도가 적힌 것이에요.`, script]
+    : ok(stored)
+      ? [`저장된 값(storageKey '${storageKey}')에 '${density}' 이 남아 있어요. 사용자가 직접 고른 값이 아니라면 앞서 그린 밀도가 적힌 것이니 저장값을 지우세요.`, script]
+      : [script];
+  return { density, warning: [`ThemeProvider: defaults.density 는 '${want}' 인데 '${density}' 으로 그렸어요.`, ...causes].join('\n') };
+}

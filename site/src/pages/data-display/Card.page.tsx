@@ -332,6 +332,26 @@ function ProductCards() {
   );
 }
 
+const GRID_CHARACTERS = [
+  { id: 'sakura', name: '사쿠라', src: asset('/characters/sakura.png') },
+  { id: 'kenta', name: '켄타', src: asset('/characters/kenta.png') },
+  { id: 'daichi', name: '다이치', src: asset('/characters/daichi.png') },
+  { id: 'tanaka', name: '다나카', src: asset('/characters/tanaka.png') },
+];
+
+/** 그림 카드 격자 — 칸 최소 폭 + auto-fill 이라 화면이 넓어져도 카드(= 그림) 크기는 그대로고 열만 늘어난다 */
+function PhotoCardGrid() {
+  return (
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))] gap-4">
+      {GRID_CHARACTERS.map((c) => (
+        <li key={c.id} className="min-w-0">
+          <Card href="#" padding="sm" media={<Image src={c.src} alt="" ratio="1/1" objectPosition="top" />} title={c.name} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function CardPage() {
   return (
     <>
@@ -754,14 +774,14 @@ TCard(padding: .sm,
     pressed={wished} onPressedChange={setWished} className="absolute top-2 right-2" />
 </div>`,
             swift: `ZStack(alignment: .topTrailing) {
-  TCard(padding: .sm, media: { TImage(url: p.image, ratio: 1) }, title: p.name) { open(p) } content: {
+  TCard(padding: .sm, media: { TImage(src: p.image, alt: "", ratio: 1) }, title: p.name) { open(p) } content: {
     TPrice(amount: p.price, original: p.original, size: .sm)
   }
   TIconButton("\\(p.name) 찜하기", icon: .heart, size: .sm, variant: .tonal, isPressed: $wished, fillWhenPressed: true, pop: true)
     .padding(TenseigoSpace.s2)
 }`,
             kotlin: `Box {
-  TCard(padding = CardPadding.Sm, media = { TImage(url = p.image, ratio = 1f) }, title = p.name, onPress = { open(p) }) {
+  TCard(padding = CardPadding.Sm, media = { TImage(src = p.image, alt = "", ratio = 1f) }, title = p.name, onPress = { open(p) }) {
     TPrice(amount = p.price, original = p.original, size = TPriceSize.Sm)
   }
   TIconButton(label = "\${p.name} 찜하기", icon = TIcons.Heart, size = TIconButtonSize.Sm, variant = TIconButtonVariant.Tonal,
@@ -771,6 +791,36 @@ TCard(padding: .sm,
           }}
         >
           <ProductCards />
+        </Example>
+        <Example
+          align="stretch"
+          title="그림 카드 격자 — 칸 최소 폭으로"
+          description="media 칸은 카드 폭을 채우고 Image 는 ratio 로 높이를 정하므로, 카드 폭이 곧 그림 크기입니다. 화면 너비별 열 개수(md:grid-cols-3 처럼)로 짜면 넓은 화면에서 그림이 지나치게 커집니다. 칸 최소 폭을 정하고 auto-fill 로 채우면 화면이 넓을수록 크기는 그대로 두고 열만 늘어납니다. 칸 최소 폭은 쓰는 앱이 그림에 맞게 정합니다(아래는 180 — 간격 단위 4 의 45칸이라 `calc(var(--spacing)*45)` 로 씁니다). 칸은 목록(ul · li)으로 둡니다."
+          code={{
+            web: `<ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))] gap-4">
+  {items.map((p) => (
+    <li key={p.id} className="min-w-0">
+      <Card href={\`/shop/\${p.id}\`} padding="sm" media={<Image src={p.image} alt="" ratio="1/1" />} title={p.name} />
+    </li>
+  ))}
+</ul>`,
+            swift: `LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: TenseigoSpace.s4)], spacing: TenseigoSpace.s4) {
+  ForEach(items) { p in
+    TCard(padding: .sm, media: { TImage(src: p.image, alt: "", ratio: 1) }, title: p.name) { open(p) }
+  }
+}`,
+            kotlin: `LazyVerticalGrid(
+  columns = GridCells.Adaptive(minSize = 180.dp),
+  horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s4),
+  verticalArrangement = Arrangement.spacedBy(TenseigoSpace.s4),
+) {
+  items(items, key = { it.id }) { p ->
+    TCard(padding = CardPadding.Sm, media = { TImage(src = p.image, alt = "", ratio = 1f) }, title = p.name, onPress = { open(p) })
+  }
+}`,
+          }}
+        >
+          <PhotoCardGrid />
         </Example>
       </Section>
 

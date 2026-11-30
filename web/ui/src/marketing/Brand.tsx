@@ -14,8 +14,8 @@ export interface BrandMarkProps {
 }
 
 /**
- * 로고 칸 (시안 C) — primary 바탕의 둥근 칸에 일본어 한 글자, 오른쪽 아래 모서리로 계절 포인트 색 점이 비어져 나온다.
- * 모양은 모든 사이트가 같고 한 글자(mark)만 사이트마다 다르다. 꾸밈이라 읽지 않는다 (이름은 옆 글자나 감싼 링크가 읽힌다)
+ * 로고 칸 (시안 C) — primary 바탕의 둥근 칸에 굵은 글자 한 자(일본어 · 영어 · 한국어 중 그 앱에 맞는 것), 오른쪽 아래 모서리로 계절 포인트 색 점이 비어져 나온다.
+ * 모양은 이 디자인 시스템을 쓰는 모든 앱이 같고 한 글자(mark)만 앱마다 다르다. 꾸밈이라 읽지 않는다 (이름은 옆 글자나 감싼 링크가 읽힌다)
  */
 export function BrandMark({ mark = '転', size = 'md', className }: BrandMarkProps) {
   return (
@@ -45,7 +45,7 @@ export interface BrandProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'child
 
 /**
  * 로고 칸 + 이름 한 덩어리. 로고 모양은 이것 하나 — 메인 사이트 머리(SiteHeader) · 바닥(Footer), 백오피스 · 문서 사이트 머리가 모두 이것을 그리고,
- * 둥근 칸 안 한 글자(mark)만 사이트마다 자기 것을 넘긴다.
+ * 둥근 칸 안 한 글자(mark)만 앱마다 자기 것을 넘긴다.
  * 누르면 홈으로 가게 하려면 부르는 쪽이 링크로 감싼다 (링크 이름은 링크가 정한다).
  */
 export function Brand({ brand = 'Tenseigo', mark, size = 'md', wordmark = true, suffix, className, ...rest }: BrandProps) {
