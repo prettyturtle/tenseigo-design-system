@@ -32,7 +32,7 @@ export function radarRings(max: number, rings?: number): number[] {
 }
 
 export interface RadarSeries {
-  /** 범례 · 표 머리에 쓰는 이름 (예: 이번 학기) */
+  /** 범례 · 표 머리에 쓰는 이름 (예: 이번 기간) */
   name: string;
   /** axes 와 같은 순서 */
   values: number[];
@@ -41,7 +41,7 @@ export interface RadarSeries {
 export interface RadarChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** 축 이름 3~8개 (예: 듣기 · 말하기 · 읽기 · 쓰기 · 한자) */
   axes: string[];
-  /** 하나 또는 둘 — 둘째는 점선으로 (지난 학기와 견주기) */
+  /** 하나 또는 둘 — 둘째는 점선으로 (지난 기간과 견주기) */
   series: RadarSeries[];
   /** 바깥 고리의 값 */
   max: number;

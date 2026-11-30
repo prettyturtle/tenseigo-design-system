@@ -2,7 +2,7 @@
   "$schema": "../../contract.schema.json",
   "name": "AppScreen",
   "category": "navigation",
-  "summary": "학습 앱 화면 틀 — 위 막대(TopBar) · 굴러가는 본문 · 아래 칸(BottomCTA · TabBar). 높이는 dvh, 화면 가장자리에 닿는 쪽만 안전 영역만큼 띄우고, 위 · 아래 칸은 붙인다(휴대폰 가로면 떼어 흘린다). 넓은 화면에서 본문은 가운데 열.",
+  "summary": "앱 화면 틀 — 위 막대(TopBar) · 굴러가는 본문 · 아래 칸(BottomCTA · TabBar). 높이는 dvh, 화면 가장자리에 닿는 쪽만 안전 영역만큼 띄우고, 위 · 아래 칸은 붙인다(휴대폰 가로면 떼어 흘린다). 넓은 화면에서 본문은 가운데 열.",
   "anatomy": [
     { "name": "screen", "description": "화면 바탕(color.bg) — 높이 dvh, 좌우 안전 영역" },
     { "name": "top", "description": "위 막대 자리 — 위에 붙음. 큰 제목 TopBar 면 큰 제목만큼 올라간 자리에서 붙어 막대 줄만 남는다" },

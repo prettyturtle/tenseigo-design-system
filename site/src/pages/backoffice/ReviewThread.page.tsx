@@ -15,7 +15,7 @@ export const meta: PageMeta = {
 };
 
 const props: PropRow[] = [
-  { name: 'location', type: 'string', description: '의견이 붙은 칸 이름 (대사 3 · 여자 주인공일 때) — 묶음의 읽어 주는 이름' },
+  { name: 'location', type: 'string', description: '의견이 붙은 칸 이름 (항목 3 · 제목 열일 때) — 묶음의 읽어 주는 이름' },
   { name: 'comments', type: 'ReviewComment[]', required: true, description: '{ id, author: { name, kind?: person | agent | system, src? }, at, body?, suggestion?: { current, proposed, speaker? }, resolution?: accepted | rejected } — 오래된 것부터, 첫 의견 뒤는 답글' },
   { name: 'resolved', type: 'boolean', default: 'false', description: '해결한 묶음 — 한 줄로 접힌다' },
   { name: 'expanded · onExpandedChange', type: 'boolean · (v) => void', description: '해결한 묶음을 펼쳤는지 (주면 제어)' },

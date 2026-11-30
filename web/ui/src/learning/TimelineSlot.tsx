@@ -38,7 +38,7 @@ export interface TimelineSlotProps {
 
 
 /**
- * 학기 시간표의 장면 칸. 날짜 · 세로 선의 마디 · 장면 카드 세 칸이다.
+ * 시간표의 장면 칸. 날짜 · 세로 선의 마디 · 장면 카드 세 칸이다.
  * 열린 칸은 마디가 숨 쉬듯 퍼지고 카드가 포인트 색으로 강조된다. 잠긴 칸은 이유(언제 열리는지)를 함께 읽어 준다.
  */
 export function TimelineSlot({ state, month, day, weekday, title, subtitle, badge, position = 'middle', layoutId, label, onPress, className, ref }: TimelineSlotProps) {

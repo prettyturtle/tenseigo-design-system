@@ -156,7 +156,7 @@ const defaultSeal: Record<ShareCardVariant, StampDefinition> = { certificate: se
 
 export interface ShareCardProps {
   variant: ShareCardVariant;
-  /** 받는 사람 (주인공 이름) */
+  /** 받는 사람 (이름) */
   recipient: string;
   /** 제목. 기본은 변형별 사전 문구 (상장 · 졸업장 · 연속 등교 N일) */
   title?: string;

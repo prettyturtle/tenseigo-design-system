@@ -2,7 +2,7 @@
   "$schema": "../../contract.schema.json",
   "name": "ScreenStack",
   "category": "navigation",
-  "summary": "학습 앱 화면을 쌓아 앞으로 · 뒤로 옮긴다. 앞으로 가면 새 화면이 오른쪽에서 밀려오고 이전 화면은 살짝 왼쪽으로, 뒤로는 거꾸로. 아래 화면은 숨겨 두기만 해서 돌아오면 스크롤 자리와 입력이 그대로다.",
+  "summary": "앱 화면을 쌓아 앞으로 · 뒤로 옮긴다. 앞으로 가면 새 화면이 오른쪽에서 밀려오고 이전 화면은 살짝 왼쪽으로, 뒤로는 거꾸로. 아래 화면은 숨겨 두기만 해서 돌아오면 스크롤 자리와 입력이 그대로다.",
   "anatomy": [
     { "name": "stack", "description": "화면 높이(dvh) 칸 — 넘치는 것은 잘림" },
     { "name": "screen", "description": "쌓인 화면 하나 (보통 AppScreen) — 맨 위만 보이고, 아래는 숨김 + 읽기 · 포커스에서 빠짐" }

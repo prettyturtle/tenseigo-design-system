@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   title: 'ScreenStack',
   category: 'navigation',
   order: 11,
-  description: '학습 앱 화면을 쌓아 앞으로 · 뒤로 옮깁니다. 새 화면은 오른쪽에서 밀려오고 이전 화면은 살짝 왼쪽으로, 뒤로는 거꾸로 움직입니다. 돌아오면 스크롤 자리와 입력이 그대로입니다.',
+  description: '앱 화면을 쌓아 앞으로 · 뒤로 옮깁니다. 새 화면은 오른쪽에서 밀려오고 이전 화면은 살짝 왼쪽으로, 뒤로는 거꾸로 움직입니다. 돌아오면 스크롤 자리와 입력이 그대로입니다.',
   status: 'beta',
 };
 

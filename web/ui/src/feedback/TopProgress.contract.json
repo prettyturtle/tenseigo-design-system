@@ -96,7 +96,7 @@
     "swiftui": "앱에는 웹 같은 주소 이동이 없어 쓰지 않는다 — 화면 안 기다림은 ProgressView 나 Skeleton",
     "compose": "앱에는 웹 같은 주소 이동이 없어 쓰지 않는다 — 화면 안 기다림은 LinearProgressIndicator 나 Skeleton",
     "notes": [
-      "웹(메인 사이트 · 백오피스 · 웹 학습 앱) 전용 부품이다"
+      "웹(메인 사이트 · 백오피스 · 웹 앱) 전용 부품이다"
     ]
   }
 }

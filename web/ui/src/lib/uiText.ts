@@ -2214,7 +2214,7 @@ export const STATUS_TEXT: Record<UiLocale, StatusText> = {
 
 /**
  * 학습 부품(learning/*)의 기본 문구 — 읽어 주는 이름·버튼 글자. `{name}` 자리는 fill() 로 채운다.
- * 학습 앱 화면 다국어(tech-stack 「화면 다국어」 4번): 앱이 UiTextProvider 로 감싸면 그 언어로, 넘긴 문구가 이긴다
+ * 화면 다국어: 앱이 UiTextProvider 로 감싸면 그 언어로, 넘긴 문구가 이긴다
  */
 export interface LearnText {
   progress: string;

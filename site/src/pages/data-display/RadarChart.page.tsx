@@ -7,7 +7,7 @@ export const meta: PageMeta = {
   title: 'RadarChart',
   category: 'data-display',
   order: 31,
-  description: '거미줄(레이더) 그래프. 통지표의 기술별 고르기를 한눈에 보여 줍니다. 축 3~8개, 계열 하나나 둘(이번 학기 · 지난 학기), 같은 값을 보이지 않는 표로 읽어 줍니다.',
+  description: '거미줄(레이더) 그래프. 항목별 고르기를 한눈에 보여 줍니다. 축 3~8개, 계열 하나나 둘(이번 기간 · 지난 기간), 같은 값을 보이지 않는 표로 읽어 줍니다.',
   status: 'beta',
 };
 
@@ -21,7 +21,7 @@ export default function RadarChartPage() {
 
       <Section title="예제">
         <Example
-          description="이번 학기는 포인트 색 선과 옅은 면, 지난 학기는 점선입니다. 5단계 성적이면 max={5} 로 고리가 한 칸씩 그려집니다. 크기를 재지 않고 그려 서버 그림과 첫 화면이 같습니다."
+          description="이번 기간은 포인트 색 선과 옅은 면, 지난 기간은 점선입니다. 5단계 성적이면 max={5} 로 고리가 한 칸씩 그려집니다. 크기를 재지 않고 그려 서버 그림과 첫 화면이 같습니다."
           code={{
             web: `<RadarChart
   axes={['듣기', '말하기', '읽기', '쓰기', '한자']}

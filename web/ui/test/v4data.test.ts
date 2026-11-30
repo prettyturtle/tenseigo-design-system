@@ -90,8 +90,8 @@ describe('UptimeBars', () => {
     expect(uptimeRateOf([{ date: '2026-11-28', status: 'none' }])).toBeNull();
   });
   it('서버 그림 — 요약을 이름으로 읽고, 날마다 막대 · 숨은 표', () => {
-    const out = html(h(UptimeBars, { label: '학습 앱', days }));
-    expect(out).toContain('학습 앱, 최근 4일 — 정상 1일, 성능 저하 1일, 장애 1일');
+    const out = html(h(UptimeBars, { label: '예약 앱', days }));
+    expect(out).toContain('예약 앱, 최근 4일 — 정상 1일, 성능 저하 1일, 장애 1일');
     expect(out.match(/data-day="true"/g)).toHaveLength(4);
     expect(out).toContain('bg-danger');
     expect(out).toContain('<th scope="row">2026년 11월 26일</th><td>성능 저하 · 음성 생성 지연</td>');

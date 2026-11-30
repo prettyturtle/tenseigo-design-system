@@ -169,7 +169,7 @@ export default function ColorPage() {
         </div>
         <Example
           title="말하지 않는 사람 흐리게 (state.dimmed)"
-          description="학습 화면 무대에서 무대에 선 사람이 말하는 동안 나머지 사람을 밝기 1 − 0.22 로 어둡게 합니다. 아무도 말하지 않을 때·주인공이나 화면 밖 사람이 말할 때는 흐리게 하지 않습니다. 바뀔 때는 motion.duration.base · ease.standard 로 스르륵 — 움직임이 아니라 밝기 변화라 동작 줄이기에서도 그대로입니다."
+          description="학습 화면 무대에서 무대에 선 사람이 말하는 동안 나머지 사람을 밝기 1 − 0.22 로 어둡게 합니다. 아무도 말하지 않을 때·해설이나 화면 밖 사람이 말할 때는 흐리게 하지 않습니다. 바뀔 때는 motion.duration.base · ease.standard 로 스르륵 — 움직임이 아니라 밝기 변화라 동작 줄이기에서도 그대로입니다."
           code={{
             web: `<div
   className="transition-[filter] duration-base ease-standard"

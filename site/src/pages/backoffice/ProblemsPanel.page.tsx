@@ -66,8 +66,8 @@ export default function ProblemsPanelPage() {
         >
           <Demo />
         </Example>
-        <Example align="start" title="문제 없음" description="빈 칸은 EmptyState(작게)입니다." code={`<ProblemsPanel title="커리큘럼 검사" problems={[]} />`}>
-          <ProblemsPanel className="w-full max-w-2xl" title="커리큘럼 검사" problems={[]} />
+        <Example align="start" title="문제 없음" description="빈 칸은 EmptyState(작게)입니다." code={`<ProblemsPanel title="콘텐츠 검사" problems={[]} />`}>
+          <ProblemsPanel className="w-full max-w-2xl" title="콘텐츠 검사" problems={[]} />
         </Example>
       </Section>
       <Section title="속성">

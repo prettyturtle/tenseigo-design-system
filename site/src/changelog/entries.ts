@@ -34,11 +34,15 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [{ type: 'changed', text: '문서 · 주석 · 부품 계약의 설명 글을 특정 앱에 묶이지 않은 말로 다듬었습니다. 부품의 모양 · 동작 · 이름은 그대로입니다' }],
+  },
+  {
     version: '0.1.0',
     date: '2026-11-30',
-    summary: 'tenseigo 저장소에서 디자인 시스템을 떼어 낸 첫 공개 배포입니다. 부품의 모양과 동작은 그대로이고, 가져다 쓰는 방법이 바뀌었습니다.',
+    summary: '첫 공개 배포입니다. 부품의 모양과 동작은 그대로이고, 가져다 쓰는 방법이 바뀌었습니다.',
     upgrade: [
-      'tenseigo 모노레포의 워크스페이스 패키지를 쓰던 앱은 의존성을 `"@tenseigo/ui": "workspace:*"` 에서 `"@tenseigo/ui": "^0.1.0"` 으로 바꿉니다(@tenseigo/design-tokens 도 같게).',
+      '워크스페이스로 원본을 쓰던 앱은 의존성을 `"@tenseigo/ui": "workspace:*"` 에서 `"@tenseigo/ui": "^0.1.0"` 으로 바꿉니다(@tenseigo/design-tokens 도 같게).',
       '진입 CSS 의 `@source "<…>/packages/ui/src";` 줄을 지웁니다. 배포된 `@tenseigo/ui/styles.css` 가 부품 클래스를 스스로 훑게 합니다.',
       'Next.js 의 `transpilePackages: [\'@tenseigo/ui\']` 는 지워도 됩니다. 배포물이 JS + .d.ts 라 그대로 읽힙니다.',
       'React 는 19 이상이면 됩니다(19.3.1 고정에서 ^19 로 넓혔습니다).',
@@ -52,7 +56,7 @@ export const releases: Release[] = [
   },
 ];
 
-/** 0.1.0 이전 기록 — tenseigo 저장소 안에서 날짜별로 쓰던 기록. 그때의 커밋은 이 저장소에 없어 해시를 뺐다 */
+/** 0.1.0 이전 기록 — 날짜별로 쓰던 기록. 커밋 해시는 뺐다 */
 export interface ChangeDay {
   /** YYYY-MM-DD */
   date: string;

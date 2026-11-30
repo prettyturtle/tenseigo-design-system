@@ -2,7 +2,7 @@
   "$schema": "../../contract.schema.json",
   "name": "Breadcrumb",
   "category": "navigation",
-  "summary": "지금 위치까지의 길 (콘텐츠 › 장면 › 1학기). 마지막은 지금 화면이라 누를 수 없다. 길면 가운데를 「…」 로 줄이고 누르면 펼친다.",
+  "summary": "지금 위치까지의 길 (콘텐츠 › 목록 › 상세). 마지막은 지금 화면이라 누를 수 없다. 길면 가운데를 「…」 로 줄이고 누르면 펼친다.",
   "anatomy": [
     {
       "name": "item",

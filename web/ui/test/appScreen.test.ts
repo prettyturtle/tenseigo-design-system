@@ -1,4 +1,4 @@
-// AppScreen · ScreenStack — 학습 앱 화면 틀과 화면 쌓기
+// AppScreen · ScreenStack — 앱 화면 틀과 화면 쌓기
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';

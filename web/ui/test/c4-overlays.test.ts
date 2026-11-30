@@ -70,8 +70,8 @@ describe('휴대폰에서 시트로 열기 (presentation)', () => {
 describe('풍부한 목록 칸 — 얼굴 · 작은 그림 · 설명', () => {
   const row = (option: Parameters<typeof OptionRow>[0]['option']) => html(h(OptionRow, { id: 'o', option, selected: false, active: false, onActive: noop, onChoose: noop }));
   it('얼굴(Avatar)과 설명을 함께 그린다 — 얼굴은 이름이 옆에 있어 읽지 않는다', () => {
-    const out = row({ value: 'haru', label: '하루', avatar: { name: '하루' }, description: '중학교 1학년 · 주인공' });
-    expect(out).toContain('중학교 1학년 · 주인공');
+    const out = row({ value: 'haru', label: '하루', avatar: { name: '하루' }, description: '중학교 1학년 · 담당자' });
+    expect(out).toContain('중학교 1학년 · 담당자');
     expect(out).toMatch(/aria-hidden="true"[^>]*>|<span[^>]*aria-hidden/);
     expect(out).toContain('min-h-(--size-touch)');
   });
@@ -79,7 +79,7 @@ describe('풍부한 목록 칸 — 얼굴 · 작은 그림 · 설명', () => {
     expect(row({ value: 's', label: '교실', thumbnail: '/scene.png' })).toMatch(/<img[^>]*src="\/scene.png"[^>]*alt=""|<img[^>]*alt=""[^>]*src="\/scene.png"/);
   });
   it('설명은 칸의 읽어 주는 설명으로 이어진다', () => {
-    const out = row({ value: 'haru', label: '하루', description: '주인공' });
+    const out = row({ value: 'haru', label: '하루', description: '담당자' });
     expect(out).toMatch(/aria-describedby="o-d"/);
     expect(out).toContain('id="o-d"');
   });

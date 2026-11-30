@@ -31,7 +31,7 @@
   "motion": [],
   "haptics": [],
   "a11y": {
-    "role": "dl > div > dt + dd (iOS·Android 는 이름표와 값을 한 요소로 묶어 「학기, 중1 1학기」 처럼 읽힘)",
+    "role": "dl > div > dt + dd (iOS·Android 는 이름표와 값을 한 요소로 묶어 「플랜, 프로」 처럼 읽힘)",
     "label": "이름표 다음 값. 빈 값은 「없음」",
     "keyboard": ["뒤 칸 버튼만 Tab 자리"],
     "minTouch": 0,

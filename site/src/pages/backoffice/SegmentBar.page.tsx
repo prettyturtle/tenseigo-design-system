@@ -6,7 +6,7 @@ export const meta: PageMeta = {
   title: 'SegmentBar',
   category: 'backoffice',
   order: 5,
-  description: '상태별로 쌓은 진행 막대 — 한 학기의 장면이 배포됨 · 배포 대기 · 검수·음성 제작 · 초안·편집 중에 몇 개씩 있는지. 학기 목록·학기 정보·홈에서 씁니다.',
+  description: '상태별로 쌓은 진행 막대 — 한 묶음의 항목이 배포됨 · 배포 대기 · 검수·음성 제작 · 초안·편집 중에 몇 개씩 있는지. 목록·상세·홈에서 씁니다.',
   status: 'beta',
 };
 

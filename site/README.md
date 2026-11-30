@@ -15,7 +15,7 @@ pnpm --filter @tenseigo/design hydration                                       #
 
 **원본 부품을 바로 읽는다**: 이 사이트는 `@tenseigo/ui` 를 빌드본(dist)이 아니라 원본(src)으로 읽습니다 — `vite.config.ts` 의 `resolve.conditions` 와 `tsconfig.json` 의 `customConditions` 에 건 `tenseigo-source` 조건 덕분입니다. 부품을 고치면 빌드 없이 바로 보입니다.
 
-**예제 자산은 `asset()` 으로**: `public/` 의 그림·소리·영상(`/characters/…`, `/audio/…`, `/video/…`)을 실제로 쓸 때는 `asset('/characters/sakura.png')`(`../../kit`)로 감쌉니다. 하위 경로에 올라가도 깨지지 않게 앞에 base 를 붙입니다. 화면에 보여 주는 예제 코드(템플릿 문자열) 안의 경로는 쓰는 앱의 모양이라 그대로 둡니다. `pnpm lint` 가 감싸지 않은 경로를 잡습니다.
+**예제 자산은 `asset()` 으로**: `public/` 의 그림·소리·영상(`/characters/…`, `/audio/…`, `/video/…`)을 실제로 쓸 때는 `asset('/characters/avatar.png')`(`../../kit`)로 감쌉니다. 하위 경로에 올라가도 깨지지 않게 앞에 base 를 붙입니다. 화면에 보여 주는 예제 코드(템플릿 문자열) 안의 경로는 쓰는 앱의 모양이라 그대로 둡니다. `pnpm lint` 가 감싸지 않은 경로를 잡습니다.
 
 ## 부품 하나 더하기
 

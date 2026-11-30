@@ -14,7 +14,7 @@ export interface SegmentBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   segments: Segment[];
   /** 막대 전체가 뜻하는 수. 없으면 조각의 합 — 합보다 크면 남는 자리는 바탕으로 비워 둔다 */
   total?: number;
-  /** 읽어 주는 이름 (예: 중학교 1학년 1학기 진행) — 조각 이름과 값은 뒤에 붙여 읽는다 */
+  /** 읽어 주는 이름 (예: 3월 배포 진행) — 조각 이름과 값은 뒤에 붙여 읽는다 */
   label: string;
   /** 막대 아래가 아니라 오른쪽에 둘 범례를 함께 그린다 */
   legend?: boolean;
@@ -29,7 +29,7 @@ const fill: Record<SegmentTone, string> = {
 };
 
 /**
- * 상태별로 쌓은 진행 막대 — 한 덩어리가 어느 단계에 얼마나 있는지(학기의 장면이 배포됨·대기·검수 중·초안 몇 개인지).
+ * 상태별로 쌓은 진행 막대 — 한 덩어리가 어느 단계에 얼마나 있는지(항목이 배포됨·대기·검수 중·초안 몇 개인지).
  * 높이 6, 조각 사이 1 틈. 색만으로 읽지 않도록 이름과 값을 읽어 주고, legend 로 범례를 붙인다.
  */
 export function SegmentBar({ segments, total, label, legend = false, className, ...rest }: SegmentBarProps) {

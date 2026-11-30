@@ -1,5 +1,5 @@
 // 로마자 → 가나 — 일본어 입력기가 없는 사람도 가나로 답할 수 있게. 덜 친 글자는 그대로 두어 이어서 칠 수 있다.
-// 헵번식·훈령식을 함께 받는다(shi·si, tsu·tu, chi·ti, fu·hu, ji·zi). 학습 앱 직접 쓰기와 TextField variant="ja" 의 romaji 가 같이 쓴다
+// 헵번식·훈령식을 함께 받는다(shi·si, tsu·tu, chi·ti, fu·hu, ji·zi). 앱의 직접 쓰기와 TextField variant="ja" 의 romaji 가 같이 쓴다
 const TABLE: Record<string, string> = {};
 const rows: [string, string][] = [
   ['', 'あいうえお'], ['k', 'かきくけこ'], ['s', 'さしすせそ'], ['t', 'たちつてと'], ['n', 'なにぬねの'], ['h', 'はひふへほ'], ['m', 'まみむめも'],

@@ -7,7 +7,7 @@ export const meta: PageMeta = {
   title: 'ScheduleTimeline',
   category: 'backoffice',
   order: 46,
-  description: '기간 일정표 — 가로 날짜 축 위에 학기 공개일 · 계절 장면이 열리는 기간 · 공지 기간을 줄마다 막대로 놓습니다. 월 · 주로 바꿔 보고, 오늘 선은 화면이 뜬 뒤에 긋습니다.',
+  description: '기간 일정표 — 가로 날짜 축 위에 공개일 · 행사 기간 · 공지 기간을 줄마다 막대로 놓습니다. 월 · 주로 바꿔 보고, 오늘 선은 화면이 뜬 뒤에 긋습니다.',
   status: 'beta',
 };
 
@@ -26,7 +26,7 @@ const props: PropRow[] = [
   { name: 'onItemChange', type: '(id, { start, end }) => void', description: '주면 막대 가운데를 끌어 옮기고 양 끝을 끌어 시작일 · 끝일을 바꾼다. 보이는 기간 밖으로 나가지 않는다. 놓을 때 한 번 부르므로 받은 기간으로 items 를 바꿔 다시 넘긴다' },
 ];
 
-// 문서용 작은 샘플 — 실제 화면은 학기 공개 일정 · 계절 장면 · 공지 API 를 합쳐 넘깁니다
+// 문서용 작은 샘플 — 실제 화면은 공개 일정 · 행사 · 공지 API 를 합쳐 넘깁니다
 const items: ScheduleItem[] = [
   { id: 'm1-1', label: '중1 1학기 공개', start: '2027-03-02', end: '2027-03-02', lane: 'term', description: '예약 중' },
   { id: 'm1-2', label: '중1 2학기 공개', start: '2027-08-23', end: '2027-08-23', lane: 'term' },

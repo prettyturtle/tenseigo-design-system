@@ -109,7 +109,7 @@ export default function TypographyPage() {
         </div>
       </Section>
 
-      <Section title="일본어 위계" description="한 화면의 주인공은 일본어 대사입니다. 후리가나를 숨겨도 자리가 비워질 뿐 대사 위치는 그대로입니다.">
+      <Section title="일본어 위계" description="한 화면에서 가장 눈에 띄는 것은 일본어 대사입니다. 후리가나를 숨겨도 자리가 비워질 뿐 대사 위치는 그대로입니다.">
         <Example code={{
             web: `<p className="text-ja-line">
   <RubyText>{'{先輩|せんぱい}、お{疲|つか}れ{様|さま}です！'}</RubyText>

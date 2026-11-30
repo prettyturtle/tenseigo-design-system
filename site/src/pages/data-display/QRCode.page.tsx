@@ -24,16 +24,16 @@ export default function QRCodePage() {
           title="앱 내려받기 — 주소도 함께"
           description="QR 만으로는 화면 읽기 프로그램 사용자가 주소를 알 수 없습니다. 옆에 링크를 같이 두고, label 로 무엇으로 가는 코드인지 알려 줍니다."
           code={{
-            web: `<QRCode value="${URL_SAMPLE}" label="Tenseigo 앱 내려받기 QR 코드" />
+            web: `<QRCode value="${URL_SAMPLE}" label="앱 내려받기 QR 코드" />
 <Link href="${URL_SAMPLE}">tenseigo.app/download</Link>`,
-            swift: `TQRCode(value: "${URL_SAMPLE}", label: "Tenseigo 앱 내려받기 QR 코드")
+            swift: `TQRCode(value: "${URL_SAMPLE}", label: "앱 내려받기 QR 코드")
 Link("tenseigo.app/download", destination: URL(string: "${URL_SAMPLE}")!)`,
-            kotlin: `TQRCode(value = "${URL_SAMPLE}", label = "Tenseigo 앱 내려받기 QR 코드")
+            kotlin: `TQRCode(value = "${URL_SAMPLE}", label = "앱 내려받기 QR 코드")
 TLink(text = "tenseigo.app/download", href = "${URL_SAMPLE}")`,
           }}
         >
           <div className="flex flex-col items-center gap-3">
-            <QRCode value={URL_SAMPLE} label="Tenseigo 앱 내려받기 QR 코드" />
+            <QRCode value={URL_SAMPLE} label="앱 내려받기 QR 코드" />
             <Link href={URL_SAMPLE}>tenseigo.app/download</Link>
           </div>
         </Example>

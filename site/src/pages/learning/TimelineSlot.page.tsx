@@ -7,7 +7,7 @@ export const meta: PageMeta = {
   title: 'TimelineSlot',
   category: 'learning',
   order: 11,
-  description: '학기 시간표의 장면 칸. 끝냄 · 열림(오늘) · 잠김 세 상태. 열린 칸은 마디가 숨 쉬듯 퍼지고, 잠긴 칸은 언제 열리는지를 함께 읽어 줍니다.',
+  description: '시간표의 장면 칸. 끝냄 · 열림(오늘) · 잠김 세 상태. 열린 칸은 마디가 숨 쉬듯 퍼지고, 잠긴 칸은 언제 열리는지를 함께 읽어 줍니다.',
   status: 'stable',
 };
 

@@ -36,7 +36,7 @@ export default function UptimeBarsPage() {
           align="stretch"
           description="막대를 가리키거나, Tab 으로 들어와 ←→ 키로 고르면 그날 상태 · 가동률 · 메모가 뜹니다. 색(정상 success · 성능 저하 warning · 장애 danger)과 함께 상태 이름을 말풍선 · 표에 적어 색만으로 알리지 않습니다. 기록이 없는 날은 옅은 막대입니다."
           code={`<UptimeBars
-  label="학습 앱"
+  label="예약 앱"
   days={[
     { date: '2026-08-30', status: 'none' },
     { date: '2026-09-22', status: 'down', uptime: 0.962, note: '음성 생성 업체 응답 없음 (55분)' },
@@ -45,7 +45,7 @@ export default function UptimeBarsPage() {
   ]}
 />`}
         >
-          <UptimeBars label="학습 앱" days={DAYS} />
+          <UptimeBars label="예약 앱" days={DAYS} />
           <UptimeBars label="백오피스" days={DAYS.map((d, i) => (i === 23 ? { ...d, status: 'ok', uptime: 1, note: undefined } : d))} />
         </Example>
       </Section>
@@ -55,7 +55,7 @@ export default function UptimeBarsPage() {
       <Section title="접근성 · 키보드" description={WEB_ONLY}>
         <A11yNotes
           items={[
-            '그림 이름이 요약입니다 — 「학습 앱, 최근 90일 — 정상 83일, 성능 저하 2일, 장애 1일, 가동률 99.94%」처럼 읽습니다.',
+            '그림 이름이 요약입니다 — 「예약 앱, 최근 90일 — 정상 83일, 성능 저하 2일, 장애 1일, 가동률 99.94%」처럼 읽습니다.',
             'Tab 으로 들어와 ←→ · Home · End 로 날을 옮기고 Esc 로 말풍선을 닫습니다.',
             '날마다 날짜와 상태(메모 포함)를 담은 숨은 표가 있습니다.',
           ]}

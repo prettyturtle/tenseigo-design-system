@@ -1,4 +1,4 @@
-// 로마자 → 가나 (공유) — 학습 앱의 직접 쓰기와 TextField variant="ja" 의 romaji 가 같은 함수를 쓴다
+// 로마자 → 가나 (공유) — 앱의 직접 쓰기와 TextField variant="ja" 의 romaji 가 같은 함수를 쓴다
 import { describe, expect, it } from 'vitest';
 import { finishRomaji, isComposingJa, romajiToKana, toKatakana } from '../src/lib/romaji.ts';
 

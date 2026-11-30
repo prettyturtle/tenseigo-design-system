@@ -44,7 +44,7 @@ export interface ReviewComment {
 }
 
 export interface ReviewThreadProps {
-  /** 의견이 붙은 칸 이름 (예: 대사 3 · 여자 주인공일 때). 묶음의 읽어 주는 이름에도 쓴다 */
+  /** 의견이 붙은 칸 이름 (예: 항목 3 · 제목 열일 때). 묶음의 읽어 주는 이름에도 쓴다 */
   location?: string;
   /** 오래된 것부터 — 첫 의견 뒤는 답글 */
   comments: ReviewComment[];

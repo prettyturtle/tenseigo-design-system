@@ -39,7 +39,7 @@ export interface KanbanMove {
 }
 
 export interface KanbanProps<T extends KanbanItem> {
-  /** 보드의 읽어 주는 이름 (「1학기 장면 작업」) */
+  /** 보드의 읽어 주는 이름 (「이번 달 작업」) */
   label: string;
   columns: KanbanColumn[];
   items: T[];

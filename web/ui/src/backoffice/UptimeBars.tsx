@@ -44,7 +44,7 @@ export function uptimeRateOf(days: readonly UptimeDay[]): number | null {
 }
 
 export interface UptimeBarsProps {
-  /** 서비스 이름 (예: 학습 앱) — 요약 문장 · 숨은 표의 제목이 된다 */
+  /** 서비스 이름 (예: 예약 앱) — 요약 문장 · 숨은 표의 제목이 된다 */
   label: string;
   /** 오래된 날부터 차례로 (보통 90일) */
   days: UptimeDay[];

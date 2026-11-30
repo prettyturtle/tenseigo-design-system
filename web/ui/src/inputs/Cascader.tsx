@@ -357,7 +357,7 @@ export function Cascader({
         {complete ? pathLabel(current, sep) : placeholder}
       </FieldTrigger>
       {name && value.map((v, i) => <input key={i} type="hidden" name={name} value={v} />)}
-      {/* hako-debt: 휴대폰 폭에서도 칸에 붙은 창이고 목록 줄이 옆으로 굴러간다, 학습 앱에서 쓰게 되면 좁은 폭은 Sheet 에서 한 단계씩 넘기기로 */}
+      {/* hako-debt: 휴대폰 폭에서도 칸에 붙은 창이고 목록 줄이 옆으로 굴러간다, 앱에서 쓰게 되면 좁은 폭은 Sheet 에서 한 단계씩 넘기기로 */}
       {mounted && (
         <div {...panelProps} id={panelId} role="dialog" aria-label={fill(t.cascaderPanel, { label })} className={cn(anchoredPanelClass(open, placement), 'flex flex-col overflow-hidden rounded-lg p-2')}>
           {searchable && (

@@ -67,7 +67,7 @@ export function ChangelogPage() {
       })}
 
       <h2 className="mt-16 text-headline font-bold">0.1.0 이전 기록</h2>
-      <p className="mt-1 text-body text-text-muted">npm 으로 나가기 전, tenseigo 저장소 안에서 날짜별로 남긴 기록입니다.</p>
+      <p className="mt-1 text-body text-text-muted">npm 으로 나가기 전에 날짜별로 남긴 기록입니다.</p>
       {history.map((day) => {
         const items = day.items.filter((i) => filter === 'all' || i.type === filter);
         if (items.length === 0) return null;

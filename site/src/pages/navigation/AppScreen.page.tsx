@@ -15,7 +15,7 @@ export const meta: PageMeta = {
   title: 'AppScreen',
   category: 'navigation',
   order: 10,
-  description: '학습 앱 화면 틀 — 위 막대 · 굴러가는 본문 · 아래 칸. 높이는 dvh 로 재고, 화면 가장자리에 닿는 쪽만 안전 영역만큼 띄우며, 위 · 아래 칸은 붙입니다.',
+  description: '앱 화면 틀 — 위 막대 · 굴러가는 본문 · 아래 칸. 높이는 dvh 로 재고, 화면 가장자리에 닿는 쪽만 안전 영역만큼 띄우며, 위 · 아래 칸은 붙입니다.',
   status: 'beta',
 };
 

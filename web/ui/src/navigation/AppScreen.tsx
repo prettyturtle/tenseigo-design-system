@@ -32,7 +32,7 @@ const onResize = (cb: () => void) => {
 const usePhoneLandscape = () => useSyncExternalStore(onResize, () => phoneLandscape(window.innerWidth, window.innerHeight), () => false);
 
 /**
- * 학습 앱 화면 틀 — 위 막대 · 굴러가는 본문 · 아래 칸. 높이는 dvh, 화면 가장자리에 닿는 쪽만 안전 영역만큼 띄운다.
+ * 앱 화면 틀 — 위 막대 · 굴러가는 본문 · 아래 칸. 높이는 dvh, 화면 가장자리에 닿는 쪽만 안전 영역만큼 띄운다.
  * 붙은 막대 뒤로 초점이 숨지 않게 scroll-padding 을 막대 높이만큼 준다. 넓은 화면에서 본문은 가운데 열(sheet.maxWidth).
  */
 export function AppScreen({ top, bottom, aside, children, scroll, padded = true, contentAs: Content = 'main', className, style, ...rest }: AppScreenProps) {
