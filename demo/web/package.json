@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@tanstack/react-router": "1.170.46",
-    "@tenseigo/design-tokens": "0.1.0",
-    "@tenseigo/ui": "0.1.0",
+    "@tenseigo/design-tokens": "0.1.1",
+    "@tenseigo/ui": "0.1.1",
     "lucide-react": "1.63.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

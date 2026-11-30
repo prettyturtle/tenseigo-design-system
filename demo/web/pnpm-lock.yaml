@@ -170,11 +170,11 @@ importers:
         specifier: 1.170.46
         version: 1.170.46(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tenseigo/design-tokens':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.1.1
+        version: 0.1.1
       '@tenseigo/ui':
-        specifier: 0.1.0
-        version: 0.1.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.1
+        version: 0.1.1(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: 1.63.0
         version: 1.63.0(@types/react@19.3.0)(react@19.3.1)
@@ -473,11 +473,11 @@ packages:
   '@tanstack/store@0.11.3':
     resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
 
-  '@tenseigo/design-tokens@0.1.0':
-    resolution: {integrity: sha512-w/z88jSccuapExSGz5hU2bXM8eRsVAjQuM4RLafeA/zPzyyahuVWAQQgNeV01wU0Eitsf9bMEdOuCOpOZRF8+Q==}
+  '@tenseigo/design-tokens@0.1.1':
+    resolution: {integrity: sha512-nQQEbwinkSLga1T315Mav0CJhWYrKrJ7wyr54+Cc3+XverNIQ70KoxvYdiS04SjD/AaUWxBQgMbaAxjGkflKCQ==}
 
-  '@tenseigo/ui@0.1.0':
-    resolution: {integrity: sha512-ZYNNv7leLg/O7WmO8KUHXlgxiScqVAQ5nsFsd+Cq2PUktKHfhsMnuJ9tY0alQnPMNXeHNPtCKEfSbv/lUvAQfQ==}
+  '@tenseigo/ui@0.1.1':
+    resolution: {integrity: sha512-sHAQ0W1UsGsid5GyWjjEuY2PSMjbKLvq+2AC1l9z4mA7xj7UmiYmSUri4I5N+9oSrDl41Qa7Z/nYMG8NigmwBA==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -1178,11 +1178,11 @@ snapshots:
 
   '@tanstack/store@0.11.3': {}
 
-  '@tenseigo/design-tokens@0.1.0': {}
+  '@tenseigo/design-tokens@0.1.1': {}
 
-  '@tenseigo/ui@0.1.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tenseigo/ui@0.1.1(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tenseigo/design-tokens': 0.1.0
+      '@tenseigo/design-tokens': 0.1.1
       lucide-react: 1.63.0(@types/react@19.3.0)(react@19.3.1)
       motion: 13.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       qrcode-generator: 2.0.4
