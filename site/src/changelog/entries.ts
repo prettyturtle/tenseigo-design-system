@@ -36,6 +36,8 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'changed', text: '색 페이지의 「말하지 않는 사람 흐리게」 SwiftUI 예제가 값을 직접 적지 않고 TenseigoState.dimmed 토큰을 씁니다', page: '/foundations/color' },
+      { type: 'added', text: 'Swift 토큰(Tokens.swift)이 모든 토큰을 냅니다 — 상태 투명도 · 아이콘 · 최소 터치 영역 · 화면 너비 기준 · 글꼴 이름 · 진동 · 부품 토큰(TenseigoComponent.Button.heightMd 처럼)과, 의미 색의 별칭인 부품 색', page: '/foundations/mobile' },
       { type: 'fixed', text: '장면 편집 페이지의 제목을 없는 이름 SceneEditor 에서 실제 부품 이름 DialogueLineEditor 로 고쳤습니다. DESIGN.md 의 범례 안내에 ScatterChart 도 넣었습니다', page: '/backoffice/scene-editor' },
       { type: 'fixed', text: 'DESIGN.md 「컴포넌트 목록」에 적힌 이름 중 실제로 없는 것(Text · Field · LiveAnnouncer · CharacterAvatar · SceneEditor)을 실제 이름으로 고치거나 부품이 아니라고 밝혔습니다. SpeakerBubble 의 얼굴 칸 설명도 없는 CharacterAvatar 대신 Avatar 를 가리킵니다', page: '/learning/speaker-bubble' },
       { type: 'fixed', text: 'DESIGN.md 「컴포넌트 목록」에 제 항목이 없던 부품 60개(Select · Tabs · Menu · Checkbox · Card · Tooltip · 도장 · 관리 화면의 FilterBar · CommandPalette 등)의 항목을 더하고, 「Toggle」 · 「Chart」 처럼 없는 이름으로 적혀 있던 것을 실제 이름(Switch · LineChart · BarChart · DonutChart)으로 고쳤습니다. 쓰는 앱의 AI 가 목록에서 못 찾아 부품을 다시 만드는 일을 막습니다' },

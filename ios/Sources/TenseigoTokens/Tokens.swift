@@ -1111,6 +1111,13 @@ public struct TenseigoTypeScale {
   public let pron: TenseigoTextStyle
   /// 후리가나 = 본문의 이 배율
   public let rubyScale: CGFloat
+  /// 후리가나와 한자 사이 틈
+  public let rubyGap: CGFloat
+  /// 후리가나 줄의 위 여백
+  public let rubyTop: CGFloat
+  public let rubyWeight: Font.Weight
+  /// em 단위 후리가나 자간
+  public let rubyTrackingEm: CGFloat
   /// 입력칸 높이
   public let control: CGFloat
 
@@ -1127,6 +1134,10 @@ public struct TenseigoTypeScale {
         caption: TenseigoTextStyle(size: 13, lineHeight: 18, weight: .regular, trackingEm: 0),
         pron: TenseigoTextStyle(size: 13, lineHeight: 18, weight: .regular, trackingEm: 0.01),
         rubyScale: 0.5,
+        rubyGap: 2,
+        rubyTop: 2.5,
+        rubyWeight: .medium,
+        rubyTrackingEm: 0.02,
         control: 48
       )
     case .site:
@@ -1140,6 +1151,10 @@ public struct TenseigoTypeScale {
         caption: TenseigoTextStyle(size: 13, lineHeight: 18, weight: .regular, trackingEm: 0),
         pron: TenseigoTextStyle(size: 13, lineHeight: 18, weight: .regular, trackingEm: 0.01),
         rubyScale: 0.5,
+        rubyGap: 2,
+        rubyTop: 2.5,
+        rubyWeight: .medium,
+        rubyTrackingEm: 0.02,
         control: 48
       )
     case .admin:
@@ -1153,6 +1168,10 @@ public struct TenseigoTypeScale {
         caption: TenseigoTextStyle(size: 12, lineHeight: 16, weight: .regular, trackingEm: 0),
         pron: TenseigoTextStyle(size: 12, lineHeight: 16, weight: .regular, trackingEm: 0.01),
         rubyScale: 0.5,
+        rubyGap: 2,
+        rubyTop: 2.5,
+        rubyWeight: .medium,
+        rubyTrackingEm: 0.02,
         control: 36
       )
     }
@@ -1226,4 +1245,381 @@ public struct TenseigoSprings {
       return TenseigoSprings(snappy: .spring(response: 0.2, dampingFraction: 1), gentle: .spring(response: 0.24, dampingFraction: 1), bouncy: .spring(response: 0.2, dampingFraction: 1), pressScale: 1)
     }
   }
+}
+
+public enum TenseigoSize {
+  /// 최소 터치 영역
+  public static var touch: CGFloat { 44 }
+}
+
+public enum TenseigoState {
+  /// 마우스 올림 (웹 장식, 기능 없음)
+  public static var hover: Double { 0.08 }
+  /// 누름 (백오피스처럼 확대가 없을 때) · 옅은 채움 바탕
+  public static var pressed: Double { 0.12 }
+  /// 비활성 부품 투명도
+  public static var disabled: Double { 0.38 }
+  /// 말하지 않는 사람 흐리게 — 학습 화면 무대에서 다른 인물이 말하는 동안 그 밖의 인물을 이 비율만큼 어둡게(밝기 1 − 0.22). 밝은 화면 scrim(alpha.scrimLight)과 같은 비율
+  public static var dimmed: Double { 0.22 }
+}
+
+public enum TenseigoIcon {
+  /// 선 굵기
+  public static var stroke: Double { 1.75 }
+  public static var sizeSm: CGFloat { 16 }
+  public static var sizeMd: CGFloat { 20 }
+  public static var sizeLg: CGFloat { 24 }
+}
+
+public enum TenseigoBreakpoint {
+  public static var sm: CGFloat { 640 }
+  public static var md: CGFloat { 768 }
+  public static var lg: CGFloat { 1024 }
+  public static var xl: CGFloat { 1280 }
+}
+
+public enum TenseigoMotion {
+  /// 아이콘 버튼 누름
+  public static func pressScaleIcon(_ density: TenseigoDensity) -> Double {
+    switch density {
+    case .app: 0.9
+    case .site: 0.9
+    case .admin: 1
+    }
+  }
+  /// 동작 줄이기에서 누름 — 크기 대신 투명도
+  public static var pressOpacityReduced: Double { 0.72 }
+  /// 목록 등장 간격
+  public static var stagger: Double { 0.03 }
+}
+
+/// 글꼴 이름 목록(앞에서부터 있는 것을 쓴다). 웹 CSS 와 같은 목록 — 앱이 등록한 글꼴 이름은 B5 의 글꼴 등록이 맞춘다.
+public enum TenseigoFontFamily {
+  public static var sans: [String] { ["Pretendard Variable", "Pretendard", "-apple-system", "BlinkMacSystemFont", "Apple SD Gothic Neo", "Noto Sans KR", "system-ui", "sans-serif"] }
+  public static var jp: [String] { ["Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "sans-serif"] }
+  public static var mono: [String] { ["ui-monospace", "SF Mono", "SFMono-Regular", "Menlo", "Consolas", "monospace"] }
+}
+
+/// 진동 종류. iosAPI 는 쓸 UIKit 피드백(진동 부품이 이 이름으로 고른다).
+public enum TenseigoHaptic: String, CaseIterable, Sendable {
+  case selection, success, error
+
+  public var iosAPI: String {
+    switch self {
+    case .selection: "UISelectionFeedbackGenerator"
+    case .success: "UINotificationFeedbackGenerator.success"
+    case .error: "UINotificationFeedbackGenerator.error"
+    }
+  }
+}
+
+/// 부품 토큰 — 부품 이름별로 묶는다(예: TenseigoComponent.Button.heightMd).
+public enum TenseigoComponent {
+  public enum Button {
+    public static var heightSm: CGFloat { 32 }
+    public static var heightMd: CGFloat { 40 }
+    public static var heightLg: CGFloat { 52 }
+  }
+
+  public enum SocialButton {
+    /// 카카오 로그인 버튼 지침(developers.kakao.com 디자인 가이드) — 컨테이너
+    public static var kakaoBg: Color { Color(tenseigoHex: 0xFEE500) }
+    /// 말풍선 심볼
+    public static var kakaoSymbol: Color { Color(tenseigoHex: 0x000000) }
+    /// 레이블 — 검정 85%
+    public static var kakaoFg: Color { Color(tenseigoHex: 0x000000, opacity: 0.85) }
+    /// Sign in with Google 브랜딩 지침 Light 테마 — 채움
+    public static var googleBg: Color { Color(tenseigoHex: 0xFFFFFF) }
+    /// 안쪽 1px 선
+    public static var googleBorder: Color { Color(tenseigoHex: 0x747775) }
+    /// 글자
+    public static var googleFg: Color { Color(tenseigoHex: 0x1F1F1F) }
+    public static var googleGRed: Color { Color(tenseigoHex: 0xFF4641) }
+    public static var googleGBlue: Color { Color(tenseigoHex: 0x3186FF) }
+    public static var googleGTeal: Color { Color(tenseigoHex: 0x00A5B7) }
+    public static var googleGGreen: Color { Color(tenseigoHex: 0x0EBC5F) }
+    public static var googleGLime: Color { Color(tenseigoHex: 0x6CC400) }
+    public static var googleGYellow: Color { Color(tenseigoHex: 0xFFCC00) }
+    public static var googleGYellowLight: Color { Color(tenseigoHex: 0xFFD314) }
+    public static var googleGOrange: Color { Color(tenseigoHex: 0xFF6A2B) }
+    public static var googleGPink: Color { Color(tenseigoHex: 0xFF5B8B) }
+  }
+
+  public enum IconButton {
+    public static var sizeSm: CGFloat { 32 }
+    public static var sizeMd: CGFloat { 40 }
+    public static var sizeLg: CGFloat { 48 }
+  }
+
+  public enum Toast {
+    /// 자동 닫힘까지
+    public static var duration: Double { 4 }
+    /// 한 줄로 읽히는 최대 폭
+    public static var maxWidth: CGFloat { 520 }
+  }
+
+  public enum Stamp {
+    /// 100×100 viewBox 기준 선 굵기
+    public static var stroke: Double { 7 }
+    /// 하나마루처럼 선이 많은 도장
+    public static var strokeFine: Double { 4.2 }
+  }
+
+  public enum TextField {
+    /// 앱·사이트 48 · 백오피스 36 (밀도)
+    public static func height(_ density: TenseigoDensity) -> CGFloat {
+      switch density {
+      case .app: 48
+      case .site: 48
+      case .admin: 36
+      }
+    }
+    public static func paddingX(_ density: TenseigoDensity) -> CGFloat {
+      switch density {
+      case .app: 14
+      case .site: 14
+      case .admin: 10
+      }
+    }
+    /// 도움말 두 줄 자리 — 문구가 바뀌어도 아래가 들썩이지 않게
+    public static var helpMinHeight: CGFloat { 36 }
+    /// 일본어 답 입력 글자
+    public static var jaSize: CGFloat { 22 }
+    /// 뒤 액세서리(지우기·보기·마이크) 보이는 크기 — 터치 영역은 44
+    public static var accessorySize: CGFloat { 32 }
+    /// 여러 줄 입력 최대 줄 수
+    public static var areaMaxRows: Double { 5 }
+    public static var areaLineHeight: CGFloat { 24 }
+  }
+
+  public enum Otp {
+    public static var cellWidth: CGFloat { 48 }
+    public static var gap: CGFloat { 8 }
+    public static var fontSize: CGFloat { 22 }
+  }
+
+  public enum Chip {
+    public static var height: CGFloat { 34 }
+    /// 선택돼도 바깥 폭이 그대로: 21+21 = 8+14(체크)+6+14
+    public static var paddingX: CGFloat { 21 }
+    public static var check: CGFloat { 14 }
+  }
+
+  public enum Switch {
+    public static var width: CGFloat { 51 }
+    public static var height: CGFloat { 31 }
+    public static var thumb: CGFloat { 27 }
+    /// 누르는 동안 손잡이가 옆으로 늘어난다
+    public static var thumbPressed: CGFloat { 32 }
+  }
+
+  public enum Slider {
+    public static var trackHeight: CGFloat { 6 }
+    public static var thumb: CGFloat { 24 }
+    public static var thumbPressedScale: Double { 1.15 }
+  }
+
+  public enum Segmented {
+    public static var heightMd: CGFloat { 30 }
+    public static var heightLg: CGFloat { 36 }
+    public static var padding: CGFloat { 3 }
+  }
+
+  public enum Checkbox {
+    public static var size: CGFloat { 22 }
+    public static var radius: CGFloat { 6 }
+  }
+
+  public enum Radio {
+    public static var size: CGFloat { 22 }
+  }
+
+  public enum Stepper {
+    /// 값이 9→10 처럼 바뀌어도 폭 고정
+    public static var width: CGFloat { 128 }
+  }
+
+  public enum Choice {
+    public static var minHeight: CGFloat { 76 }
+    public static var keySize: CGFloat { 28 }
+    public static var markSize: CGFloat { 60 }
+    /// 흐림 상태 투명도
+    public static var dimOpacity: Double { 0.5 }
+  }
+
+  public enum WordTile {
+    public static var minHeight: CGFloat { 52 }
+    /// 아래 두께
+    public static var depth: CGFloat { 2 }
+  }
+
+  public enum AnswerLine {
+    public static var minHeight: CGFloat { 72 }
+  }
+
+  public enum AudioButton {
+    public static var sizeSm: CGFloat { 32 }
+    public static var sizeMd: CGFloat { 40 }
+    public static var sizeLg: CGFloat { 56 }
+    public static var slowHeight: CGFloat { 36 }
+    public static var waveHeight: CGFloat { 28 }
+    public static var waveBar: CGFloat { 3 }
+  }
+
+  public enum SpeakerBubble {
+    public static var avatar: CGFloat { 44 }
+    public static var radius: CGFloat { 20 }
+    public static var tailRadius: CGFloat { 6 }
+  }
+
+  public enum ProgressDots {
+    public static var size: CGFloat { 10 }
+    public static var current: CGFloat { 28 }
+  }
+
+  public enum MicButton {
+    public static var size: CGFloat { 72 }
+    /// 소리 최대일 때 고리 배율
+    public static var ringScale: Double { 1.5 }
+    /// 버튼 둘레에 늘 비워 두는 자리 — 고리가 가장 커져도(ringScale) 위아래 글자·이웃을 덮지 않게. (size + 8) × (ringScale − 1) / 2
+    public static var ringRoom: CGFloat { 20 }
+  }
+
+  public enum TimelineSlot {
+    public static var node: CGFloat { 18 }
+    public static var dateWidth: CGFloat { 44 }
+  }
+
+  public enum ReportCard {
+    public static var segHeight: CGFloat { 10 }
+  }
+
+  public enum BondHearts {
+    public static var sizeSm: CGFloat { 16 }
+    public static var sizeMd: CGFloat { 24 }
+  }
+
+  public enum FeedbackSheet {
+    /// 시트 머리의 도장 원
+    public static var badge: CGFloat { 52 }
+  }
+
+  public enum CharacterCard {
+    public static var art: CGFloat { 96 }
+  }
+
+  public enum Flashcard {
+    public static var minHeight: CGFloat { 240 }
+  }
+
+  public enum LevelUp {
+    public static var badge: CGFloat { 112 }
+  }
+
+  public enum Dialog {
+    /// 다이얼로그 카드 폭. 좁은 화면에선 100% − space.4×2
+    public static var width: CGFloat { 340 }
+    /// 축하 변형 — 그림 칸이 있는 카드
+    public static var widthWide: CGFloat { 360 }
+  }
+
+  public enum Sheet {
+    /// 넓은 화면에서 아래 시트 최대 폭, 가운데 정렬
+    public static var maxWidth: CGFloat { 560 }
+  }
+
+  public enum Popover {
+    /// Popover · Menu 패널 최대 폭
+    public static var maxWidth: CGFloat { 320 }
+  }
+
+  public enum Tooltip {
+    public static var maxWidth: CGFloat { 240 }
+    /// 마우스 올림 후 나타나기까지
+    public static var delay: Double { 0.5 }
+    /// 터치 길게 누르기 판정
+    public static var longPress: Double { 0.5 }
+  }
+
+  public enum TopBar {
+    public static var height: CGFloat { 56 }
+  }
+
+  public enum TabBar {
+    public static var height: CGFloat { 64 }
+    public static var indicatorWidth: CGFloat { 56 }
+    public static var indicatorHeight: CGFloat { 32 }
+    /// 숫자 배지 최소 지름
+    public static var badge: CGFloat { 18 }
+    public static var dot: CGFloat { 10 }
+  }
+
+  public enum Tabs {
+    public static var height: CGFloat { 44 }
+    public static var softHeight: CGFloat { 36 }
+    /// 밑줄 굵기
+    public static var indicator: CGFloat { 2 }
+  }
+
+  public enum Sidebar {
+    public static var width: CGFloat { 240 }
+    public static var collapsedWidth: CGFloat { 64 }
+    public static var itemHeight: CGFloat { 44 }
+  }
+
+  public enum Steps {
+    public static var marker: CGFloat { 32 }
+    public static var line: CGFloat { 2 }
+  }
+
+  public enum Pagination {
+    public static var item: CGFloat { 40 }
+  }
+
+  public enum Avatar {
+    public static var sizeSm: CGFloat { 28 }
+    public static var sizeMd: CGFloat { 44 }
+    public static var sizeLg: CGFloat { 64 }
+    public static var sizeXl: CGFloat { 96 }
+  }
+
+  public enum Brand {
+    public static var markSm: CGFloat { 24 }
+    public static var markMd: CGFloat { 28 }
+    public static var dot: CGFloat { 14 }
+    /// 점이 칸 밖으로 나가는 거리 (오른쪽 · 아래)
+    public static var dotOffset: CGFloat { -6 }
+  }
+
+  public enum Accordion {
+    public static var minHeight: CGFloat { 56 }
+  }
+
+  public enum List {
+    public static var minHeight: CGFloat { 48 }
+  }
+
+  public enum Heatmap {
+    /// 주 요약 칸
+    public static var cell: CGFloat { 12 }
+    /// 달력 날짜 칸 최소
+    public static var dayMin: CGFloat { 40 }
+  }
+}
+
+/// 부품 색 — 의미 색의 별칭이라 밝기 · 계절을 그대로 따른다.
+extension TenseigoColors {
+  public var buttonPrimaryBg: Color { primary }
+  public var buttonPrimaryFg: Color { onPrimary }
+  public var buttonSecondaryBg: Color { surface }
+  public var buttonSecondaryFg: Color { text }
+  public var buttonSecondaryBorder: Color { borderStrong }
+  public var buttonGhostFg: Color { text }
+  public var buttonDangerBg: Color { danger }
+  public var buttonDangerFg: Color { onDanger }
+  public var toastBg: Color { primary }
+  public var toastFg: Color { onPrimary }
+  public var toastIcon: Color { accent }
+  public var stampCorrect: Color { correct }
+  public var stampWrong: Color { wrong }
 }

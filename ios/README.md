@@ -4,7 +4,7 @@ SwiftUI 부품 패키지입니다. 최소 iOS 18, Swift 6 언어 모드. 패키�
 
 | 모듈 | 자리 | 내용 |
 |---|---|---|
-| `TenseigoTokens` | `Sources/TenseigoTokens/Tokens.swift` | 색 · 글자 · 간격 · 움직임 값. `tokens/` 빌드(`pnpm --filter @tenseigo/design-tokens build`)가 만드는 파일이라 손으로 고치지 않습니다 — CI 가 다시 만든 결과와 대조합니다 |
+| `TenseigoTokens` | `Sources/TenseigoTokens/Tokens.swift` | 색 · 글자(후리가나 포함) · 간격 · 모서리 · 그림자 · 움직임 · 상태 투명도 · 아이콘 · 진동 · 글꼴 이름 · 부품 토큰(`TenseigoComponent.Button.heightMd` 처럼). `tokens/` 빌드(`pnpm --filter @tenseigo/design-tokens build`)가 만드는 파일이라 손으로 고치지 않습니다 — CI 가 다시 만든 결과와 대조합니다 |
 | `TenseigoUI` | `Sources/TenseigoUI/` | 부품. `import TenseigoUI` 하나로 토큰까지 쓸 수 있습니다 |
 
 - 부품의 모양 · 상태 · 접근성은 웹과 같은 계약 파일(`web/ui/src/<분류>/<이름>.contract.json`)을 기준으로 만듭니다. 목표 API 는 문서 사이트 각 부품 페이지의 SwiftUI 예제에 있습니다.

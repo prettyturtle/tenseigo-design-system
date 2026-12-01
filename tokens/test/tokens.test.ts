@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { allCombos, buildBlocks, comboKey, simulate, verifyCascade, type Combo, type Entries } from '../scripts/lib/cascade.ts';
 import { contrastRatio } from '../scripts/lib/contrast.ts';
+import { checkTokenValue, docLine, nativeIdent, nativeTypeName, plainString, strictNumber } from '../scripts/lib/native.ts';
 import { deriveSpring, springPosition } from '../scripts/lib/spring.ts';
 
 describe('spring — SwiftUI 정본에서 Compose·Motion·CSS 값', () => {
@@ -72,5 +73,58 @@ describe('dist — 빌드 결과', () => {
     const data = JSON.parse(await read('tokens.json')) as { contrast: { pass: boolean }[] };
     expect(data.contrast.length).toBeGreaterThan(24 * 30);
     expect(data.contrast.every((r) => r.pass)).toBe(true);
+  });
+});
+
+describe('native — Swift · Kotlin 소스에 박기 전 값 확인', () => {
+  it('숫자 · 숫자+단위만 받는다', () => {
+    expect(strictNumber('32px', 'x')).toBe(32);
+    expect(strictNumber('-0.02em', 'x')).toBe(-0.02);
+    expect(strictNumber(0.38, 'x')).toBe(0.38);
+    for (const bad of ['1) }; public func x() {', '1e999', 'calc(1px)', '', NaN, Infinity, null, `${'9'.repeat(400)}px`]) expect(() => strictNumber(bad, 'x')).toThrow();
+    expect(() => checkTokenValue('dimension', `${'9'.repeat(400)}px`, 'x')).toThrow();
+    expect(() => checkTokenValue('duration', `${'9'.repeat(400)}ms`, 'x')).toThrow();
+  });
+  it('식별자는 영문자로 시작하는 영숫자만, 예약어는 막는다', () => {
+    expect(nativeIdent('season.spring')).toBe('seasonSpring');
+    for (const bad of ['a b', 'a;b', '1abc', 'a.$x', 'Ünicode', 'default', 'switch', 'in', 'val']) expect(() => nativeIdent(bad)).toThrow();
+    expect(nativeTypeName('switch')).toBe('Switch');
+    for (const bad of ['type', 'self', 'a-b']) expect(() => nativeTypeName(bad)).toThrow();
+  });
+  it('허용한 단위만 받는다', () => {
+    expect(strictNumber('2px', 'x', ['px'])).toBe(2);
+    expect(() => strictNumber('0.02em', 'x', ['px'])).toThrow();
+    expect(() => strictNumber('150ms', 'x', ['px'])).toThrow();
+    expect(strictNumber('150ms', 'x', ['ms'])).toBe(150);
+  });
+  it('문자열은 짧은 ASCII 이름만', () => {
+    expect(plainString('SF Mono', 'x')).toBe('"SF Mono"');
+    for (const bad of ['a"b', 'a\\b', 'a\nb', '\u200b', 'x'.repeat(81)]) expect(() => plainString(bad, 'x')).toThrow();
+  });
+});
+
+describe('checkTokenValue — 읽는 자리에서 종류별 모양 확인', () => {
+  it('지금 쓰는 모양은 통과한다', () => {
+    const ok: [string, unknown][] = [
+      ['color', '#1E2433'], ['color', 'rgba(0, 0, 0, 0.85)'], ['dimension', '32px'], ['dimension', '-0.01em'], ['dimension', 0],
+      ['number', 0.38], ['fontWeight', 600], ['duration', '150ms'], ['cubicBezier', [0.2, 0, 0, 1]],
+      ['spring', { response: 0.3, dampingFraction: 0.85 }], ['shadow', { color: 'rgba(0, 0, 0, 0.1)', offsetX: '0px', offsetY: '2px', blur: '8px', spread: '0px' }],
+      ['fontFamily', ['Pretendard Variable', '-apple-system']], ['haptic', { ios: 'UISelectionFeedbackGenerator', android: 'HapticFeedbackConstants.CONFIRM', web: [12] }],
+    ];
+    for (const [type, v] of ok) expect(() => checkTokenValue(type, v, 'x')).not.toThrow();
+  });
+  it('소스에 코드를 끼워 넣을 수 있는 값은 막는다', () => {
+    const bad: [string | undefined, unknown][] = [
+      ['spring', { response: 0.3, dampingFraction: '0.85 + Double(String(describing: print("x")).count * 0)' }],
+      ['spring', { response: 0.3, dampingFraction: 0.85, extra: 1 }], ['spring', { response: 0, dampingFraction: 1 }],
+      ['number', '1) }; x() {'], ['cubicBezier', [0.2, 0, 0, '1)']], ['dimension', '1px; x'], ['duration', '1s'],
+      ['color', 'red'], ['color', 'rgba(0,0,0,.)'], ['color', 'rgb(1.2.3,0,0)'], ['color', 'rgb(50%,0%,0%)'], ['duration', -10], ['fontWeight', 450.5], ['fontFamily', ['a"b']], ['haptic', { ios: 'A()', android: 'B', web: null }],
+      ['shadow', { color: '#000000', offsetY: '2px', x: 1 }], [undefined, 1], ['typography', {}],
+    ];
+    for (const [type, v] of bad) expect(() => checkTokenValue(type, v, 'x'), `${type} ${JSON.stringify(v)}`).toThrow();
+  });
+  it('문서 주석 설명은 제어 · 방향 문자를 지운 한 줄', () => {
+    expect(docLine('a\nb\u202Ec\u0085d')).toBe('a b c d');
+    expect(docLine('x'.repeat(300))).toHaveLength(200);
   });
 });

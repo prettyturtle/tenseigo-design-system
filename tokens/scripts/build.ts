@@ -25,6 +25,7 @@ import {
   type Entries,
 } from './lib/cascade.ts';
 import { contrastRatio, parseColor } from './lib/contrast.ts';
+import { checkTokenValue, docLine, nativeIdent, nativeTypeName, plainString, strictNumber } from './lib/native.ts';
 import { deriveSpring, type DerivedSpring, type SpringSpec } from './lib/spring.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -121,6 +122,10 @@ async function resolveCombo(c: Combo): Promise<Resolved> {
   const entries: Entries = new Map();
   const values = new Map<string, unknown>();
   for (const t of tokens) {
+    // 토큰 이름은 오류 메시지 · 생성 소스에 들어가므로 모양부터 본다(camelCase 조각 · 숫자 단계만)
+    if (!t.path.every((seg) => /^([a-z][a-zA-Z0-9]*|\d+)$/.test(seg))) throw new Error(`토큰 이름 규칙 위반: ${JSON.stringify(t.path)}`);
+    // 종류별 모양을 여기서 한 번 확인한다 — 아래의 CSS · JSON · Swift · Kotlin 출력은 모두 확인된 값만 본다
+    checkTokenValue(t.$type, t.$value, t.path.join('.'));
     values.set(t.path.join('.'), t.$value);
     const name = cssName(t.path);
     if (t.$type === 'haptic') continue; // CSS 로 나갈 값이 없다 — tokens.json · 네이티브에서만 쓴다
@@ -388,13 +393,163 @@ export declare const contrast: Array<{ theme: Theme; season: Season; density: De
 // ───── Swift ─────
 const hex8 = (v: string) => {
   const [r, g, b, a] = parseColor(v);
-  return { rgb: ((r << 16) | (g << 8) | b).toString(16).toUpperCase().padStart(6, '0'), a: +a.toFixed(3) };
+  // 채널 0–255 · 알파 0–1 밖이면 엉뚱한 16진수나 NaN 이 소스에 박힌다
+  if (![r, g, b].every((c) => Number.isFinite(c) && c >= 0 && c <= 255) || !Number.isFinite(a) || a < 0 || a > 1) throw new Error(`네이티브 출력: 색 값 범위 밖 — ${JSON.stringify(v)}`);
+  // 소수 채널은 브라우저처럼 반올림한다(버림하면 CSS 와 한 단계 어긋난다)
+  return { rgb: ((Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b)).toString(16).toUpperCase().padStart(6, '0'), a: +a.toFixed(3) };
 };
 const colorKeys = [...base.values.keys()].filter((k) => k.startsWith('color.')).map((k) => k.slice(6));
-// 네이티브 식별자: season.spring → seasonSpring
-const ident = (k: string) => k.replace(/\.(\w)/g, (_, c: string) => c.toUpperCase());
+// 네이티브 식별자: season.spring → seasonSpring. 숫자 · 이름은 모양을 확인한 뒤에만 소스에 박는다(lib/native.ts)
+const ident = (k: string) => nativeIdent(k);
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
-const px = (v: unknown) => parseFloat(String(v));
+const px = (v: unknown, where = '숫자 토큰', units?: readonly string[]) => strictNumber(v, where, units);
+
+// ───── Swift: 나머지 토큰 — 위 전용 타입(색 · 글자 · 간격 · 모서리 · 그림자 · 움직임 · 스프링)에 없는 것을 빠짐없이 ─────
+// 값이 모든 조합에서 같으면 상수, 밀도에만 달리면 밀도를 받는 함수, 부품 색은 의미 색의 별칭(TenseigoColors 확장)으로 낸다.
+// 새 토큰이 이 셋 어디에도 맞지 않으면 빌드를 멈춘다 — 조용히 빠지지 않게
+// 위 전용 타입이 실제로 내는 키 — 접두어로 넓게 건너뛰면 새 토큰이 조용히 빠지므로 정확한 키만
+// 간격 · 모서리 단계는 토큰에서 뽑는다 — 새 단계가 생기면 전용 타입에 저절로 들어간다
+const stepsOf = (group: string) => [...base.values.keys()].filter((k) => k.startsWith(`${group}.`) && k.split('.').length === 2).map((k) => k.slice(group.length + 1));
+const SPACE_STEPS = stepsOf('space').sort((a, b) => Number(a) - Number(b));
+const RADIUS_STEPS = stepsOf('radius');
+const SWIFT_DEDICATED = new Set([
+  ...colorKeys.map((k) => `color.${k}`),
+  ...typeRoles.flatMap((r) => ['size', 'lineHeight', 'weight', 'tracking'].map((p) => `type.${r}.${p}`)),
+  ...['scale', 'gap', 'top', 'weight', 'tracking'].map((p) => `type.ruby.${p}`),
+  ...SPACE_STEPS.map((n) => `space.${n}`),
+  ...RADIUS_STEPS.map((n) => `radius.${n}`),
+  ...['1', '2', '3'].map((n) => `elevation.${n}`),
+  ...Object.keys(motionData.duration).map((k) => `motion.duration.${k}`),
+  ...Object.keys(motionData.ease).map((k) => `motion.ease.${k}`),
+  ...['snappy', 'gentle', 'bouncy'].map((k) => `motion.spring.${k}`),
+  'motion.press.scale',
+  'size.control',
+  ...['sans', 'jp', 'mono'].map((f) => `font.${f}`),
+  ...['selection', 'success', 'error'].map((h) => `haptic.${h}`),
+]);
+const CORE_GROUPS: Record<string, string> = { size: 'TenseigoSize', state: 'TenseigoState', icon: 'TenseigoIcon', breakpoint: 'TenseigoBreakpoint', motion: 'TenseigoMotion' };
+interface SwiftRest {
+  /** 정적 멤버를 둘 타입(부품 토큰은 TenseigoComponent 안 중첩 타입) */
+  owner: string;
+  decl: string;
+}
+const swiftRest = (() => {
+  const out: SwiftRest[] = [];
+  const colorAliases: string[] = [];
+  const emittedRest = new Set<string>();
+  const doc = (k: string) => {
+    const d = docLine(tokenInfo[k]?.description);
+    return d ? `  /// ${d}\n` : '';
+  };
+  const literal = (type: string, v: unknown, k: string): [string, string] => {
+    switch (type) {
+      case 'dimension':
+        return ['CGFloat', `${px(v, k, ['px'])}`];
+      case 'number':
+        return ['Double', `${px(v, k)}`];
+      case 'duration':
+        return ['Double', `${px(v, k, ['ms']) / 1000}`];
+      case 'color': {
+        const { rgb, a } = hex8(v as string);
+        return ['Color', `Color(tenseigoHex: 0x${rgb}${a === 1 ? '' : `, opacity: ${a}`})`];
+      }
+      default:
+        throw new Error(`Swift 출력: ${k} 의 종류(${type})를 낼 방법이 없습니다 — build.ts 의 swiftRest 에 더하세요`);
+    }
+  };
+  for (const t of base.tokens) {
+    const k = t.path.join('.');
+    const type = t.$type ?? 'unknown';
+    if (SWIFT_DEDICATED.has(k)) continue;
+    const group = t.path[0]!;
+    // 부품 층은 TenseigoComponent 안에, 의미 층은 정해 둔 타입에 — 새 의미 그룹이 부품으로 잘못 들어가지 않게 막는다
+    // 전용 타입(색 · 글자 · 그림자 · 글꼴 · 진동 · 스프링 등)이 맡는 묶음의 새 키는 그 전용 출력부에 더해야 한다
+    if (/^(color|type|space|radius|elevation|font|haptic)$/.test(group) || /^motion\.(duration|ease|spring)\./.test(k))
+      throw new Error(`Swift 출력: ${k} 는 전용 타입이 맡는 묶음이라 build.ts 의 Swift 전용 출력부(타입 정의와 SWIFT_DEDICATED)에 더해야 합니다`);
+    const owner = tokenInfo[k]?.layer === 'component' ? `TenseigoComponent.${nativeTypeName(group)}` : Object.hasOwn(CORE_GROUPS, group) ? CORE_GROUPS[group] : undefined;
+    if (!owner) throw new Error(`Swift 출력: 의미 층 ${k} 를 둘 타입이 없습니다 — build.ts 의 CORE_GROUPS 에 더하세요`);
+    const name = nativeIdent(t.path.slice(1).join('.'));
+    const per = combos.map((c) => JSON.stringify(R(c).values.get(k)));
+    const constant = per.every((v) => v === per[0]);
+    const byDensityOnly = combos.every((c) => JSON.stringify(R(c).values.get(k)) === JSON.stringify(R({ theme: 'light', season: 'spring', density: c.density }).values.get(k)));
+    if (type === 'color' && !constant) {
+      // 부품 색이 밝기 · 계절에 따라 바뀌는 것은 의미 색을 가리킬 때뿐이어야 한다 — 그 의미 색의 별칭으로 낸다
+      const ref = /^\{color\.([\w.]+)\}$/.exec(String(tokenInfo[k]?.ref ?? ''))?.[1];
+      if (!ref || !colorKeys.includes(ref)) throw new Error(`Swift 출력: ${k} 는 모드마다 달라지는데 의미 색(color.*)을 가리키지 않습니다`);
+      // 참조는 기본 조합에서만 읽으므로, 어떤 모드가 이 부품 색을 다른 값으로 덮으면 별칭이 틀린다 — 모든 조합에서 같은지 확인
+      for (const c of combos)
+        if (JSON.stringify(R(c).values.get(k)) !== JSON.stringify(R(c).values.get(`color.${ref}`)))
+          throw new Error(`Swift 출력: ${k} 가 ${comboKey(c)} 에서 color.${ref} 와 달라 별칭으로 낼 수 없습니다`);
+      colorAliases.push(`${doc(k)}  public var ${nativeIdent(k)}: Color { ${ident(ref)} }`);
+      emittedRest.add(k);
+      continue;
+    }
+    if (constant) {
+      const [ty, lit] = literal(type, R(combos[0]!).values.get(k), k);
+      out.push({ owner, decl: `${doc(k)}  public static var ${name}: ${ty} { ${lit} }` });
+    } else if (byDensityOnly) {
+      const cases = DENSITIES.map((d) => `    case .${d}: ${literal(type, R({ theme: 'light', season: 'spring', density: d }).values.get(k), k)[1]}`);
+      const ty = literal(type, base.values.get(k), k)[0];
+      out.push({ owner, decl: `${doc(k)}  public static func ${name}(_ density: TenseigoDensity) -> ${ty} {\n    switch density {\n${cases.join('\n')}\n    }\n  }` });
+    } else throw new Error(`Swift 출력: ${k} 가 밝기 · 계절에 따라 달라져 상수나 밀도 함수로 낼 수 없습니다`);
+    emittedRest.add(k);
+  }
+  // 점 경로를 camelCase 로 접으면 서로 다른 토큰이 같은 이름이 될 수 있다(button.height.md · button.heightMd) — 컴파일 전에 막는다
+  const seen = new Map<string, string>();
+  for (const r of out) {
+    const id = /(?:var|func) (\w+)/.exec(r.decl)?.[1];
+    const key = `${r.owner}.${id}`;
+    if (seen.has(key)) throw new Error(`Swift 출력: ${key} 이름이 두 토큰에서 겹칩니다`);
+    seen.set(key, key);
+  }
+  const aliasNames = colorAliases.map((d) => /public var (\w+)/.exec(d)?.[1]);
+  const clash = aliasNames.filter((n, i) => n && (aliasNames.indexOf(n) !== i || colorKeys.map(ident).includes(n)));
+  if (clash.length) throw new Error(`Swift 출력: 부품 색 별칭 이름이 겹칩니다 — ${clash.join(', ')}`);
+  const emitted = new Set([...SWIFT_DEDICATED, ...emittedRest]);
+  const missing = base.tokens.map((t) => t.path.join('.')).filter((k) => !emitted.has(k));
+  if (missing.length) throw new Error(`Swift 출력: 내지 않은 토큰이 있습니다 — ${missing.join(', ')}`);
+  const byOwner = new Map<string, string[]>();
+  for (const r of out) byOwner.set(r.owner, [...(byOwner.get(r.owner) ?? []), r.decl]);
+  const core = [...byOwner].filter(([o]) => !o.startsWith('TenseigoComponent.'));
+  const comp = [...byOwner].filter(([o]) => o.startsWith('TenseigoComponent.'));
+  const fonts = ['sans', 'jp', 'mono'].map((f) => {
+    const list = base.values.get(`font.${f}`);
+    if (!Array.isArray(list)) throw new Error(`Swift 출력: font.${f} 가 글꼴 이름 목록이 아닙니다`);
+    return `${doc(`font.${f}`)}  public static var ${nativeIdent(f)}: [String] { [${list.map((n, i) => plainString(n, `font.${f}[${i}]`)).join(', ')}] }`;
+  });
+  const haptics = ['selection', 'success', 'error'].map((h) => {
+    const v = base.values.get(`haptic.${h}`) as { ios?: unknown };
+    return `    case .${nativeIdent(h)}: ${plainString(v?.ios, `haptic.${h}.ios`)}`;
+  });
+  return `${core.map(([o, ds]) => `public enum ${o} {\n${ds.join('\n')}\n}`).join('\n\n')}
+
+/// 글꼴 이름 목록(앞에서부터 있는 것을 쓴다). 웹 CSS 와 같은 목록 — 앱이 등록한 글꼴 이름은 B5 의 글꼴 등록이 맞춘다.
+public enum TenseigoFontFamily {
+${fonts.join('\n')}
+}
+
+/// 진동 종류. iosAPI 는 쓸 UIKit 피드백(진동 부품이 이 이름으로 고른다).
+public enum TenseigoHaptic: String, CaseIterable, Sendable {
+  case selection, success, error
+
+  public var iosAPI: String {
+    switch self {
+${haptics.join('\n')}
+    }
+  }
+}
+
+/// 부품 토큰 — 부품 이름별로 묶는다(예: TenseigoComponent.Button.heightMd).
+public enum TenseigoComponent {
+${comp.map(([o, ds]) => `  public enum ${o.slice('TenseigoComponent.'.length)} {\n${ds.map((d) => d.replace(/^/gm, '  ')).join('\n')}\n  }`).join('\n\n')}
+}
+
+/// 부품 색 — 의미 색의 별칭이라 밝기 · 계절을 그대로 따른다.
+extension TenseigoColors {
+${colorAliases.join('\n')}
+}
+`;
+})();
 
 StyleDictionary.registerFormat({
   name: 'tenseigo/swift',
@@ -407,18 +562,23 @@ StyleDictionary.registerFormat({
       });
       return `    case (.${c.theme}, .${c.season}, .${c.density}):\n      return TenseigoColors(\n        ${args.join(',\n        ')}\n      )`;
     };
-    const weight = (w: number) => ({ 400: '.regular', 500: '.medium', 600: '.semibold', 700: '.bold' })[w] ?? '.regular';
+    // 표에 없는 굵기를 조용히 기본값으로 바꾸지 않는다
+    const weight = (w: number) => {
+      const name = ({ 100: '.ultraLight', 200: '.thin', 300: '.light', 400: '.regular', 500: '.medium', 600: '.semibold', 700: '.bold', 800: '.heavy', 900: '.black' } as Record<number, string>)[w];
+      if (!name) throw new Error(`Swift 출력: 글자 굵기 ${w} 를 낼 수 없습니다(100 단위만)`);
+      return name;
+    };
     const typeCase = (d: Density) => {
       const v = R({ theme: 'light', season: 'spring', density: d }).values;
       const roles = typeRoles.map(
         (r) =>
-          `${r}: TenseigoTextStyle(size: ${px(v.get(`type.${r}.size`))}, lineHeight: ${px(v.get(`type.${r}.lineHeight`))}, weight: ${weight(v.get(`type.${r}.weight`) as number)}, trackingEm: ${px(v.get(`type.${r}.tracking`))})`,
+          `${r}: TenseigoTextStyle(size: ${px(v.get(`type.${r}.size`), `type.${r}.size`, ['px'])}, lineHeight: ${px(v.get(`type.${r}.lineHeight`), `type.${r}.lineHeight`, ['px'])}, weight: ${weight(v.get(`type.${r}.weight`) as number)}, trackingEm: ${px(v.get(`type.${r}.tracking`), `type.${r}.tracking`, ['em'])})`,
       );
-      return `    case .${d}:\n      return TenseigoTypeScale(\n        ${roles.join(',\n        ')},\n        rubyScale: ${v.get('type.ruby.scale')},\n        control: ${px(v.get('size.control'))}\n      )`;
+      return `    case .${d}:\n      return TenseigoTypeScale(\n        ${roles.join(',\n        ')},\n        rubyScale: ${px(v.get('type.ruby.scale'), 'type.ruby.scale')},\n        rubyGap: ${px(v.get('type.ruby.gap'), 'type.ruby.gap', ['px'])},\n        rubyTop: ${px(v.get('type.ruby.top'), 'type.ruby.top', ['px'])},\n        rubyWeight: ${weight(v.get('type.ruby.weight') as number)},\n        rubyTrackingEm: ${px(v.get('type.ruby.tracking'), 'type.ruby.tracking', ['em'])},\n        control: ${px(v.get('size.control'), 'size.control', ['px'])}\n      )`;
     };
     const springCase = (d: Density) => {
       const s = motionData.spring[d] as Record<string, DerivedSpring>;
-      return `    case .${d}:\n      return TenseigoSprings(${['snappy', 'gentle', 'bouncy'].map((k) => `${k}: .spring(response: ${s[k]!.response}, dampingFraction: ${s[k]!.dampingFraction})`).join(', ')}, pressScale: ${(motionData.press[d] as { scale: number }).scale})`;
+      return `    case .${d}:\n      return TenseigoSprings(${['snappy', 'gentle', 'bouncy'].map((k) => `${k}: .spring(response: ${s[k]!.response}, dampingFraction: ${s[k]!.dampingFraction})`).join(', ')}, pressScale: ${px((motionData.press[d] as { scale: number }).scale, 'motion.press.scale')})`;
     };
     const elev = (theme: 'light' | 'dark') =>
       [1, 2, 3]
@@ -427,7 +587,7 @@ StyleDictionary.registerFormat({
           return `TenseigoElevation(y: ${px(s.offsetY)}, blur: ${px(s.blur)}, opacity: ${parseColor(s.color)[3]})`;
         })
         .join(', ');
-    const ease = (k: string) => (motionData.ease[k] as number[]).join(', ');
+    const ease = (k: string) => (motionData.ease[k] as number[]).map((n) => px(n, `motion.ease.${k}`)).join(', ');
     return `${header()}
 import SwiftUI
 
@@ -464,6 +624,13 @@ public struct TenseigoTypeScale {
 ${typeRoles.map((r) => `  public let ${r}: TenseigoTextStyle`).join('\n')}
   /// 후리가나 = 본문의 이 배율
   public let rubyScale: CGFloat
+  /// 후리가나와 한자 사이 틈
+  public let rubyGap: CGFloat
+  /// 후리가나 줄의 위 여백
+  public let rubyTop: CGFloat
+  public let rubyWeight: Font.Weight
+  /// em 단위 후리가나 자간
+  public let rubyTrackingEm: CGFloat
   /// 입력칸 높이
   public let control: CGFloat
 
@@ -475,11 +642,11 @@ ${DENSITIES.map(typeCase).join('\n')}
 }
 
 public enum TenseigoSpace {
-${['1', '2', '3', '4', '5', '6', '8', '10', '12', '16'].map((n) => `  public static var s${n}: CGFloat { ${px(base.values.get(`space.${n}`))} }`).join('\n')}
+${SPACE_STEPS.map((n) => `  public static var s${n}: CGFloat { ${px(base.values.get(`space.${n}`), `space.${n}`, ['px'])} }`).join('\n')}
 }
 
 public enum TenseigoRadius {
-${['sm', 'md', 'lg', 'xl', 'full'].map((r) => `  public static var ${r}: CGFloat { ${px(base.values.get(`radius.${r}`))} }`).join('\n')}
+${RADIUS_STEPS.map((r) => `  public static var ${r}: CGFloat { ${px(base.values.get(`radius.${r}`), `radius.${r}`, ['px'])} }`).join('\n')}
 }
 
 /// 그림자는 y · blur · 투명도 세 값만 쓴다.
@@ -497,7 +664,7 @@ public struct TenseigoElevation {
 }
 
 public enum TenseigoDuration {
-${Object.entries(motionData.duration).map(([k, v]) => `  public static var ${k}: Double { ${(v as number) / 1000} }`).join('\n')}
+${Object.entries(motionData.duration).map(([k, v]) => `  public static var ${ident(k)}: Double { ${px(v, `motion.duration.${k}`) / 1000} }`).join('\n')}
 }
 
 public enum TenseigoEase {
@@ -517,7 +684,8 @@ ${DENSITIES.map(springCase).join('\n')}
     }
   }
 }
-`;
+
+${swiftRest}`;
   },
 });
 
@@ -533,12 +701,16 @@ StyleDictionary.registerFormat({
       const vals = R(c).values;
       return `      TenseigoTheme.${cap(c.theme)} to (TenseigoSeason.${cap(c.season)} to TenseigoDensity.${cap(c.density)}) -> TenseigoColors(\n        ${colorKeys.map((k) => `${ident(k)} = ${argb(vals.get(`color.${k}`) as string)}`).join(',\n        ')},\n      )`;
     };
-    const weight = (w: number) => ({ 400: 'FontWeight.Normal', 500: 'FontWeight.Medium', 600: 'FontWeight.SemiBold', 700: 'FontWeight.Bold' })[w] ?? 'FontWeight.Normal';
+    const weight = (w: number) => {
+      const name = ({ 100: 'Thin', 200: 'ExtraLight', 300: 'Light', 400: 'Normal', 500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold', 900: 'Black' } as Record<number, string>)[w];
+      if (!name) throw new Error(`Kotlin 출력: 글자 굵기 ${w} 를 낼 수 없습니다(100 단위만)`);
+      return `FontWeight.${name}`;
+    };
     const typeBranch = (d: Density) => {
       const v = R({ theme: 'light', season: 'spring', density: d }).values;
       return `      TenseigoDensity.${cap(d)} -> TenseigoTypeScale(\n        ${typeRoles
-        .map((r) => `${r} = TenseigoTextStyle(${px(v.get(`type.${r}.size`))}.sp, ${px(v.get(`type.${r}.lineHeight`))}.sp, ${weight(v.get(`type.${r}.weight`) as number)}, ${px(v.get(`type.${r}.tracking`))}.em)`)
-        .join(',\n        ')},\n        rubyScale = ${v.get('type.ruby.scale')}f,\n        control = ${px(v.get('size.control'))}.dp,\n      )`;
+        .map((r) => `${r} = TenseigoTextStyle(${px(v.get(`type.${r}.size`), `type.${r}.size`, ['px'])}.sp, ${px(v.get(`type.${r}.lineHeight`), `type.${r}.lineHeight`, ['px'])}.sp, ${weight(v.get(`type.${r}.weight`) as number)}, ${px(v.get(`type.${r}.tracking`), `type.${r}.tracking`, ['em'])}.em)`)
+        .join(',\n        ')},\n        rubyScale = ${px(v.get('type.ruby.scale'), 'type.ruby.scale')}f,\n        control = ${px(v.get('size.control'), 'size.control', ['px'])}.dp,\n      )`;
     };
     const springBranch = (d: Density) => {
       const s = motionData.spring[d] as Record<string, DerivedSpring>;

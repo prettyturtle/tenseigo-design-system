@@ -175,10 +175,9 @@ export default function ColorPage() {
   className="transition-[filter] duration-base ease-standard"
   style={dimmed ? { filter: 'brightness(calc(1 - var(--state-dimmed)))' } : undefined}
 />`,
-            // hako-debt: state.* 비율이 Tokens.swift·Tokens.kt 로 나오지 않아 0.22 를 값으로 적었다 — 네이티브 화면이 흐리게를 쓰게 되면 비율 토큰도 내보낸다
-            swift: `// state.dimmed = 0.22 (네이티브 토큰 파일에는 아직 비율 토큰이 없음)
-figure
-  .colorMultiply(Color(white: dimmed ? 1 - 0.22 : 1))
+            // hako-debt: state.* 비율이 Tokens.kt 로는 아직 나오지 않아 Kotlin 예제만 0.22 를 값으로 적었다 — Android 토큰을 넓힐 때 함께 바꾼다
+            swift: `figure
+  .colorMultiply(Color(white: dimmed ? 1 - TenseigoState.dimmed : 1))
   .animation(TenseigoEase.standard(TenseigoDuration.base), value: dimmed)`,
             kotlin: `// state.dimmed = 0.22 — 그린 그림 위에만(SrcAtop) 검정을 이 비율로 덮는다
 val dim by animateFloatAsState(if (dimmed) 0.22f else 0f, tween(TenseigoDuration.base, easing = TenseigoEase.standard))
