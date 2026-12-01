@@ -64,7 +64,7 @@ export const PAGE_GROUPS: Partial<Record<CategoryId, readonly PageGroup[]>> = {
   backoffice: [
     { label: '화면 틀', titles: ['AdminShell', 'PageHeader', 'Resizable', 'CommandPalette', 'UiTextProvider'] },
     { label: '표 · 목록', titles: ['DataTable', 'TreeTable', 'EditableGrid', 'FilterBar', 'QueryBuilder', 'TransferList', 'SortableList', 'Kanban', 'StatusBadge'] },
-    { label: '편집 · 저장', titles: ['FormSection', 'SaveStatus', 'SaveBar', 'RichTextEditor', 'DateRangePicker', 'SceneEditor'] },
+    { label: '편집 · 저장', titles: ['FormSection', 'SaveStatus', 'SaveBar', 'RichTextEditor', 'DateRangePicker', 'DialogueLineEditor'] },
     { label: '검수 · 기록', titles: ['ReviewThread', 'ProblemsPanel', 'VersionHistory', 'AuditLog', 'ContentDiff'] },
     { label: '파일 · 소리', titles: ['FileDropzone', 'FileList', 'AudioClipPlayer'] },
     { label: '통계', titles: ['StatCard', 'Charts', 'BarList', 'FunnelChart', 'SegmentBar', 'HeatmapGrid', 'ScatterChart', 'UptimeBars', 'ScheduleTimeline'] },

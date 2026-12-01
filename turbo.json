@@ -35,6 +35,19 @@
         "build"
       ]
     },
+    "@tenseigo/ui#test": {
+      "dependsOn": [
+        "^build",
+        "build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/README.md",
+        "$TURBO_ROOT$/AGENTS.md",
+        "$TURBO_ROOT$/.changeset/*.md",
+        "$TURBO_ROOT$/site/src/pages/foundations/GettingStarted.page.tsx"
+      ]
+    },
     "@tenseigo/ui#build": {
       "dependsOn": [
         "^build"
