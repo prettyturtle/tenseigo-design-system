@@ -57,6 +57,9 @@ public struct TenseigoEnvironment: Sendable, Equatable {
     elevation = TenseigoElevation.levels(theme)
   }
 
+  /// 부품의 기본 문구 — 화면 언어의 내장 사전(언어마다 하나를 두고 가리키기만 한다)
+  public var messages: TenseigoMessages { .builtin(language) }
+
   /// 풀린 토큰은 모드에서 정해지므로 모드만 비교한다 — 같은 모드로 다시 풀려도 읽는 화면이 다시 그려지지 않게
   public static func == (a: TenseigoEnvironment, b: TenseigoEnvironment) -> Bool {
     a.theme == b.theme && a.season == b.season && a.density == b.density && a.reduceMotion == b.reduceMotion && a.language == b.language

@@ -7,8 +7,8 @@ import { LEARN_TEXT, STAMP_TEXT, STATUS_TEXT, UI_TEXT, type UiLocale, type UiMes
 import { Pagination } from '@tenseigo/ui/navigation/Pagination';
 import { UiTextProvider } from '@tenseigo/ui/theme/UiTextProvider';
 import { useState } from 'react';
-import { Example, PageHeader, PropsTable, Section, type PageMeta } from '../../kit';
-import { A11yNotes, WEB_ONLY, type PropRow } from './AdminKit.tsx';
+import { CodeTabs, Example, PageHeader, PropsTable, Section, type PageMeta } from '../../kit';
+import { A11yNotes, type PropRow } from './AdminKit.tsx';
 
 export const meta: PageMeta = {
   title: 'UiTextProvider',
@@ -161,6 +161,22 @@ export const EN = defineUiMessages({
           <EnglishDateDemo />
         </Example>
       </Section>
+      <Section title="앱(SwiftUI)" description="같은 사전(한국어 · 일본어)이 SwiftUI 패키지에 들어 있습니다. 언어는 .tenseigo(language:) 로 정하고, 정하지 않으면 앱이 실행 중인 언어(일본어가 아니면 한국어)입니다. 몇 개만 바꾸기와 새 언어 넣기는 아직 앱에 없어 부품에 문구를 직접 넘깁니다.">
+        <CodeTabs
+          items={[
+            { id: 'web', label: '웹 (React)', lang: 'tsx', code: `const t = useUiText();
+<p>{t.cancel}</p>
+<p>{fill(t.paletteCount, { n: 12 })}</p>` },
+            { id: 'swift', label: 'SwiftUI', lang: 'swift', code: `@Environment(\\.tenseigo) private var ts
+
+Text(ts.messages.ui.cancel)                                         // 취소 · キャンセル
+Text(TenseigoMessages.fill(ts.messages.ui.paletteCount, ["n": 12]))  // {n} 자리 채우기
+Text(TenseigoMessages.fillJosa("{f:이/가} 비어 있음", ["f": field]))  // 받침에 맞는 조사
+Text(ts.messages.status["ready"] ?? "")                              // 상태 코드 → 이름` },
+            { id: 'kotlin', label: 'Compose', lang: 'kotlin', code: `// Compose 는 Android 작업 때 같은 사전(uiText.ts)에서 만든다 — 아직 없음` },
+          ]}
+        />
+      </Section>
       <Section title="기본 문구" description="lib/uiText.ts 의 UI_TEXT, 부품 안에서는 useUiText(). {이름} 자리는 fill() 로 채웁니다. 새 부품에 기본 글자를 넣으면 이 표에 두 언어를 함께 더합니다.">
         <DictTable ko={UI_TEXT.ko as unknown as Record<string, unknown>} ja={UI_TEXT.ja as unknown as Record<string, unknown>} />
       </Section>
@@ -183,7 +199,7 @@ export const EN = defineUiMessages({
       <Section title="속성">
         <PropsTable props={props} />
       </Section>
-      <A11yNotes items={['locale 은 문구만 바꿉니다. 문서 언어(<html lang>)는 화면이 따로 맞춥니다(백오피스는 계정의 화면 언어).', WEB_ONLY]} />
+      <A11yNotes items={['locale 은 문구만 바꿉니다. 문서 언어(<html lang>)는 화면이 따로 맞춥니다(백오피스는 계정의 화면 언어).', '문구 사전은 SwiftUI 패키지에도 같은 것이 들어 있습니다(위 「앱(SwiftUI)」). UiTextProvider 자체는 웹 전용이라 플랫폼 계약 파일이 없습니다.']} />
     </>
   );
 }

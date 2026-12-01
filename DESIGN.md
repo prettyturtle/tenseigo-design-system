@@ -569,6 +569,7 @@ Esc(키보드)와 Android 뒤로 가기는 **모든 변형에서 "취소"로 닫
 3. **새 언어를 통째로 넣기.** `defineUiMessages({ ui, learn, status, stamps })` 로 만들면 빠진 키가 있을 때 타입 검사에서 바로 오류가 납니다. 요일 이름·날짜 틀(`dateFull` 등)도 사전에 있으니 언어를 더할 때 부품 코드를 고치지 않습니다. 이미 i18n 라이브러리를 쓰는 프로젝트는 그 라이브러리의 번역 함수로 이 묶음을 채워 넘기면 됩니다.
 4. **부품에 직접 넘긴 문구가 가장 먼저입니다.** `<Dialog actions={[{ value: 'confirm', label: '지우기', role: 'destructive' }]}>` 처럼 속성으로 넘기면 사전보다 앞섭니다. 화면마다 다른 문장은 속성으로, 모든 화면에 같은 기본 문구는 사전으로 바꿉니다.
 5. **서버에서 그리는 화면.** 서버 부품은 문맥 대신 `resolveUiText(locale, messages, fallback)` 로 같은 결과를 얻습니다. 언어는 서버가 정해 내려보내야(쿠키·계정 설정) 서버와 브라우저의 첫 화면이 같습니다(하이드레이션 0 규칙).
+6. **SwiftUI.** 같은 사전(`uiText.ts` 에서 만든 ko · ja)이 패키지에 들어 있습니다. 언어는 `.tenseigo(language:)` 로 정하고(정하지 않으면 앱이 실행 중인 언어, 일본어가 아니면 한국어), 화면에서는 `ts.messages.ui.cancel` 처럼 읽습니다. `{n}` 같은 자리는 `TenseigoMessages.fill(_:_:)`, 받침에 맞는 조사가 붙는 `{f:이/가}` 자리는 `fillJosa(_:_:)` 로 채웁니다 — 웹 `fill` · `fillJosa` 와 같은 표로 함께 테스트합니다. 사전을 못 읽으면 배포 빌드는 멈추지 않고 다른 언어나 빈 문구로 그립니다(개발 빌드는 깨진 사전을 바로 알도록 멈춥니다). 몇 개만 바꾸기와 새 언어 넣기는 아직 SwiftUI 에 없어, 그동안은 부품에 문구를 직접 넘깁니다.
 
 정의는 `web/ui/src/lib/uiText.ts`(사전·`defineUiMessages`·`resolveUiText`)와 `web/ui/src/theme/UiTextProvider.tsx`(`useUiText`·`useLearnText`·`useUiLocale`·`useUiLocaleTag`), 예시는 문서 사이트의 `/backoffice/ui-text-provider` 페이지에 있습니다. 새 부품에 문구를 더할 때는 `docs/writing-guide.md` 와 `docs/glossary.md` 를 따르고, 한국어와 일본어를 함께 채웁니다.
 

@@ -2590,4 +2590,5 @@ export function resolveUiText(locale: string, messages?: UiMessageOverrides, fal
 }
 
 /** `{name}` 자리 채우기 — 문장을 이어 붙이지 않고 한 문장째 사전에 둔다 */
-export const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+// 넘긴 값의 자기 키만 본다(Object.hasOwn) — {constructor} 같은 자리가 물려받은 함수로 채워지지 않게
+export const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (Object.hasOwn(vars, k) ? String(vars[k]) : m));
