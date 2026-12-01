@@ -24,8 +24,9 @@ import {
   type Density,
   type Entries,
 } from './lib/cascade.ts';
-import { contrastRatio, parseColor } from './lib/contrast.ts';
-import { checkTokenValue, docLine, nativeIdent, nativeTypeName, plainString, strictNumber } from './lib/native.ts';
+import { contrastRatio } from './lib/contrast.ts';
+import { checkTokenValue, docLine, nativeIdent, plainString, radiusSteps, spaceSteps, strictInt, strictNumber } from './lib/native.ts';
+import { classifyRest, hex8 } from './lib/swift-rest.ts';
 import { deriveSpring, type DerivedSpring, type SpringSpec } from './lib/spring.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -244,7 +245,7 @@ for (const [group, body] of Object.entries(primitive)) {
 const tokenInfo = Object.fromEntries(
   base.tokens.map((t) => {
     const ref = typeof t.original.$value === 'string' && t.original.$value.startsWith('{') ? t.original.$value : undefined;
-    const layer = t.path[0] && Object.hasOwn(component, t.path[0]) ? 'component' : 'semantic';
+    const layer: 'semantic' | 'component' = t.path[0] && Object.hasOwn(component, t.path[0]) ? 'component' : 'semantic';
     return [t.path.join('.'), { css: cssName(t.path), type: t.$type ?? 'unknown', layer, description: t.$description, ref }];
   }),
 );
@@ -391,18 +392,13 @@ export declare const contrast: Array<{ theme: Theme; season: Season; density: De
 });
 
 // ───── Swift ─────
-const hex8 = (v: string) => {
-  const [r, g, b, a] = parseColor(v);
-  // 채널 0–255 · 알파 0–1 밖이면 엉뚱한 16진수나 NaN 이 소스에 박힌다
-  if (![r, g, b].every((c) => Number.isFinite(c) && c >= 0 && c <= 255) || !Number.isFinite(a) || a < 0 || a > 1) throw new Error(`네이티브 출력: 색 값 범위 밖 — ${JSON.stringify(v)}`);
-  // 소수 채널은 브라우저처럼 반올림한다(버림하면 CSS 와 한 단계 어긋난다)
-  return { rgb: ((Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b)).toString(16).toUpperCase().padStart(6, '0'), a: +a.toFixed(3) };
-};
 const colorKeys = [...base.values.keys()].filter((k) => k.startsWith('color.')).map((k) => k.slice(6));
 // 네이티브 식별자: season.spring → seasonSpring. 숫자 · 이름은 모양을 확인한 뒤에만 소스에 박는다(lib/native.ts)
 const ident = (k: string) => nativeIdent(k);
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 const px = (v: unknown, where = '숫자 토큰', units?: readonly string[]) => strictNumber(v, where, units);
+// 단위 없는 유한한 숫자 — 계산해 얻은 값(스프링 stiffness 등)도 소스에 박기 전에 확인
+const num = (v: unknown, where: string) => strictNumber(v, where, []);
 
 // ───── Swift: 나머지 토큰 — 위 전용 타입(색 · 글자 · 간격 · 모서리 · 그림자 · 움직임 · 스프링)에 없는 것을 빠짐없이 ─────
 // 값이 모든 조합에서 같으면 상수, 밀도에만 달리면 밀도를 받는 함수, 부품 색은 의미 색의 별칭(TenseigoColors 확장)으로 낸다.
@@ -410,8 +406,8 @@ const px = (v: unknown, where = '숫자 토큰', units?: readonly string[]) => s
 // 위 전용 타입이 실제로 내는 키 — 접두어로 넓게 건너뛰면 새 토큰이 조용히 빠지므로 정확한 키만
 // 간격 · 모서리 단계는 토큰에서 뽑는다 — 새 단계가 생기면 전용 타입에 저절로 들어간다
 const stepsOf = (group: string) => [...base.values.keys()].filter((k) => k.startsWith(`${group}.`) && k.split('.').length === 2).map((k) => k.slice(group.length + 1));
-const SPACE_STEPS = stepsOf('space').sort((a, b) => Number(a) - Number(b));
-const RADIUS_STEPS = stepsOf('radius');
+const SPACE_STEPS = spaceSteps(stepsOf('space'));
+const RADIUS_STEPS = radiusSteps(stepsOf('radius'));
 const SWIFT_DEDICATED = new Set([
   ...colorKeys.map((k) => `color.${k}`),
   ...typeRoles.flatMap((r) => ['size', 'lineHeight', 'weight', 'tracking'].map((p) => `type.${r}.${p}`)),
@@ -428,94 +424,33 @@ const SWIFT_DEDICATED = new Set([
   ...['selection', 'success', 'error'].map((h) => `haptic.${h}`),
 ]);
 const CORE_GROUPS: Record<string, string> = { size: 'TenseigoSize', state: 'TenseigoState', icon: 'TenseigoIcon', breakpoint: 'TenseigoBreakpoint', motion: 'TenseigoMotion' };
-interface SwiftRest {
-  /** 정적 멤버를 둘 타입(부품 토큰은 TenseigoComponent 안 중첩 타입) */
-  owner: string;
-  decl: string;
-}
 const swiftRest = (() => {
-  const out: SwiftRest[] = [];
-  const colorAliases: string[] = [];
-  const emittedRest = new Set<string>();
-  const doc = (k: string) => {
-    const d = docLine(tokenInfo[k]?.description);
-    return d ? `  /// ${d}\n` : '';
-  };
-  const literal = (type: string, v: unknown, k: string): [string, string] => {
-    switch (type) {
-      case 'dimension':
-        return ['CGFloat', `${px(v, k, ['px'])}`];
-      case 'number':
-        return ['Double', `${px(v, k)}`];
-      case 'duration':
-        return ['Double', `${px(v, k, ['ms']) / 1000}`];
-      case 'color': {
-        const { rgb, a } = hex8(v as string);
-        return ['Color', `Color(tenseigoHex: 0x${rgb}${a === 1 ? '' : `, opacity: ${a}`})`];
-      }
-      default:
-        throw new Error(`Swift 출력: ${k} 의 종류(${type})를 낼 방법이 없습니다 — build.ts 의 swiftRest 에 더하세요`);
-    }
-  };
-  for (const t of base.tokens) {
-    const k = t.path.join('.');
-    const type = t.$type ?? 'unknown';
-    if (SWIFT_DEDICATED.has(k)) continue;
-    const group = t.path[0]!;
-    // 부품 층은 TenseigoComponent 안에, 의미 층은 정해 둔 타입에 — 새 의미 그룹이 부품으로 잘못 들어가지 않게 막는다
-    // 전용 타입(색 · 글자 · 그림자 · 글꼴 · 진동 · 스프링 등)이 맡는 묶음의 새 키는 그 전용 출력부에 더해야 한다
-    if (/^(color|type|space|radius|elevation|font|haptic)$/.test(group) || /^motion\.(duration|ease|spring)\./.test(k))
-      throw new Error(`Swift 출력: ${k} 는 전용 타입이 맡는 묶음이라 build.ts 의 Swift 전용 출력부(타입 정의와 SWIFT_DEDICATED)에 더해야 합니다`);
-    const owner = tokenInfo[k]?.layer === 'component' ? `TenseigoComponent.${nativeTypeName(group)}` : Object.hasOwn(CORE_GROUPS, group) ? CORE_GROUPS[group] : undefined;
-    if (!owner) throw new Error(`Swift 출력: 의미 층 ${k} 를 둘 타입이 없습니다 — build.ts 의 CORE_GROUPS 에 더하세요`);
-    const name = nativeIdent(t.path.slice(1).join('.'));
-    const per = combos.map((c) => JSON.stringify(R(c).values.get(k)));
-    const constant = per.every((v) => v === per[0]);
-    const byDensityOnly = combos.every((c) => JSON.stringify(R(c).values.get(k)) === JSON.stringify(R({ theme: 'light', season: 'spring', density: c.density }).values.get(k)));
-    if (type === 'color' && !constant) {
-      // 부품 색이 밝기 · 계절에 따라 바뀌는 것은 의미 색을 가리킬 때뿐이어야 한다 — 그 의미 색의 별칭으로 낸다
-      const ref = /^\{color\.([\w.]+)\}$/.exec(String(tokenInfo[k]?.ref ?? ''))?.[1];
-      if (!ref || !colorKeys.includes(ref)) throw new Error(`Swift 출력: ${k} 는 모드마다 달라지는데 의미 색(color.*)을 가리키지 않습니다`);
-      // 참조는 기본 조합에서만 읽으므로, 어떤 모드가 이 부품 색을 다른 값으로 덮으면 별칭이 틀린다 — 모든 조합에서 같은지 확인
-      for (const c of combos)
-        if (JSON.stringify(R(c).values.get(k)) !== JSON.stringify(R(c).values.get(`color.${ref}`)))
-          throw new Error(`Swift 출력: ${k} 가 ${comboKey(c)} 에서 color.${ref} 와 달라 별칭으로 낼 수 없습니다`);
-      colorAliases.push(`${doc(k)}  public var ${nativeIdent(k)}: Color { ${ident(ref)} }`);
-      emittedRest.add(k);
-      continue;
-    }
-    if (constant) {
-      const [ty, lit] = literal(type, R(combos[0]!).values.get(k), k);
-      out.push({ owner, decl: `${doc(k)}  public static var ${name}: ${ty} { ${lit} }` });
-    } else if (byDensityOnly) {
-      const cases = DENSITIES.map((d) => `    case .${d}: ${literal(type, R({ theme: 'light', season: 'spring', density: d }).values.get(k), k)[1]}`);
-      const ty = literal(type, base.values.get(k), k)[0];
-      out.push({ owner, decl: `${doc(k)}  public static func ${name}(_ density: TenseigoDensity) -> ${ty} {\n    switch density {\n${cases.join('\n')}\n    }\n  }` });
-    } else throw new Error(`Swift 출력: ${k} 가 밝기 · 계절에 따라 달라져 상수나 밀도 함수로 낼 수 없습니다`);
-    emittedRest.add(k);
-  }
-  // 점 경로를 camelCase 로 접으면 서로 다른 토큰이 같은 이름이 될 수 있다(button.height.md · button.heightMd) — 컴파일 전에 막는다
-  const seen = new Map<string, string>();
-  for (const r of out) {
-    const id = /(?:var|func) (\w+)/.exec(r.decl)?.[1];
-    const key = `${r.owner}.${id}`;
-    if (seen.has(key)) throw new Error(`Swift 출력: ${key} 이름이 두 토큰에서 겹칩니다`);
-    seen.set(key, key);
-  }
-  const aliasNames = colorAliases.map((d) => /public var (\w+)/.exec(d)?.[1]);
-  const clash = aliasNames.filter((n, i) => n && (aliasNames.indexOf(n) !== i || colorKeys.map(ident).includes(n)));
-  if (clash.length) throw new Error(`Swift 출력: 부품 색 별칭 이름이 겹칩니다 — ${clash.join(', ')}`);
-  const emitted = new Set([...SWIFT_DEDICATED, ...emittedRest]);
-  const missing = base.tokens.map((t) => t.path.join('.')).filter((k) => !emitted.has(k));
-  if (missing.length) throw new Error(`Swift 출력: 내지 않은 토큰이 있습니다 — ${missing.join(', ')}`);
+  // 분류는 lib/swift-rest.ts 의 순수 함수(던지는 경로가 테스트로 고정돼 있다), 여기서는 Swift 글로 그린다
+  const { members, aliases } = classifyRest({
+    tokens: base.tokens.map((t) => {
+      const info = tokenInfo[t.path.join('.')]!;
+      return { path: t.path, type: info.type, layer: info.layer, ref: info.ref, description: info.description };
+    }),
+    combos,
+    densities: DENSITIES,
+    valueOf: (c, k) => R(c as Combo).values.get(k),
+    colorKeys,
+    dedicated: SWIFT_DEDICATED,
+    coreGroups: CORE_GROUPS,
+  });
+  const docOf = (d: string) => (d ? `  /// ${d}\n` : '');
+  const declOf = (m: (typeof members)[number]) =>
+    m.constant !== undefined
+      ? `${docOf(m.doc)}  public static var ${m.name}: ${m.swiftType} { ${m.constant} }`
+      : `${docOf(m.doc)}  public static func ${m.name}(_ density: TenseigoDensity) -> ${m.swiftType} {\n    switch density {\n${m.byDensity!.map(([d, lit]) => `    case .${d}: ${lit}`).join('\n')}\n    }\n  }`;
   const byOwner = new Map<string, string[]>();
-  for (const r of out) byOwner.set(r.owner, [...(byOwner.get(r.owner) ?? []), r.decl]);
+  for (const m of members) byOwner.set(m.owner, [...(byOwner.get(m.owner) ?? []), declOf(m)]);
   const core = [...byOwner].filter(([o]) => !o.startsWith('TenseigoComponent.'));
   const comp = [...byOwner].filter(([o]) => o.startsWith('TenseigoComponent.'));
   const fonts = ['sans', 'jp', 'mono'].map((f) => {
     const list = base.values.get(`font.${f}`);
     if (!Array.isArray(list)) throw new Error(`Swift 출력: font.${f} 가 글꼴 이름 목록이 아닙니다`);
-    return `${doc(`font.${f}`)}  public static var ${nativeIdent(f)}: [String] { [${list.map((n, i) => plainString(n, `font.${f}[${i}]`)).join(', ')}] }`;
+    return `${docOf(docLine(tokenInfo[`font.${f}`]?.description))}  public static var ${nativeIdent(f)}: [String] { [${list.map((n, i) => plainString(n, `font.${f}[${i}]`)).join(', ')}] }`;
   });
   const haptics = ['selection', 'success', 'error'].map((h) => {
     const v = base.values.get(`haptic.${h}`) as { ios?: unknown };
@@ -546,7 +481,7 @@ ${comp.map(([o, ds]) => `  public enum ${o.slice('TenseigoComponent.'.length)} {
 
 /// 부품 색 — 의미 색의 별칭이라 밝기 · 계절을 그대로 따른다.
 extension TenseigoColors {
-${colorAliases.join('\n')}
+${aliases.map((a) => `${docOf(a.doc)}  public var ${a.name}: Color { ${a.target} }`).join('\n')}
 }
 `;
 })();
@@ -578,16 +513,16 @@ StyleDictionary.registerFormat({
     };
     const springCase = (d: Density) => {
       const s = motionData.spring[d] as Record<string, DerivedSpring>;
-      return `    case .${d}:\n      return TenseigoSprings(${['snappy', 'gentle', 'bouncy'].map((k) => `${k}: .spring(response: ${s[k]!.response}, dampingFraction: ${s[k]!.dampingFraction})`).join(', ')}, pressScale: ${px((motionData.press[d] as { scale: number }).scale, 'motion.press.scale')})`;
+      return `    case .${d}:\n      return TenseigoSprings(${['snappy', 'gentle', 'bouncy'].map((k) => `${k}: .spring(response: ${num(s[k]!.response, `motion.spring.${d}.${k}.response`)}, dampingFraction: ${num(s[k]!.dampingFraction, `motion.spring.${d}.${k}.dampingFraction`)})`).join(', ')}, pressScale: ${num((motionData.press[d] as { scale: number }).scale, 'motion.press.scale')})`;
     };
     const elev = (theme: 'light' | 'dark') =>
       [1, 2, 3]
         .map((n) => {
           const s = R({ theme, season: 'spring', density: 'app' }).values.get(`elevation.${n}`) as Shadow;
-          return `TenseigoElevation(y: ${px(s.offsetY)}, blur: ${px(s.blur)}, opacity: ${parseColor(s.color)[3]})`;
+          return `TenseigoElevation(y: ${px(s.offsetY, `elevation.${n}`, ['px'])}, blur: ${px(s.blur, `elevation.${n}`, ['px'])}, opacity: ${hex8(s.color).a})`;
         })
         .join(', ');
-    const ease = (k: string) => (motionData.ease[k] as number[]).map((n) => px(n, `motion.ease.${k}`)).join(', ');
+    const ease = (k: string) => (motionData.ease[k] as number[]).map((n) => num(n, `motion.ease.${k}`)).join(', ');
     return `${header()}
 import SwiftUI
 
@@ -642,11 +577,11 @@ ${DENSITIES.map(typeCase).join('\n')}
 }
 
 public enum TenseigoSpace {
-${SPACE_STEPS.map((n) => `  public static var s${n}: CGFloat { ${px(base.values.get(`space.${n}`), `space.${n}`, ['px'])} }`).join('\n')}
+${SPACE_STEPS.map((n) => `  public static var ${nativeIdent(`s${n}`)}: CGFloat { ${px(base.values.get(`space.${n}`), `space.${n}`, ['px'])} }`).join('\n')}
 }
 
 public enum TenseigoRadius {
-${RADIUS_STEPS.map((r) => `  public static var ${r}: CGFloat { ${px(base.values.get(`radius.${r}`), `radius.${r}`, ['px'])} }`).join('\n')}
+${RADIUS_STEPS.map((r) => `  public static var ${nativeIdent(r)}: CGFloat { ${px(base.values.get(`radius.${r}`), `radius.${r}`, ['px'])} }`).join('\n')}
 }
 
 /// 그림자는 y · blur · 투명도 세 값만 쓴다.
@@ -664,7 +599,7 @@ public struct TenseigoElevation {
 }
 
 public enum TenseigoDuration {
-${Object.entries(motionData.duration).map(([k, v]) => `  public static var ${ident(k)}: Double { ${px(v, `motion.duration.${k}`) / 1000} }`).join('\n')}
+${Object.entries(motionData.duration).map(([k, v]) => `  public static var ${ident(k)}: Double { ${num(v, `motion.duration.${k}`) / 1000} }`).join('\n')}
 }
 
 public enum TenseigoEase {
@@ -714,13 +649,13 @@ StyleDictionary.registerFormat({
     };
     const springBranch = (d: Density) => {
       const s = motionData.spring[d] as Record<string, DerivedSpring>;
-      return `      TenseigoDensity.${cap(d)} -> TenseigoSprings(${['snappy', 'gentle', 'bouncy'].map((k) => `${k} = TenseigoSpring(${s[k]!.dampingFraction}f, ${s[k]!.stiffness}f)`).join(', ')}, pressScale = ${(motionData.press[d] as { scale: number }).scale}f)`;
+      return `      TenseigoDensity.${cap(d)} -> TenseigoSprings(${['snappy', 'gentle', 'bouncy'].map((k) => `${k} = TenseigoSpring(${num(s[k]!.dampingFraction, `motion.spring.${d}.${k}.dampingFraction`)}f, ${num(s[k]!.stiffness, `motion.spring.${d}.${k}.stiffness`)}f)`).join(', ')}, pressScale = ${num((motionData.press[d] as { scale: number }).scale, 'motion.press.scale')}f)`;
     };
     const elev = (theme: 'light' | 'dark') =>
       [1, 2, 3]
         .map((n) => {
           const s = R({ theme, season: 'spring', density: 'app' }).values.get(`elevation.${n}`) as Shadow;
-          return `TenseigoElevation(${px(s.offsetY)}.dp, ${px(s.blur)}.dp, ${parseColor(s.color)[3]}f)`;
+          return `TenseigoElevation(${px(s.offsetY, `elevation.${n}`, ['px'])}.dp, ${px(s.blur, `elevation.${n}`, ['px'])}.dp, ${hex8(s.color).a}f)`;
         })
         .join(', ');
     return `${header()}
@@ -770,11 +705,11 @@ ${DENSITIES.map(typeBranch).join('\n')}
 }
 
 object TenseigoSpace {
-${['1', '2', '3', '4', '5', '6', '8', '10', '12', '16'].map((n) => `  val s${n}: Dp = ${px(base.values.get(`space.${n}`))}.dp`).join('\n')}
+${SPACE_STEPS.map((n) => `  val ${nativeIdent(`s${n}`)}: Dp = ${px(base.values.get(`space.${n}`), `space.${n}`, ['px'])}.dp`).join('\n')}
 }
 
 object TenseigoRadius {
-${['sm', 'md', 'lg', 'xl', 'full'].map((r) => `  val ${r}: Dp = ${px(base.values.get(`radius.${r}`))}.dp`).join('\n')}
+${RADIUS_STEPS.map((r) => `  val ${nativeIdent(r)}: Dp = ${px(base.values.get(`radius.${r}`), `radius.${r}`, ['px'])}.dp`).join('\n')}
 }
 
 /** 그림자는 y · blur · 투명도 세 값만 쓴다. */
@@ -788,11 +723,11 @@ data class TenseigoElevation(val y: Dp, val blur: Dp, val opacity: Float) {
 }
 
 object TenseigoDuration {
-${Object.entries(motionData.duration).map(([k, v]) => `  const val ${k}: Int = ${v}`).join('\n')}
+${Object.entries(motionData.duration).map(([k, v]) => `  const val ${ident(k)}: Int = ${strictInt(v, `motion.duration.${k}`)}`).join('\n')}
 }
 
 object TenseigoEase {
-${['standard', 'enter', 'exit', 'emphasized'].map((k) => `  val ${k} = CubicBezierEasing(${(motionData.ease[k] as number[]).map((n) => `${n}f`).join(', ')})`).join('\n')}
+${['standard', 'enter', 'exit', 'emphasized'].map((k) => `  val ${k} = CubicBezierEasing(${(motionData.ease[k] as number[]).map((n) => `${num(n, `motion.ease.${k}`)}f`).join(', ')})`).join('\n')}
 }
 
 /** SwiftUI (response, dampingFraction) 에서 바꾼 값: stiffness = (2π / response)², dampingRatio = dampingFraction */

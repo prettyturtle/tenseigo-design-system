@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { allCombos, buildBlocks, comboKey, simulate, verifyCascade, type Combo, type Entries } from '../scripts/lib/cascade.ts';
 import { contrastRatio } from '../scripts/lib/contrast.ts';
-import { checkTokenValue, docLine, nativeIdent, nativeTypeName, plainString, strictNumber } from '../scripts/lib/native.ts';
+import { checkTokenValue, docLine, nativeIdent, nativeTypeName, plainString, radiusSteps, spaceSteps, strictInt, strictNumber } from '../scripts/lib/native.ts';
 import { deriveSpring, springPosition } from '../scripts/lib/spring.ts';
 
 describe('spring — SwiftUI 정본에서 Compose·Motion·CSS 값', () => {
@@ -126,5 +126,25 @@ describe('checkTokenValue — 읽는 자리에서 종류별 모양 확인', () =
   it('문서 주석 설명은 제어 · 방향 문자를 지운 한 줄', () => {
     expect(docLine('a\nb\u202Ec\u0085d')).toBe('a b c d');
     expect(docLine('x'.repeat(300))).toHaveLength(200);
+    // 블록 주석에 실려도 닫히거나 새로 열리지 않는다
+    expect(docLine('a */ b /* c /*/ d')).not.toMatch(/\*\/|\/\*/);
+    // 띄운 뒤에 자른다 — 잘린 끝에도 짝이 남지 않고 200자를 넘지 않는다
+    const long = docLine('*/'.repeat(150));
+    expect(long.length).toBeLessThanOrEqual(200);
+    expect(long).not.toMatch(/\*\/|\/\*|\s$/);
+  });
+
+  it('간격 단계는 숫자만 작은 순으로, 모서리 단계는 식별자만', () => {
+    expect(spaceSteps(['10', '2', '1'])).toEqual(['1', '2', '10']);
+    expect(() => spaceSteps(['4', 'half'])).toThrow(/숫자여야/);
+    expect(radiusSteps(['sm', 'full'])).toEqual(['sm', 'full']);
+    expect(() => radiusSteps(['2xl'])).toThrow(/식별자/);
+    expect(() => radiusSteps(['default'])).toThrow(/식별자/);
+  });
+
+  it('Kotlin Int 자리는 0 이상 Int 범위의 정수만', () => {
+    expect(strictInt(150, 'd')).toBe(150);
+    for (const bad of [150.5, -1, 1e21, 3000000000]) expect(() => strictInt(bad, 'd')).toThrow(/정수여야/);
+    expect(() => strictInt('150ms', 'd')).toThrow(/단위 없는 숫자/);
   });
 });

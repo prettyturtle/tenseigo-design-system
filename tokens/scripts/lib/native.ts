@@ -10,7 +10,7 @@ export function strictNumber(v: unknown, where: string, units: readonly string[]
   const n = m ? parseFloat(m[1]!) : NaN;
   // 아주 긴 숫자는 Infinity 가 된다 — 소스에 그 글자가 박히지 않게 유한한지도 본다
   if (m && Number.isFinite(n) && (m[2] === '' || units.includes(m[2]!))) return n;
-  throw new Error(`네이티브 출력: ${JSON.stringify(where)} 의 값이 숫자(${units.join(' · ')})가 아닙니다 — ${JSON.stringify(v)}`);
+  throw new Error(`네이티브 출력: ${JSON.stringify(where)} 의 값이 ${units.length ? `숫자(${units.join(' · ')})` : '단위 없는 숫자'}가 아닙니다 — ${JSON.stringify(v)}`);
 }
 
 // Swift · Kotlin 예약어 — 토큰 이름이 이렇게 되면 생성 파일이 컴파일에서 늦게 깨지므로 빌드에서 먼저 막는다
@@ -107,8 +107,34 @@ export function checkTokenValue(type: string | undefined, v: unknown, where: str
   }
 }
 
-/** 문서 주석으로 낼 설명 — 제어 · 서식 문자(줄바꿈 · 방향 제어 등)를 지우고 한 줄 · 200자로 */
+/** 문서 주석으로 낼 설명 — 제어 · 서식 문자(줄바꿈 · 방향 제어 등)를 지우고 한 줄 · 200자로. 블록 주석(KDoc 등)에 실려도 닫히지 않게 * / 사이를 띄운다(자르기는 끝을 버리기만 해 새로 만들지 못한다) */
 export function docLine(d: string | undefined): string {
   if (!d) return '';
-  return d.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+  return d
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\*\//g, '* /')
+    .replace(/\/\*/g, '/ *')
+    .slice(0, 200)
+    .trimEnd();
+}
+
+/** 간격 단계 — 숫자만(s4 처럼 이름이 된다), 작은 것부터 */
+export function spaceSteps(steps: string[]): string[] {
+  for (const n of steps) if (!/^\d+$/.test(n)) throw new Error(`네이티브 출력: 간격 단계 ${JSON.stringify(n)} 는 숫자여야 합니다`);
+  return [...steps].sort((a, b) => Number(a) - Number(b));
+}
+
+/** 모서리 단계 — 식별자로 쓸 수 있는 이름만. 토큰 키로도 쓰므로 바꾸지 않고 그대로 돌려준다 */
+export function radiusSteps(steps: string[]): string[] {
+  for (const r of steps) nativeIdent(r);
+  return steps;
+}
+
+/** Kotlin Int 자리에 박을 0 이상의 정수 — 소수 · 지수 표기(1e+21) · Int 범위 밖은 컴파일에서 늦게 깨지므로 먼저 막는다 */
+export function strictInt(v: unknown, where: string): number {
+  const n = strictNumber(v, where, []);
+  if (!Number.isInteger(n) || n < 0 || n > 2147483647) throw new Error(`네이티브 출력: ${JSON.stringify(where)} 는 0–2147483647 정수여야 합니다 — ${n}`);
+  return n;
 }
