@@ -27,6 +27,24 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # Swift 패키지가 컴파일하는 토큰 사본이 원본(토큰 JSON)으로 다시 만든 것과 같은지 — 손으로 고치거나 끼워 넣은 코드를 막는다
+      - name: 커밋된 Tokens.swift 가 빌드 결과와 같은지
+        shell: bash
+        run: |
+          set -eo pipefail
+          # ::error:: 는 첫 줄에서 끝나므로 % → %25, CR → %0D, LF → %0A 순으로 바꿔 한 줄로 낸다
+          fail() { local m="${1//%/%25}"; m="${m//$'\r'/%0D}"; echo "::error::${m//$'\n'/%0A}"; exit 1; }
+          # 쓰는 쪽 macOS(APFS)는 대소문자 · 유니코드 정규화를 접어 서로 다른 경로를 한 파일로 겹친다 — Linux CI 가 본 것과 다른 내용이 컴파일되지 않게
+          # 1) 경로는 ASCII 만(켈빈 K · long s 같은 유니코드 닮은꼴 금지, quotepath 가 따옴표로 감싸면 ASCII 밖)
+          bad="$(git -c core.quotepath=on ls-files | grep '^"' || true)"
+          test -z "$bad" || fail "경로에 ASCII 영문 · 숫자 · 기호 밖의 문자(한글 · 유니코드 닮은꼴 · 따옴표 · 역슬래시 · 제어 문자)가 있습니다 — 이름을 바꾸세요(macOS 에서 다른 경로와 겹칠 수 있음): $bad"
+          # 2) 경로와 모든 상위 폴더에서 대소문자만 다른 것이 없어야 한다
+          dup="$(git ls-files | awk -F/ '{p=$1; print p; for(i=2;i<=NF;i++){p=p "/" $i; print p}}' | LC_ALL=C sort -u | awk '{k=tolower($0); g[k]=g[k] " " $0; n[k]++} END{for(k in n) if(n[k]>1) print substr(g[k],2)}' | LC_ALL=C sort)"
+          test -z "$dup" || fail "대소문자만 다른 경로가 있습니다(macOS 에서 겹침) — 하나만 남기세요: $dup"
+          # git 이 추적하는 것이 일반 파일 Tokens.swift 하나뿐인지(심볼릭 링크로 바꿔 폴더 밖 코드를 컴파일시키는 것을 막는다)
+          test "$(git ls-files -s -- ios/Sources/TenseigoTokens | awk -F'\t' '{print substr($1,1,6), $2}')" = "100644 ios/Sources/TenseigoTokens/Tokens.swift" || fail "ios/Sources/TenseigoTokens 에는 일반 파일 Tokens.swift 하나만 둡니다 — 다른 파일 · 링크를 지우고, 실행 권한은 git update-index --chmod=-x 로 뺍니다"
+          git diff --exit-code -- ios/Sources/TenseigoTokens || fail "Tokens.swift 가 빌드 결과와 다릅니다 — pnpm --filter @tenseigo/design-tokens build 후 커밋하세요"
+          test -z "$(git status --porcelain -- ios/Sources/TenseigoTokens)" || fail "ios/Sources/TenseigoTokens 에 Tokens.swift 말고 다른 파일이 생겼습니다 — 지우세요"
       - run: pnpm changelog:check
       # 배포물 검사 — 묶어서 풀어 보고, 쓰는 쪽처럼 가져와 본다
       - run: pnpm check:pack

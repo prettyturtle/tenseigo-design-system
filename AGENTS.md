@@ -74,5 +74,6 @@
 ## 검사
 
 - 커밋 전: `pnpm check`(build · typecheck · test · lint) 통과.
+- **파일 경로는 ASCII 만, 대소문자만 다른 경로 금지.** Swift 패키지를 받는 macOS 는 대소문자 · 유니코드 정규화를 접어 서로 다른 경로를 한 파일로 겹치므로 CI 가 막습니다(한글 파일 이름도 안 됩니다). `ios/Sources/TenseigoTokens/` 에는 토큰 빌드가 만드는 `Tokens.swift` 하나만 두고 손으로 고치지 않습니다 — CI 가 다시 만든 결과와 대조합니다.
 - 부품 모양·동작을 바꿨으면 하이드레이션 검사(`pnpm --filter @tenseigo/design hydration`)와 문서 사이트 스모크도: `pnpm --filter @tenseigo/design build && pnpm --filter @tenseigo/design preview` 를 띄우고 `SMOKE_URL=http://localhost:5191 pnpm --filter @tenseigo/design smoke` (콘솔 오류 · 넘침 · 들썩임 · 후리가나, Chrome + WebKit).
 - 테스트에서 새 문서 페이지가 `import.meta.glob` 에 안 보이면 vitest 파일 캐시 탓입니다 — `vitest run --experimental.fsModuleCache=false`.

@@ -13,3 +13,9 @@ dist
 .hydration/
 # 빌드가 루트 DESIGN.md 에서 만드는 패키지용 사본
 web/ui/DESIGN.md
+
+# Swift 패키지 · Xcode 빌드 산출물
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/

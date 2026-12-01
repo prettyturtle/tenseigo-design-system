@@ -2,11 +2,11 @@
  * DTCG JSON (tokens/) → Style Dictionary 5 → dist/
  *   tokens.css  CSS 변수 (모드 블록 포함)        theme.css  Tailwind v4 @theme + 같은 변수
  *   tokens.js   런타임 값 (모션 스프링 등)        tokens.json 문서 사이트용 전체 표
- *   Tokens.swift / Tokens.kt  네이티브
+ *   Tokens.swift / Tokens.kt  네이티브 (Tokens.swift 는 ios/Sources/TenseigoTokens/ 에도 — Swift 패키지가 읽는 자리)
  * 모든 모드 조합(light/dark × 4계절 × app/site/admin)에서 대비 검사와 캐스케이드 검사를 하고, 어기면 실패한다.
  * `--check` 는 파일을 쓰지 않고 검사만 한다.
  */
-import { mkdir, readFile, readdir } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
@@ -662,3 +662,10 @@ const out = new StyleDictionary({
 await out.buildAllPlatforms();
 const files = await readdir(dist);
 console.log(`✓ dist/ ${files.sort().join(' · ')}`);
+// Swift 패키지(맨 위 Package.swift)는 git 에 올라간 소스만 읽으므로 같은 파일을 ios/ 에도 둔다 — 손으로 고치지 않는다
+const swiftTarget = join(root, '..', 'ios', 'Sources', 'TenseigoTokens', 'Tokens.swift');
+await mkdir(dirname(swiftTarget), { recursive: true });
+// 자리에 심볼릭 링크가 있으면 링크를 따라 다른 파일에 쓰지 않도록 먼저 지운다(rm 은 링크 자체만 지운다)
+await rm(swiftTarget, { force: true });
+await copyFile(join(dist, 'Tokens.swift'), swiftTarget);
+console.log('✓ ios/Sources/TenseigoTokens/Tokens.swift');

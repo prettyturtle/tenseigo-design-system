@@ -30,6 +30,15 @@
       ]
     },
     "lint": {},
+    "@tenseigo/design-tokens#build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        "$TURBO_ROOT$/ios/Sources/TenseigoTokens/Tokens.swift"
+      ]
+    },
     "@tenseigo/design-tokens#test": {
       "dependsOn": [
         "build"

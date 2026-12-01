@@ -1,7 +1,18 @@
-# iOS (SwiftUI) — 준비 중
+# iOS (SwiftUI) — 만드는 중
 
-SwiftUI 부품(모듈 `TenseigoUI`)이 들어올 자리입니다. 아직 코드는 없습니다.
+SwiftUI 부품 패키지입니다. 최소 iOS 18, Swift 6 언어 모드. 패키지 정의는 저장소 맨 위의 `Package.swift` 이고(Swift Package Manager 는 맨 위 파일만 읽습니다), 코드는 이 폴더에 있습니다.
 
-- 색·글자·간격·움직임 값은 `tokens/` 가 만드는 `Tokens.swift` 를 씁니다(`pnpm --filter @tenseigo/design-tokens build` → `tokens/dist/Tokens.swift`).
-- 부품의 모양·상태·접근성은 웹과 같은 계약 파일(`web/ui/src/<분류>/<이름>.contract.json`)을 기준으로 만듭니다. 목표 API 는 문서 사이트 각 부품 페이지의 SwiftUI 예제에 있습니다.
-- Swift Package Manager 는 저장소 맨 위의 `Package.swift` 만 읽습니다. 코드를 넣을 때 맨 위에 `Package.swift` 를 두고 대상 경로를 `ios/Sources/...` 로 가리킵니다.
+| 모듈 | 자리 | 내용 |
+|---|---|---|
+| `TenseigoTokens` | `Sources/TenseigoTokens/Tokens.swift` | 색 · 글자 · 간격 · 움직임 값. `tokens/` 빌드(`pnpm --filter @tenseigo/design-tokens build`)가 만드는 파일이라 손으로 고치지 않습니다 — CI 가 다시 만든 결과와 대조합니다 |
+| `TenseigoUI` | `Sources/TenseigoUI/` | 부품. `import TenseigoUI` 하나로 토큰까지 쓸 수 있습니다 |
+
+- 부품의 모양 · 상태 · 접근성은 웹과 같은 계약 파일(`web/ui/src/<분류>/<이름>.contract.json`)을 기준으로 만듭니다. 목표 API 는 문서 사이트 각 부품 페이지의 SwiftUI 예제에 있습니다.
+
+## 빌드 · 테스트
+
+저장소 맨 위에서, iOS 시뮬레이터로 돌립니다. 지원 대상은 iOS 뿐입니다 — 맥에서 `swift build` 는 툴체인에 따라 되기도 하고(맥 기본 최소 버전이 높은 Swift 6.4 등) 안 되기도 해서(옛 툴체인은 SwiftUI 를 못 씀) 확인용으로 쓰지 않습니다.
+
+```sh
+xcodebuild test -scheme Tenseigo-Package -destination 'platform=iOS Simulator,name=<시뮬레이터 이름>'
+```
