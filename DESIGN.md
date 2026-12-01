@@ -307,14 +307,25 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | Text · RubyText | 일반 글자 · 후리가나가 붙은 일본어 글자 (한국어 발음 줄 선택) | ● | ● | ● |
 | Icon | 한 벌의 선 아이콘 (SVG 원본에서 세 플랫폼 자산을 생성) | ● | ● | ● |
 | Button · IconButton | 주요·보조·투명·위험 | ● | ● | ● |
+| ButtonGroup · Link | 버튼 묶음(떨어진 · 붙인 · 세로 · 너비 채우기) · 글자 링크(문장 속은 늘 밑줄, 혼자 서면 ›, 바깥 사이트는 ↗ 와 「새 창」) | ● | ● | ● |
+| ThemeToggle | 라이트 ↔ 다크 모드 전환 버튼 — IconButton 위에 해·달이 겹쳐 돌며 바뀌고, 앱 전체 모드가 바뀐다 | ● | ● | ● |
 | SocialButton | 카카오·구글 로그인 버튼. 색·로고는 각 회사 버튼 지침 값(토큰 `socialButton.*`)이라 바꾸지 않고 모드·계절을 따르지 않습니다. 모서리는 카카오 지침 12 에 구글도 맞춥니다 | ● | ● | |
 | Chip | 선택 칩, 필터 칩 | ● | | ● |
+| Select · Combobox · DatePicker | 입력칸 모양 버튼을 누르면 목록이 열리는 고르기 · 글자를 치면 목록이 좁혀지는 찾아 고르기(입력기 조합 중엔 좁히지 않음) · 누르면 달력이 열리는 날짜 고르기(값은 YYYY-MM-DD) | ● | ● | ● |
 | TextField | 일본어 입력기(IME) 변환 중에는 엔터를 제출로 치지 않고, 입력 검사(예: 로마자 경고)도 하지 않음 — 변환 중엔 「おt」처럼 로마자가 잠깐 섞이므로 변환이 끝난 뒤 검사 | ● | ● | ● |
-| Toggle · Slider · SegmentedControl | 설정 | ● | | ● |
+| Switch · Slider · SegmentedControl | 설정 | ● | | ● |
+| Checkbox · Radio | 체크 상자(라벨까지 줄 전체가 누르는 곳, 높이 44 이상) · 하나만 고르기(RadioGroup 이 묶음 라벨과 라디오를 만든다) | ● | ● | ● |
 | Toast · Dialog · Sheet | 알림 · 확인 창 · 아래에서 올라오는 시트 (웹 넓은 화면은 옆에서 나오는 패널 side=right) | ● | ● | ● |
+| Banner · InlineAlert | 페이지 맨 위 띠 알림(오프라인 · 점검 예정처럼 화면 전체의 지속 상태) · 카드·시트·폼 안의 지역 알림. 둘 다 스스로 사라지지 않고 닫기는 부모가 정한다 | ● | ● | ● |
+| Spinner | 기다림 표시 — 얼마나 남았는지 알면 Progress, 내용 모양을 알면 Skeleton, 버튼 안은 Button 의 loading | ● | ● | ● |
+| Badge · Tag | 누를 수 없는 작은 상태 꼬리표(글자 · 숫자 99+ · 점) · 분류 이름표(지울 수 있으면 × 버튼). 고르는 것은 Chip | ● | ● | ● |
+| Popover · Tooltip | 버튼 옆에 붙는 작은 패널(단어 뜻 · 짧은 설정, 화면을 막지 않음) · 짧은 이름표(마우스 올림 0.5초 · 포커스 · 길게 누르기 — 툴팁에만 정보를 두지 않음) | ● | ● | ● |
 | HelpTip | 라벨·제목 옆 작은 "?" — 누르면 그 자리에 도움말(쓰이는 곳 + 예시 한 줄). 특징적인 칸에만. 입력 칸은 `labelHelp`, 진행 단계(Steps)는 단계마다 `help` | | | ● |
 | (기본 문구) | 공유 부품의 기본 문구(취소·확인·저장·닫기·페이지 이동·맞는 항목 없음·불러오는 중·선택해 주세요·메뉴·다크 모드·비밀번호 보기 등)는 화면 언어를 따른다 — 앱이 `UiTextProvider locale="…"` 로 감싸면 그 언어로(내장은 ko · ja, 그 밖의 언어는 `messages` 로 — 아래 「기본 문구와 다국어」). 넘긴 문구가 이긴다. 서버에서 그리는 StatusBadge 는 `locale` 속성. 문구 표는 `lib/uiText.ts`(문서 `/backoffice/ui-text-provider`). 학습 부품(learning/*)의 읽어 주는 이름·기본 글자도 같은 장치로 따른다(`LEARN_TEXT` · `useLearnText`, 2026-11-16). 2026-11-27 부터 백오피스 부품(DataTable·FilterBar·DateRangePicker·StatCard 등)과 입력·이동 부품의 기본 문구도 모두 사전에서 나온다 | ● | ● | ● |
 | TopBar · TabBar · Sidebar | 상단 막대 · 하단 탭 · 백오피스 메뉴 | ● | | ● |
+| Tabs · Steps | 같은 화면 안 구역 바꾸기(패널을 한 칸에 겹쳐 바꿔도 아래가 들썩이지 않음) · 여러 단계로 된 일의 진행(가입 · 레벨 테스트) | ● | ● | ● |
+| Menu | 버튼을 누르면 펼쳐지는 행동 목록 — 항목 44pt, 고르면 닫히고 포커스는 연 버튼으로. `selectedValue` 를 주면 하나 고르기 메뉴, 위험 항목은 빨간 글자 | ● | ● | ● |
+| Breadcrumb · Pagination | 지금 위치까지의 길(길면 가운데 「…」) · 쪽 넘기기(칸 수가 늘 같아 버튼이 제자리, 좁으면 「3 / 12」) | | ● | ● |
 | SkipLink | 키보드 포커스가 올 때만 나타나는 「본문으로 건너뛰기」 링크 — 본문으로 포커스를 옮긴다 | ● | ● | ● |
 | Toolbar | 버튼·묶음을 한 줄로 두고 탭 멈춤 하나, 방향키·Home·End 로 옮기는 도구 막대 | | | ● |
 | BottomCTA | 모바일 화면 아래에 붙는 큰 주요 버튼 칸(안전 영역만큼 띄움, 순서는 Dialog 와 같음). 버튼 하나 · 나란히 · 위아래, sticky · fixed, 도움말 한 줄 | ● | | |
@@ -330,15 +341,21 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | WheelPicker | 열마다 위아래로 굴려 가운데 줄을 고르는 바퀴 고르기(휴대폰 시계처럼). 열 1개 이상, 보이는 줄 3·5 | ● | | |
 | TimePicker | 입력칸 모양 버튼을 누르면 칸에 붙어 오전·오후 · 시 · 분 바퀴가 열리는 시각 고르기. 값은 HH:mm, 12/24시간, 분 간격 | ● | | ● |
 | PhoneField | 치는 대로 한국 번호 모양으로 하이픈을 넣는 전화번호 칸. 값은 숫자만, 검사 함수 `isValidKrPhone` | ● | ● | ● |
+| NumberStepper | 수 고르기(− 값 +) — 폭이 고정이라 자릿수가 바뀌어도 옆이 밀리지 않는다 | ● | ● | ● |
 | Rating | 별 1~5개 고르기, 또는 평균을 반 별까지 보여 주는 읽기 전용 별점 | ● | ● | ● |
 | Calendar | 화면에 펼쳐 두는 한 달 달력(DatePicker 와 같은 칸) — 고른 날·오늘·점 찍힌 날·고를 수 없는 날 | ● | | ● |
 | Field (FieldFrame) | 입력 부품의 라벨·도움말·오류·묶음 틀. 앱에서 라벨·도움말을 손으로 그리지 않고 이 틀을 쓴다 | ● | ● | ● |
 | LoadingOverlay | 기다리는 동안 칸이나 화면을 반투명 막으로 덮고 기다림 표시 (delay 로 깜빡임 방지) | ● | | ● |
 | Indicator | 아바타·아이콘 버튼 모서리에 점·숫자 배지를 얹는다 | ● | | ● |
 | Tour | 화면 요소를 하나씩 비춰 주는 안내 카드(코치마크) — 단계 1/n, 이전·다음·건너뛰기 | ● | | |
+| Avatar · Accordion | 인물 얼굴(그림이 없으면 이름 머리글자) · 펼쳐 보는 묶음(자주 묻는 질문 · 설정 설명, 하나만 열기 · 여럿 열기) | ● | ● | ● |
 | Lightbox · Image | 비율이 정해진 그림(받는 동안 Skeleton, 실패하면 아이콘) · 눌러서 화면 가득 크게 보기(여러 장 넘기기, 아래로 밀어 닫기) | ● | ● | ● |
 | DescriptionList | 상세 화면의 「항목: 값」 짝 목록. 좁으면 이름표가 위로, 빈 값은 「—」 | | | ● |
 | Table | 정렬·선택 없는 기본 표 — 선·머리 칸은 DataTable 과 같음 | | ● | ● |
+| Card | 내용을 한 덩어리로 묶는 면 — 그림 · 머리(앞 칸 · 제목 · 설명 · 뒤 칸) · 본문 · 아래 칸. 카드 전체를 버튼·링크로, 고른 카드는 안쪽 고리라 크기가 그대로 | ● | ● | ● |
+| List · Divider | 한 줄씩 쌓는 목록(앞 칸 · 제목 · 설명 · 뒤 칸 · ›, 설정 · 단어장) · 가는 구분선(굵기 1, 가로 · 세로 · 가운데 글자) | ● | ● | ● |
+| AvatarGroup | 겹쳐 놓은 얼굴들 — max 를 넘으면 「+N」 하나로 | ● | ● | ● |
+| Kbd | 키보드 단축키 표시(⌘ K) — 하드웨어 키보드가 있는 화면에서만 그린다 | | ● | ● |
 | Tree | 급 → 단원 → 장면처럼 펼쳐 보는 계층(WAI-ARIA tree), 세 갈래 체크 선택 가능 | | | ● |
 | Highlight | 문장 속 낱말을 옅은 바탕으로 칠함(일본어는 낱말 경계 없이, 위치는 코드 포인트) | ● | ● | ● |
 | Truncate | 긴 글을 N줄로 자르고 정말 넘칠 때만 「더 보기 / 접기」 | ● | ● | ● |
@@ -357,6 +374,8 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | Result | 결과 화면 — 끝냄·불러오지 못함·없는 페이지·볼 수 없음·모두 끝냄 (EmptyState 조합) | ● | ● | ● |
 | ScreenTop | 모바일 화면 내용 맨 위 큰 제목 칸 — 위 부제·제목·아래 부제, 오른쪽 그림, 아래 버튼 하나 | ● | ● | |
 | Gauge | 범위 안의 값을 반원으로 채우는 게이지 — 최소·최대, 기준 눈금, role=meter | ● | | ● |
+| Progress · Skeleton · EmptyState | 진행 막대 · 고리(얼마나 남았는지 모르면 조각이 흐름) · 불러오는 동안 내용 자리를 같은 크기로 잡아 두는 모양 · 비어 있을 때 무엇이 왜 비었고 다음에 무엇을 하면 되는지를 사람 말로 + 다음 행동 버튼 | ● | ● | ● |
+| CalendarHeatmap | 학습 기록 달력 — 그날 공부한 양만큼 계절 포인트 색이 진해짐(없음 · 조금 · 보통 · 많이) | ● | ● | ● |
 | (TopBar · Tabs 넓힘) | TopBar `large` — 굴리면 막대로 접히는 큰 제목. Tabs `swipeable` — 패널을 옆으로 밀어 넘김 | ● | | |
 | IndexBar | 긴 목록 옆 세로 색인(あかさたな 등) — 누르거나 끌어 구역으로, 끄는 동안 큰 글자 말풍선 | ● | | |
 | AppScreen · ScreenStack | 앱 화면 틀(dvh · 안전 영역 · 붙는 위·아래 칸, 6장 규칙을 대신 지킴) · 화면을 쌓아 앞으로·뒤로 밀어 옮김(돌아오면 스크롤 자리 그대로) | ● | | |
@@ -399,6 +418,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | **MicButton** | 말하기 녹음. 듣는 동안 고리가 소리 크기에 맞춰 커집니다. |
 | **TimelineSlot** | 학기 시간표의 장면 칸. 끝냄 · 열림 · 잠김. |
 | **ReportCard** | 통지표 5단계 성적. |
+| **StreakCounter** | 연속 학습 일수 — 오늘 목표를 채우면 불꽃이 켜지고 일수가 늘 때 톡 튐. 작은 알약(badge) · 이번 주 요일 칸(card) 두 모양. |
 | **BondHearts · CharacterCard** | 인연 하트 · 인물 도감 칸 (실루엣 → 해금). |
 | **CharacterAvatar** | 3D 캐릭터 얼굴. 표정·말하기 상태를 받습니다. |
 | **ChatThread** | AI 회화 연습의 대화. SpeakerBubble 이 상대 · 나 차례로 쌓이고, 입력 중 표시와 「새 메시지 보기」가 있습니다. 시각은 넘긴 글자 그대로. |
@@ -409,17 +429,30 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | **StickerBook · DailySchedule · ShareCard** | 스티커 수첩(받음·실루엣·연도 도장) · 오늘의 일과 세 칸 도장(다 채우면 「참 잘했어요」) · 상장·졸업장·연속 등교를 누를 때만 이미지로 저장·공유. |
 | **StrokeTrace · PitchAccent · KanaKeypad** | 획마다 방향·자리를 채점하는 따라 쓰기(획 자료는 넘겨받음) · 박마다 높낮이 선과 내림 표시 · 50음 표 화면 가나 자판. |
 | **MatchPairs · CharacterReaction** | 낱말과 뜻 짝 맞추기 놀이판 · 상태별 그림을 스르륵 바꾸는 인물 반응 틀. |
+| **Flashcard** | 단어 카드 — 누르면 뒤집혀 뜻과 예문, 오른쪽으로 밀면 「알아요」 · 왼쪽은 「다시 볼래요」(아래 세 버튼이 같은 일). |
+| **LevelUp** | 레벨 업 축하 — 하나마루 꽃잎 고리 가운데 숫자가 새 레벨로 세어 올라가고 조각이 한 번 흩날림. 축하 Dialog · 레벨 화면 안에 놓는다. |
 | (넓힘) | TextField 일본어 답 `romaji`(로마자 → 가나), RubyText 노래방 표시(`progress`·`timings`), StreakCounter·CalendarHeatmap 「보건실 쉬는 날」, FeedbackSheet 「내 답」 줄. |
+
+**도장**
+
+도장 · 채점 펜 자국 부품입니다(`stamps` 분류).
+
+| 컴포넌트 | 설명 |
+|---|---|
+| **SealStamp · SchoolStamp** | 한자 인(済 · 検 · 合格 등, 원·네모·꽃 테두리) · 선생님 도장(よくできました 등 손글씨 히라가나 세로쓰기). |
+| **SeasonStamp · NameSeal** | 계절 도장(벚꽃 · 불꽃놀이 · 단풍 · 눈 결정, 그 계절 고정색) · 사용자 이름(1–4자) 인감. |
+| **TeacherMarks** | 채점 표시(빨간 펜) — ◎ · △ · ☆ · 큰 하나마루 · くるくる · 물결 밑줄 · 화살표 · 「」. 테두리 없음. |
+| **StampRally · RadioTaisoCard** | 칸마다 도장을 모으는 스탬프 랠리 카드(다 모으면 하나마루) · 여름방학 라디오 체조 출석 카드(빠짐없으면 皆勤). |
 
 **메인 사이트**
 
-SiteHeader(위 막대 — 좁으면 ☰ 시트) · AppStoreBadges(공식 배지 그림을 넘겨받음) · Marquee(흐르는 띠, 멈춤 버튼) · RotatingWords(바뀌는 낱말) · VideoDialog(소개 영상 창, `inline` 은 그 자리 재생) · Hero(첫 화면) · FeatureCard(기능 소개) · PricingCard(요금제) · FAQ · Footer(연도는 쓰는 쪽이 넘김, `business` 사업자 정보) · SiteHeader 메뉴 `panel`(펼침 메뉴, 시트에서는 Accordion)
+SiteHeader(위 막대 — 좁으면 ☰ 시트) · AppStoreBadges(공식 배지 그림을 넘겨받음) · Marquee(흐르는 띠, 멈춤 버튼) · RotatingWords(바뀌는 낱말) · VideoDialog(소개 영상 창, `inline` 은 그 자리 재생) · Hero(첫 화면) · FeatureCard(기능 소개) · PricingCard(요금제) · FAQ · CTABand(페이지 끝 행동 띠 — 장식 도장 · 제목 · 설명 · 버튼, 좁으면 쌓임) · Testimonial(사용 후기 카드) · Footer(연도는 쓰는 쪽이 넘김, `business` 사업자 정보) · SiteHeader 메뉴 `panel`(펼침 메뉴, 시트에서는 Accordion)
 
 **관리 화면(백오피스)**
 
 관리 화면에 쓰는 부품입니다. 콘텐츠·주문·문의 같은 운영 화면을 만드는 쪽이 그대로 가져다 씁니다(문서 사이트의 `/backoffice/*` 페이지).
 
-DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — 거르기·페이지·고른 행은 주소에 담는다) · StatCard(숫자 카드) · SegmentBar(상태별로 쌓은 진행 막대) · Chart(통계 그래프 — 여러 계열 묶음 · 쌓기, 막대 + 선, 점선 견주기, 범례 켜고 끄기) · HeatmapGrid(두 축 열지도 — 요일 × 시간, 학습 기록 달력과 같은 단계 색) · ScatterChart(점 그래프) · UptimeBars(날마다 가동 상태 막대 · 가동률) · Kanban(열마다 카드, 끌기 · 키보드로 옮기기, 열 최대) · EditableGrid(엑셀식 고치는 표 — 칸 이동 · 바로 수정 · TSV 붙여넣기 검사, 수식 없음) · QueryBuilder(조건 만들기 — 항목 · 비교 방법 · 값 줄, 모두 만족 · 하나라도 만족 그룹 두 겹, 한 문장 요약) · FormSection · StatusBadge(초안·검수 중·배포됨·실패 + 장면 버전 단계: 편집 중·원어민 검수·음성 제작·배포 대기·이전 버전·폐기 + 운영 상태: 문의 답변 대기·답변 완료·종료 / 신고 접수·수정 완료·반려 / 구독 이용 중·해지 예약·일시 정지·결제 실패·종료 / 환불 승인 완료·환불 완료 — 새 색 없이 기존 칠을 다시 씀) · SortableList(손잡이·키보드로 순서 바꾸기) · Resizable(끌어서 나누는 목록 | 상세 패널) · RichTextEditor(Markdown 일부를 쓰는 가벼운 서식 편집기 + 미리보기) · PageHeader(화면 머리) · **AdminShell**(화면 틀 — 옆 메뉴 칸 + 본문, 1024 미만이면 ☰ 서랍 · AdminMenuButton) · SaveStatus · SaveBar(저장 상태 한 줄 · 저장하지 않은 변경 막대 · 편집 잠금 띠) · ReviewThread(칸에 붙은 의견·수정 제안) · ProblemsPanel(검사 결과) · VersionHistory(버전 목록·비교·되돌리기) · TreeTable(계층 표) · FileList(올린 파일) · TransferList(두 목록 옮기기) · FunnelChart · BarList · ScheduleTimeline(일정 막대) · DataTable 열 고르기·좁게 보기·넉넉하게(행 32 · 40 · 56 — 한 표 안의 행은 같은 높이, 두 줄 칸 목록은 56) · DataTable 휴대폰 카드(640 미만, layout · 열의 card 역할) · Toolbar 넘침 「더 보기」 · **SceneEditor**(장면 편집기: 대사·문제 편집, 후리가나·발음 미리보기, 검사 결과, 음성 생성 상태)
+DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — 거르기·페이지·고른 행은 주소에 담는다) · StatCard(숫자 카드) · SegmentBar(상태별로 쌓은 진행 막대) · LineChart · BarChart · DonutChart(통계 그래프 — 여러 계열 묶음 · 쌓기, 막대 + 선, 점선 견주기, SVG 와 토큰 색만) · ChartLegend(범례 — 계열마다 켜고 끄는 칩) · ChartTooltip(가리킨 값을 보이는 풍선) · Sparkline(작은 추세선) · HeatmapGrid(두 축 열지도 — 요일 × 시간, 학습 기록 달력과 같은 단계 색) · ScatterChart(점 그래프) · UptimeBars(날마다 가동 상태 막대 · 가동률) · Kanban(열마다 카드, 끌기 · 키보드로 옮기기, 열 최대) · EditableGrid(엑셀식 고치는 표 — 칸 이동 · 바로 수정 · TSV 붙여넣기 검사, 수식 없음) · QueryBuilder(조건 만들기 — 항목 · 비교 방법 · 값 줄, 모두 만족 · 하나라도 만족 그룹 두 겹, 한 문장 요약) · FormSection · StatusBadge(초안·검수 중·배포됨·실패 + 장면 버전 단계: 편집 중·원어민 검수·음성 제작·배포 대기·이전 버전·폐기 + 운영 상태: 문의 답변 대기·답변 완료·종료 / 신고 접수·수정 완료·반려 / 구독 이용 중·해지 예약·일시 정지·결제 실패·종료 / 환불 승인 완료·환불 완료 — 새 색 없이 기존 칠을 다시 씀) · SortableList(손잡이·키보드로 순서 바꾸기) · Resizable(끌어서 나누는 목록 | 상세 패널) · RichTextEditor(Markdown 일부를 쓰는 가벼운 서식 편집기 + 미리보기) · PageHeader(화면 머리) · **AdminShell**(화면 틀 — 옆 메뉴 칸 + 본문, 1024 미만이면 ☰ 서랍 · AdminMenuButton) · SaveStatus · SaveBar(저장 상태 한 줄 · 저장하지 않은 변경 막대 · 편집 잠금 띠) · ReviewThread(칸에 붙은 의견·수정 제안) · ProblemsPanel(검사 결과) · VersionHistory(버전 목록·비교·되돌리기) · TreeTable(계층 표) · FileList(올린 파일) · TransferList(두 목록 옮기기) · FunnelChart · BarList · ScheduleTimeline(일정 막대) · DataTable 열 고르기·좁게 보기·넉넉하게(행 32 · 40 · 56 — 한 표 안의 행은 같은 높이, 두 줄 칸 목록은 56) · DataTable 휴대폰 카드(640 미만, layout · 열의 card 역할) · Toolbar 넘침 「더 보기」 · FilterBar(표 위 필터 막대 — 상태 칩 + 검색 + 덧붙일 조작, 칩을 골라도 폭이 그대로) · BulkActionBar(고른 행 일괄 작업 막대 — 필터 자리에 겹쳐 떠서 표가 밀리지 않음) · DateRangePicker(기간 고르기 — 오늘 · 최근 7일 · 30일 · 이번 달 빠른 선택 + 한 달 달력) · CommandPalette(⌘K · Ctrl+K 로 여는 빠른 실행 — 흐린 검색으로 화면 이동 · 작업 실행, 키보드만으로 끝까지) · FileDropzone(파일 올리기 — 끌어다 놓기 · 버튼, 맞지 않는 파일은 이유와 함께 거름) · AuditLog(활동 기록 — 날짜별 세로 타임라인, 자동 작업은 「자동」 표시) · ContentDiff(장면 두 버전 나란히 비교 — 바뀐 글자만 진하게) · AudioClipPlayer(대사 음성 한 토막 — 파형 · 재생 · 음성 인식 유사도 · 다시 생성) · **SceneEditor**(장면 편집기: 대사·문제 편집, 후리가나·발음 미리보기, 검사 결과, 음성 생성 상태) · DialogueLineEditor(장면 편집기의 대사 행 — 말하는 사람 · 일본어 · 한국어 뜻 · 음성 상태)
 
 ### 변형 목록 — 자주 쓰는 컴포넌트
 

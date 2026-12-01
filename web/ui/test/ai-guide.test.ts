@@ -42,4 +42,29 @@ describe('AI-GUIDE.md', () => {
     expect(guide).toContain('3장 토큰');
     expect(design).toMatch(/^## 3\. 토큰/m);
   });
+
+  it('계약이 있는 부품과 관리 화면 부품은 모두 DESIGN.md 「컴포넌트 목록」에 제 항목이 있다', () => {
+    const design = readFileSync(`${ui}../../DESIGN.md`, 'utf8');
+    const start = design.indexOf('\n### 컴포넌트 목록\n');
+    expect(start).toBeGreaterThan(0);
+    const lines = design.slice(start, design.indexOf('\n### ', start + 1)).split('\n');
+    // 다른 항목의 설명에 이름만 나온 것은 항목으로 치지 않는다 — 표는 첫 칸만((넓힘) 행 제외), 나열 줄은 괄호 설명을 지운 뒤
+    const itemText = lines.map((l) => {
+      if (l.startsWith('|')) {
+        const first = l.split('|')[1]!.trim();
+        return first.startsWith('(') ? '' : first;
+      }
+      let t = l;
+      for (let prev = ''; prev !== t; ) [prev, t] = [t, t.replace(/\([^()]*\)/g, '')];
+      return t;
+    });
+    const listed = new Set(itemText.flatMap((t) => t.match(/[A-Z][A-Za-z0-9]*/g) ?? []));
+    const names = categories.flatMap((c) =>
+      readdirSync(`${ui}src/${c}`).filter((f) => f.endsWith('.contract.json')).map((f) => f.replace('.contract.json', '')),
+    );
+    // 관리 화면 부품은 웹 전용이라 계약이 없다 — 파일 이름으로 모은다
+    names.push(...readdirSync(`${ui}src/backoffice`).filter((f) => /^[A-Z]\w*\.tsx$/.test(f)).map((f) => f.slice(0, -4)));
+    expect(names.length).toBeGreaterThan(200);
+    expect(names.filter((n) => !listed.has(n)), '목록에 제 항목이 없는 부품').toEqual([]);
+  });
 });
