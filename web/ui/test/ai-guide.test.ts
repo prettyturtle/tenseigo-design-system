@@ -84,6 +84,7 @@ describe('AI-GUIDE.md', () => {
     // SwiftUI 패키지는 git 으로 받아 가므로 ios 문서도 쓰는 앱의 AI 가 읽는다
     'ios/README.md',
     'ios/FONTS.md',
+    'ios/PROGRESS.md',
     ...readdirSync(`${repo}.changeset`).filter((f) => f.endsWith('.md')).map((f) => `.changeset/${f}`),
   ];
   it.each(agentRead)('%s 에 숨은 글자 · 숨는 구문이 없다', (file) => {
