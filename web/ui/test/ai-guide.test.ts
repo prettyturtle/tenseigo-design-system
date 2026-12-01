@@ -109,7 +109,7 @@ describe('AI-GUIDE.md', () => {
     ...walk('web/ui/brand', /\.svg$/),
     ...walk('tokens/tokens', /\.json$/),
     ...walk('tokens/scripts', /\.ts$/),
-    ...walk('ios/Sources', /\.(swift|txt)$/),
+    ...walk('ios/Sources', /\.(swift|txt|json)$/),
     ...walk('ios/Tests', /\.swift$/),
     'Package.swift',
     'web/ui/contract.schema.json',

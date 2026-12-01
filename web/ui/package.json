@@ -139,7 +139,8 @@
     "build": "node scripts/build.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "node scripts/lint.ts"
+    "lint": "node scripts/lint.ts",
+    "ios-icons": "node scripts/ios-icons.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -159,6 +160,7 @@
     "parse5": "8.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "svgpath": "2.6.0",
     "typescript": "7.0.2",
     "vitest": "5.0.5"
   }

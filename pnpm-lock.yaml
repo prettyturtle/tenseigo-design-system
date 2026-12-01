@@ -282,6 +282,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      svgpath:
+        specifier: 2.6.0
+        version: 2.6.0
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -1724,6 +1727,9 @@ packages:
     resolution: {integrity: sha512-qO9WsyR5jZWz8+5JRtehn7HF8YAvm+Jd8UxiYHtvZhYSNwfMfAVOBK1anjdZwbH+njFb7xuQsjqpD+djPXErcw==}
     engines: {node: '>=22.0.0'}
     hasBin: true
+
+  svgpath@2.6.0:
+    resolution: {integrity: sha512-OIWR6bKzXvdXYyO4DK/UWa1VA1JeKq8E+0ug2DG98Y/vOmMpfZNj+TIG988HjfYSqtcy/hFOtZq/n/j5GSESNg==}
 
   tailwindcss@4.3.3:
     resolution: {integrity: sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ==}
@@ -3242,6 +3248,8 @@ snapshots:
       path-unified: 0.2.0
       prettier: 3.9.10
       tinycolor2: 1.6.0
+
+  svgpath@2.6.0: {}
 
   tailwindcss@4.3.3: {}
 
