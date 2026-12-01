@@ -19,6 +19,8 @@ SwiftUI 부품 패키지입니다. 최소 iOS 18, Swift 6 언어 모드. 패키�
 xcodebuild test -scheme Tenseigo-Package -destination 'platform=iOS Simulator,name=<시뮬레이터 이름>'
 ```
 
+CI(`.github/workflows/ci.yml` 의 `ios` job, macOS)는 PR 마다 패키지 테스트와 카탈로그 UI 테스트를 돌립니다. 가장 새 정식 Xcode 와 가장 새 iOS 의 iPhone 시뮬레이터를 고르고, XcodeGen 은 판 · 해시를 고정해 받습니다.
+
 ## 카탈로그 앱
 
 `Catalog/` 는 부품을 시뮬레이터 · 기기에서 직접 보는 앱입니다. 저장소의 패키지를 로컬 경로로 쓰므로 부품을 고치면 바로 보입니다. Xcode 프로젝트는 [XcodeGen](https://github.com/yonaskolb/XcodeGen) 이 `Catalog/project.yml` 에서 만들고 git 에 올리지 않습니다.

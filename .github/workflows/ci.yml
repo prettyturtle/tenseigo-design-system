@@ -36,6 +36,62 @@ jobs:
       - run: pnpm build
         working-directory: demo/web
 
+  # SwiftUI — 패키지 빌드 · Swift 테스트, 카탈로그 앱 빌드 · UI 테스트(모든 페이지를 열고 접근성 검사). 토큰 사본은 아래 tokens-integrity, 생성 파일 어긋남은 check 의 vitest 가 본다
+  # PR 코드(Package.swift · project.yml · 테스트)가 실행되는 job — 비밀값 · 쓰기 권한 · artifact 업로드 · 캐시를 더하지 않는다
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 가장 새 Xcode 고르기
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 정식판만 — 이미지에 베타 · RC 가 함께 있어도 코드 변경 없이 컴파일러가 바뀌지 않게
+          x="$(ls -d /Applications/Xcode_*.app | grep -Eiv '_(beta|rc|release_candidate)' | sort -V | tail -1)"
+          sudo xcode-select -s "$x"
+          xcodebuild -version
+      - name: 시뮬레이터 고르기(가장 새 iOS 의 iPhone)
+        id: sim
+        shell: bash
+        run: |
+          set -euo pipefail
+          # -I: 저장소 루트의 json.py 같은 파일이 표준 모듈을 가리지 않게
+          id="$(xcrun simctl list devices available -j | python3 -I -c '
+          import json, re, sys
+          d = json.load(sys.stdin)["devices"]
+          ver = lambda k: tuple(int(x) for x in re.findall(r"\d+", k.split("iOS-")[-1]))
+          runtimes = sorted((k for k in d if "SimRuntime.iOS-" in k), key=ver, reverse=True)
+          for k in runtimes:
+              phones = [x for x in d[k] if "iPhone" in x.get("deviceTypeIdentifier", "")]
+              if phones: print(phones[0]["udid"]); break
+          ')"
+          test -n "$id" || { echo "::error::쓸 수 있는 iPhone 시뮬레이터가 없습니다"; exit 1; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Swift 패키지 빌드 · 테스트
+        env:
+          SIM: ${{ steps.sim.outputs.id }}
+        run: xcodebuild test -scheme Tenseigo-Package -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd-package"
+      - name: XcodeGen 받기(판 · 해시 고정)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.45.4/xcodegen.zip
+          echo "090ec29491aad50aec10631bf6e62253fed733c50f3aab0f5ffc86bc170bdbef  xcodegen.zip" | shasum -a 256 -c -
+          unzip -q xcodegen.zip
+      - name: 카탈로그 빌드 · UI 테스트
+        env:
+          SIM: ${{ steps.sim.outputs.id }}
+        working-directory: ios/Catalog
+        run: |
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+          xcodebuild test -project TenseigoCatalog.xcodeproj -scheme TenseigoCatalog -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd-catalog"
+
   # Swift 패키지가 컴파일하는 토큰 사본 검사 — 테스트를 돌리지 않고 설치 스크립트도 끈(--ignore-scripts) 별도 job 에서.
   # 생성기 · 잠금 파일 · 설치 설정은 PR 이 바꿀 수 있으므로, 그것들이 그대로인 PR 은 기준 브랜치(이미 리뷰된)의 도구로 PR 의 토큰 JSON 을 다시 빌드해 비교한다.
   # 도구가 그대로면 기준 도구 결과와 같아야 한다. 도구가 바뀌었으면 PR 의 도구로도 다시 만들어 같아야 하고(다시 만들지 않은 사본을 막는다),
