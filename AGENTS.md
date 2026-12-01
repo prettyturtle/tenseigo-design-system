@@ -21,7 +21,7 @@
 - 날것의 `<input>`·`<button>`·`<select>` 로 다른 부품을 흉내 내지 않습니다. 부품 안에서도 이미 있는 부품을 조합합니다.
 - **부품을 고치면 함께 갱신합니다:**
   1. 문서 사이트 `site/src/pages/<분류>/<이름>.page.tsx` 의 그 부품 페이지(새 변형·상태의 예시와 코드 — 웹 · SwiftUI · Compose 세 언어)
-  2. 부품 계약 `*.contract.json` 이 있으면 계약도 — 계약이 iOS·Android 의 기준입니다. 계약을 더하거나 지우거나 이름 · SwiftUI 칸(앱에서 쓰는지)을 바꾸거나, SwiftUI 부품을 만들면 `ios/PROGRESS.md` 진행표의 그 줄과 합계도
+  2. 부품 계약 `*.contract.json` 이 있으면 계약도 — 계약이 iOS·Android 의 기준입니다. 계약을 더하거나 지우거나 이름 · SwiftUI 칸(앱에서 쓰는지)을 바꾸거나, SwiftUI 부품을 만들면 `ios/PROGRESS.md` 진행표의 그 줄과 합계도. 계약 · 진행표 · 문서 사이트 묶음(`site/src/kit/groups.ts`) · 페이지 순서를 고치면 `pnpm --filter @tenseigo/ui ios-catalog` 로 카탈로그 앱의 부품 목록을 다시 만든다
   3. 아래 「변경 기록과 changeset」
   4. `DESIGN.md`(5장 부품 목록·변형 표 등)가 그 변경과 맞지 않게 되면 문서도
 - 둥근 칸(카드·목록 행)의 선택 표시에 **왼쪽 세로 막대를 쓰지 않습니다.** 배경색·inset 테두리·체크 표시로 나타냅니다.

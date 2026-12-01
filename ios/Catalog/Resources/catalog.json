@@ -1,0 +1,1611 @@
+{
+  "categories": [
+    {
+      "id": "actions",
+      "title": "누르기",
+      "groups": [
+        {
+          "label": "버튼",
+          "components": [
+            {
+              "name": "Button",
+              "summary": "글자 버튼. 주요·보조·투명·위험 네 종류, sm·md·lg 세 크기, 로딩 중에도 너비가 변하지 않는다.",
+              "step": "D2",
+              "status": "아직",
+              "swift": "TButton",
+              "note": ""
+            },
+            {
+              "name": "IconButton",
+              "summary": "아이콘 하나짜리 버튼. 채움·옅은 채움·테두리·투명 네 종류. pressed 를 주면 켜고 끄는 토글(하트 등)이 된다.",
+              "step": "D2",
+              "status": "아직",
+              "swift": "TIconButton",
+              "note": ""
+            },
+            {
+              "name": "SplitButton",
+              "summary": "주요 버튼과 붙은 화살표 버튼(「저장 ▾」). 주요 버튼은 늘 하는 일을 바로 하고, 화살표를 누르면 다른 동작 메뉴(Menu)가 열린다. 종류 · 크기는 Button 과 같고, 맞닿은 모서리는 ButtonGroup 의 붙인 묶음처럼 편다.",
+              "step": "F1",
+              "status": "아직",
+              "swift": "TSplitButton",
+              "note": ""
+            },
+            {
+              "name": "ButtonGroup",
+              "summary": "버튼 묶음. 떨어진 묶음(간격 8) · 붙인 묶음(테두리 겹침) · 세로 묶음 · 너비 채우기. 묶음 자체는 상태가 없다.",
+              "step": "D2",
+              "status": "아직",
+              "swift": "TButtonGroup",
+              "note": ""
+            },
+            {
+              "name": "Toolbar",
+              "summary": "도구 막대 — 버튼 · 아이콘 버튼 · 버튼 묶음을 한 줄로 두고, 탭 멈춤은 하나, 막대 안은 방향키 · Home · End 로 옮긴다. 묶음 사이는 Divider.",
+              "step": "F1",
+              "status": "아직",
+              "swift": "TToolbar",
+              "note": ""
+            },
+            {
+              "name": "BottomCTA",
+              "summary": "모바일 화면 아래에 붙는 큰 주요 버튼 칸. 버튼은 폭을 꽉 채우고(lg), 홈 표시줄(안전 영역)만큼 아래를 띄운다. 버튼 하나, 또는 주요 + 보조 둘을 나란히 · 위아래로 놓는다. 순서는 Dialog 와 같다 — 가로는 보조 왼쪽 · 주요 오른쪽, 폭이 모자라거나 세로면 주요가 위.",
+              "step": "D3",
+              "status": "아직",
+              "swift": "TBottomCTA",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "특정 일",
+          "components": [
+            {
+              "name": "Link",
+              "summary": "글자 링크. 문장 속 링크는 늘 밑줄, 혼자 서는 링크는 › 와 누르는 모양. 바깥 사이트는 ↗ 와 \"새 창\".",
+              "step": "D2",
+              "status": "아직",
+              "swift": "TLink",
+              "note": ""
+            },
+            {
+              "name": "CopyButton",
+              "summary": "누르면 글을 클립보드에 넣고 잠깐(1.4초) 체크 + 「복사됨」으로 바뀌는 버튼. 결과는 화면 읽기 프로그램에 조용히 알린다. 아이콘 버튼(IconButton) 또는 글자 버튼(Button) 모양이다.",
+              "step": "D3",
+              "status": "아직",
+              "swift": "TCopyButton",
+              "note": ""
+            },
+            {
+              "name": "FileTrigger",
+              "summary": "파일 고르기 버튼 — 눈에 보이는 버튼(Button · IconButton)이 기기의 파일 창을 연다. 받을 형식 · 여러 개 · 모바일 카메라를 정할 수 있다.",
+              "step": "F1",
+              "status": "아직",
+              "swift": "(시스템) .fileImporter + TButton",
+              "note": ""
+            },
+            {
+              "name": "SocialButton",
+              "summary": "카카오·구글 로그인 버튼. 색·로고는 각 회사 버튼 지침 값이라 바꿀 수 없고 어두운 화면에서도 그대로다(모서리는 카카오 지침 12 에 구글도 맞춤). 누름·로딩·크기는 Button 과 같다.",
+              "step": "D3",
+              "status": "아직",
+              "swift": "TSocialButton",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "그 밖",
+          "components": [
+            {
+              "name": "ThemeToggle",
+              "summary": "라이트 모드 ↔ 다크 모드 전환 버튼. IconButton(outline) 위에 해·달이 겹쳐 돌며 바뀐다. 누르면 앱 전체 모드가 바뀐다.",
+              "step": "F1",
+              "status": "아직",
+              "swift": "TThemeToggle",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inputs",
+      "title": "입력",
+      "groups": [
+        {
+          "label": "글자",
+          "components": [
+            {
+              "name": "TextField",
+              "summary": "글자 입력칸. 9가지 변형(기본·앞 아이콘·뒤 액세서리·검색·비밀번호·여러 줄·일본어 답·코드 6칸·고르기 겉모양)과 7가지 상태를 같은 상자로 그린다. 입력기 조합 중엔 검사·제출하지 않는다.",
+              "step": "D8",
+              "status": "아직",
+              "swift": "TTextField",
+              "note": ""
+            },
+            {
+              "name": "PhoneField",
+              "summary": "전화번호 칸 — 치는 대로 한국 번호 모양(010-1234-5678 · 02-123-4567 · 031-…)으로 하이픈을 넣는다. 값은 숫자만 주고받는다.",
+              "step": "D8",
+              "status": "아직",
+              "swift": "TPhoneField",
+              "note": ""
+            },
+            {
+              "name": "TagInput",
+              "summary": "태그 입력 — 글자를 치고 Enter 나 쉼표를 누르면 지울 수 있는 태그가 된다. 겹치는 것은 더하지 않고, 쉼표로 이은 글을 붙여넣으면 나눠 넣는다.",
+              "step": "F4",
+              "status": "아직",
+              "swift": "TTagInput",
+              "note": ""
+            },
+            {
+              "name": "MentionInput",
+              "summary": "@멘션 글 칸 — 「@」 를 치면 커서 자리에 사람 목록이 뜨고 Enter · Tab 으로 넣는다. 값은 「@[이름](id)」 토큰이 든 글, 칸에는 「@이름」.",
+              "step": "F4",
+              "status": "아직",
+              "swift": "TMentionInput",
+              "note": ""
+            },
+            {
+              "name": "InlineEdit",
+              "summary": "제자리 편집 — 평소에는 글자로 보이고, 누르거나 Enter 를 치면 같은 자리 같은 크기의 입력칸이 된다. Enter · 칸 밖으로 나가면 저장, Esc 는 취소.",
+              "step": "F4",
+              "status": "아직",
+              "swift": "TInlineEdit",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "고르기",
+          "components": [
+            {
+              "name": "Select",
+              "summary": "고르기 — 입력칸처럼 생긴 버튼을 누르면 목록이 열린다 (TextField 의 \"고르기 겉모양\").",
+              "step": "D11",
+              "status": "아직",
+              "swift": "TSelect",
+              "note": ""
+            },
+            {
+              "name": "Combobox",
+              "summary": "찾아 고르기 — 글자를 치면 목록이 좁혀진다. 입력기 조합 중에는 좁히지 않고, 조합이 끝난 글자로 좁힌다.",
+              "step": "D11",
+              "status": "아직",
+              "swift": "TCombobox",
+              "note": ""
+            },
+            {
+              "name": "MultiSelect",
+              "summary": "여러 개 고르기 — Select 와 같은 칸을 누르면 목록이 열리고, 칸을 고를 때마다 ✓ 가 켜지고 꺼진다. 고른 것은 칸 안의 지울 수 있는 태그, 많으면 \"N개 선택됨\".",
+              "step": "D11",
+              "status": "아직",
+              "swift": "TMultiSelect",
+              "note": ""
+            },
+            {
+              "name": "Cascader",
+              "summary": "계층 고르기 (급 → 단원 → 장면) — Select 와 같은 칸을 누르면 칸에 붙은 창이 열리고, 단계마다 목록이 옆으로 이어진다. 값은 맨 위부터 고른 칸까지의 경로(value 배열). 모든 단계를 한 번에 찾는 검색칸을 둘 수 있다.",
+              "step": "F4",
+              "status": "아직",
+              "swift": "TCascader",
+              "note": ""
+            },
+            {
+              "name": "TreeSelect",
+              "summary": "나무 고르기 — 입력칸 모양 버튼을 누르면 칸 아래에 Tree 가 열린다. 하나 고르기(잎을 누르면 닫힘)와 여럿 고르기(체크 상자, 잎 id), 찾기 칸은 선택.",
+              "step": "F4",
+              "status": "아직",
+              "swift": "TTreeSelect",
+              "note": ""
+            },
+            {
+              "name": "LanguageSelect",
+              "summary": "화면 언어 고르기. 언어 이름은 그 언어 자신의 말(한국어 · 日本語 · English)로 쓰고, 고른 언어 태그만 넘긴다(저장은 앱이). 위 막대의 아이콘 버튼 + 메뉴인 compact 와 설정 화면의 Select 칸인 field.",
+              "step": "D11",
+              "status": "아직",
+              "swift": "(시스템) Menu + Picker",
+              "note": ""
+            },
+            {
+              "name": "SegmentedControl",
+              "summary": "몇 개 중 하나 고르기 (보기 방식·결제 주기). 칸은 모두 같은 너비이고, 고른 표시가 snappy 스프링으로 옮겨 간다.",
+              "step": "D10",
+              "status": "아직",
+              "swift": "TSegmentedControl",
+              "note": ""
+            },
+            {
+              "name": "Chip",
+              "summary": "칩 — 선택 칩(고르면 체크) · 필터 칩(고르면 채워짐, 개수). 골라도 바깥 너비가 변하지 않는다.",
+              "step": "D10",
+              "status": "아직",
+              "swift": "TChip",
+              "note": ""
+            },
+            {
+              "name": "SwatchPicker",
+              "summary": "색 칸 몇 개 중 하나 고르기 (인물 머리색 · 옷 색). 칸 색과 이름은 부르는 쪽 자료에서 온다(내용 색). 고른 칸은 바탕과 한 겹 띄운 accent 고리로 보이고, 이름은 칸마다 읽어 준다.",
+              "step": "F5",
+              "status": "아직",
+              "swift": "TSwatchPicker",
+              "note": ""
+            },
+            {
+              "name": "WheelPicker",
+              "summary": "바퀴 고르기 — 열마다 위아래로 굴려 가운데 줄을 고른다. 손을 떼면 가장 가까운 줄에 맞춰 멈춘다. 시각·숫자처럼 차례가 있는 값을 휴대폰에서 고를 때.",
+              "step": "F3",
+              "status": "아직",
+              "swift": "TWheelPicker",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "체크 · 켜고 끄기",
+          "components": [
+            {
+              "name": "Checkbox",
+              "summary": "체크 상자. 라벨까지 줄 전체가 누르는 곳(높이 44 이상)이고, 켜지면 체크가 한 획으로 그어진다.",
+              "step": "D9",
+              "status": "아직",
+              "swift": "TCheckbox",
+              "note": ""
+            },
+            {
+              "name": "CheckboxGroup",
+              "summary": "여러 개 고르기. 질문 하나(legend) 아래 체크 상자 여러 개를 두고, 고른 값들을 보기 순서대로 돌려준다. 최소·최대 개수를 정할 수 있다.",
+              "step": "D9",
+              "status": "아직",
+              "swift": "TCheckboxGroup",
+              "note": ""
+            },
+            {
+              "name": "Radio",
+              "summary": "하나만 고르기. RadioGroup 이 묶음 라벨(legend)과 라디오들을 만든다. 켜지면 가운데 점이 커진다.",
+              "step": "D9",
+              "status": "아직",
+              "swift": "TRadioGroup",
+              "note": ""
+            },
+            {
+              "name": "Switch",
+              "summary": "켜고 끄기 (설정). 누르는 동안 손잡이가 옆으로 늘어나고, 놓으면 snappy 스프링으로 미끄러진다.",
+              "step": "D9",
+              "status": "아직",
+              "swift": "TSwitch",
+              "note": ""
+            },
+            {
+              "name": "Agreement",
+              "summary": "가입할 때 약관 동의 — 「전체 동의」와 항목 목록. 항목마다 (필수)/(선택)과 「보기」. 전체 동의는 모두 · 일부 · 없음 세 상태다.",
+              "step": "D9",
+              "status": "아직",
+              "swift": "TAgreement",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "숫자 · 범위",
+          "components": [
+            {
+              "name": "NumberStepper",
+              "summary": "수 고르기 (− 값 +). 폭이 고정이라 자릿수가 바뀌어도 옆이 밀리지 않는다.",
+              "step": "D8",
+              "status": "아직",
+              "swift": "TNumberStepper",
+              "note": ""
+            },
+            {
+              "name": "Slider",
+              "summary": "범위 고르기 (재생 속도 등). 채운 길은 accentStrong, 남은 길은 borderInput, 손잡이는 누르는 동안 1.15배.",
+              "step": "D10",
+              "status": "아직",
+              "swift": "TSlider",
+              "note": ""
+            },
+            {
+              "name": "RangeSlider",
+              "summary": "범위 고르기 — 손잡이 둘로 [작은 값, 큰 값] 을 고른다. 길·손잡이 모양은 Slider 와 같고, 손잡이는 서로 넘어가지 않는다.",
+              "step": "D10",
+              "status": "아직",
+              "swift": "TRangeSlider",
+              "note": ""
+            },
+            {
+              "name": "Rating",
+              "summary": "별점 — 1 ~ max(기본 5) 개 중 고르거나(라디오 묶음), 평균처럼 보여 주기만(반 별까지) 한다.",
+              "step": "D10",
+              "status": "아직",
+              "swift": "TRating",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "날짜 · 시각",
+          "components": [
+            {
+              "name": "DatePicker",
+              "summary": "날짜 고르기 — 입력칸 모양 버튼을 누르면 달력이 열린다. 값은 시간대와 무관한 YYYY-MM-DD.",
+              "step": "F3",
+              "status": "아직",
+              "swift": "TDatePicker",
+              "note": ""
+            },
+            {
+              "name": "Calendar",
+              "summary": "화면에 펼쳐 둔 한 달 달력 — 일정 화면에서 날 하나를 고른다. DatePicker 의 달력과 같은 칸 · 같은 키보드에 점 찍힌 날(일정)과 고를 수 없는 날을 더한다.",
+              "step": "F3",
+              "status": "아직",
+              "swift": "TCalendar",
+              "note": ""
+            },
+            {
+              "name": "TimePicker",
+              "summary": "시각 고르기 (매일 학습 알림 시간) — 입력칸 모양 버튼을 누르면 칸에 붙어 바퀴(오전·오후 · 시 · 분)가 열린다. 값은 하루 안의 'HH:mm'.",
+              "step": "F3",
+              "status": "아직",
+              "swift": "TTimePicker",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "그림",
+          "components": [
+            {
+              "name": "ImageCropper",
+              "summary": "그림 자르기 — 정해진 비율의 틀 안에서 그림을 끌어 옮기고, 두 손가락 · 휠 · Slider 로 확대하고, 90° 씩 돌린다. 결과는 원본 픽셀 기준의 자를 칸이고, 자른 그림 파일은 「적용」을 누를 때만 만든다.",
+              "step": "F5",
+              "status": "아직",
+              "swift": "TImageCropper",
+              "note": ""
+            },
+            {
+              "name": "SignaturePad",
+              "summary": "서명 칸 — 손가락 · 펜 · 마우스로 그린다(펜은 힘만큼 굵게). 한 획 되돌리기 · 초기화, 결과는 PNG. 그리기 어려우면 이름을 쳐서 서명한다.",
+              "step": "F5",
+              "status": "아직",
+              "swift": "TSignaturePad",
+              "note": ""
+            },
+            {
+              "name": "PhotoAttach",
+              "summary": "사진 첨부 칸 — 「사진 추가」 칸 + 사진 격자. 사진마다 빼기 · 순서 손잡이, 첫 사진은 「대표」, 아래에 n/최대. 순서는 끌거나 키보드로 바꾼다.",
+              "step": "F5",
+              "status": "아직",
+              "swift": "TPhotoAttach",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "title": "알림",
+      "groups": [
+        {
+          "label": "알림",
+          "components": [
+            {
+              "name": "Toast",
+              "summary": "전역(화면 단위) 알림. 어디서든 toast() 를 부르면 앱 루트의 Toaster 가 화면 아래 가운데에 쌓아 보여 주고, 4초 뒤 스스로 닫힌다. 실행 취소 같은 행동을 하나 붙일 수 있다.",
+              "step": "D6",
+              "status": "아직",
+              "swift": ".tToaster",
+              "note": ""
+            },
+            {
+              "name": "Banner",
+              "summary": "페이지 맨 위에 걸리는 띠 알림. 화면(앱) 전체의 지속되는 상태를 말한다 — 오프라인, 점검 예정, 계절 이벤트. 스스로 사라지지 않고, 닫기는 부모가 정한다. 닫히면 높이를 접어 아래 내용이 한 번에 부드럽게 올라온다.",
+              "step": "D6",
+              "status": "아직",
+              "swift": "TBanner",
+              "note": ""
+            },
+            {
+              "name": "InlineAlert",
+              "summary": "지역 알림. 카드·시트·폼 안에서 그 자리 내용에 대해 말한다. 스스로 사라지지 않고, 닫기는 부모가 정한다.",
+              "step": "D6",
+              "status": "아직",
+              "swift": "TInlineAlert",
+              "note": ""
+            },
+            {
+              "name": "ErrorSummary",
+              "summary": "긴 폼 맨 위의 오류 모음(GOV.UK error summary). 제출이 막히면 나타나 스스로 포커스를 받고, 「N개 항목을 확인해 주세요」 아래의 링크를 누르면 그 칸으로 포커스가 간다. 모양은 InlineAlert(danger) 그대로.",
+              "step": "D6",
+              "status": "아직",
+              "swift": "TErrorSummary",
+              "note": ""
+            },
+            {
+              "name": "NotificationCenter",
+              "summary": "종 버튼 + 읽지 않은 수 배지(Indicator). 누르면 버튼 옆 패널(Popover)에 알림 목록 — 아이콘 · 제목 · 본문 · 온 때(RelativeTime) · 읽지 않음 점. 하나씩 · 모두 읽음 표시, 빈 목록 안내, 목록 아래 더 불러오기 자리.",
+              "step": "D18",
+              "status": "아직",
+              "swift": "TNotificationCenter",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "기다림 · 진행",
+          "components": [
+            {
+              "name": "Spinner",
+              "summary": "기다림 표시. 옅은 고리 위 짧은 호가 0.7초에 한 바퀴씩 돈다. 얼마나 남았는지 알면 Progress, 내용 모양을 알면 Skeleton 을 쓴다. 버튼 안 로딩은 Button 의 loading 이 맡는다.",
+              "step": "D1",
+              "status": "아직",
+              "swift": "TSpinner",
+              "note": ""
+            },
+            {
+              "name": "Skeleton",
+              "summary": "불러오는 동안 내용 자리를 같은 크기로 미리 잡아 두는 회색 모양. 자리를 지켜서 내용이 들어와도 화면이 들썩이지 않는다. 투명도만 천천히 숨 쉰다.",
+              "step": "D1",
+              "status": "아직",
+              "swift": "TSkeleton",
+              "note": ""
+            },
+            {
+              "name": "Progress",
+              "summary": "진행 막대 · 고리. 채워질 때 gentle 스프링으로 따라가고, 얼마나 남았는지 모르면 조각이 흐른다(indeterminate). 채움은 accentStrong, 바탕은 surface2.",
+              "step": "D7",
+              "status": "아직",
+              "swift": "TProgress",
+              "note": ""
+            },
+            {
+              "name": "Gauge",
+              "summary": "반원 게이지 — 범위 안의 값(점수 · 정확도 · 사용량)을 왼쪽에서 오른쪽으로 채운다. 양 끝 아래 최소 · 최대, 원하면 기준 눈금. 얼마나 끝났는지(진행)는 Progress 를 쓴다.",
+              "step": "D7",
+              "status": "아직",
+              "swift": "TGauge",
+              "note": ""
+            },
+            {
+              "name": "TopProgress",
+              "summary": "화면 이동 중 맨 위에 붙는 가는 막대. 조금씩 차오르다 끝나면 끝까지 채우고 사라진다. 읽기 프로그램에서는 숨기고, 오래 걸리면 「불러오는 중」을 한 번 읽어 줄 수 있다.",
+              "step": "—",
+              "status": "해당 없음",
+              "swift": "—",
+              "note": "앱에는 주소 이동이 없다 — 화면 안 기다림은 Progress · Skeleton"
+            },
+            {
+              "name": "LoadingOverlay",
+              "summary": "저장 · 업로드처럼 잠깐 기다리는 동안 칸(또는 화면 전체)을 반투명 막으로 덮고 가운데 기다림 표시(Spinner)와 글을 띄운다. 덮은 칸은 누를 수 없고 aria-busy 가 걸린다. delay 를 주면 금방 끝나는 일에는 보이지 않는다.",
+              "step": "D7",
+              "status": "아직",
+              "swift": ".tLoadingOverlay",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "표시",
+          "components": [
+            {
+              "name": "Badge",
+              "summary": "작은 상태 꼬리표 — 글자 라벨(오늘, 계절 이벤트), 숫자(알림 수, 99+), 점(새 소식) 세 모양. 누를 수 없다(누르는 꼬리표는 Chip). 숫자가 바뀌면 톡 튀어 눈에 띈다.",
+              "step": "D1",
+              "status": "아직",
+              "swift": "TBadge",
+              "note": ""
+            },
+            {
+              "name": "Indicator",
+              "summary": "모서리 배지 — 아바타 · 아이콘 · 아이콘 버튼의 모서리에 점이나 숫자 배지(Badge)를 얹는다. 둥근 것은 원 가장자리에, 네모는 모서리에.",
+              "step": "D1",
+              "status": "아직",
+              "swift": ".tIndicator",
+              "note": ""
+            },
+            {
+              "name": "AiLabel",
+              "summary": "AI 가 만든 내용이라는 표시. soft 칠의 작은 배지 「AI 생성」에 도움말(?)이 붙는 inline 과, 내용 맨 위에 설명 한 줄까지 보여 주는 block 머리 줄 두 가지.",
+              "step": "D18",
+              "status": "아직",
+              "swift": "TAiLabel",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "빈 화면 · 결과",
+          "components": [
+            {
+              "name": "EmptyState",
+              "summary": "비어 있을 때 — 무엇이 비었는지, 왜인지, 다음에 무엇을 하면 되는지를 한자리에서 말한다. '데이터 없음' 대신 '아직 모은 단어가 없어요' 처럼 사람 말로, 버튼으로 다음 행동을 바로 잇는다.",
+              "step": "D7",
+              "status": "아직",
+              "swift": "TEmptyState",
+              "note": ""
+            },
+            {
+              "name": "Result",
+              "summary": "결과 화면 · 구역 — 끝냈다 · 불러오지 못했다 · 없는 페이지 · 볼 수 없다 · 모두 끝냈다를 그림 · 제목 · 설명 · 다음 할 일 버튼으로 말한다. 모양은 EmptyState 그대로이고 종류마다 동그라미 색과 기본 문구가 다르다.",
+              "step": "D7",
+              "status": "아직",
+              "swift": "TResult",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "장식",
+          "components": [
+            {
+              "name": "SeasonParticles",
+              "summary": "칸 위에 계절 조각(봄 꽃잎 · 여름 반딧불 · 가을 단풍 · 겨울 눈)을 계속 내리는 장식 층. 부모를 가득 덮고, 읽어 주지 않으며 누름을 가로막지 않는다. 화면이 뜬 뒤 시작하고 동작 줄이기에서는 그리지 않는다.",
+              "step": "D18",
+              "status": "아직",
+              "swift": "TSeasonParticles",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overlays",
+      "title": "겹침",
+      "groups": [
+        {
+          "label": "창",
+          "components": [
+            {
+              "name": "Dialog",
+              "summary": "화면 가운데 확인 창. 여섯 변형(알림·확인·위험·세로 버튼·입력·축하)이 같은 열기·닫기를 쓴다. 열리면 뒤를 막고 포커스를 가두며, Esc·뒤로 가기로 닫히고, 닫히면 연 버튼으로 포커스가 돌아간다. 바깥 눌러 닫기는 변형 표를 따르고, 닫지 않는 창은 바깥을 누르면 살짝 튄다.",
+              "step": "D5",
+              "status": "아직",
+              "swift": ".tDialog",
+              "note": ""
+            },
+            {
+              "name": "Sheet",
+              "summary": "아래에서 올라오는 시트. 손잡이를 끌어내리거나 눌러서(버튼 대체) 닫는다. 정답·오답 시트(FeedbackSheet), 설정, 긴 선택 목록의 바탕. 아래 안전 영역만큼 안쪽 여백이 늘고, 넓은 화면에서는 가운데 최대 560pt. 웹 넓은 화면에서는 side=\"right\" 로 오른쪽에서 나오는 패널(백오피스 상세 패널), side=\"left\" 로 그 거울인 왼쪽 서랍(문서 사이트 메뉴)으로 쓴다 — 화면 높이를 다 쓰고 폭은 최대 560pt, 손잡이 대신 닫기(×)가 늘 있다.",
+              "step": "D5",
+              "status": "아직",
+              "swift": ".tSheet",
+              "note": ""
+            },
+            {
+              "name": "ActionSheet",
+              "summary": "아래에서 올라오는 행동 목록. Sheet 위에 Menu 와 같은 줄(아이콘 + 이름, 한 줄 설명)을 늘어놓고, 맨 아래에 떨어진 「취소」를 둔다. 되돌리기 어려운 행동은 빨간 글자. 고르면 닫히고 포커스는 연 요소로 돌아간다. 휴대폰에서 Menu(presentation=auto)를 열면 이 모양이 된다.",
+              "step": "D5",
+              "status": "아직",
+              "swift": ".tActionSheet",
+              "note": ""
+            },
+            {
+              "name": "Lightbox",
+              "summary": "그림을 눌러 화면 가득 크게 보는 창. Dialog 처럼 최상위 층 모달이라 뒤 화면이 막히고 구르지 않으며, 닫히면 연 그림으로 포커스가 돌아간다. 닫기 버튼 · Esc · 아래로 밀기로 닫고, 여러 장이면 이전/다음 · 옆으로 밀기로 넘긴다(끝에서는 처음으로).",
+              "step": "F2",
+              "status": "아직",
+              "swift": ".tLightbox",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "떠 있는 칸",
+          "components": [
+            {
+              "name": "Popover",
+              "summary": "버튼 옆에 붙는 작은 패널 — 단어 뜻, 짧은 설정처럼 그 자리 내용. 누르면 열리고(터치 우선) 바깥 누름·Esc 로 닫힌다. 화면을 막지 않는다. 아래에 자리가 없으면 위로 뒤집히고, 화면 가장자리 12pt 안으로 당겨진다.",
+              "step": "D4",
+              "status": "아직",
+              "swift": "TPopover",
+              "note": ""
+            },
+            {
+              "name": "Menu",
+              "summary": "버튼을 누르면 펼쳐지는 행동 목록(드롭다운). 항목은 44pt, 고르면 닫히고 포커스는 연 버튼으로 돌아간다. selectedValue 를 주면 하나 고르기 메뉴(정렬 순서 등)가 된다. 위험 항목은 빨간 글자.",
+              "step": "D4",
+              "status": "아직",
+              "swift": "TMenu",
+              "note": ""
+            },
+            {
+              "name": "ContextMenu",
+              "summary": "오른쪽 클릭 · 길게 누르기(터치, 500ms) · Shift+F10 으로 그 자리에 여는 Menu. 항목 · 키보드 · 층은 Menu 와 같다. 지름길일 뿐이라 같은 행동을 늘 보이는 버튼(Menu)으로도 할 수 있어야 한다.",
+              "step": "D4",
+              "status": "아직",
+              "swift": ".tContextMenu",
+              "note": ""
+            },
+            {
+              "name": "Tooltip",
+              "summary": "짧은 이름표. 마우스를 올리거나(0.5초) 키보드 포커스로, 터치에서는 길게 눌러 나타난다. 툴팁만이 정보를 얻는 유일한 길이 되면 안 된다 — 같은 뜻을 트리거의 읽어 주는 이름이나 화면 글자로도 준다. 길게 눌러 띄운 누름은 버튼 누름으로 치지 않는다.",
+              "step": "D4",
+              "status": "아직",
+              "swift": ".tTooltip",
+              "note": ""
+            },
+            {
+              "name": "HelpTip",
+              "summary": "라벨·제목 옆의 작은 \"?\". 누르면 그 자리에 도움말 패널(Popover)이 열려 이 값이 어디에 쓰이는지와 예시 한 줄, 필요하면 안내 페이지 링크를 보여 준다. 보이는 크기는 글자 높이라 줄 높이를 바꾸지 않는다. 모든 칸에 붙이지 않고 특징적인 칸에만 붙인다(글쓰기 가이드 8장).",
+              "step": "D4",
+              "status": "아직",
+              "swift": "THelpTip",
+              "note": ""
+            },
+            {
+              "name": "HoverCard",
+              "summary": "링크·이름에 마우스를 올리거나(500ms 뒤) 키보드로 포커스하면 뜨는 미리보기 카드. 터치에서는 한 번 누르면 열리고 다시 누르면 닫힌다. Tooltip 과 달리 안에 링크·버튼을 둘 수 있다. 미리보기일 뿐이라 같은 정보는 트리거가 가는 화면에도 있어야 한다.",
+              "step": "F2",
+              "status": "아직",
+              "swift": "(시스템) .popover + TLink",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "안내",
+          "components": [
+            {
+              "name": "Tour",
+              "summary": "처음 쓰는 사람에게 화면의 요소를 하나씩 비춰 주는 안내(코치마크). 대상만 뚫린 막 위에 Popover 같은 카드(단계 「1/3」 · 제목 · 설명 · 건너뛰기 · 이전 · 다음)가 붙는다. 열림과 단계는 부모가 정한다(제어 모드만).",
+              "step": "F2",
+              "status": "아직",
+              "swift": "TTour",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "title": "이동",
+      "groups": [
+        {
+          "label": "화면 틀",
+          "components": [
+            {
+              "name": "AppScreen",
+              "summary": "앱 화면 틀 — 위 막대(TopBar) · 굴러가는 본문 · 아래 칸(BottomCTA · TabBar). 높이는 dvh, 화면 가장자리에 닿는 쪽만 안전 영역만큼 띄우고, 위 · 아래 칸은 붙인다(휴대폰 가로면 떼어 흘린다). 넓은 화면에서 본문은 가운데 열.",
+              "step": "D12",
+              "status": "아직",
+              "swift": "TAppScreen",
+              "note": ""
+            },
+            {
+              "name": "ScreenStack",
+              "summary": "앱 화면을 쌓아 앞으로 · 뒤로 옮긴다. 앞으로 가면 새 화면이 오른쪽에서 밀려오고 이전 화면은 살짝 왼쪽으로, 뒤로는 거꾸로. 아래 화면은 숨겨 두기만 해서 돌아오면 스크롤 자리와 입력이 그대로다.",
+              "step": "D12",
+              "status": "아직",
+              "swift": "(시스템) NavigationStack",
+              "note": ""
+            },
+            {
+              "name": "TopBar",
+              "summary": "앱 화면 위 막대 — 뒤로 · 제목 · 동작. 위 안전 영역(상태 표시줄)만큼 띄우고, 내용이 밑으로 스크롤되면 아래 선이 나타난다. 큰 제목(large)이면 막대 아래 큰 제목이 스크롤과 함께 막대 밑으로 들어가며 막대 제목이 나타난다.",
+              "step": "D12",
+              "status": "아직",
+              "swift": "TTopBar",
+              "note": ""
+            },
+            {
+              "name": "ScreenTop",
+              "summary": "화면 내용 맨 위의 큰 제목 칸 — 위 부제 · 큰 제목 · 아래 부제, 오른쪽 그림, 아래 버튼 하나. 위 막대(TopBar) 바로 아래에 놓고 내용과 같이 흘러간다.",
+              "step": "D12",
+              "status": "아직",
+              "swift": "TScreenTop",
+              "note": ""
+            },
+            {
+              "name": "TabBar",
+              "summary": "앱 아래 탭 막대. 고른 탭의 아이콘 뒤 알약이 미끄러지고 아이콘이 톡 튄다. 이미 고른 탭을 다시 누르면 작게 눌렸다 돌아오고 onReselect(맨 위로) 를 부른다.",
+              "step": "D13",
+              "status": "아직",
+              "swift": "TTabBar",
+              "note": ""
+            },
+            {
+              "name": "Sidebar",
+              "summary": "사이트·백오피스의 메뉴. 묶음 제목 + 항목(아이콘 · 이름 · 개수). 선택한 항목은 옅은 포인트 바탕, 아이콘만 보이는 접힌 막대(64)로 바꿀 수 있다.",
+              "step": "F6",
+              "status": "아직",
+              "swift": "TSidebar",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "화면 안 이동",
+          "components": [
+            {
+              "name": "Tabs",
+              "summary": "같은 화면 안 구역 바꾸기. 표시가 고른 탭으로 미끄러지고, 패널은 한 칸에 겹쳐 두어 탭을 바꿔도 아래가 들썩이지 않는다. swipeable 이면 패널을 옆으로 밀어 넘기고, 넘긴 패널의 탭이 골라진다.",
+              "step": "D13",
+              "status": "아직",
+              "swift": "TTabs",
+              "note": ""
+            },
+            {
+              "name": "Breadcrumb",
+              "summary": "지금 위치까지의 길 (콘텐츠 › 목록 › 상세). 마지막은 지금 화면이라 누를 수 없다. 길면 가운데를 「…」 로 줄이고 누르면 펼친다.",
+              "step": "—",
+              "status": "해당 없음",
+              "swift": "—",
+              "note": "앱은 NavigationStack 의 뒤로가 대신한다(iPad · Mac 백오피스는 HStack 으로 — 계약 참고)"
+            },
+            {
+              "name": "Pagination",
+              "summary": "쪽 넘기기. 처음·끝은 늘 보이고 가운데를 「…」 로 줄이되 칸 수가 언제나 같아, 쪽을 옮겨도 버튼들이 제자리에 있다. 좁은 곳은 「3 / 12」 압축형.",
+              "step": "F6",
+              "status": "아직",
+              "swift": "TPagination",
+              "note": ""
+            },
+            {
+              "name": "TableOfContents",
+              "summary": "글의 제목 목록(목차). 읽고 있는 절을 옅은 강조 바탕(accentSoft)과 강조 글자로 표시하고, 누르면 그 제목으로 부드럽게 옮겨 가 포커스를 준다. 옆에 붙어 따라오는 sidebar 와 글 맨 앞 상자 inline.",
+              "step": "F6",
+              "status": "아직",
+              "swift": "TTableOfContents",
+              "note": ""
+            },
+            {
+              "name": "IndexBar",
+              "summary": "긴 목록 옆 세로 색인. 글자(あかさたな… · ㄱㄴㄷ… · A–Z)를 누르거나 막대 위를 끌면 그 구역으로 가고, 끄는 동안 옆에 큰 글자 말풍선이 뜬다. 글자는 부르는 쪽이 준다.",
+              "step": "F6",
+              "status": "아직",
+              "swift": "TIndexBar",
+              "note": ""
+            },
+            {
+              "name": "BackToTop",
+              "summary": "긴 화면을 내려가면 오른쪽 아래에 떠오르는 「맨 위로」 버튼. 누르면 맨 위로 부드럽게 올라가고 포커스를 맨 위 대상(main)에 준다.",
+              "step": "F6",
+              "status": "아직",
+              "swift": "(시스템) ScrollViewReader + TIconButton",
+              "note": ""
+            },
+            {
+              "name": "SkipLink",
+              "summary": "「본문으로 건너뛰기」 — 페이지 맨 앞의 링크. 평소엔 숨어 있고 키보드 포커스가 오면 왼쪽 위에 나타나, 누르면 본문으로 포커스를 옮긴다.",
+              "step": "—",
+              "status": "해당 없음",
+              "swift": "—",
+              "note": "VoiceOver 는 로터(머리글 이동)로 본문에 간다"
+            }
+          ]
+        },
+        {
+          "label": "단계",
+          "components": [
+            {
+              "name": "Steps",
+              "summary": "여러 단계로 된 일의 진행 (가입, 레벨 테스트). 끝낸 단계는 체크가 톡 튀어 나오고, 단계 사이 선이 부드럽게 차오른다.",
+              "step": "D13",
+              "status": "아직",
+              "swift": "TSteps",
+              "note": ""
+            },
+            {
+              "name": "Wizard",
+              "summary": "여러 단계로 나눈 입력 흐름 — Steps + 지금 단계 제목 · 내용 + 이전 · 다음(마지막은 완료). 다음은 그 단계의 검사(비동기 가능)를 통과해야 넘어가고, 단계가 바뀌면 포커스가 새 단계 제목으로 가며 진행을 읽어 준다.",
+              "step": "D13",
+              "status": "아직",
+              "swift": "TWizard",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-display",
+      "title": "보여 주기",
+      "groups": [
+        {
+          "label": "기본",
+          "components": [
+            {
+              "name": "Card",
+              "summary": "내용을 한 덩어리로 묶는 면. 그림 · 머리(앞 칸 · 제목 · 설명 · 뒤 칸) · 본문 · 아래 칸. 카드 전체를 하나의 버튼·링크로 만들 수 있고, 고른 카드는 안쪽 고리라 크기가 그대로다.",
+              "step": "D14",
+              "status": "아직",
+              "swift": "TCard",
+              "note": ""
+            },
+            {
+              "name": "List",
+              "summary": "한 줄씩 쌓는 목록 (설정, 단어장, 장면 목록). 줄은 앞 칸 · 제목 · 설명 · 뒤 칸 · ›. 줄 사이 선은 글자 시작점부터, 눌리면 바탕만 옅게 어두워진다.",
+              "step": "D15",
+              "status": "아직",
+              "swift": "TList",
+              "note": ""
+            },
+            {
+              "name": "Divider",
+              "summary": "머리카락 같은 구분선 (color.border, 1). 가로 · 세로, 앞을 비우는 inset, 가운데 글자(또는).",
+              "step": "D1",
+              "status": "아직",
+              "swift": "TDivider",
+              "note": ""
+            },
+            {
+              "name": "Accordion",
+              "summary": "펼쳐 보는 묶음 (자주 묻는 질문, 설정 설명). 열 때 높이가 부드럽게 자라고 화살표가 돈다. 하나만 열기 · 여럿 열기.",
+              "step": "D15",
+              "status": "아직",
+              "swift": "TAccordion",
+              "note": ""
+            },
+            {
+              "name": "Tag",
+              "summary": "분류 이름표 (문형, 계절 이벤트, 배구부). 고르는 것은 Chip, 상태 숫자는 Badge. 지울 수 있는 태그는 × 버튼을 단다. 모든 색 조합이 글자 대비 4.5 이상.",
+              "step": "D14",
+              "status": "아직",
+              "swift": "TTag",
+              "note": ""
+            },
+            {
+              "name": "TagGroup",
+              "summary": "태그 묶음 — 정한 줄 수(lines)를 넘으면 남은 태그를 「+N」 하나로 줄이고, 누르면 나머지를 팝오버로 보인다.",
+              "step": "D14",
+              "status": "아직",
+              "swift": "TTagGroup",
+              "note": ""
+            },
+            {
+              "name": "Kbd",
+              "summary": "키보드 단축키 표시 (⌘ K). 하드웨어 키보드가 있는 화면(웹 · iPad · Chromebook)에서만 보이고, 터치 전용 화면에는 그리지 않는다.",
+              "step": "F9",
+              "status": "아직",
+              "swift": "TKbd",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "사람 · 그림",
+          "components": [
+            {
+              "name": "Avatar",
+              "summary": "인물 얼굴. 그림 칸(캐릭터 그림 · 3D 얼굴)을 받고, 없거나 못 불러오면 이름의 머리글자를 보인다. 한자·가나·한글은 첫 글자 하나, 로마자는 두 글자.",
+              "step": "D14",
+              "status": "아직",
+              "swift": "TAvatar",
+              "note": ""
+            },
+            {
+              "name": "AvatarGroup",
+              "summary": "겹쳐 놓은 얼굴들 (장면 출연진, 함께 공부하는 친구). 얼굴 사이를 면 색 고리로 끊고, max 를 넘으면 「+N」 하나로 줄인다.",
+              "step": "D14",
+              "status": "아직",
+              "swift": "TAvatarGroup",
+              "note": ""
+            },
+            {
+              "name": "Image",
+              "summary": "비율이 정해진 그림. 받기 전에도 같은 자리를 잡아 화면이 들썩이지 않고, 받는 동안은 Skeleton 이 숨 쉬며, 받으면 투명도로 나타나고, 실패하면 아이콘(또는 넘긴 내용)으로 바뀐다. 누를 수 있게 하면 크게 보기(Lightbox) 버튼이 된다.",
+              "step": "D14",
+              "status": "아직",
+              "swift": "TImage",
+              "note": ""
+            },
+            {
+              "name": "Carousel",
+              "summary": "옆으로 밀어 넘기는 카드 묶음. 장마다 멈추고(scroll snap), 아래 점이 지금 장을 보여 준다. 마우스가 있는 기기에는 이전 · 다음 단추. 자동 재생은 기본으로 없다.",
+              "step": "D17",
+              "status": "아직",
+              "swift": "TCarousel",
+              "note": ""
+            },
+            {
+              "name": "DeviceFrame",
+              "summary": "미리보기 틀 — 휴대폰(태블릿) 또는 주소 줄이 있는 브라우저 창 모양 안에 화면 내용을 넣는다. 백오피스의 학습 화면 미리보기, 메인 사이트의 앱 화면 소개에 쓴다. 실제 기기 · 상표 그림 없이 토큰 면과 선으로만 그린다.",
+              "step": "F9",
+              "status": "아직",
+              "swift": "TDeviceFrame",
+              "note": ""
+            },
+            {
+              "name": "QRCode",
+              "summary": "주소·글을 담은 QR 코드 그림. 둘레에 규격의 빈 칸 4칸을 두고 칸은 글자색 · 바탕은 surface 로 칠한다(어두운 화면에서도 밝은 모드 값 — 색을 뒤집은 QR 은 못 읽는 스캐너가 있다).",
+              "step": "F9",
+              "status": "아직",
+              "swift": "TQRCode",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "글",
+          "components": [
+            {
+              "name": "Prose",
+              "summary": "긴 글 상자 — 약관 · 개인정보 처리방침 · 도움말 · 문법 메모처럼 그냥 HTML 로 쓴 글에 글자·간격 토큰을 입힌다. 한 줄 길이를 읽기 좋게 묶는다.",
+              "step": "D17",
+              "status": "아직",
+              "swift": "TProse",
+              "note": ""
+            },
+            {
+              "name": "Highlight",
+              "summary": "문장 안의 낱말을 옅은 바탕으로 칠한다. 낱말 · 낱말 여럿 · 직접 정한 자리(코드 포인트)로 찾고, 겹치거나 맞닿은 자리는 하나로 합친다. 일본어는 낱말 경계를 가정하지 않는다.",
+              "step": "D17",
+              "status": "아직",
+              "swift": "THighlight",
+              "note": ""
+            },
+            {
+              "name": "Truncate",
+              "summary": "긴 글을 N 줄로 자르고 「더 보기 / 접기」 단추를 둔다. 단추는 정말 넘칠 때만 보이고, 폭이 바뀌면 다시 잰다. 서버 그림은 단추 없이 잘린 글.",
+              "step": "D17",
+              "status": "아직",
+              "swift": "TTruncate",
+              "note": ""
+            },
+            {
+              "name": "CodeBlock",
+              "summary": "코드 조각 — 문법 색 · 언어 표시 · 복사 버튼, 원하면 줄 번호와 줄 바꿈 버튼. 가로로 넘치면 코드 칸 안에서만 굴러간다. 색칠 엔진은 부품 밖에 두고 미리 칠한 줄이나 엔진을 넘긴다.",
+              "step": "F9",
+              "status": "아직",
+              "swift": "TCodeBlock",
+              "note": ""
+            },
+            {
+              "name": "ScrollFog",
+              "summary": "가로로 넘치는 줄(칩 · 탭 여러 개)의 끝을 흐려 「더 있어요」를 알린다. 더 볼 것이 있는 쪽만 space.8 폭으로 흐리고, 서버 첫 그림에는 흐림이 없다. 너비·바깥 여백은 ScrollFog 가 아니라 감싸는 요소에 준다 — 포커스 윤곽 자리로 안쪽 space.1 을 두고 바깥에서 같은 만큼 빼 두었기 때문이다.",
+              "step": "D17",
+              "status": "아직",
+              "swift": "TScrollFog",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "목록 · 표",
+          "components": [
+            {
+              "name": "DescriptionList",
+              "summary": "「항목: 값」 짝을 보여 주는 상세 정보 목록. 이름표 칸을 옆에 두거나(horizontal) 위에 두고(stacked), 놓인 칸이 넓으면 1~3칸으로 늘어난다. 빈 값은 「—」 로 보이고 「없음」 으로 읽힌다.",
+              "step": "F7",
+              "status": "아직",
+              "swift": "TDescriptionList",
+              "note": ""
+            },
+            {
+              "name": "Table",
+              "summary": "정렬·선택 없는 기본 표. 제목 · 머리 칸 · 숫자 칸(오른쪽 정렬) · 촘촘함 · 줄무늬 · 머리 고정. 선과 머리 칸은 백오피스 DataTable 과 같다.",
+              "step": "F7",
+              "status": "아직",
+              "swift": "TTable",
+              "note": ""
+            },
+            {
+              "name": "Tree",
+              "summary": "펼쳐 보는 계층 (급 → 단원 → 장면). 줄 하나를 고르고, 원하면 줄마다 세 갈래 체크 상자(켜짐 · 꺼짐 · 일부)를 둔다. 키보드는 WAI-ARIA tree 그대로.",
+              "step": "F7",
+              "status": "아직",
+              "swift": "TTree",
+              "note": ""
+            },
+            {
+              "name": "JsonViewer",
+              "summary": "접고 펼치는 JSON 나무 — 값의 종류(글자 · 수 · 참거짓 · null)마다 색이 다르고, 지금 줄의 경로와 값을 복사할 수 있다. 큰 배열은 처음 몇 칸만 그리고 「N개 더 보기」로 이어 본다. 모든 값은 글자로만 그린다.",
+              "step": "F9",
+              "status": "아직",
+              "swift": "TJsonViewer",
+              "note": ""
+            },
+            {
+              "name": "Checklist",
+              "summary": "끝냄 상태가 있는 할 일 목록 (오늘의 할 일 · 배포 전 확인). 사용자가 고르면 줄마다 체크 상자, 시스템이 정하면 ✓ · ○ 표시만. 번호 목록 · 설명 · 줄 끝 링크 · 「3/5」 진행 요약을 고를 수 있다.",
+              "step": "F7",
+              "status": "아직",
+              "swift": "TChecklist",
+              "note": ""
+            },
+            {
+              "name": "Timeline",
+              "summary": "세로 타임라인 — 시각 · 점 · 내용 세 칸을 항목마다 두고, 점 사이를 세로 줄로 잇는다. 배송 · 주문 기록, 학습 기록, 백오피스 활동 기록(AuditLog)이 이 모양이다. 항목을 아래에 덧붙여도 위 줄은 움직이지 않는다.",
+              "step": "F7",
+              "status": "아직",
+              "swift": "TTimeline",
+              "note": ""
+            },
+            {
+              "name": "SwipeActions",
+              "summary": "목록 한 줄을 밀어 동작(삭제 · 보관 …)을 드러낸다. 놓으면 snappy 스프링으로 열리거나 닫히고, 묶음 안에서는 한 줄만 열린다. 같은 동작이 줄 끝 「더 보기」 메뉴에도 있어 밀기가 유일한 길이 아니다.",
+              "step": "D15",
+              "status": "아직",
+              "swift": "(시스템) .swipeActions",
+              "note": ""
+            },
+            {
+              "name": "PullToRefresh",
+              "summary": "당겨서 새로고침 — 목록 맨 위에서 끌어 내리면 표시가 덜 따라 내려오고, 기준을 넘겨 놓으면 새로고침이 끝날 때까지 기다림 표시를 둔다. 같은 일을 하는 「새로고침」 버튼이 있어 끌기가 유일한 길이 아니다.",
+              "step": "D15",
+              "status": "아직",
+              "swift": "(시스템) .refreshable",
+              "note": ""
+            },
+            {
+              "name": "LoadMore",
+              "summary": "긴 목록 끝 — 끝이 보이면(auto) 또는 「더 보기」를 누르면(manual) 다음 묶음을 부른다. 불러오는 중 · 실패(다시 시도) · 끝(「모두 봤어요」)을 같은 자리에서 보여 주고, 새로 들어온 개수를 조용히 읽어 준다.",
+              "step": "D15",
+              "status": "아직",
+              "swift": "TLoadMore",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "숫자 · 시간",
+          "components": [
+            {
+              "name": "RollingNumber",
+              "summary": "값이 바뀌면 자리마다 숫자 띠가 새 값까지 굴러가는 숫자 (경험치가 오를 때). 성적 숫자 패턴 — deliberate + standard. 고정 폭 숫자라 굴러도 옆 글자가 밀리지 않는다.",
+              "step": "D16",
+              "status": "아직",
+              "swift": "(시스템) .contentTransition(.numericText())",
+              "note": ""
+            },
+            {
+              "name": "Countdown",
+              "summary": "끝나는 때까지 남은 시간 (시간 제한 문제 · 이벤트 종료). 서버 그림은 서버 시각 기준(없으면 「--:--」)이고, 화면이 뜬 뒤 초 경계에 맞춰 째깍인다. 0 이 되면 한 번 알린다.",
+              "step": "D16",
+              "status": "아직",
+              "swift": "TCountdown",
+              "note": ""
+            },
+            {
+              "name": "Stopwatch",
+              "summary": "세어 올라가는 시간 — 시작 · 일시 정지 · 초기화. 분:초 또는 분:초.십분의 일초. 서버와 첫 그림은 늘 00:00 이고 화면이 뜬 뒤에만 째깍인다.",
+              "step": "D16",
+              "status": "아직",
+              "swift": "TStopwatch",
+              "note": ""
+            },
+            {
+              "name": "RelativeTime",
+              "summary": "「방금 · 3분 전 · 어제 · 11월 3일」 같은 상대 시간. 서버 첫 그림은 날짜(시간대를 정해 둔)이고 화면이 뜬 뒤 상대 시간으로 바뀌어 하이드레이션이 어긋나지 않는다.",
+              "step": "D16",
+              "status": "아직",
+              "swift": "TRelativeTime",
+              "note": ""
+            },
+            {
+              "name": "CalendarHeatmap",
+              "summary": "학습 기록 달력. 그날 공부한 양만큼 계절 포인트 색이 진해진다 (없음 · 조금 · 보통 · 많이). 한 달 달력은 날짜를 눌러 고르고, 최근 몇 주 요약은 작은 칸으로.",
+              "step": "F8",
+              "status": "아직",
+              "swift": "TCalendarHeatmap",
+              "note": ""
+            },
+            {
+              "name": "EventCalendar",
+              "summary": "일정 달력 — 월 · 주 · 일 보기. 월은 6주 칸에 하루 종일 · 여러 날 일정을 막대로 잇고 넘치면 「N개 더」, 주 · 일은 시간표에 시각 일정을 시작 · 끝 높이로 놓고 겹치면 나란히 둔다. 시각 일정은 끌어서 옮기고 아래 끝을 끌어 끝 시각을 바꾼다(키보드로도).",
+              "step": "F8",
+              "status": "아직",
+              "swift": "TEventCalendar",
+              "note": ""
+            },
+            {
+              "name": "RadarChart",
+              "summary": "거미줄(레이더) 그래프 — 항목별 고르기(예: 듣기 · 말하기 · 읽기 · 쓰기)를 한눈에. 축 3~8개, 계열 1~2개(이번 기간 · 지난 기간). 그림은 장식이고 같은 값을 보이지 않는 표로 읽어 준다.",
+              "step": "F8",
+              "status": "아직",
+              "swift": "TRadarChart",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "쇼핑 · 소통",
+          "components": [
+            {
+              "name": "Price",
+              "summary": "가격 — 할인율 · 판매가 · 줄 그은 정가 한 줄과 아래 단위 가격. 줄 긋기는 화면 읽기가 읽지 않으므로 「판매가」 · 「정가」를 숨겨 붙이고, 할인율은 「23% 할인」으로 읽는다. 값은 정한 언어 · 통화로 그린다.",
+              "step": "D16",
+              "status": "아직",
+              "swift": "TPrice",
+              "note": ""
+            },
+            {
+              "name": "CommentThread",
+              "summary": "댓글 목록 — 작성자 줄(Avatar · 이름 · RelativeTime · 메뉴) · 본문(Truncate 3줄) · 좋아요 · 「답글」. 답글은 한 단계만 들여 쌓고, 남은 답글은 「답글 n개 더 보기」로 불러온다. 지운 댓글은 자리글만 남긴다. 입력칸은 부품에 들어 있지 않다(ChatComposer 를 composer · replyComposer 자리에).",
+              "step": "F8",
+              "status": "아직",
+              "swift": "TCommentThread",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "learning",
+      "title": "학습",
+      "groups": [
+        {
+          "label": "대사 · 글자",
+          "components": [
+            {
+              "name": "SpeakerBubble",
+              "summary": "인물 얼굴 + 말풍선. 기본은 대사를 가리고 \"글자로 보기\" 로 연다. 가린 줄과 펼친 대사가 같은 칸에 겹쳐 있어 열고 닫아도 말풍선 높이가 변하지 않는다.",
+              "step": "G1",
+              "status": "아직",
+              "swift": "TSpeakerBubble",
+              "note": ""
+            },
+            {
+              "name": "TypewriterText",
+              "summary": "비주얼 노벨처럼 한 글자씩 나타나는 대사. 후리가나가 붙은 조각은 통째로 한 칸, 누르면 끝까지. 서버 그림은 전부이고 화면이 뜬 뒤에만 다시 쓴다. 화면 읽기는 처음부터 전부를 한 번 읽는다.",
+              "step": "G1",
+              "status": "아직",
+              "swift": "TTypewriterText",
+              "note": ""
+            },
+            {
+              "name": "RubyText",
+              "summary": "후리가나가 붙은 일본어. 읽기는 낱말 단위로 한자 위 가운데에 놓이고, 길어도 한자를 벌리지 않으며, 줄 끝에서는 글 상자 안으로 밀려 들어온다. 한국어 발음 줄을 아래에 붙일 수 있다.",
+              "step": "G1",
+              "status": "아직",
+              "swift": "TRubyText",
+              "note": ""
+            },
+            {
+              "name": "PitchAccent",
+              "summary": "높낮이 줄 — 가나 위에 박(拍)마다 높음·낮음을 선으로 잇고, 내려가는 자리에 꺾인 내림 표시를 둔다. 악센트 번호(0 평판 · n 번째 박 뒤 내림) 또는 박마다 높낮이를 받는다.",
+              "step": "G2",
+              "status": "아직",
+              "swift": "TPitchAccent",
+              "note": ""
+            },
+            {
+              "name": "CharacterReaction",
+              "summary": "인물 반응 틀 — 넘겨받은 상태별 그림(기본 · 기쁨 · 걱정 · 생각 · 놀람) 중 지금 상태의 것을 보이고, 바뀔 때 겹쳐서 스르륵 바꾼다. 소리도 글도 스스로 내지 않는다.",
+              "step": "G6",
+              "status": "아직",
+              "swift": "TCharacterReaction",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "문제 풀기",
+          "components": [
+            {
+              "name": "ChoiceCard",
+              "summary": "답 고르기 칸. 기본 · 선택 · 정답 · 오답 · 흐림 다섯 상태. 정답은 ○ 도장이 찍히고, 오답은 좌우로 두 번 흔들린 뒤 ✓. 선택 표시는 안쪽 테두리라 크기가 변하지 않는다.",
+              "step": "G3",
+              "status": "아직",
+              "swift": "TChoiceCard",
+              "note": ""
+            },
+            {
+              "name": "WordTile",
+              "summary": "답 줄로 옮겨 붙이는 낱말 조각. 누르면 아래 두께만큼 내려앉는다. 조각이 떠난 자리를 같은 크기로 지키는 빈 칸(empty)도 같은 부품이 그린다. 조각 하나를 눌러 고르는 문제(듣고 틀린 곳 찾기)에서는 채점 상태(정답·오답)로 그린다.",
+              "step": "G3",
+              "status": "아직",
+              "swift": "TWordTile",
+              "note": ""
+            },
+            {
+              "name": "AnswerLine",
+              "summary": "답 줄 + 조각 보관함. 조각을 누르면 답 줄 끝으로 날아가 붙고, 떠난 자리는 같은 크기의 빈 칸으로 남는다. 답 줄에서 다시 누르면 맨 뒤가 아니라 원래 자리로 돌아간다 — 보관함은 고르는 동안 모양이 변하지 않는다.",
+              "step": "G3",
+              "status": "아직",
+              "swift": "TAnswerLine",
+              "note": ""
+            },
+            {
+              "name": "KanaCard",
+              "summary": "가나 카드(かるた) — 「글자 놀이」에서 소리를 듣고 고르는 큰 가나 한 장. 칠·누름·흔들림·도장은 ChoiceCard 와 같고, 세로로 긴 카드 가운데에 가나 하나를 크게 둔다.",
+              "step": "G4",
+              "status": "아직",
+              "swift": "TKanaCard",
+              "note": ""
+            },
+            {
+              "name": "KanaKeypad",
+              "summary": "화면 가나 자판 — 50음 표 그대로 행마다 다섯 칸에 히라가나·가타카나 전환, 한 글자 지우기, ん · ー · ゛ · ゜ · 小 키. 친 글자는 제어 값으로 내보낸다.",
+              "step": "G4",
+              "status": "아직",
+              "swift": "TKanaKeypad",
+              "note": ""
+            },
+            {
+              "name": "MatchPairs",
+              "summary": "짝 맞추기 — 왼쪽 낱말 줄과 오른쪽 뜻 줄에서 하나씩 눌러 짝을 맞춘다. 짝이면 둘 다 정답 칠(○)로 남고, 아니면 「오답」 패턴(흔들린 뒤 ✓)을 잠깐 보이고 돌아온다. 칠·누름·도장은 ChoiceCard 와 같다.",
+              "step": "G3",
+              "status": "아직",
+              "swift": "TMatchPairs",
+              "note": ""
+            },
+            {
+              "name": "StrokeTrace",
+              "summary": "따라 쓰기 칸 — 흐린 본보기 글자 위에 손가락·펜·마우스로 한 획씩 긋고, 획마다 방향과 대략의 자리를 채점해 바로 알려 준다. 획순 보기·다시 쓰기가 붙고, 획 데이터(SVG 경로)는 부르는 쪽이 넘긴다.",
+              "step": "G4",
+              "status": "아직",
+              "swift": "TStrokeTrace",
+              "note": ""
+            },
+            {
+              "name": "Flashcard",
+              "summary": "단어 카드. 누르면 뒤집혀 뜻과 예문이 나오고, 오른쪽으로 밀면 \"알아요\", 왼쪽으로 밀면 \"다시 볼래요\". 밀기는 터치 지름길이고 아래 세 버튼이 같은 일을 한다. 두 면이 같은 칸에 겹쳐 높이가 그대로다.",
+              "step": "G4",
+              "status": "아직",
+              "swift": "TFlashcard",
+              "note": ""
+            },
+            {
+              "name": "FeedbackSheet",
+              "summary": "채점 결과 시트 (overlays/Sheet 위). 정답은 ○ 도장 + 대사 다시 듣기, 부분 정답은 △ + 바른 답, 오답은 ✓ + 바른 답 + 이유 설명. 시트는 gentle 스프링으로 올라오고 도장은 시트가 자리 잡을 즈음 찍힌다.",
+              "step": "G3",
+              "status": "아직",
+              "swift": "TFeedbackSheet",
+              "note": ""
+            },
+            {
+              "name": "ProgressDots",
+              "summary": "장면 안의 문제 진행. 첫 시도 정답은 채운 점, 오답은 ✓ 점, 지금 문제는 알약 모양으로 늘어나 차오른다. 전체 폭은 늘 같아 옆 요소가 밀리지 않는다.",
+              "step": "G5",
+              "status": "아직",
+              "swift": "TProgressDots",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "소리 · 말하기",
+          "components": [
+            {
+              "name": "AudioButton",
+              "summary": "▶ 재생 + ゆっくり(천천히) + 파형. 상태는 playing 하나(멈춤 · 보통 · 천천히)이고, 음성은 src(파일 주소)로 받는다. 재생 중엔 파형이 움직이고 천천히일 때는 더 느리게 움직인다.",
+              "step": "G2",
+              "status": "아직",
+              "swift": "TAudioButton",
+              "note": ""
+            },
+            {
+              "name": "MicButton",
+              "summary": "말하기 녹음 버튼. 누르고 있는 동안 듣고 떼면 멈춘다. 길게 누르기가 어려우면 짧게 눌러 켜고 다시 눌러 끈다 (대체 동작). 듣는 동안 바깥 고리가 소리 크기에 맞춰 커진다.",
+              "step": "G2",
+              "status": "아직",
+              "swift": "TMicButton",
+              "note": ""
+            },
+            {
+              "name": "SpeechResult",
+              "summary": "말하기 결과 — 알아들은 문장을 낱말마다 판정 칠(정답 · 오답은 WordTile 칠, 비슷함은 정답 색 점선)로 보이고, 점수와 내 녹음 · 대사 다시 듣기를 둔다. 말하는 동안은 받아 적는 중인 글을 옅게 잇는다.",
+              "step": "G2",
+              "status": "아직",
+              "swift": "TSpeechResult",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "대화",
+          "components": [
+            {
+              "name": "ChatThread",
+              "summary": "AI 회화 연습의 대화 — 상대와 내 말풍선(SpeakerBubble)이 차례로 쌓인다. 맨 아래에 있으면 새 메시지를 따라 내려가고, 위로 올려 읽는 중이면 「새 메시지 보기」를 띄운다. plain 이면 후리가나 없이 글 그대로인 일반 채팅이고, 내 말의 보냄 상태와 답장 인용을 함께 그릴 수 있다.",
+              "step": "G1",
+              "status": "아직",
+              "swift": "TChatThread",
+              "note": ""
+            },
+            {
+              "name": "ChatComposer",
+              "summary": "AI 회화 연습의 입력 줄 — 위에 답변 예시 칩, 아래에 마이크 · 여러 줄 칸 · 보내기. 칸은 TextField 상자 그대로이고 한 줄에서 다섯 줄까지 자란다. 입력기 조합 중 Enter 는 보내지 않는다.",
+              "step": "G1",
+              "status": "아직",
+              "swift": "TChatComposer",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "어휘",
+          "components": [
+            {
+              "name": "WordEntry",
+              "summary": "단어장의 어휘 하나 — 글자(후리가나) · 뜻 · 품사 · 발음 듣기 · 처음 만난 장면. 같은 자료로 목록 한 줄(WordEntry, List 안)과 문장 속 낱말에 붙는 팝오버(WordPopover)를 그린다.",
+              "step": "G4",
+              "status": "아직",
+              "swift": "TWordEntry",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "성장 · 기록",
+          "components": [
+            {
+              "name": "TimelineSlot",
+              "summary": "시간표의 장면 칸. 날짜 · 세로 선의 마디 · 장면 카드 세 칸이고, 상태는 끝냄 · 열림(오늘) · 잠김. 열린 칸은 마디가 숨 쉬듯 퍼지고 카드가 포인트 색으로 강조된다.",
+              "step": "G6",
+              "status": "아직",
+              "swift": "TTimelineSlot",
+              "note": ""
+            },
+            {
+              "name": "DailySchedule",
+              "summary": "오늘의 일과 카드. 하루를 학교 시간표처럼 아침 조회(복습) · 수업(새 장면) · 방과 후(단어장) 세 칸으로 보이고, 칸을 채우면 済 도장이 찍힌다. 다 채우면 머리에 よくできました 도장과 「참 잘했어요」.",
+              "step": "G6",
+              "status": "아직",
+              "swift": "TDailySchedule",
+              "note": ""
+            },
+            {
+              "name": "StreakCounter",
+              "summary": "연속 학습 일수. 오늘 목표를 채우면 불꽃이 켜지고, 일수가 늘어나는 순간 불꽃이 톡 튀며 숫자가 넘어간다. badge(작은 알약)와 card(이번 주 요일 칸) 두 모양.",
+              "step": "G5",
+              "status": "아직",
+              "swift": "TStreakCounter",
+              "note": ""
+            },
+            {
+              "name": "ReportCard",
+              "summary": "통지표 5단계 성적. 줄마다 과목 · 다섯 칸 막대 · 성적 이름. 칸은 왼쪽부터 차례로 차오르고, replay 를 바꾸면 즉시 비운 뒤 처음부터 다시 채운다. onGradeChange 를 주면 칸을 눌러·끌어 성적을 바꾼다.",
+              "step": "G5",
+              "status": "아직",
+              "swift": "TReportCard",
+              "note": ""
+            },
+            {
+              "name": "LevelUp",
+              "summary": "레벨 업 축하 순간. 하나마루의 꽃잎 고리가 찍히고, 그 가운데 숫자가 이전 레벨에서 새 레벨로 세어 올라가며, 작은 조각이 한 번 흩날린다 (반복하지 않음). 축하 Dialog·레벨 화면 안에 놓는 내용 부품이다.",
+              "step": "G5",
+              "status": "아직",
+              "swift": "TLevelUp",
+              "note": ""
+            },
+            {
+              "name": "Stamp",
+              "summary": "손으로 찍은 듯한 도장. 1.3배에서 내려앉으며 획이 순서대로 그어진다. 기본 세 개(○ 정답, ✓ 오답, 💮 하나마루) 위에 확장 도장을 같은 정의 모양으로 더한다.",
+              "step": "G6",
+              "status": "아직",
+              "swift": "TStamp",
+              "note": ""
+            },
+            {
+              "name": "StickerBook",
+              "summary": "스티커 수첩 — 스티커 칸(StickerSlot)을 격자로 놓는다. 받은 스티커는 그림과 이름, 못 받은 스티커는 그림의 실루엣과 \"？？？\"·안내. 그해에만 받는 계절 스티커는 칸 모서리에 연도 도장(NameSeal), 방금 받은 스티커는 점 표시.",
+              "step": "G6",
+              "status": "아직",
+              "swift": "TStickerBook",
+              "note": ""
+            },
+            {
+              "name": "ShareCard",
+              "summary": "축하 카드 — 상장 · 졸업장 · 연속 등교 고비를 3:4 고정 틀에 그리고, 사용자가 버튼을 누를 때만 이미지(PNG)로 만들어 파일 공유가 되면 공유 창, 아니면 내려받기를 연다.",
+              "step": "G6",
+              "status": "아직",
+              "swift": "TShareCard",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "인물",
+          "components": [
+            {
+              "name": "CharacterCard",
+              "summary": "인물 도감 칸. 잠긴 인물은 그림의 실루엣(윤곽만)과 \"？？？\", 해금되면 그림 · 이름 · 인연 하트가 나타난다. 실루엣과 그림, 두 이름 칸이 겹쳐 있어 해금해도 칸 크기가 그대로다.",
+              "step": "G6",
+              "status": "아직",
+              "swift": "TCharacterCard",
+              "note": ""
+            },
+            {
+              "name": "BondHearts",
+              "summary": "인연 하트. 인연이 깊어지면 새 하트가 bouncy 스프링으로 안에서부터 차오르고 고리가 한 번 퍼진다. 빈 하트는 선만 그린다.",
+              "step": "G5",
+              "status": "아직",
+              "swift": "TBondHearts",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stamps",
+      "title": "도장",
+      "groups": [
+        {
+          "label": "",
+          "components": [
+            {
+              "name": "TeacherMarks",
+              "summary": "채점 표시 (선생님 빨간 펜) — ◎ 아주 잘함 · △ 부분 정답 · ☆ 별 · 큰 하나마루(만점) · くるくる(잘한 줄) · 물결 밑줄 · 화살표(다시 보기) · 「」 강조. 기본 ○ ✓ 💮 와 같은 굵기·색의 펜 자국이고 테두리가 없다.",
+              "step": "G8",
+              "status": "아직",
+              "swift": "TStamp",
+              "note": ""
+            },
+            {
+              "name": "SchoolStamp",
+              "summary": "선생님 도장 — よくできました · たいへんよくできました · がんばりました · もうすこし. 꽃·동그라미 테두리 안에 손글씨 히라가나를 오른쪽 줄부터 세로로 쓴다.",
+              "step": "G7",
+              "status": "아직",
+              "swift": "TSchoolStamp",
+              "note": ""
+            },
+            {
+              "name": "SealStamp",
+              "summary": "한자 인 — 済(완료) · 検(검사필) · 初(처음) · 祝(축하) · 皆勤(개근) · 合格(합격) · 秀(아주 잘함). 원·네모·꽃 테두리에 붓으로 쓴 한자.",
+              "step": "G7",
+              "status": "아직",
+              "swift": "TSealStamp",
+              "note": ""
+            },
+            {
+              "name": "NameSeal",
+              "summary": "이름 인감 — 사용자가 준 이름(1–4자)을 붉은 테두리 안에 새긴다. 테두리는 공용 path, 이름은 미리 path 로 만들 수 없어 font.jp 굵은 글자로 얹는다.",
+              "step": "G7",
+              "status": "아직",
+              "swift": "TNameSeal",
+              "note": ""
+            },
+            {
+              "name": "RadioTaisoCard",
+              "summary": "여름방학 라디오 체조 출석 카드 — 날짜 칸에 해님(또는 出) 도장이 쌓이고, 하루도 빠지지 않으면 머리에 皆勤 도장이 찍힌다.",
+              "step": "G8",
+              "status": "아직",
+              "swift": "TRadioTaisoCard",
+              "note": ""
+            },
+            {
+              "name": "SeasonStamp",
+              "summary": "계절 도장 — 봄 벚꽃 · 여름 불꽃놀이 · 가을 단풍 · 겨울 눈 결정. 계절 이벤트를 끝냈을 때, 스탬프 랠리 칸에 쓴다. 기본 색은 그 계절의 고정색.",
+              "step": "G7",
+              "status": "아직",
+              "swift": "TSeasonStamp",
+              "note": ""
+            },
+            {
+              "name": "StampRally",
+              "summary": "스탬프 랠리 카드 — 칸마다 도장(계절·명소·학교)을 모으고, 진행 막대가 차고, 다 모으면 하나마루가 찍힌다.",
+              "step": "G8",
+              "status": "아직",
+              "swift": "TStampRally",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marketing",
+      "title": "메인 사이트",
+      "groups": [
+        {
+          "label": "틀",
+          "components": [
+            {
+              "name": "Brand",
+              "summary": "로고 칸(글자색 바탕의 둥근 칸에 한 글자) + 이름 한 덩어리. 사이트 머리(SiteHeader) · 바닥(Footer) 과 같은 그림이고, 앱 · 백오피스 · 문서 사이트 머리도 이것을 쓴다. 누르면 홈으로 가게 하려면 부르는 쪽이 링크로 감싼다.",
+              "step": "F10",
+              "status": "아직",
+              "swift": "TBrand",
+              "note": ""
+            },
+            {
+              "name": "SiteHeader",
+              "summary": "메인 사이트 위 막대 — 로고 · 메뉴 · 오른쪽 동작. 위에 붙어 있고 내려 읽으면 바탕 · 아래 선 · 그림자가 생긴다. 좁은 칸에서는 메뉴가 「메뉴」 단추 아래 시트로 접힌다. 메뉴에 panel 을 주면 넓은 칸에서는 누르면 아래로 펼치는 큰 메뉴, 메뉴 시트에서는 펼침 묶음이 된다.",
+              "step": "—",
+              "status": "해당 없음",
+              "swift": "—",
+              "note": "사이트 전용 — 같은 메뉴는 NavigationStack 툴바 + Menu 로"
+            },
+            {
+              "name": "Footer",
+              "summary": "사이트 바닥 — 브랜드(한 글자 로고 · 이름 · 한 줄) · 링크 묶음 · 저작권과 약관 줄. 링크마다 누를 수 있는 높이 44. business 를 주면 저작권 줄 위에 사업자 정보(전자상거래법 표시 항목)를 작은 글로 둔다.",
+              "step": "—",
+              "status": "해당 없음",
+              "swift": "—",
+              "note": "사이트 전용 — 설정 화면 약관 링크는 Link 로"
+            }
+          ]
+        },
+        {
+          "label": "첫 화면 · 소개",
+          "components": [
+            {
+              "name": "Hero",
+              "summary": "메인 사이트 첫 화면 — 계절 알약 · 큰 제목(강조 말은 계절 색) · 설명 · 버튼 · 믿음 줄, 그리고 그림 자리. 넓으면 두 칸, 좁으면 위아래 (자기 폭 기준).",
+              "step": "F10",
+              "status": "아직",
+              "swift": "THero",
+              "note": ""
+            },
+            {
+              "name": "RotatingWords",
+              "summary": "문장 속 한 낱말이 차례로 바뀐다(「일본어로 ___ 하기」). 자리는 가장 긴 낱말 폭으로 잡아 뒤 글이 들썩이지 않는다. 서버 그림과 동작 줄이기는 첫 낱말에 멈춰 있고, 화면 읽기 프로그램은 바뀌지 않는 한 문장만 읽는다.",
+              "step": "F11",
+              "status": "아직",
+              "swift": "TRotatingWords",
+              "note": ""
+            },
+            {
+              "name": "FeatureCard",
+              "summary": "기능 소개 카드 — 아이콘 · 제목 · 설명 · 아래 그림 자리. 화면에 들어오면 차례로 떠오른다. 누를 수 없는 카드라 올림 효과는 없다.",
+              "step": "F10",
+              "status": "아직",
+              "swift": "TFeatureCard",
+              "note": ""
+            },
+            {
+              "name": "VideoDialog",
+              "summary": "미리보기 그림 + 재생 표시를 누르면 확인 창(Dialog) 안에서 영상을 연다. 저절로 재생하지 않고, 닫으면 영상이 멈추며 포커스는 미리보기로 돌아간다. inline 이면 창을 열지 않고 그 자리에서 영상으로 바뀌어 재생한다.",
+              "step": "F11",
+              "status": "아직",
+              "swift": "TVideoDialog",
+              "note": ""
+            },
+            {
+              "name": "Marquee",
+              "summary": "옆으로 끝없이 흐르는 띠 — 후기 · 낱말을 늘어놓는다. 마우스를 올리거나 안에 포커스가 오면 멈추고 멈춤 버튼도 있다. 동작 줄이기에서는 흐르지 않고 한 벌만 놓여 옆으로 굴려 본다. 복사본은 읽어 주지 않고 누를 수 없다.",
+              "step": "F11",
+              "status": "아직",
+              "swift": "TMarquee",
+              "note": ""
+            },
+            {
+              "name": "Testimonial",
+              "summary": "사용 후기 카드 — 인용 · 사람(한 글자 동그라미 · 이름 · 한 줄) · 귀퉁이 장식 도장.",
+              "step": "F10",
+              "status": "아직",
+              "swift": "TTestimonial",
+              "note": ""
+            }
+          ]
+        },
+        {
+          "label": "요금 · 가입",
+          "components": [
+            {
+              "name": "PricingCard",
+              "summary": "요금제 카드 — 이름 · 설명 · 가격(월 환산) · 아래 한 줄 · 기능 목록 · 버튼. 월간·연간을 바꾸면 가격과 한 줄만 같은 칸에서 겹쳐 바뀌어 카드와 이웃이 전혀 움직이지 않는다. 기본 값은 Tenseigo 요금표 (무료 0원 · Plus 월 12,900원/연 99,000원 · Plus AI 월 24,900원/연 199,000원).",
+              "step": "F11",
+              "status": "아직",
+              "swift": "TPricingCard",
+              "note": ""
+            },
+            {
+              "name": "CTABand",
+              "summary": "페이지 끝 행동 띠 — 장식 도장 · 제목 · 설명 · 버튼. 넓으면 한 줄, 좁으면 쌓인다 (자기 폭 기준).",
+              "step": "F10",
+              "status": "아직",
+              "swift": "TCTABand",
+              "note": ""
+            },
+            {
+              "name": "AppStoreBadges",
+              "summary": "App Store · Google Play 배지 링크 묶음. 배지 그림은 부르는 쪽이 각 회사 마케팅 페이지에서 받은 공식 파일을 넘기고, 이 부품은 지침(같은 높이 · 사이 빈 곳 · 비율 · 화면 언어 그림 · 대체 글)을 지킨다.",
+              "step": "—",
+              "status": "해당 없음",
+              "swift": "—",
+              "note": "스토어 배지는 웹 · 사이트용"
+            },
+            {
+              "name": "FAQ",
+              "summary": "자주 묻는 질문 — 가운데 제목 · 설명 + data-display/Accordion(여러 개 동시에 열림) + 아래 한 줄. 열린 질문은 부모가 가질 수 있다.",
+              "step": "F11",
+              "status": "아직",
+              "swift": "TFAQ",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

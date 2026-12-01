@@ -3,6 +3,7 @@ import type { CategoryId } from './types.ts';
 /**
  * 옆 메뉴에서 한 분류 안을 다시 나누는 작은 묶음 — 페이지가 30개 넘는 분류에서 추가한 순서대로 섞이지 않게 한다.
  * 묶음 안은 이 목록에 적은 순서. 여기 없는 새 페이지는 그 분류의 맨 끝 「그 밖」 묶음에 모이므로, 페이지를 더하면 여기에도 적는다.
+ * iOS 카탈로그 앱도 이 묶음을 쓴다 — 고치면 `pnpm --filter @tenseigo/ui ios-catalog` 를 다시 돌린다.
  */
 export interface PageGroup {
   label: string;

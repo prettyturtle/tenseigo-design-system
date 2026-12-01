@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 // 한계: 정규식이라 값을 함수로 감싸 넘기는 것까지 따라가지는 않는다 — 리뷰가 본다
 const repo = new URL('../../../', import.meta.url);
 const SOURCES = 'ios/Sources/TenseigoUI';
+// 카탈로그 앱도 같은 규칙 — 부품을 보여 주는 화면이 값을 지어내면 부품이 맞는지 볼 수 없다
+const CATALOG = 'ios/Catalog/Sources';
 // 생성 파일 — 정확한 경로와 머리말이 둘 다 맞을 때만 뺀다(이름 끝만 보면 손으로 쓴 Foo+Names.swift 도 빠진다)
 const GENERATED = new Set([`${SOURCES}/Icons/TIcon+Names.swift`, `${SOURCES}/Text/TenseigoMessages+Fields.swift`]);
 const GENERATED_HEADER = /^\/\/ web\/ui\/scripts\/ios-[\w-]+\.ts 가 .* 만든 파일입니다\. 손으로 고치지 말고/;
@@ -78,11 +80,12 @@ const walk = (dir: string): string[] =>
   readdirSync(new URL(dir, repo), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.swift') ? [`${dir}/${e.name}`] : []));
 
 describe('SwiftUI 부품은 토큰만(색 · 간격 · 모서리 · 크기 · 시간 · 곡선 · 글자 · 투명도)', () => {
-  const all = walk(SOURCES);
+  const all = [...walk(SOURCES), ...walk(CATALOG)];
   const files = all.filter((f) => !GENERATED.has(f));
 
   it('검사할 손으로 쓴 Swift 파일이 있고, 빼는 파일은 정말 생성된 것', () => {
     expect(files.length).toBeGreaterThan(4);
+    expect(files.some((f) => f.startsWith(CATALOG)), '카탈로그 소스도 검사').toBe(true);
     for (const g of GENERATED) {
       expect(all, g).toContain(g);
       expect(readFileSync(new URL(g, repo), 'utf8'), g).toMatch(GENERATED_HEADER);

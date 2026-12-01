@@ -31,4 +31,10 @@ open TenseigoCatalog.xcodeproj
 
 기기에 올릴 때는 서명할 팀을 환경 변수로 넘겨 프로젝트를 만듭니다 — `TENSEIGO_TEAM=<팀 ID> xcodegen`. 팀 ID 는 `project.yml` 에 적지 않습니다(xcodegen 을 다시 돌리면 Xcode 에서 고른 팀이 지워지므로 이 방법을 씁니다). 팀 ID 는 Xcode › 설정 › Accounts 에서 봅니다. 결제하지 않은 Apple ID 의 무료 Personal Team 도 되지만, 처음 설치하면 기기의 설정 › 일반 › VPN 및 기기 관리에서 개발자를 신뢰해야 열리고 7일마다 다시 설치합니다. 예전에 유료 회원이었다가 끊은 Apple ID 는 무료 팀으로 돌아가지 않고 옛 기기 목록이 남아 새 기기를 못 넣을 수 있으니, 그때는 결제한 적 없는 다른 Apple ID 를 씁니다.
 
+첫 화면은 기초 페이지와 분류, 분류 안은 문서 사이트 옆 메뉴와 같은 묶음 · 순서(묶음 밖은 페이지 순서)의 부품 목록입니다(찾기는 이름 · 한 줄 설명). 모든 화면 위의 전환 막대로 밝기 · 계절 · 화면 종류 · 글자 크기 · 동작 줄이기 · 언어를 바꿉니다 — 고른 값은 앱을 다시 열어도 남습니다.
+
+- 부품 목록(`Catalog/Resources/catalog.json`)은 `pnpm --filter @tenseigo/ui ios-catalog` 가 계약 · 진행표(`PROGRESS.md`) · 문서 사이트 묶음 · 페이지 순서에서 만듭니다. 손으로 고치지 않고, 어긋나면 `web/ui/test/ios-catalog.test.ts` 가 잡습니다.
+- 부품을 만들면 `Catalog/Sources/Pages.swift` 의 `ComponentPages` 에 그 부품 페이지를 한 줄 더합니다. 아직 없는 부품은 계약의 한 줄 설명과 만들 단계를 보입니다.
+- 카탈로그 코드도 부품처럼 토큰만 씁니다(`ios-tokens-only` 검사 대상).
+
 앱 아이콘은 저장소 공용 로고 표식(`web/ui/brand/favicon.svg`)에서 바탕 모서리만 뺀 그림입니다(iOS 가 모서리를 스스로 깎습니다). 로고 틀을 바꾸면 `pnpm --filter @tenseigo/ui ios-app-icon` 을 다시 돌립니다 — PNG 는 맥에서 `rsvg-convert`(`brew install librsvg`)로 히라기노 글꼴로 그리며(글꼴이 없으면 스크립트가 멈춤), 그린 SVG 의 해시를 `Catalog/AppIcon.png.sha256` 에 남깁니다. `web/ui/test/ios-app-icon.test.ts` 가 SVG 와 원본, PNG 도장과 SVG 가 어긋나면 잡습니다.

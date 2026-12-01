@@ -48,6 +48,16 @@
         "build"
       ]
     },
+    "@tenseigo/ui#typecheck": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/site/src/kit/groups.ts",
+        "$TURBO_ROOT$/site/src/kit/types.ts"
+      ]
+    },
     "@tenseigo/ui#test": {
       "dependsOn": [
         "^build",
@@ -58,10 +68,12 @@
         "$TURBO_ROOT$/README.md",
         "$TURBO_ROOT$/AGENTS.md",
         "$TURBO_ROOT$/.changeset/*.md",
-        "$TURBO_ROOT$/site/src/pages/foundations/GettingStarted.page.tsx",
         "$TURBO_ROOT$/DESIGN.md",
         "$TURBO_ROOT$/Package.swift",
-        "$TURBO_ROOT$/ios/**"
+        "$TURBO_ROOT$/ios/**",
+        "$TURBO_ROOT$/site/src/kit/groups.ts",
+        "$TURBO_ROOT$/site/src/kit/types.ts",
+        "$TURBO_ROOT$/site/src/pages/**/*.page.tsx"
       ]
     },
     "@tenseigo/ui#build": {

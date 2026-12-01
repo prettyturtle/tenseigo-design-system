@@ -1,31 +1,58 @@
 import SwiftUI
-import TenseigoTokens
 import TenseigoUI
 
 @main
 struct CatalogApp: App {
   var body: some Scene {
     WindowGroup {
-      HomeView()
-        .tenseigo()
+      ModeRoot { CatalogShell() }
     }
   }
 }
 
-/// 첫 화면 — 카탈로그 틀(C2)이 들어오기 전까지 패키지가 연결됐는지 보이는 자리
-struct HomeView: View {
+/// 카탈로그 안 이동 — 기초 페이지 · 분류 · 부품
+enum Route: Hashable {
+  case foundation(FoundationTopic)
+  case category(String)
+  case component(String)
+}
+
+struct CatalogShell: View {
   @Environment(\.tenseigo) private var ts
+  @State private var path: [Route] = []
 
   var body: some View {
-    VStack(spacing: TenseigoSpace.s4) {
-      TIcon(.palette, size: .lg)
-        .foregroundStyle(ts.colors.primary)
-      Text("Tenseigo")
-        .tenseigoText(ts.type.title)
-        .foregroundStyle(ts.colors.text)
+    NavigationStack(path: $path) {
+      HomeView()
+        .catalogPage()
+        .navigationDestination(for: Route.self) { route in
+          Group {
+            switch route {
+            case .foundation(let f): FoundationPage(foundation: f)
+            case .category(let id): CategoryView(id: id)
+            case .component(let name): ComponentPage(name: name)
+            }
+          }
+          .catalogPage()
+        }
     }
-    .padding(TenseigoSpace.s6)
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(ts.colors.bg)
+    .tint(ts.colors.primary)
+  }
+}
+
+extension View {
+  /// 모든 페이지 공통 — 바탕색과 위 전환 막대
+  func catalogPage() -> some View { modifier(CatalogPage()) }
+}
+
+private struct CatalogPage: ViewModifier {
+  @Environment(\.tenseigo) private var ts
+  func body(content: Content) -> some View {
+    content
+      .scrollContentBackground(.hidden)
+      .background(ts.colors.bg)
+      // 큰 제목은 막대와 겹쳐 사라지므로 작은 제목으로 — 막대가 늘 제목 바로 아래에 있게
+      .navigationBarTitleDisplayMode(.inline)
+      .safeAreaInset(edge: .top, spacing: 0) { ModeBar() }
   }
 }
