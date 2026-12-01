@@ -27,13 +27,13 @@ export default function HelpTipPage() {
   </HelpTip>
 </h1>`,
             swift: `HStack(spacing: 4) {
-  Text("장면 편집기").tFont(.title)
+  Text("장면 편집기").tenseigoText(ts.type.title)
   THelpTip(label: "장면 편집기 도움말") {
     Text("장면의 대사와 문제를 고쳐요. 바꾼 내용은 자동으로 저장돼요.")
   }
 }`,
             kotlin: `Row(verticalAlignment = Alignment.CenterVertically) {
-  Text("장면 편집기", style = TType.title)
+  Text("장면 편집기", style = Tenseigo.type.title)
   THelpTip(label = "장면 편집기 도움말") {
     Text("장면의 대사와 문제를 고쳐요. 바꾼 내용은 자동으로 저장돼요.")
   }

@@ -121,8 +121,8 @@
   },
   "platform": {
     "web": "<div> 하나에 자식 선택자로 글자·간격 토큰 (안의 요소에 클래스를 달지 않는다)",
-    "swiftui": "Text(AttributedString(markdown:)) 블록을 VStack(spacing: space.4) 로 — 제목은 .font(type.title/headline) + .accessibilityAddTraits(.isHeader)",
-    "compose": "Column(verticalArrangement = spacedBy(space.4)) 에 블록별 Text(AnnotatedString) — 제목은 Modifier.semantics { heading() }",
+    "swiftui": "Text(AttributedString(markdown:)) 블록을 VStack(spacing: TenseigoSpace.s4) 로 — 제목은 .tenseigoText(ts.type.title) · .tenseigoText(ts.type.headline) + .accessibilityAddTraits(.isHeader)",
+    "compose": "Column(verticalArrangement = spacedBy(TenseigoSpace.s4)) 에 블록별 Text(AnnotatedString) — 제목은 Modifier.semantics { heading() }",
     "notes": [
       "앱은 HTML 대신 마크다운 블록으로 같은 단계·간격을 낸다",
       "줄바꿈: 한국어는 어절 사이에서만(웹 keep-all · iOS hangulWordPriority · Android WordBreak.Phrase), 일본어는 금칙 strict(웹 line-break: strict · Android Strictness.Strict). 웹은 Prose 가 따로 정하지 않고 styles.css 의 lang 규칙을 물려받는다 — 일본어 글에는 lang=\"ja\""

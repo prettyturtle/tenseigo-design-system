@@ -61,7 +61,7 @@ export default function RollingNumberPage() {
           code={{
             web: `<p className="text-title"><RollingNumber value={xp} /> XP</p>`,
             swift: `Text(xp, format: .number).monospacedDigit().contentTransition(.numericText(value: Double(xp)))
-  .font(.tTitle) // 값을 바꿀 때 withAnimation(.tDeliberate)`,
+  .tenseigoText(ts.type.title) // 값을 바꿀 때 withAnimation(TenseigoEase.standard(TenseigoDuration.deliberate))`,
             kotlin: `TRollingNumber(value = xp, style = Tenseigo.type.title)`,
           }}
         >
@@ -75,7 +75,7 @@ export default function RollingNumberPage() {
             web: `<RollingNumber from={0} value={earned} />`,
             swift: `@State var shown = 0
 Text(shown, format: .number).monospacedDigit().contentTransition(.numericText(value: Double(shown)))
-  .onAppear { withAnimation(.tDeliberate) { shown = earned } }`,
+  .onAppear { withAnimation(TenseigoEase.standard(TenseigoDuration.deliberate)) { shown = earned } }`,
             kotlin: `TRollingNumber(value = earned, from = 0)`,
           }}
         >

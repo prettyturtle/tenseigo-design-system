@@ -152,7 +152,7 @@
   },
   "platform": {
     "web": "inline-flex 알약 + Motion scale",
-    "swiftui": "Text().font(caption.bold).monospacedDigit().padding(.horizontal).background(Capsule()) — 탭 아이템 숫자는 .badge(n) 대신 같은 모양 오버레이",
+    "swiftui": "Text().tenseigoText(ts.type.caption).bold().monospacedDigit().padding(.horizontal).background(Capsule()) — 탭 아이템 숫자는 .badge(n) 대신 같은 모양 오버레이",
     "compose": "Box(Modifier.background(shape = CircleShape)) + Text(fontFeatureSettings = \"tnum\") — BadgedBox 의 Badge 는 크기가 달라 모양만 덮어씀",
     "notes": []
   }

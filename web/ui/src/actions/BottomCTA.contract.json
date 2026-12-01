@@ -47,8 +47,8 @@
   },
   "platform": {
     "web": "div sticky|fixed bottom-0 bg-bg + 안쪽 max-w(sheet.maxWidth) px space.5 pt space.3 pb max(space.5, env(safe-area-inset-bottom)) + Button lg block. 가로는 flex-wrap-reverse 로 좁으면 주요가 위",
-    "swiftui": ".safeAreaInset(edge: .bottom) { VStack(spacing: TenseigoSpace.s2) { helper; ViewThatFits { HStack { secondary; primary }; VStack { primary; secondary } } }.padding(.horizontal, TenseigoSpace.s5).background(TenseigoColor.bg) }",
-    "compose": "Scaffold(bottomBar = { Column(Modifier.background(TenseigoColor.bg).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = TenseigoSpace.s5)) { helper; FlowRow { secondary; primary } } })",
+    "swiftui": ".safeAreaInset(edge: .bottom) { VStack(spacing: TenseigoSpace.s2) { helper; ViewThatFits { HStack { secondary; primary }; VStack { primary; secondary } } }.padding(.horizontal, TenseigoSpace.s5).background(ts.colors.bg) }",
+    "compose": "Scaffold(bottomBar = { Column(Modifier.background(Tenseigo.colors.bg).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = TenseigoSpace.s5)) { helper; FlowRow { secondary; primary } } })",
     "notes": ["그러데이션은 바탕색 → 투명 한 겹이라 세 플랫폼이 같게 그린다"]
   }
 }

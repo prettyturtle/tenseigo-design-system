@@ -56,11 +56,11 @@ router.subscribe('onResolved', () => topProgress.done());
 // 화면 안에서 기다릴 때는 ProgressView · TSkeleton 을 쓴다
 ProgressView()
   .progressViewStyle(.linear)
-  .tint(.tAccentStrong)`,
+  .tint(ts.colors.accentStrong)`,
             kotlin: `// 앱에는 웹 같은 주소 이동이 없어 쓰지 않는다.
 // 화면 안에서 기다릴 때는 LinearProgressIndicator · TSkeleton 을 쓴다
 LinearProgressIndicator(
-  color = TColor.accentStrong,
+  color = Tenseigo.colors.accentStrong,
   trackColor = Color.Transparent,
 )`,
           }}

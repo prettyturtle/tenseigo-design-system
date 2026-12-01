@@ -289,8 +289,8 @@ const cell = { 0: '', 1: 'bg-surface-2', 2: 'bg-accent-soft', 3: 'bg-accent-stro
         if let r = c.back[i] {
           let level = heatLevel(r * 100, [45, 60])   // 0–3
           Text(TFormat.percent(r, locale: "ko-KR"))
-            .foregroundStyle(level == 3 ? TenseigoColor.onAccent : TenseigoColor.text)
-            .background([Color.clear, TenseigoColor.surface2, TenseigoColor.accentSoft, TenseigoColor.accentStrong][level])
+            .foregroundStyle(level == 3 ? ts.colors.onAccent : ts.colors.text)
+            .background([Color.clear, ts.colors.surface2, ts.colors.accentSoft, ts.colors.accentStrong][level])
         } else { Text("") }
       }
     }
@@ -308,8 +308,8 @@ const cell = { 0: '', 1: 'bg-surface-2', 2: 'bg-accent-soft', 3: 'bg-accent-stro
           val level = heatLevel(r * 100, 45 to 60) // 0–3
           Text(
             TFormat.percent(r, locale = "ko-KR"),
-            color = if (level == 3) TenseigoColor.onAccent else TenseigoColor.text,
-            modifier = Modifier.background(listOf(Color.Transparent, TenseigoColor.surface2, TenseigoColor.accentSoft, TenseigoColor.accentStrong)[level]),
+            color = if (level == 3) Tenseigo.colors.onAccent else Tenseigo.colors.text,
+            modifier = Modifier.background(listOf(Color.Transparent, Tenseigo.colors.surface2, Tenseigo.colors.accentSoft, Tenseigo.colors.accentStrong)[level]),
           )
         }
         else Text("")

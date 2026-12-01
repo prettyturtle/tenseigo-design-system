@@ -153,7 +153,7 @@ TWheelPicker(label = "하루 학습 목표", columns = listOf(WheelColumn("min",
 }
 .onChange(of: [y, m]) { d = min(d, daysIn(y, m)) }`,
             kotlin: `BoxWithConstraints {
-  if (maxWidth >= Breakpoint.Sm) Row { TSelect(label = "년", options = years, value = y, onValueChange = { set(it, m, d) }); TSelect(label = "월", …); TSelect(label = "일", …) }
+  if (maxWidth >= TenseigoBreakpoint.sm) Row { TSelect(label = "년", options = years, value = y, onValueChange = { set(it, m, d) }); TSelect(label = "월", …); TSelect(label = "일", …) }
   else TWheelPicker(label = "생년월일", columns = listOf(years, months, daysOf(y, m)), value = listOf(y, m, d), onValueChange = { (y, m, d) -> set(y, m, d) })
 }`,
           }}

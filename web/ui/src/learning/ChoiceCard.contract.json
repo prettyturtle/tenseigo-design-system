@@ -269,6 +269,6 @@
   "platform": {
     "web": "<button> + 안쪽 motion.span (흔들림은 transform x)",
     "swiftui": "Button + ButtonStyle. 테두리는 .overlay(RoundedRectangle.strokeBorder) 라 크기 불변. 흔들림 .keyframeAnimator(offset x), 도장 Stamp 뷰 overlay(alignment: .trailing)",
-    "compose": "Surface(onClick, shape = RoundedCornerShape(radius.lg), border = BorderStroke) — 테두리는 크기를 바꾸지 않는다. 흔들림 Animatable(x).animateTo(keyframes), graphicsLayer { translationX }"
+    "compose": "Surface(onClick, shape = RoundedCornerShape(TenseigoRadius.lg), border = BorderStroke) — 테두리는 크기를 바꾸지 않는다. 흔들림 Animatable(x).animateTo(keyframes), graphicsLayer { translationX }"
   }
 }

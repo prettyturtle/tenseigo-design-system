@@ -52,13 +52,13 @@ TLink(text = "NHK 뉴스 웹 이지", href = "https://www.nhk.or.jp/", variant =
   <li><Link variant="subtle" href="/terms" className="text-caption">이용약관</Link></li>
   <li><Link variant="subtle" href="/privacy" className="text-caption">개인정보 처리방침</Link></li>
 </ul>`,
-            swift: `HStack(spacing: TSpace.s3) {
-  TLink("이용약관", href: "/terms", variant: .subtle).font(.tCaption)
-  TLink("개인정보 처리방침", href: "/privacy", variant: .subtle).font(.tCaption)
+            swift: `HStack(spacing: TenseigoSpace.s3) {
+  TLink("이용약관", href: "/terms", variant: .subtle).tenseigoText(ts.type.caption)
+  TLink("개인정보 처리방침", href: "/privacy", variant: .subtle).tenseigoText(ts.type.caption)
 }`,
-            kotlin: `Row(horizontalArrangement = Arrangement.spacedBy(TSpace.s3)) {
-  TLink(text = "이용약관", href = "/terms", variant = TLinkVariant.Subtle, style = TType.caption)
-  TLink(text = "개인정보 처리방침", href = "/privacy", variant = TLinkVariant.Subtle, style = TType.caption)
+            kotlin: `Row(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s3)) {
+  TLink(text = "이용약관", href = "/terms", variant = TLinkVariant.Subtle, style = Tenseigo.type.caption)
+  TLink(text = "개인정보 처리방침", href = "/privacy", variant = TLinkVariant.Subtle, style = Tenseigo.type.caption)
 }`,
           }}
         >

@@ -32,4 +32,9 @@ import TenseigoUI
   @Test func hapticsNameUIKitFeedback() {
     for h in TenseigoHaptic.allCases { #expect(h.iosAPI.hasPrefix("UI")) }
   }
+
+  @Test func fontFamiliesListNames() {
+    #expect(TenseigoFontFamily.allCases.map(\.rawValue) == ["sans", "jp", "mono"])
+    #expect(TenseigoFontFamily.allCases.allSatisfy { !$0.names.isEmpty })
+  }
 }

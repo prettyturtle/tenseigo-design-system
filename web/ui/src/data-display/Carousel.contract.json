@@ -45,6 +45,6 @@
   "platform": {
     "web": "overflow-x + scroll-snap(snap-start) · 지금 장은 IntersectionObserver 로 가장 많이 보이는 장",
     "swiftui": "ScrollView(.horizontal) { LazyHStack } + .scrollTargetBehavior(.viewAligned) + .scrollPosition(id:) — 점은 페이지 표시(TabView .page 의 PageControl 과 같은 모양), 장마다 .accessibilityLabel(\"1/5\")",
-    "compose": "HorizontalPager(state, contentPadding = PaddingValues(end = space.8), pageSpacing = space.3) + 점 Row — 장마다 Modifier.semantics { contentDescription = \"1/5\" }"
+    "compose": "HorizontalPager(state, contentPadding = PaddingValues(end = TenseigoSpace.s8), pageSpacing = TenseigoSpace.s3) + 점 Row — 장마다 Modifier.semantics { contentDescription = \"1/5\" }"
   }
 }

@@ -142,12 +142,12 @@ TDatePicker(label = "졸업 연도", granularity = DateGranularity.Year, value =
   <TimePicker label="예약 시각" value={time} onValueChange={setTime} minuteStep={10} reserveHelp={false} />
 </div>`,
             swift: `ViewThatFits {
-  HStack(spacing: Space.s3) { datePicker; timePicker }
+  HStack(spacing: TenseigoSpace.s3) { datePicker; timePicker }
   VStack { datePicker; timePicker }
 }
 // datePicker = TDatePicker("예약 날짜", value: $day) · timePicker = TTimePicker("예약 시각", value: $time, minuteStep: 10)`,
             kotlin: `BoxWithConstraints {
-  if (maxWidth >= Breakpoint.Sm) Row(horizontalArrangement = Arrangement.spacedBy(Space.s3)) { DateField(Modifier.weight(3f)); TimeField(Modifier.weight(2f)) }
+  if (maxWidth >= TenseigoBreakpoint.sm) Row(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s3)) { DateField(Modifier.weight(3f)); TimeField(Modifier.weight(2f)) }
   else Column { DateField(); TimeField() }
 }
 // DateField = TDatePicker(label = "예약 날짜", …) · TimeField = TTimePicker(label = "예약 시각", minuteStep = 10, …)`,

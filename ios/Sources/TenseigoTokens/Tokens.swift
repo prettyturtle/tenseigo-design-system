@@ -1293,11 +1293,17 @@ public enum TenseigoMotion {
   public static var stagger: Double { 0.03 }
 }
 
-/// 글꼴 이름 목록(앞에서부터 있는 것을 쓴다). 웹 CSS 와 같은 목록 — 앱이 등록한 글꼴 이름은 B5 의 글꼴 등록이 맞춘다.
-public enum TenseigoFontFamily {
-  public static var sans: [String] { ["Pretendard Variable", "Pretendard", "-apple-system", "BlinkMacSystemFont", "Apple SD Gothic Neo", "Noto Sans KR", "system-ui", "sans-serif"] }
-  public static var jp: [String] { ["Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "sans-serif"] }
-  public static var mono: [String] { ["ui-monospace", "SF Mono", "SFMono-Regular", "Menlo", "Consolas", "monospace"] }
+/// 글꼴 묶음. names 는 글꼴 이름 목록(앞에서부터 있는 것을 쓴다) — 웹 CSS 와 같은 목록, 앱에 등록하는 일은 글꼴 부품이 맡는다.
+public enum TenseigoFontFamily: String, CaseIterable, Sendable {
+  case sans, jp, mono
+
+  public var names: [String] {
+    switch self {
+    case .sans: return ["Pretendard Variable", "Pretendard", "-apple-system", "BlinkMacSystemFont", "Apple SD Gothic Neo", "Noto Sans KR", "system-ui", "sans-serif"]
+    case .jp: return ["Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "sans-serif"]
+    case .mono: return ["ui-monospace", "SF Mono", "SFMono-Regular", "Menlo", "Consolas", "monospace"]
+    }
+  }
 }
 
 /// 진동 종류. iosAPI 는 쓸 UIKit 피드백(진동 부품이 이 이름으로 고른다).

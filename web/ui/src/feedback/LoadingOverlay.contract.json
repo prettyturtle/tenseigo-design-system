@@ -39,8 +39,8 @@
   },
   "platform": {
     "web": "relative 칸 + absolute inset-0 막(누름 차단) + AnimatePresence 투명도. fullScreen 은 popover=manual 최상위 층(그때 열린 맨 위 모달이 있으면 그 안). delay 는 화면이 뜬 뒤 타이머로만",
-    "swiftui": "content.overlay { if shown { ZStack { TenseigoColor.scrim; HStack { ProgressView(); Text(label) }.padding().background(TenseigoColor.surfaceRaised, in: RoundedRectangle(cornerRadius: TenseigoRadius.lg)) }.transition(.opacity) } }.allowsHitTesting(!loading).accessibilityAddTraits(loading ? .updatesFrequently : [])",
-    "compose": "Box { content(); if (loading) Box(Modifier.matchParentSize().pointerInput(Unit) {}.semantics { }) { AnimatedVisibility(shown, enter = fadeIn(), exit = fadeOut()) { Surface(color = TenseigoColor.scrim) { Row { CircularProgressIndicator(); Text(label) } } } } }",
+    "swiftui": "content.overlay { if shown { ZStack { ts.colors.scrim; HStack { ProgressView(); Text(label) }.padding().background(ts.colors.surfaceRaised, in: RoundedRectangle(cornerRadius: TenseigoRadius.lg)) }.transition(.opacity) } }.allowsHitTesting(!loading).accessibilityAddTraits(loading ? .updatesFrequently : [])",
+    "compose": "Box { content(); if (loading) Box(Modifier.matchParentSize().pointerInput(Unit) {}.semantics { }) { AnimatedVisibility(shown, enter = fadeIn(), exit = fadeOut()) { Surface(color = Tenseigo.colors.scrim) { Row { CircularProgressIndicator(); Text(label) } } } } }",
     "notes": [
       "막 색은 Dialog · Sheet 와 같은 color.scrim",
       "fullScreen 막이 뜰 때 대화창 · 시트가 열려 있으면 그 창까지 덮어 누름과 Esc(뒤로 가기)를 막는다 — 기다리는 동안 아래 창이 닫히지 않는다. 막이 뜬 뒤에 열린 창(저장 실패 알림 등)은 막 위에 떠서 누를 수 있다. 웹은 맨 위 모달 안에 막을 두고 층 목록에 올린다(모달 밖은 inert 라 그냥 두면 누름이 지나간다). iOS 는 같은 창(sheet · fullScreenCover) 위에 overlay, Android 는 같은 Dialog 창 안에 Box 로 겹친다"

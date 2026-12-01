@@ -117,7 +117,7 @@ export default function FieldPage() {
   help = if (picked.isEmpty()) "하나 이상 선택해 주세요" else "고른 주제의 장면이 먼저 나와요",
   aside = "\${picked.size}/4",
 ) {
-  FlowRow(horizontalArrangement = Arrangement.spacedBy(TSpace.s2)) { topics.forEach { TChip(text = it, selected = …) } }
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s2)) { topics.forEach { TChip(text = it, selected = …) } }
 }`,
           }}
         >

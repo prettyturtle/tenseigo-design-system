@@ -322,11 +322,11 @@ TSelectOption(value = "ja", label = "日本語", lang = "ja")`,
             swift: `TSelect("사이즈", options: sizes, value: .constant(""), placeholder: "사이즈를 선택해 주세요") { addRow($0) }
 ForEach($rows) { $r in
   HStack { Text(r.name); Spacer(); TNumberStepper("\\(r.name) 수량", hideLabel: true, value: $r.qty, min: 1, onRemove: { removeRow(r) }); Text(won(r.price * r.qty)) }
-    .padding(Space.s3).background(Color.tSurface2, in: .rect(cornerRadius: Radius.md))
+    .padding(TenseigoSpace.s3).background(ts.colors.surface2, in: .rect(cornerRadius: TenseigoRadius.md))
 }`,
             kotlin: `TSelect(label = "사이즈", options = sizes, value = "", onValueChange = ::addRow, placeholder = "사이즈를 선택해 주세요")
 rows.forEach { r ->
-  Row(Modifier.background(TColor.surface2, RoundedCornerShape(TRadius.md)).padding(TSpace.s3)) {
+  Row(Modifier.background(Tenseigo.colors.surface2, RoundedCornerShape(TenseigoRadius.md)).padding(TenseigoSpace.s3)) {
     Text(r.name, Modifier.weight(1f)); TNumberStepper(label = "\${r.name} 수량", hideLabel = true, value = r.qty, onValueChange = { setQty(r, it) }, min = 1, onRemove = { removeRow(r) }); Text(won(r.price * r.qty))
   }
 }`,

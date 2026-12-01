@@ -164,7 +164,7 @@ export default function SegmentedControlPage() {
   TRadioGroup(question, variant: .card, options: zeroToTen, value: $score)
 }`,
             kotlin: `BoxWithConstraints {
-  if (maxWidth >= Breakpoint.Sm) TSegmentedControl(label = question, options = zeroToTen, value = score, onValueChange = { score = it }, block = true)
+  if (maxWidth >= TenseigoBreakpoint.sm) TSegmentedControl(label = question, options = zeroToTen, value = score, onValueChange = { score = it }, block = true)
   else TRadioGroup(label = question, variant = RadioVariant.Card, options = zeroToTen, value = score, onValueChange = { score = it })
 }`,
           }}

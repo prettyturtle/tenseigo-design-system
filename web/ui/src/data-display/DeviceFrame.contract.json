@@ -42,7 +42,7 @@
   "platform": {
     "web": "div[role=group] 테 + 화면 div(aspect-ratio 또는 height, overflow-y auto, tabindex 0, data-scroll-region=y — scroll=none 이면 flex 세로 칸, 포커스 없음). browser 화면 div 는 가로·세로로 굴러 data-scroll-region=\"\" (빈 값 = 양쪽). 크기는 style 의 max-width",
     "swiftui": "RoundedRectangle 테 안에 ScrollView { content }.frame(width:) .aspectRatio(320/568) (height 면 .frame(height:), scroll=none 이면 ScrollView 없이 content) — 문서 · 미리보기 화면에서만 쓴다",
-    "compose": "Surface(shape = RoundedCornerShape(radius.xl), tonalElevation) 안에 Box(Modifier.widthIn(max).aspectRatio(320f/568f).verticalScroll) (height 면 Modifier.height, scroll=none 이면 verticalScroll 없이) — 문서 · 미리보기 화면에서만 쓴다",
+    "compose": "Surface(shape = RoundedCornerShape(TenseigoRadius.xl), tonalElevation) 안에 Box(Modifier.widthIn(max).aspectRatio(320f/568f).verticalScroll) (height 면 Modifier.height, scroll=none 이면 verticalScroll 없이) — 문서 · 미리보기 화면에서만 쓴다",
     "notes": ["앱 안에서는 쓸 일이 거의 없다 — 백오피스 미리보기와 메인 사이트용"]
   }
 }

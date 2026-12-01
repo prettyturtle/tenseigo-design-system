@@ -125,6 +125,8 @@ describe('checkTokenValue — 읽는 자리에서 종류별 모양 확인', () =
   });
   it('문서 주석 설명은 제어 · 방향 문자를 지운 한 줄', () => {
     expect(docLine('a\nb\u202Ec\u0085d')).toBe('a b c d');
+    // 한 줄 주석(//)에 실리므로 줄을 끝내는 글자는 모두 지운다 — 남으면 그 뒤가 코드가 된다
+    expect(docLine('a\rb\u2028c\u2029d\u000Be\u000Cf')).toBe('a b c d e f');
     expect(docLine('x'.repeat(300))).toHaveLength(200);
     // 블록 주석에 실려도 닫히거나 새로 열리지 않는다
     expect(docLine('a */ b /* c /*/ d')).not.toMatch(/\*\/|\/\*/);
@@ -132,6 +134,7 @@ describe('checkTokenValue — 읽는 자리에서 종류별 모양 확인', () =
     const long = docLine('*/'.repeat(150));
     expect(long.length).toBeLessThanOrEqual(200);
     expect(long).not.toMatch(/\*\/|\/\*|\s$/);
+    expect(docLine(`${'x'.repeat(199)}\u{1F600}y`)).toBe(`${'x'.repeat(199)}\u{1F600}`);
   });
 
   it('간격 단계는 숫자만 작은 순으로, 모서리 단계는 식별자만', () => {

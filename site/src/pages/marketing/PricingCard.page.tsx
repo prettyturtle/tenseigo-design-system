@@ -167,7 +167,7 @@ PLANS.forEach { plan ->
 </Table>`,
             swift: `// 앱 요금제 화면 — Grid 로 같은 줄 · 같은 순서. 포함은 checkmark + accessibilityLabel("포함")
 Grid {
-  GridRow { Text("기능"); ForEach(plans) { Text($0.name).font(.tLabel) } }
+  GridRow { Text("기능"); ForEach(plans) { Text($0.name).tenseigoText(ts.type.label) } }
   ForEach(rows) { row in
     GridRow { Text(row.label); ForEach(plans) { plan in CompareMark(row.value(plan)) } }
   }

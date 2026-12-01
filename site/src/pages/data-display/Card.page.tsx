@@ -573,7 +573,7 @@ LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
     TCard(variant: .filled, padding: .sm) {
       VStack(spacing: 8) {
         c.icon.font(.system(size: 24)).foregroundStyle(ts.colors.accentStrong)
-        Text(c.label).font(TType.label)
+        Text(c.label).tenseigoText(ts.type.label)
       }
       .frame(maxWidth: .infinity)
     } onPress: { open(c) }
@@ -584,7 +584,7 @@ LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
     TCard(variant = TCardVariant.Filled, padding = CardPadding.Sm, onPress = { open(c) }) {
       Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TIcon(icon = c.icon, size = TIconSize.Lg, color = Tenseigo.colors.accentStrong)
-        Text(text = c.label, style = TType.label)
+        Text(text = c.label, style = Tenseigo.type.label)
       }
     }
   }
@@ -730,11 +730,11 @@ const [, m, d] = event.day.split('-').map(Number);
 TCard(padding: .sm,
   leading: {
     VStack(spacing: 0) {
-      Text(event.date, format: .dateTime.month(.defaultDigits)).font(TType.caption)
-      Text(event.date, format: .dateTime.day()).font(TType.headline).monospacedDigit()
+      Text(event.date, format: .dateTime.month(.defaultDigits)).tenseigoText(ts.type.caption)
+      Text(event.date, format: .dateTime.day()).tenseigoText(ts.type.headline).monospacedDigit()
     }
     .frame(width: 48, height: 48)
-    .background(ts.colors.accentSoft, in: RoundedRectangle(cornerRadius: ts.radius.md))
+    .background(ts.colors.accentSoft, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
     .foregroundStyle(ts.colors.accentStrong)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(event.date, format: .dateTime.month().day()))
@@ -745,12 +745,12 @@ TCard(padding: .sm,
             kotlin: `TCard(padding = CardPadding.Sm,
   leading = {
     Column(
-      Modifier.size(48.dp).background(Tenseigo.colors.accentSoft, RoundedCornerShape(Tenseigo.radius.md))
+      Modifier.size(48.dp).background(Tenseigo.colors.accentSoft, RoundedCornerShape(TenseigoRadius.md))
         .clearAndSetSemantics { contentDescription = "\${event.month}월 \${event.day}일" },
       horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-      Text(text = "\${event.month}월", style = TType.caption, color = Tenseigo.colors.accentStrong)
-      Text(text = "\${event.day}", style = TType.headline, color = Tenseigo.colors.accentStrong)
+      Text(text = "\${event.month}월", style = Tenseigo.type.caption, color = Tenseigo.colors.accentStrong)
+      Text(text = "\${event.day}", style = Tenseigo.type.headline, color = Tenseigo.colors.accentStrong)
     }
   },
   title = event.title,

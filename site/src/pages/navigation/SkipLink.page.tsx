@@ -26,12 +26,12 @@ export default function SkipLinkPage() {
 </body>`,
             swift: `// 앱은 건너뛰기 링크 대신 제목 표시로 — VoiceOver 로터가 제목으로 바로 간다
 Text("오늘의 장면")
-  .font(.tTitle)
+  .tenseigoText(ts.type.title)
   .accessibilityAddTraits(.isHeader)`,
             kotlin: `// 앱은 건너뛰기 링크 대신 제목 표시로 — TalkBack 이 제목으로 바로 간다
 Text(
   text = "오늘의 장면",
-  style = TType.title,
+  style = Tenseigo.type.title,
   modifier = Modifier.semantics { heading() },
 )`,
           }}

@@ -97,7 +97,7 @@ export default function ColorPage() {
   const numbers = useStateNumbers();
   return (
     <>
-      <PageHeader meta={meta} importLine="bg-surface · text-text-muted · text-accent-strong · border-border  (CSS: var(--color-text-muted) · Swift: Color.textMuted · Kotlin: TenseigoTheme.colors.textMuted)" />
+      <PageHeader meta={meta} importLine="bg-surface · text-text-muted · text-accent-strong · border-border  (CSS: var(--color-text-muted) · SwiftUI: ts.colors.textMuted · Compose: Tenseigo.colors.textMuted)" />
 
       <Section title="의미 색" description={`칸 왼쪽 절반은 라이트, 오른쪽 절반은 다크 값입니다. 계절 색은 지금 계절(${season}) 기준 — 위 막대에서 계절을 바꾸면 같이 바뀝니다.`}>
         <div className="grid gap-5 md:grid-cols-2">

@@ -47,7 +47,7 @@
   },
   "platform": {
     "web": "popover=manual 최상위 층 + 투명 막는 칸 + box-shadow 로 뚫린 막 + placeFloating(Popover 규칙)으로 카드 자리. scroll · resize · ResizeObserver 로 다시 잰다",
-    "swiftui": "ZStack { TenseigoColor.scrim.mask(Rectangle().overlay(RoundedRectangle(cornerRadius: TenseigoRadius.md).frame(spot).blendMode(.destinationOut))); TourCard().position(placeFloating(...)) } — 대상 프레임은 anchorPreference 로 받는다",
+    "swiftui": "ZStack { ts.colors.scrim.mask(Rectangle().overlay(RoundedRectangle(cornerRadius: TenseigoRadius.md).frame(spot).blendMode(.destinationOut))); TourCard().position(placeFloating(...)) } — 대상 프레임은 anchorPreference 로 받는다",
     "compose": "Box(Modifier.fillMaxSize().pointerInput(Unit) {}) { Canvas { drawRect(scrim); drawRoundRect(spot, blendMode = BlendMode.Clear) }; TourCard(Modifier.offset { placeFloating(...) }) } — 대상은 Modifier.onGloballyPositioned 로 잰다",
     "notes": ["카드 자리 계산(tourLayout · placeFloating)은 순수 함수라 세 플랫폼이 같은 규칙을 쓴다"]
   }

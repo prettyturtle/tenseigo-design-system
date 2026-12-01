@@ -78,7 +78,21 @@ flowchart LR
 ### 이름 규칙
 
 - 점으로 구분하고, 낙타 표기(camelCase)로 씁니다: `color.textMuted`, `motion.spring.snappy`, `radius.md`.
-- 플랫폼 코드로 바뀔 때 이름이 자동 변환됩니다: CSS `--color-text-muted`, Swift `Color.textMuted`, Kotlin `TenseigoTheme.colors.textMuted`.
+- 플랫폼 코드로 바뀔 때 이름이 자동 변환됩니다. 밝기 · 계절 · 화면 종류에 따라 값이 바뀌는 것은 환경에서 읽고, 바뀌지 않는 것은 타입 이름으로 바로 씁니다.
+
+| 무엇 | 웹 | SwiftUI | Compose |
+|---|---|---|---|
+| 모드마다 다른 값 — 색 · 글자 · 스프링 · 그림자 | `text-text-muted`, `var(--color-text-muted)` | `@Environment(\.tenseigo) private var ts` 를 두고 `ts.colors.textMuted`, `ts.springs.snappy`, `ts.elevation[1]` | `Tenseigo.colors.textMuted`, `Tenseigo.springs.snappy`, `Tenseigo.elevation[1]` |
+| 글자 스타일 | `text-body` | `.tenseigoText(ts.type.body)` | `style = Tenseigo.type.body` (Compose `TextStyle`) |
+| 글꼴 묶음 — sans · jp · mono | `font-mono` | `.tenseigoText(ts.type.body, family: .mono)` | `fontFamily = Tenseigo.fonts.mono` |
+| 모드와 상관없는 값 — 간격 · 모서리 · 시간 · 곡선 · 상태 비율 · 부품 치수 | `p-4`, `rounded-md`, `duration-base` | `TenseigoSpace.s4`, `TenseigoRadius.md`, `TenseigoDuration.base`, `TenseigoComponent.Button.heightMd` | `TenseigoSpace.s4`, `TenseigoRadius.md`, `TenseigoDuration.base` — 상태 비율 · 부품 치수 · 화면 너비 기준(`TenseigoBreakpoint.sm`, Dp)은 Android 토큰을 넓힐 때 SwiftUI 와 같은 이름으로 |
+| 부품 | `<Button>` | `TButton`, 스타일은 `TButtonStyle` | `TButton` |
+| 앱 맨 위에서 모드 정하기 | `ThemeProvider` | `.tenseigo(theme:season:density:)` | `TenseigoProvider(theme, season, density)` |
+
+- 그림자 번호는 단계보다 하나 작습니다 — `shadow-1` 이 `ts.elevation[0]`, `shadow-3` 이 `ts.elevation[2]` 입니다.
+- 앞글자 `T` 는 부품과 그 스타일에만 씁니다. 토큰은 언제나 `Tenseigo` 로 시작합니다 — 그림 이름 `TIcon` 과 아이콘 크기 토큰 `TenseigoIcon` 처럼 둘이 섞이지 않게 하려는 것입니다.
+- SwiftUI 에서 글자는 `.font(...)` 가 아니라 `.tenseigoText(...)` 로 입힙니다. `Font` 하나에는 행간과 자간이 담기지 않기 때문입니다.
+- 문서 사이트 예제와 계약 메모의 SwiftUI · Compose 코드가 이 규칙과 실제 토큰 이름(생성된 `Tokens.swift` · `Tokens.kt`)대로인지는 문서 사이트 테스트가 확인합니다.
 
 ---
 

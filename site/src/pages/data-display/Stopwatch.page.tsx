@@ -42,8 +42,8 @@ export default function StopwatchPage() {
           description="시작을 누르면 세기 시작하고, 같은 버튼이 「일시 정지」로 바뀝니다. 0 이 아니면 초기화를 누를 수 있습니다. 글자 크기는 감싸는 요소에서 정합니다."
           code={{
             web: `<p className="text-title"><Stopwatch /></p>`,
-            swift: `TStopwatch().font(.tTitle)`,
-            kotlin: `ProvideTextStyle(TType.Title) { TStopwatch() }`,
+            swift: `TStopwatch().tenseigoText(ts.type.title)`,
+            kotlin: `ProvideTextStyle(Tenseigo.type.title) { TStopwatch() }`,
           }}
         >
           <p className="text-title">

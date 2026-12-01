@@ -116,7 +116,10 @@ export function docLine(d: string | undefined): string {
     .trim()
     .replace(/\*\//g, '* /')
     .replace(/\/\*/g, '/ *')
+    // 코드포인트로 자른다 — UTF-16 으로 자르면 이모지 반쪽(짝 잃은 서로게이트)이 남는다
+    .match(/[\s\S]/gu)!
     .slice(0, 200)
+    .join('')
     .trimEnd();
 }
 

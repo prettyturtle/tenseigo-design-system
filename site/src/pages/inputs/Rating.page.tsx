@@ -136,10 +136,10 @@ TRating(label = "장면 평가", value = stars, onValueChange = { stars = it })`
             web: `<span className="text-display">{formatNumber(avg, { locale, maximumFractionDigits: 1 })}</span>
 <Rating label="평균 별점" readOnly value={avg} size="sm" />
 <BarList label="점수별 리뷰 수" items={dist} sort={false} showRank={false} format={(n) => \`\${n}개\`} />`,
-            swift: `Text(avg, format: .number.precision(.fractionLength(0...1))).font(.tDisplay)
+            swift: `Text(avg, format: .number.precision(.fractionLength(0...1))).tenseigoText(ts.type.display)
 TRating("평균 별점", value: .constant(avg), readOnly: true, size: .sm)
 TBarList("점수별 리뷰 수", items: dist, sort: false, showRank: false) { "\\($0)개" }`,
-            kotlin: `Text(formatNumber(avg, maximumFractionDigits = 1), style = TType.display)
+            kotlin: `Text(formatNumber(avg, maximumFractionDigits = 1), style = Tenseigo.type.display)
 TRating(label = "평균 별점", value = avg, readOnly = true, size = RatingSize.Sm)
 TBarList(label = "점수별 리뷰 수", items = dist, sort = false, showRank = false, format = { "\${it}개" })`,
           }}

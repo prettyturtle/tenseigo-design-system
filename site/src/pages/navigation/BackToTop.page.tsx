@@ -30,9 +30,9 @@ export default function BackToTopPage() {
     .overlay(alignment: .bottomTrailing) {
       if showsBackToTop {
         TIconButton(icon: .arrowUp, label: "맨 위로", variant: .outline) {
-          withAnimation(reduceMotion ? nil : .tGentle) { proxy.scrollTo("top", anchor: .top) }
+          withAnimation(reduceMotion ? nil : ts.springs.gentle) { proxy.scrollTo("top", anchor: .top) }
         }
-        .padding(TSpace.s4)
+        .padding(TenseigoSpace.s4)
       }
     }
 }`,

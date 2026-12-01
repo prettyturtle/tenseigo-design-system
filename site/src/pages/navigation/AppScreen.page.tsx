@@ -140,9 +140,9 @@ Scaffold(
 
 TAppScreen(top: { TTopBar(title: "오늘 배운 말") }) {
   if size == .regular {
-    HStack(alignment: .top, spacing: TSpace.s8) { Lines(); WeekCard().frame(maxWidth: TSize.popoverMaxWidth) }
+    HStack(alignment: .top, spacing: TenseigoSpace.s8) { Lines(); WeekCard().frame(maxWidth: TenseigoComponent.Popover.maxWidth) }
   } else {
-    VStack(spacing: TSpace.s6) { Lines(); WeekCard() }
+    VStack(spacing: TenseigoSpace.s6) { Lines(); WeekCard() }
   }
 }`,
             kotlin: `TAppScreen(

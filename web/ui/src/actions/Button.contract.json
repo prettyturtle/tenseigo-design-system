@@ -217,7 +217,7 @@
   },
   "platform": {
     "web": "<button> + pressable 유틸리티",
-    "swiftui": "Button + ButtonStyle (configuration.isPressed 로 scaleEffect(TenseigoSprings.pressScale), .animation(snappy)). 로딩은 라벨 opacity 0 위에 TSpinner(size: .sm, tone: .current, decorative: true) 를 overlay",
+    "swiftui": "Button + ButtonStyle (configuration.isPressed 로 scaleEffect(ts.springs.pressScale), .animation(snappy)). 로딩은 라벨 opacity 0 위에 TSpinner(size: .sm, tone: .current, decorative: true) 를 overlay",
     "compose": "Surface(onClick) + interactionSource.collectIsPressedAsState() 로 graphicsLayer scale, animateFloatAsState(snappy.spec()). 로딩은 라벨 alpha 0 위에 TSpinner(size = TSpinnerSize.Sm, tone = TSpinnerTone.Current, decorative = true) 를 Box 로 겹침",
     "notes": [
       "웹 올림 색은 장식(상태 겹 state.hover)일 뿐, iOS 에는 없다. Android 는 Material state layer 가 같은 값.",

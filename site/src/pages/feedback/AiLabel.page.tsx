@@ -30,11 +30,11 @@ export default function AiLabelPage() {
   <span>오늘의 문법 메모</span>
   <AiLabel />
 </p>`,
-            swift: `HStack(spacing: TSpace.s2) {
+            swift: `HStack(spacing: TenseigoSpace.s2) {
   Text("오늘의 문법 메모")
   TAiLabel()            // 문구는 사전의 「AI 생성」
 }`,
-            kotlin: `Row(horizontalArrangement = Arrangement.spacedBy(TSpace.s2)) {
+            kotlin: `Row(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s2)) {
   Text("오늘의 문법 메모")
   TAiLabel()            // 문구는 사전의 「AI 생성」
 }`,

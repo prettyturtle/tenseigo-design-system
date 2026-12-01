@@ -447,10 +447,12 @@ const swiftRest = (() => {
   for (const m of members) byOwner.set(m.owner, [...(byOwner.get(m.owner) ?? []), declOf(m)]);
   const core = [...byOwner].filter(([o]) => !o.startsWith('TenseigoComponent.'));
   const comp = [...byOwner].filter(([o]) => o.startsWith('TenseigoComponent.'));
-  const fonts = ['sans', 'jp', 'mono'].map((f) => {
+  const FONT_FAMILIES = ['sans', 'jp', 'mono'];
+  const fonts = FONT_FAMILIES.map((f) => {
     const list = base.values.get(`font.${f}`);
     if (!Array.isArray(list)) throw new Error(`Swift 출력: font.${f} 가 글꼴 이름 목록이 아닙니다`);
-    return `${docOf(docLine(tokenInfo[`font.${f}`]?.description))}  public static var ${nativeIdent(f)}: [String] { [${list.map((n, i) => plainString(n, `font.${f}[${i}]`)).join(', ')}] }`;
+    const d = docLine(tokenInfo[`font.${f}`]?.description);
+    return `${d ? `    // ${d}\n` : ''}    case .${nativeIdent(f)}: return [${list.map((n, i) => plainString(n, `font.${f}[${i}]`)).join(', ')}]`;
   });
   const haptics = ['selection', 'success', 'error'].map((h) => {
     const v = base.values.get(`haptic.${h}`) as { ios?: unknown };
@@ -458,9 +460,15 @@ const swiftRest = (() => {
   });
   return `${core.map(([o, ds]) => `public enum ${o} {\n${ds.join('\n')}\n}`).join('\n\n')}
 
-/// 글꼴 이름 목록(앞에서부터 있는 것을 쓴다). 웹 CSS 와 같은 목록 — 앱이 등록한 글꼴 이름은 B5 의 글꼴 등록이 맞춘다.
-public enum TenseigoFontFamily {
+/// 글꼴 묶음. names 는 글꼴 이름 목록(앞에서부터 있는 것을 쓴다) — 웹 CSS 와 같은 목록, 앱에 등록하는 일은 글꼴 부품이 맡는다.
+public enum TenseigoFontFamily: String, CaseIterable, Sendable {
+  case ${FONT_FAMILIES.map(nativeIdent).join(', ')}
+
+  public var names: [String] {
+    switch self {
 ${fonts.join('\n')}
+    }
+  }
 }
 
 /// 진동 종류. iosAPI 는 쓸 UIKit 피드백(진동 부품이 이 이름으로 고른다).
@@ -644,7 +652,7 @@ StyleDictionary.registerFormat({
     const typeBranch = (d: Density) => {
       const v = R({ theme: 'light', season: 'spring', density: d }).values;
       return `      TenseigoDensity.${cap(d)} -> TenseigoTypeScale(\n        ${typeRoles
-        .map((r) => `${r} = TenseigoTextStyle(${px(v.get(`type.${r}.size`), `type.${r}.size`, ['px'])}.sp, ${px(v.get(`type.${r}.lineHeight`), `type.${r}.lineHeight`, ['px'])}.sp, ${weight(v.get(`type.${r}.weight`) as number)}, ${px(v.get(`type.${r}.tracking`), `type.${r}.tracking`, ['em'])}.em)`)
+        .map((r) => `${r} = TextStyle(fontSize = ${px(v.get(`type.${r}.size`), `type.${r}.size`, ['px'])}.sp, lineHeight = ${px(v.get(`type.${r}.lineHeight`), `type.${r}.lineHeight`, ['px'])}.sp, fontWeight = ${weight(v.get(`type.${r}.weight`) as number)}, letterSpacing = ${px(v.get(`type.${r}.tracking`), `type.${r}.tracking`, ['em'])}.em)`)
         .join(',\n        ')},\n        rubyScale = ${px(v.get('type.ruby.scale'), 'type.ruby.scale')}f,\n        control = ${px(v.get('size.control'), 'size.control', ['px'])}.dp,\n      )`;
     };
     const springBranch = (d: Density) => {
@@ -665,9 +673,9 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -688,10 +696,9 @@ ${combos.map(colorBranch).join('\n')}
   }
 }
 
-data class TenseigoTextStyle(val size: TextUnit, val lineHeight: TextUnit, val weight: FontWeight, val letterSpacing: TextUnit)
-
+/** 글자 묶음 — 역할마다 Compose TextStyle(크기 · 행간 · 굵기 · 자간). 글꼴(fontFamily)은 앱에 등록한 글꼴을 쓰는 쪽에서 더한다 */
 data class TenseigoTypeScale(
-${typeRoles.map((r) => `  val ${r}: TenseigoTextStyle,`).join('\n')}
+${typeRoles.map((r) => `  val ${r}: TextStyle,`).join('\n')}
   /** 후리가나 = 본문의 이 배율 */
   val rubyScale: Float,
   /** 입력칸 높이 */

@@ -259,7 +259,7 @@
   },
   "platform": {
     "web": "<div> · <button> · <a> 하나로, 고리는 inset box-shadow. href 면 target · rel 을 <a> 에 그대로, target 이 다른 창(_blank · 이름 붙인 창)이면 rel 에 noopener noreferrer 를 더함 + sr-only 「새 창」",
-    "swiftui": "VStack 면 + .background(RoundedRectangle(radius.lg)) — 눌리는 카드는 Button + ButtonStyle(scaleEffect pressScale, snappy), 고름은 .overlay(RoundedRectangle.strokeBorder(accentStrong, 2)). 바깥 주소(다른 창 target)는 Link(destination:) / openURL 로 브라우저에서 열고 .accessibilityHint(「새 창」 문구)",
+    "swiftui": "VStack 면 + .background(RoundedRectangle(TenseigoRadius.lg)) — 눌리는 카드는 Button + ButtonStyle(scaleEffect pressScale, snappy), 고름은 .overlay(RoundedRectangle.strokeBorder(accentStrong, 2)). 바깥 주소(다른 창 target)는 Link(destination:) / openURL 로 브라우저에서 열고 .accessibilityHint(「새 창」 문구)",
     "compose": "Card/OutlinedCard 를 토큰으로 덮어씀 (onClick 버전), 누름은 interactionSource 로 graphicsLayer scale, 고름은 border(2.dp) — Surface 크기는 그대로. 바깥 주소(다른 창 target)는 LocalUriHandler.openUri 로 브라우저에서 열고 semantics 에 「새 창」 문구"
   }
 }

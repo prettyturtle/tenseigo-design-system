@@ -63,7 +63,7 @@ export default function TableOfContentsPage() {
   HStack(alignment: .top) {
     ScrollView { article }            // 제목마다 .id("greet")
     TTableOfContents(items: items, current: current) { id in
-      withAnimation(reduceMotion ? nil : .tGentle) { proxy.scrollTo(id, anchor: .top) }
+      withAnimation(reduceMotion ? nil : ts.springs.gentle) { proxy.scrollTo(id, anchor: .top) }
     }
   }
 }`,

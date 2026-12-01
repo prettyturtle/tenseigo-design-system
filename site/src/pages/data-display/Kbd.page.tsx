@@ -150,7 +150,7 @@ TDialog(
   onRequestClose = { open = false },
 ) {
   groups.forEach { g ->
-    Text(g.title, style = TenseigoType.caption, color = TenseigoColor.textMuted)
+    Text(g.title, style = Tenseigo.type.caption, color = Tenseigo.colors.textMuted)
     TDescriptionList(density = TDescriptionDensity.Compact, items = g.items.map { s -> DescriptionItem(s.what, value = { TKbd(keys = s.keys, label = s.label) }) })
   }
 }`,

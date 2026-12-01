@@ -49,6 +49,6 @@
   "platform": {
     "web": "overflow-y: auto 칸 + scrollHeight 비교로 맨 아래 판정. 내 말풍선은 SpeakerBubble side=\"me\". plain 은 SpeakerBubble plain, 인용은 SpeakerBubble quote 자리, 상태 줄은 Icon + 글 + Button(ghost sm)",
     "swiftui": "ScrollViewReader + LazyVStack, 맨 아래 앵커가 보이는지(onAppear/onDisappear)로 따라가기 판정. 내 말풍선은 SpeakerBubble(side: .me). 상태 줄은 HStack { Image(systemName: clock / checkmark / checkmark.circle 겹 / exclamationmark.circle); Text } — failed 면 Button(\"다시 시도\"). 인용은 말풍선 VStack 맨 위 RoundedRectangle 바탕 VStack(이름, 글 lineLimit(2)). plain 이면 Text(line) 그대로",
-    "compose": "LazyColumn(reverseLayout = false) + rememberLazyListState, firstVisible 로 맨 아래 판정하고 animateScrollToItem. 내 말풍선은 SpeakerBubble(side = Me). 상태 줄은 Row { Icon(Schedule / Done / DoneAll / ErrorOutline); Text } — failed 면 TextButton(\"다시 시도\"). 인용은 말풍선 Column 맨 위 Surface(shape = radius.md) 안 이름 + 글(maxLines = 2). plain 이면 Text(line) 그대로"
+    "compose": "LazyColumn(reverseLayout = false) + rememberLazyListState, firstVisible 로 맨 아래 판정하고 animateScrollToItem. 내 말풍선은 SpeakerBubble(side = Me). 상태 줄은 Row { Icon(Schedule / Done / DoneAll / ErrorOutline); Text } — failed 면 TextButton(\"다시 시도\"). 인용은 말풍선 Column 맨 위 Surface(shape = TenseigoRadius.md) 안 이름 + 글(maxLines = 2). plain 이면 Text(line) 그대로"
   }
 }

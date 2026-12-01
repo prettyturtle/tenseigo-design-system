@@ -39,7 +39,7 @@
   },
   "platform": {
     "web": "div role=radiogroup flex-wrap gap space.3 + button role=radio size 32 rounded-full, style 배경색 = option.color, 고름은 ring 2 accentStrong + ring-offset 2 surface",
-    "swiftui": "HStack(spacing: TenseigoSpace.s3) { ForEach(options) { Circle().fill(Color(o.color)).frame(width: 32, height: 32).padding(2).overlay(Circle().stroke(TenseigoColor.accentStrong, lineWidth: selected ? 2 : 0)).accessibilityLabel(o.label).accessibilityAddTraits(selected ? .isSelected : []) } }",
-    "compose": "Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s3)) { options.forEach { Box(Modifier.size(32.dp).selectable(selected, role = Role.RadioButton) { pick(it) }.border(if (selected) 2.dp else 0.dp, TenseigoColor.accentStrong, CircleShape).padding(2.dp).background(Color(it.color), CircleShape).semantics { contentDescription = it.label }) } }"
+    "swiftui": "HStack(spacing: TenseigoSpace.s3) { ForEach(options) { Circle().fill(Color(o.color)).frame(width: 32, height: 32).padding(2).overlay(Circle().stroke(ts.colors.accentStrong, lineWidth: selected ? 2 : 0)).accessibilityLabel(o.label).accessibilityAddTraits(selected ? .isSelected : []) } }",
+    "compose": "Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s3)) { options.forEach { Box(Modifier.size(32.dp).selectable(selected, role = Role.RadioButton) { pick(it) }.border(if (selected) 2.dp else 0.dp, Tenseigo.colors.accentStrong, CircleShape).padding(2.dp).background(Color(it.color), CircleShape).semantics { contentDescription = it.label }) } }"
   }
 }

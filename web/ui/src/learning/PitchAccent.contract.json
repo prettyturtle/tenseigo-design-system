@@ -87,7 +87,7 @@
   },
   "platform": {
     "web": "inline-flex 의 박 칸마다 위 줄 span(border-top · border-bottom · border-left · border-right 2px)로 선을 그린다 — 칸 폭을 재지 않는다. 계산은 순수 함수 splitMora · pitchLevels",
-    "swiftui": "HStack(spacing: 0) 의 박마다 VStack { 선 칸(Path, 높이 space.3) ; Text(mora) } — 선 칸은 GeometryReader 없이 overlay(alignment: .top/.bottom) Rectangle(height: 2)",
-    "compose": "Row 의 박마다 Column { Box(Modifier.height(space.3).drawBehind { drawLine… }) ; Text(mora) }. 계산은 같은 splitMora · pitchLevels 를 옮긴다"
+    "swiftui": "HStack(spacing: 0) 의 박마다 VStack { 선 칸(Path, 높이 TenseigoSpace.s3) ; Text(mora) } — 선 칸은 GeometryReader 없이 overlay(alignment: .top/.bottom) Rectangle(height: 2)",
+    "compose": "Row 의 박마다 Column { Box(Modifier.height(TenseigoSpace.s3).drawBehind { drawLine… }) ; Text(mora) }. 계산은 같은 splitMora · pitchLevels 를 옮긴다"
   }
 }

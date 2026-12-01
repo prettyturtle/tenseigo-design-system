@@ -264,6 +264,6 @@
   "platform": {
     "web": "FieldTrigger + useFieldPopover 겹침(popover=manual) 안에 TextField search + data-display Tree",
     "swiftui": "Button(입력칸 모양) + .popover/.sheet 안에 List(children:) 또는 OutlineGroup — 여럿이면 줄마다 TCheckbox(세 갈래). 찾기는 .searchable",
-    "compose": "입력칸 모양 Surface(onClick) + DropdownMenu/ModalBottomSheet 안에 LazyColumn 으로 펼친 나무(들여쓰기 space.6) — 여럿이면 TriStateCheckbox. 찾기는 상단 TextField"
+    "compose": "입력칸 모양 Surface(onClick) + DropdownMenu/ModalBottomSheet 안에 LazyColumn 으로 펼친 나무(들여쓰기 TenseigoSpace.s6) — 여럿이면 TriStateCheckbox. 찾기는 상단 TextField"
   }
 }

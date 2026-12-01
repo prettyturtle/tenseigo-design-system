@@ -276,7 +276,7 @@ TThemeToggle(size = TThemeToggleSize.Sm)`,
     ], isPresented: $open, onSelect: { go($0) },
     trigger: { toggle in
       TIconButton("단어 추가", icon: open ? TIcon.x : TIcon.plus, variant: .filled, size: .lg) { toggle() }
-        .tShadow(.elevation3)
+        .shadow(color: .black.opacity(ts.elevation[2].opacity), radius: ts.elevation[2].blur / 2, y: ts.elevation[2].y)
     })
   .padding(16)
 }`,
@@ -290,7 +290,7 @@ TThemeToggle(size = TThemeToggleSize.Sm)`,
     modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
     trigger = { toggle ->
       TIconButton(label = "단어 추가", icon = if (open) TIcons.X else TIcons.Plus, variant = TIconButtonVariant.Filled,
-        size = TIconButtonSize.Lg, modifier = Modifier.shadow(Tenseigo.elevation.e3, CircleShape), onPress = toggle)
+        size = TIconButtonSize.Lg, modifier = Modifier.shadow(elevation = Tenseigo.elevation[2].blur / 2, shape = CircleShape, ambientColor = Color.Black.copy(alpha = Tenseigo.elevation[2].opacity), spotColor = Color.Black.copy(alpha = Tenseigo.elevation[2].opacity)), onPress = toggle)
     })
 }`,
           }}

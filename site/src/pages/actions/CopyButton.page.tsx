@@ -24,11 +24,11 @@ export default function CopyButtonPage() {
             web: `<code>sc-2026-0412</code>
 <CopyButton text="sc-2026-0412" label="장면 ID 복사" />`,
             swift: `HStack {
-  Text("sc-2026-0412").font(TenseigoFont.mono)
+  Text("sc-2026-0412").tenseigoText(ts.type.body, family: .mono)
   TCopyButton(text: "sc-2026-0412", label: "장면 ID 복사")
 }`,
             kotlin: `Row(verticalAlignment = Alignment.CenterVertically) {
-  Text(text = "sc-2026-0412", fontFamily = TenseigoFont.mono)
+  Text(text = "sc-2026-0412", fontFamily = Tenseigo.fonts.mono)
   TCopyButton(text = "sc-2026-0412", label = "장면 ID 복사")
 }`,
           }}

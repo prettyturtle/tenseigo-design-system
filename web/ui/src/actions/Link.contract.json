@@ -130,7 +130,7 @@
   },
   "platform": {
     "web": "<a> — 바깥은 target=_blank, rel 에 noopener noreferrer 를 더함. external 없이 target 으로 다른 창(이름 붙인 창 포함)을 열어도 rel 을 더하고 「새 창」을 읽는다 (lib/url opensNewWindow)",
-    "swiftui": "Link(destination:) 또는 Text 의 AttributedString 링크 (.underline), 혼자 서는 링크는 Button + openURL. subtle 은 Button(.plain) + textMuted 글자, frame(minHeight: size.touch)",
+    "swiftui": "Link(destination:) 또는 Text 의 AttributedString 링크 (.underline), 혼자 서는 링크는 Button + openURL. subtle 은 Button(.plain) + textMuted 글자, frame(minHeight: TenseigoSize.touch)",
     "compose": "Text(buildAnnotatedString { withLink(LinkAnnotation.Url) }) + TextDecoration.Underline, 혼자 서는 링크는 TextButton. subtle 은 TextButton 대신 Text + clickable(minimumInteractiveComponentSize) + textMuted, 밑줄 없음"
   }
 }
