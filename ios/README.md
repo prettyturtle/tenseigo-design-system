@@ -18,3 +18,17 @@ SwiftUI 부품 패키지입니다. 최소 iOS 18, Swift 6 언어 모드. 패키�
 ```sh
 xcodebuild test -scheme Tenseigo-Package -destination 'platform=iOS Simulator,name=<시뮬레이터 이름>'
 ```
+
+## 카탈로그 앱
+
+`Catalog/` 는 부품을 시뮬레이터 · 기기에서 직접 보는 앱입니다. 저장소의 패키지를 로컬 경로로 쓰므로 부품을 고치면 바로 보입니다. Xcode 프로젝트는 [XcodeGen](https://github.com/yonaskolb/XcodeGen) 이 `Catalog/project.yml` 에서 만들고 git 에 올리지 않습니다.
+
+```sh
+brew install xcodegen          # 처음 한 번
+cd ios/Catalog && xcodegen     # TenseigoCatalog.xcodeproj 를 만든다 — project.yml 을 고친 뒤에도(Swift 파일을 더하는 것은 자동 반영)
+open TenseigoCatalog.xcodeproj
+```
+
+기기에 올릴 때는 서명할 팀을 환경 변수로 넘겨 프로젝트를 만듭니다 — `TENSEIGO_TEAM=<팀 ID> xcodegen`. 팀 ID 는 `project.yml` 에 적지 않습니다(xcodegen 을 다시 돌리면 Xcode 에서 고른 팀이 지워지므로 이 방법을 씁니다). 팀 ID 는 Xcode › 설정 › Accounts 에서 봅니다. 결제하지 않은 Apple ID 의 무료 Personal Team 도 되지만, 처음 설치하면 기기의 설정 › 일반 › VPN 및 기기 관리에서 개발자를 신뢰해야 열리고 7일마다 다시 설치합니다. 예전에 유료 회원이었다가 끊은 Apple ID 는 무료 팀으로 돌아가지 않고 옛 기기 목록이 남아 새 기기를 못 넣을 수 있으니, 그때는 결제한 적 없는 다른 Apple ID 를 씁니다.
+
+앱 아이콘은 저장소 공용 로고 표식(`web/ui/brand/favicon.svg`)에서 바탕 모서리만 뺀 그림입니다(iOS 가 모서리를 스스로 깎습니다). 로고 틀을 바꾸면 `pnpm --filter @tenseigo/ui ios-app-icon` 을 다시 돌립니다 — PNG 는 맥에서 `rsvg-convert`(`brew install librsvg`)로 히라기노 글꼴로 그리며(글꼴이 없으면 스크립트가 멈춤), 그린 SVG 의 해시를 `Catalog/AppIcon.png.sha256` 에 남깁니다. `web/ui/test/ios-app-icon.test.ts` 가 SVG 와 원본, PNG 도장과 SVG 가 어긋나면 잡습니다.

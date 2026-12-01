@@ -198,6 +198,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | 이 저장소의 Vite 앱 (`site` 등) | `vite.config.ts` 의 `plugins` 에 `tenseigoFavicon()`(`@tenseigo/ui/lib/favicon`)을 넣습니다. index.html 에는 따로 적지 않습니다. 이 플러그인은 원본(転)을 그대로 넣으므로, 자기 글자를 쓰는 Vite 앱은 쓰지 않고 아래 「그 밖의 앱」 방법을 씁니다. |
 | Next 앱 | `app/icon.svg` 에 위 방법으로 만든 파일을 둡니다(Tenseigo 앱은 원본을 그대로 복사). |
 | 정적 HTML (`docs/design/*.html` 등) | `<link rel="icon" type="image/svg+xml" href="…/web/ui/brand/favicon.svg">` 처럼 원본을 상대 경로로 가리킵니다. |
+| iOS 앱 아이콘 | 위 방법으로 만든 SVG 에서 바탕 네모의 `rx` 만 빼고(iOS 가 모서리를 깎습니다) 1024 × 1024 PNG 로, 투명한 칸 없이 내보냅니다. 이 저장소의 `ios/Catalog` 는 `ios-app-icon` 스크립트가 만듭니다. |
 | 그 밖의 앱 (자기 글자를 쓰는 Vite 앱 포함) | `public/favicon.svg` 에 위 방법으로 만든 파일을 두고 `href="/favicon.svg"` 로 씁니다. |
 
 `web/ui` 의 테스트(`test/favicon.test.ts`)가 **이 저장소의** 모든 HTML 과 복사본이 원본과 같은지 확인합니다. 새 페이지에서 빠뜨리면 테스트가 실패합니다. 저장소 밖의 앱은 이 테스트가 보지 않으므로, 틀이 바뀌면 복사본을 직접 다시 맞춥니다.

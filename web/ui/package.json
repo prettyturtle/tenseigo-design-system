@@ -141,7 +141,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "node scripts/lint.ts",
     "ios-icons": "node scripts/ios-icons.ts",
-    "ios-ui-text": "node scripts/ios-ui-text.ts"
+    "ios-ui-text": "node scripts/ios-ui-text.ts",
+    "ios-app-icon": "node scripts/ios-app-icon.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",

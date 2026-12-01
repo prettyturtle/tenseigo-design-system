@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'DESIGN.md 파비콘 안내에 iOS 앱 아이콘 만드는 법을 더했습니다 — 로고 표식에서 바탕 모서리만 빼고 1024 PNG 로, 투명한 칸 없이(iOS 가 모서리를 깎습니다)', page: '/foundations/mobile' },
       { type: 'fixed', text: '기본 문구의 {이름} 자리 채우기(fill · fillJosa)가 넘긴 값의 자기 키만 봅니다 — {constructor} 같은 자리가 엉뚱한 글로 채워지지 않습니다', page: '/backoffice/ui-text-provider' },
       { type: 'added', text: 'SwiftUI 에 웹과 같은 기본 문구 사전(한국어 · 일본어)이 들어갔습니다 — ts.messages.ui.cancel 처럼 읽고 {n} 자리는 TenseigoMessages.fill, 조사 자리는 fillJosa 로 채웁니다. 웹 사전을 고치면 SwiftUI 사전도 다시 만들어야 하고, 어긋나면 테스트가 잡습니다', page: '/backoffice/ui-text-provider' },
       { type: 'added', text: 'SwiftUI 누름 · 포커스 · 진동 · 등장 도구 — 누름 TPressStyle(웹 pressable 과 같은 규칙), 포커스 고리 .tenseigoFocusRing, 누르는 영역 44 .tenseigoHitArea, 진동 .tenseigoHaptic, 목록 등장 .tenseigoAppear 와 넣고 빼는 전환 TRiseTransition. 움직임 페이지의 SwiftUI 예제가 이것을 씁니다', page: '/foundations/motion' },

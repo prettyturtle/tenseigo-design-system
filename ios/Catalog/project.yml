@@ -1,0 +1,42 @@
+# 카탈로그 앱 — 디자인 시스템 부품을 실제 기기 · 시뮬레이터에서 보는 앱. .xcodeproj 는 이 파일에서 만들고 git 에 올리지 않는다.
+# 만들기: cd ios/Catalog && xcodegen   (그 뒤 TenseigoCatalog.xcodeproj 를 연다)
+name: TenseigoCatalog
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: ko
+packages:
+  # 저장소 맨 위 Package.swift — 고친 부품이 바로 카탈로그에 보이게 로컬 경로로
+  Tenseigo:
+    path: ../..
+targets:
+  TenseigoCatalog:
+    type: application
+    platform: iOS
+    sources:
+      # 동기화 폴더 — Swift 파일을 더하거나 지워도 xcodegen 을 다시 돌리지 않아도 된다
+      - path: Sources
+        type: syncedFolder
+      - Resources
+    dependencies:
+      - package: Tenseigo
+        product: TenseigoUI
+      - package: Tenseigo
+        product: TenseigoTokens
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tenseigo.catalog
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Tenseigo UI
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # 시뮬레이터는 서명 없이 돈다. 기기는 TENSEIGO_TEAM=<팀 ID> xcodegen 으로 — 팀 ID 를 이 파일에 적지 않는다
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ${TENSEIGO_TEAM}
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
