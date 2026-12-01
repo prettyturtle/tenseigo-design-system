@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// 기초 페이지 — 내용은 C3 에서 채운다
+/// 기초 페이지 — 내용은 FoundationPages.swift
 enum FoundationTopic: String, CaseIterable, Identifiable, Hashable {
   case color, typography, spacing, radius, elevation, motion, icons, seasons
   var id: String { rawValue }
@@ -30,14 +30,6 @@ enum FoundationTopic: String, CaseIterable, Identifiable, Hashable {
     case .icons: .shapes
     case .seasons: .leaf
     }
-  }
-}
-
-struct FoundationPage: View {
-  let foundation: FoundationTopic
-
-  var body: some View {
-    NotReady(title: foundation.title, message: "준비 중입니다.")
   }
 }
 

@@ -35,7 +35,8 @@ struct HomeView: View {
         ForEach(found) { c in ComponentLink(component: c) }
       }
     }
-    .searchable(text: $query, prompt: "부품 이름 · 설명")
+    // 찾기 칸을 제목 아래에 — 아래에 떠 있으면 목록을 가려 그 밑 글의 대비가 깨진다
+    .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "부품 이름 · 설명")
     .navigationTitle("Tenseigo UI")
   }
 }
@@ -66,12 +67,20 @@ struct ComponentLink: View {
   var body: some View {
     NavigationLink(value: Route.component(component.name)) {
       VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
-        HStack(spacing: TenseigoSpace.s2) {
-          Text(component.name).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text)
-          Spacer(minLength: TenseigoSpace.s2)
-          StatusLabel(component: component)
+        // 큰 글자에서 이름과 상태가 한 줄에 안 들어가면 위아래로 — 잘리지 않게
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: TenseigoSpace.s2) {
+            Text(component.name).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text).fixedSize()
+            Spacer(minLength: TenseigoSpace.s2)
+            StatusLabel(component: component).fixedSize()
+          }
+          VStack(alignment: .leading, spacing: 0) {
+            Text(component.name).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text)
+            StatusLabel(component: component)
+          }
         }
-        Text(component.summary).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).lineLimit(2)
+        // 줄 수를 자르지 않는다 — 잘린 설명은 읽어 주는 글도 잘린다
+        Text(component.summary).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
       }
     }
     .listRowBackground(ts.colors.surface)

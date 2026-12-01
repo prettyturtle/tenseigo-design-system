@@ -57,6 +57,13 @@ describe('카탈로그 부품 목록(ios/Catalog/Resources/catalog.json)', () =>
     for (const x of items.filter((i) => i.status === '있음')) expect(pages, `${x.name} 페이지를 ComponentPages 에`).toContain(`case "${x.name}"`);
   });
 
+  it('UI 테스트의 기초 페이지 목록 = 앱의 FoundationTopic(앱 모듈을 가져올 수 없어 두 곳에 적는다)', () => {
+    const cases = /enum FoundationTopic\b[^{]*\{\s*case ([^\n]+)/.exec(read('ios/Catalog/Sources/Pages.swift'))?.[1]?.split(',').map((x) => x.trim());
+    const listed = /static let foundations = \[([^\]]*)\]/.exec(read('ios/Catalog/UITests/CatalogPagesUITests.swift'))?.[1]?.match(/"(\w+)"/g)?.map((x) => x.slice(1, -1));
+    expect(cases?.length).toBeGreaterThan(5);
+    expect(listed).toEqual(cases);
+  });
+
   it('진행표 줄 읽기 — 형식이 맞는 줄만, 칸 공백은 걷는다', () => {
     const rows = progressRows(['| 부품 | 분류 | 단계 | 상태 | Swift | 비고 |', '| Badge | feedback | D1 | 아직 | TBadge |  |', '| Footer | marketing | — | 해당 없음 | — | 사이트 전용 |', '| Broken | x | D1 | 아직 | TBroken ', 'x'].join('\n'));
     expect([...rows.keys()]).toEqual(['Badge', 'Footer']);

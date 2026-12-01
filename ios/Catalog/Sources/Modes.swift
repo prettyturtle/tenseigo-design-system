@@ -24,15 +24,7 @@ enum ThemeChoice: String, ModeChoice {
 enum SeasonChoice: String, ModeChoice {
   case today, spring, summer, autumn, winter
   static let initial = SeasonChoice.today
-  var title: String {
-    switch self {
-    case .today: "오늘"
-    case .spring: "봄"
-    case .summer: "여름"
-    case .autumn: "가을"
-    case .winter: "겨울"
-    }
-  }
+  var title: String { value?.title ?? "오늘" }
   var value: TenseigoSeason? { TenseigoSeason(rawValue: rawValue) }
 }
 

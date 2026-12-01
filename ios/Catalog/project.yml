@@ -40,3 +40,31 @@ targets:
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ${TENSEIGO_TEAM}
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+  # 모든 페이지를 열고 접근성 검사(performAccessibilityAudit) — 페이지 목록은 앱과 같은 catalog.json 에서
+  TenseigoCatalogUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        type: syncedFolder
+      - path: Resources/catalog.json
+        buildPhase: resources
+    dependencies:
+      - target: TenseigoCatalog
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tenseigo.catalog.uitests
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TenseigoCatalog
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ${TENSEIGO_TEAM}
+schemes:
+  TenseigoCatalog:
+    build:
+      targets:
+        TenseigoCatalog: all
+        TenseigoCatalogUITests: [test]
+    test:
+      targets:
+        - TenseigoCatalogUITests
