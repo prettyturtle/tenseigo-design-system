@@ -78,8 +78,8 @@ public struct TPressStyle: ButtonStyle {
 
 /// 포커스 고리 모양 — 2pt color.focus 를 2pt 띄워(웹 outline-2 · outline-offset-2). 선 한가운데가 바깥 3pt 에 온다
 enum FocusRingGeometry {
-  static let width: CGFloat = 2
-  static let outset: CGFloat = 3
+  static let width: CGFloat = 2 // tokens-only: 웹 focus-visible:outline-2 와 같은 고정 값(포커스 고리 토큰 없음)
+  static let outset: CGFloat = 3 // tokens-only: outline-offset-2 + 굵기의 절반 — 선 한가운데 자리
 
   /// 모서리가 각지면 고리도 각지게(웹 outline 처럼), 둥글면 띄운 만큼 더 둥글게
   static func cornerRadius(for corner: CGFloat) -> CGFloat { corner == 0 ? 0 : corner + outset }
