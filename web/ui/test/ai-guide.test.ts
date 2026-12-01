@@ -44,21 +44,7 @@ describe('AI-GUIDE.md', () => {
   });
 
   it('계약이 있는 부품과 관리 화면 부품은 모두 DESIGN.md 「컴포넌트 목록」에 제 항목이 있다', () => {
-    const design = readFileSync(`${ui}../../DESIGN.md`, 'utf8');
-    const start = design.indexOf('\n### 컴포넌트 목록\n');
-    expect(start).toBeGreaterThan(0);
-    const lines = design.slice(start, design.indexOf('\n### ', start + 1)).split('\n');
-    // 다른 항목의 설명에 이름만 나온 것은 항목으로 치지 않는다 — 표는 첫 칸만((넓힘) 행 제외), 나열 줄은 괄호 설명을 지운 뒤
-    const itemText = lines.map((l) => {
-      if (l.startsWith('|')) {
-        const first = l.split('|')[1]!.trim();
-        return first.startsWith('(') ? '' : first;
-      }
-      let t = l;
-      for (let prev = ''; prev !== t; ) [prev, t] = [t, t.replace(/\([^()]*\)/g, '')];
-      return t;
-    });
-    const listed = new Set(itemText.flatMap((t) => t.match(/[A-Z][A-Za-z0-9]*/g) ?? []));
+    const listed = listedNames();
     const names = categories.flatMap((c) =>
       readdirSync(`${ui}src/${c}`).filter((f) => f.endsWith('.contract.json')).map((f) => f.replace('.contract.json', '')),
     );
@@ -67,4 +53,65 @@ describe('AI-GUIDE.md', () => {
     expect(names.length).toBeGreaterThan(200);
     expect(names.filter((n) => !listed.has(n)), '목록에 제 항목이 없는 부품').toEqual([]);
   });
+
+  it('DESIGN.md 「컴포넌트 목록」의 부품 이름은 실제 부품 파일이나 내보낸 이름이다', () => {
+    const real = new Set<string>();
+    for (const c of categories) {
+      for (const f of readdirSync(`${ui}src/${c}`).filter((f) => /\.tsx?$/.test(f))) {
+        real.add(f.replace(/\.tsx?$/, ''));
+        const src = readFileSync(`${ui}src/${c}/${f}`, 'utf8');
+        for (const m of src.matchAll(/export (?:default )?(?:function|const|class) (\w+)/g)) real.add(m[1]!);
+      }
+    }
+    // 항목 이름에 더해, 설명 괄호 안에 든 부품 꼴 이름(대문자 마디 둘 이상 — FieldFrame · LineChart)도 본다
+    const inProse = sectionLines().flatMap((l) => l.match(/\b[A-Z][a-z0-9]+(?:[A-Z][A-Za-z0-9]*)+\b/g) ?? []);
+    expect([...new Set([...listedNames(), ...inProse])].filter((n) => !real.has(n)), '없는 부품 이름').toEqual([]);
+  });
+
+  // npm 에 실려 쓰는 앱의 AI 가 읽는 글 — diff 에서 안 보이는 글자나 렌더하면 숨는 구문으로 지시가 들어오지 않게
+  const repo = `${ui}../../`;
+  const agentRead = [
+    'DESIGN.md',
+    'web/ui/AI-GUIDE.md',
+    'README.md',
+    'web/ui/README.md',
+    'tokens/README.md',
+    'web/ui/CHANGELOG.md',
+    'tokens/CHANGELOG.md',
+    ...readdirSync(`${repo}.changeset`).filter((f) => f.endsWith('.md')).map((f) => `.changeset/${f}`),
+    ...categories.flatMap((c) =>
+      readdirSync(`${ui}src/${c}`).filter((f) => f.endsWith('.contract.json')).map((f) => `web/ui/src/${c}/${f}`),
+    ),
+  ];
+  // 서식 · 기본 무시 · 사설 · 미배정 문자, 줄 · 문단 구분, 제어 문자 — 그림 문자 바로 뒤 이모지 표시(U+FE0F)만 허용
+  const hidden = /(?!(?<=\p{Extended_Pictographic})\uFE0F)[\p{Cf}\p{Default_Ignorable_Code_Point}\p{Co}\p{Cn}\p{Zl}\p{Zp}\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/u;
+  it.each(agentRead)('%s 에 숨은 글자 · 숨는 구문이 없다', (file) => {
+    const text = readFileSync(`${repo}${file}`, 'utf8');
+    expect(hidden.exec(text)?.index, '숨은 글자 위치').toBeUndefined();
+    expect(text.includes('<!--'), 'HTML 주석').toBe(false);
+    expect(/^\s{0,3}\[[^\]]*\]:/m.test(text), '링크 참조 정의([//]: # 주석)').toBe(false);
+    expect(/<[!?]/.test(text), 'HTML 선언 · 처리 지시').toBe(false);
+    expect(/&#x?[0-9a-f]+;/i.test(text), '숫자 문자 참조').toBe(false);
+  });
 });
+
+function sectionLines(): string[] {
+  const design = readFileSync(`${ui}../../DESIGN.md`, 'utf8');
+  const start = design.indexOf('\n### 컴포넌트 목록\n');
+  expect(start).toBeGreaterThan(0);
+  return design.slice(start, design.indexOf('\n### ', start + 1)).split('\n');
+}
+
+/** 「컴포넌트 목록」의 항목 이름 — 다른 항목의 설명에 이름만 나온 것은 치지 않는다. 표는 첫 칸만(「(…)」 로 시작하는 넓힘 · 기본 문구 · 부품이 아닌 것 행 제외), 나열 줄은 괄호 설명을 지운 뒤 */
+function listedNames(): Set<string> {
+  const itemText = sectionLines().map((l) => {
+    if (l.startsWith('|')) {
+      const first = l.split('|')[1]!.trim();
+      return first.startsWith('(') ? '' : first;
+    }
+    let t = l;
+    for (let prev = ''; prev !== t; ) [prev, t] = [t, t.replace(/\([^()]*\)/g, '')];
+    return t;
+  });
+  return new Set(itemText.flatMap((t) => t.match(/[A-Z][A-Za-z0-9]*/g) ?? []));
+}

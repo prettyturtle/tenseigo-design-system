@@ -48,7 +48,7 @@
     {
       "name": "avatar",
       "type": "slot",
-      "description": "얼굴 칸 내용 (CharacterAvatar·그림)"
+      "description": "얼굴 칸 내용 (Avatar·그림 — 3D 얼굴도 그림으로)"
     },
     {
       "name": "avatarText",
