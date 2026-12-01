@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI 누름 · 포커스 · 진동 · 등장 도구 — 누름 TPressStyle(웹 pressable 과 같은 규칙), 포커스 고리 .tenseigoFocusRing, 누르는 영역 44 .tenseigoHitArea, 진동 .tenseigoHaptic, 목록 등장 .tenseigoAppear 와 넣고 빼는 전환 TRiseTransition. 움직임 페이지의 SwiftUI 예제가 이것을 씁니다', page: '/foundations/motion' },
       { type: 'added', text: 'SwiftUI 에 lucide 아이콘 전체를 넣었습니다 — TIcon.heart · TIcon(.gift, size: .lg) · .label("좋아요"), 크기와 선 굵기는 아이콘 토큰, 색은 둘레 글자색. 웹이 쓰는 lucide-react 와 같은 판에서 만들고 어긋나면 테스트가 잡습니다', page: '/foundations/icons' },
       { type: 'added', text: 'SwiftUI 패키지에 가변 글꼴 Pretendard · Noto Sans JP 를 넣고 .tenseigoText(ts.type.body) 를 더했습니다 — 크기 · 행간 · 자간 · 굵기를 토큰대로, 큰 글자 설정에는 크기와 행간을 같은 배율로 키웁니다. 섞인 글의 한자 · 한글도 두 글꼴을 이어 그립니다', page: '/foundations/typography' },
       { type: 'added', text: 'SwiftUI 에 모드를 정하는 .tenseigo(theme:season:density:reduceMotion:language:) 와 화면에서 읽는 @Environment(\\.tenseigo)(ts.colors · ts.type · ts.springs · ts.elevation)가 생겼습니다 — 정하지 않은 값은 기기의 다크 모드 · 오늘 달 · 동작 줄이기 · 언어를 따르고, 안쪽에서 다시 정하면 그 영역만 바뀝니다. 계절 페이지에 쓰는 법이 있습니다', page: '/foundations/seasons' },

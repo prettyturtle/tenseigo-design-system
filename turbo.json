@@ -39,6 +39,10 @@
         "$TURBO_ROOT$/ios/Sources/TenseigoTokens/Tokens.swift"
       ]
     },
+    "@tenseigo/design#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/ios/**"]
+    },
     "@tenseigo/design-tokens#test": {
       "dependsOn": [
         "build"

@@ -95,9 +95,10 @@ const OLD_NAMES = /\b((?:T(?:Space|Type|Color|Colors|Radius|Motion|Size|Font|Eas
 const components = new Set(walk(join(root, 'web/ui/src')).filter((f) => f.endsWith('.contract.json')).map((f) => f.split('/').at(-1)!.replace('.contract.json', '')));
 const SWIFT_T_MEMBER_EXTRA = new Set(['Toaster']);
 // 모드 · 밀도마다 다른 값은 환경에서 — Swift `@Environment(\.tenseigo) var ts`, Compose `Tenseigo` CompositionLocal.
-// 값은 멤버를 확인할 토큰 타입, 'index' 는 ts.elevation[1] 처럼 번호로만(멤버는 TenseigoElevation 의 것), 'fonts' 는 글꼴 묶음 이름(TenseigoFontFamily 의 경우)
+// 값은 멤버를 확인할 토큰 타입, 'index' 는 ts.elevation[1] 처럼 번호로만(멤버는 TenseigoElevation 의 것), 'fonts' 는 글꼴 묶음 이름(TenseigoFontFamily 의 경우),
+// 'mode' 는 지금 모드 값(ts.theme · ts.reduceMotion 처럼 — ios/Sources/TenseigoUI/Theme.swift 의 TenseigoEnvironment)
 const ENV = {
-  swift: { colors: 'TenseigoColors', type: 'TenseigoTypeScale', springs: 'TenseigoSprings', elevation: 'index' },
+  swift: { colors: 'TenseigoColors', type: 'TenseigoTypeScale', springs: 'TenseigoSprings', elevation: 'index', theme: 'mode', season: 'mode', density: 'mode', reduceMotion: 'mode', language: 'mode' },
   kotlin: { colors: 'TenseigoColors', type: 'TenseigoTypeScale', springs: 'TenseigoSprings', elevation: 'index', fonts: 'fonts' },
 } as const;
 // 토큰이 아닌 진입점 — SwiftUI 는 모듈 이름(.tenseigo(...) 수식어가 루트), Compose 는 테마 제공자
@@ -160,6 +161,12 @@ describe('네이티브 예제 · 계약 메모의 토큰 이름', () => {
     expect(bad).toEqual([]);
   });
 
+  it('SwiftUI 환경 값 목록(ENV.swift)이 TenseigoEnvironment 의 공개 값과 같다', () => {
+    const theme = readFileSync(join(root, 'ios/Sources/TenseigoUI/Theme.swift'), 'utf8');
+    const body = theme.split('public struct TenseigoEnvironment')[1]?.split('public init')[0] ?? '';
+    expect([...body.matchAll(/public let (\w+)/g)].map((m) => m[1]).sort()).toEqual(Object.keys(ENV.swift).sort());
+  });
+
   it('환경 값(ts.<묶음> · Tenseigo.<묶음>)은 정해 둔 묶음과 실제 멤버만', () => {
     const bad: string[] = [];
     for (const s of all) {
@@ -172,7 +179,8 @@ describe('네이티브 예제 · 계약 메모의 토큰 이름', () => {
         else if (kind === 'index' && !indexed && m[2]) bad.push(`${s.where} — ${m[0]} (번호로만: ${m[1]}[0])`);
         else if (kind === 'index' && indexed && m[2] && !index[s.lang].instances.get('TenseigoElevation')?.has(m[2])) bad.push(`${s.where} — ${m[0]} 가 없음`);
         else if (kind === 'fonts' && !index.swift.statics.get('TenseigoFontFamily')?.has(m[2] ?? '')) bad.push(`${s.where} — ${m[0]} (글꼴은 TenseigoFontFamily 의 묶음)`);
-        else if (kind !== 'index' && kind !== 'fonts' && m[2] && !index[s.lang].instances.get(kind!)?.has(m[2])) bad.push(`${s.where} — ${m[0]} 가 없음`);
+        else if (kind === 'mode' && m[2] && m[2] !== 'rawValue') bad.push(`${s.where} — ${m[0]} (모드 값에는 멤버가 없다)`);
+        else if (kind !== 'index' && kind !== 'fonts' && kind !== 'mode' && m[2] && !index[s.lang].instances.get(kind!)?.has(m[2])) bad.push(`${s.where} — ${m[0]} 가 없음`);
       }
       if (s.lang === 'swift')
         for (const m of s.code.matchAll(/\bfamily:\s*\.(\w+)/g)) if (!index.swift.statics.get('TenseigoFontFamily')?.has(m[1]!)) bad.push(`${s.where} — family: .${m[1]} (글꼴은 TenseigoFontFamily)`);
