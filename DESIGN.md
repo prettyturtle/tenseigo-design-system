@@ -87,7 +87,7 @@ flowchart LR
 | 글꼴 묶음 — sans · jp · mono | `font-mono` | `.tenseigoText(ts.type.body, family: .mono)` | `fontFamily = Tenseigo.fonts.mono` |
 | 모드와 상관없는 값 — 간격 · 모서리 · 시간 · 곡선 · 상태 비율 · 부품 치수 | `p-4`, `rounded-md`, `duration-base` | `TenseigoSpace.s4`, `TenseigoRadius.md`, `TenseigoDuration.base`, `TenseigoComponent.Button.heightMd` | `TenseigoSpace.s4`, `TenseigoRadius.md`, `TenseigoDuration.base` — 상태 비율 · 부품 치수 · 화면 너비 기준(`TenseigoBreakpoint.sm`, Dp)은 Android 토큰을 넓힐 때 SwiftUI 와 같은 이름으로 |
 | 부품 | `<Button>` | `TButton`, 스타일은 `TButtonStyle` | `TButton` |
-| 앱 맨 위에서 모드 정하기 | `ThemeProvider` | `.tenseigo(theme:season:density:)` | `TenseigoProvider(theme, season, density)` |
+| 앱 맨 위에서 모드 정하기 | `ThemeProvider` (동작 줄이기는 `reducedMotion`, 언어는 `UiTextProvider`) | `.tenseigo(theme:season:density:reduceMotion:language:)` — 정하지 않은 값은 기기를 따름 | `TenseigoProvider(theme, season, density, reduceMotion, language)` |
 
 - 그림자 번호는 단계보다 하나 작습니다 — `shadow-1` 이 `ts.elevation[0]`, `shadow-3` 이 `ts.elevation[2]` 입니다.
 - 앞글자 `T` 는 부품과 그 스타일에만 씁니다. 토큰은 언제나 `Tenseigo` 로 시작합니다 — 그림 이름 `TIcon` 과 아이콘 크기 토큰 `TenseigoIcon` 처럼 둘이 섞이지 않게 하려는 것입니다.

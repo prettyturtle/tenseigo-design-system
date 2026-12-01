@@ -545,7 +545,7 @@ extension Color {
 }
 
 /// 의미 층 색. 화면 코드는 \`TenseigoColors.resolve(theme, season, density).textMuted\` 처럼 쓴다.
-public struct TenseigoColors {
+public struct TenseigoColors: Sendable {
 ${colorKeys.map((k) => `  public let ${ident(k)}: Color`).join('\n')}
 
   public static func resolve(_ theme: TenseigoTheme, _ season: TenseigoSeason, _ density: TenseigoDensity) -> TenseigoColors {
@@ -555,7 +555,7 @@ ${combos.map(colorCase).join('\n')}
   }
 }
 
-public struct TenseigoTextStyle {
+public struct TenseigoTextStyle: Sendable {
   public let size: CGFloat
   public let lineHeight: CGFloat
   public let weight: Font.Weight
@@ -563,7 +563,7 @@ public struct TenseigoTextStyle {
   public let trackingEm: CGFloat
 }
 
-public struct TenseigoTypeScale {
+public struct TenseigoTypeScale: Sendable {
 ${typeRoles.map((r) => `  public let ${r}: TenseigoTextStyle`).join('\n')}
   /// 후리가나 = 본문의 이 배율
   public let rubyScale: CGFloat
@@ -593,7 +593,7 @@ ${RADIUS_STEPS.map((r) => `  public static var ${nativeIdent(r)}: CGFloat { ${px
 }
 
 /// 그림자는 y · blur · 투명도 세 값만 쓴다.
-public struct TenseigoElevation {
+public struct TenseigoElevation: Sendable {
   public let y: CGFloat
   public let blur: CGFloat
   public let opacity: Double
@@ -615,7 +615,7 @@ ${['standard', 'enter', 'exit', 'emphasized'].map((k) => `  public static func $
 }
 
 /// 스프링 정본. 백오피스(admin)는 튕김 없는 짧은 스프링으로 바뀌고 누름 확대도 없다.
-public struct TenseigoSprings {
+public struct TenseigoSprings: Sendable {
   public let snappy: Animation
   public let gentle: Animation
   public let bouncy: Animation

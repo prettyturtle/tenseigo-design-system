@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI 에 모드를 정하는 .tenseigo(theme:season:density:reduceMotion:language:) 와 화면에서 읽는 @Environment(\\.tenseigo)(ts.colors · ts.type · ts.springs · ts.elevation)가 생겼습니다 — 정하지 않은 값은 기기의 다크 모드 · 오늘 달 · 동작 줄이기 · 언어를 따르고, 안쪽에서 다시 정하면 그 영역만 바뀝니다. 계절 페이지에 쓰는 법이 있습니다', page: '/foundations/seasons' },
       { type: 'fixed', text: '문서 예제와 부품 계약의 SwiftUI · Compose 코드가 실제 토큰 이름을 씁니다 — TSpace · TType · TenseigoColor 처럼 두 벌이거나 없던 이름을 DESIGN.md 「이름 규칙」대로(모드마다 다른 값은 ts.colors · Tenseigo.colors 같은 환경 값, 바뀌지 않는 값은 TenseigoSpace.s4 같은 타입 이름) 맞추고, SwiftUI 글자는 .tenseigoText(ts.type.body) 로 고쳤습니다', page: '/foundations/mobile' },
       { type: 'changed', text: 'Compose 토큰의 글자 묶음이 Compose TextStyle 을 담고(TenseigoTextStyle 은 없어짐), Swift 토큰의 TenseigoFontFamily 가 sans · jp · mono 열거형이 되었습니다(이름 목록은 .names)', page: '/foundations/typography' },
       { type: 'changed', text: '색 페이지의 「말하지 않는 사람 흐리게」 SwiftUI 예제가 값을 직접 적지 않고 TenseigoState.dimmed 토큰을 씁니다', page: '/foundations/color' },

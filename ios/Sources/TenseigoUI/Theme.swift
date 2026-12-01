@@ -1,0 +1,159 @@
+import SwiftUI
+import UIKit
+
+/// 화면 언어 — 부품의 기본 문구가 이 언어로 나온다(내장은 한국어 · 일본어).
+public enum TenseigoLanguage: String, CaseIterable, Sendable {
+  case ko, ja
+
+  /// 앱이 실행 중인 언어에서 고른다 — 일본어면 ja, 그 밖은 ko(쓰는 앱에 일본어 현지화가 없으면 일본어 기기에서도 ko).
+  public init(locale: Locale) {
+    self = locale.language.languageCode == .japanese ? .ja : .ko
+  }
+}
+
+extension TenseigoSeason {
+  /// 양력 3–5월 봄, 6–8월 여름, 9–11월 가을, 12–2월 겨울 — 웹 `seasonOfMonth` 와 같다(web/ui/test/libHelpers.test.ts 가 대조).
+  public static func of(month: Int) -> TenseigoSeason {
+    switch month {
+    case 3...5: .spring
+    case 6...8: .summer
+    case 9...11: .autumn
+    default: .winter
+    }
+  }
+}
+
+/// 화면 코드가 읽는 모드와, 그 모드로 풀린 토큰. `@Environment(\.tenseigo) private var ts` 로 읽는다.
+public struct TenseigoEnvironment: Sendable, Equatable {
+  public let theme: TenseigoTheme
+  public let season: TenseigoSeason
+  public let density: TenseigoDensity
+  /// 앱 설정이나 기기의 「동작 줄이기」. 켜지면 이동 · 확대 대신 투명도만 바꾼다.
+  public let reduceMotion: Bool
+  public let language: TenseigoLanguage
+  public let colors: TenseigoColors
+  public let type: TenseigoTypeScale
+  public let springs: TenseigoSprings
+  /// 그림자 1 · 2 · 3 단계 — 번호는 단계보다 하나 작다(shadow-1 = elevation[0]).
+  public let elevation: [TenseigoElevation]
+
+  /// 토큰 확인 · 미리보기 · 테스트용. 화면 트리의 모드는 `.tenseigo(...)` 로 정한다 — `.environment(\.tenseigo, …)` 로 직접 넣으면 안쪽 `.tenseigo(...)` 가 그 값을 무시한다.
+  public init(
+    theme: TenseigoTheme = .light,
+    season: TenseigoSeason = .spring,
+    density: TenseigoDensity = .app,
+    reduceMotion: Bool = false,
+    language: TenseigoLanguage = .ko
+  ) {
+    self.theme = theme
+    self.season = season
+    self.density = density
+    self.reduceMotion = reduceMotion
+    self.language = language
+    // 화면이 그려질 때마다 풀지 않게 모드가 정해질 때 한 번 풀어 둔다
+    colors = TenseigoColors.resolve(theme, season, density)
+    type = TenseigoTypeScale.resolve(density)
+    springs = TenseigoSprings.resolve(density)
+    elevation = TenseigoElevation.levels(theme)
+  }
+
+  /// 풀린 토큰은 모드에서 정해지므로 모드만 비교한다 — 같은 모드로 다시 풀려도 읽는 화면이 다시 그려지지 않게
+  public static func == (a: TenseigoEnvironment, b: TenseigoEnvironment) -> Bool {
+    a.theme == b.theme && a.season == b.season && a.density == b.density && a.reduceMotion == b.reduceMotion && a.language == b.language
+  }
+}
+
+/// `.tenseigo(...)` 로 직접 정한 값. 정하지 않은 칸(nil)은 바깥 `.tenseigo(...)` 를, 그것도 없으면 기기를 따른다.
+struct TenseigoPins: Sendable, Equatable {
+  var theme: TenseigoTheme?
+  var season: TenseigoSeason?
+  var density: TenseigoDensity?
+  var reduceMotion: Bool?
+  var language: TenseigoLanguage?
+
+  /// 안쪽에서 정한 칸이 바깥 것을 덮는다
+  func overridden(by inner: TenseigoPins) -> TenseigoPins {
+    TenseigoPins(
+      theme: inner.theme ?? theme,
+      season: inner.season ?? season,
+      density: inner.density ?? density,
+      reduceMotion: inner.reduceMotion ?? reduceMotion,
+      language: inner.language ?? language
+    )
+  }
+}
+
+extension TenseigoEnvironment {
+  /// 정한 값과 기기 설정으로 모드를 푼다. 화면 수식어와 테스트가 같은 규칙을 쓰게 따로 둔다.
+  static func resolve(_ pins: TenseigoPins, scheme: ColorScheme, month: Int, systemReduceMotion: Bool, locale: Locale) -> TenseigoEnvironment {
+    TenseigoEnvironment(
+      theme: pins.theme ?? (scheme == .dark ? .dark : .light),
+      season: pins.season ?? .of(month: month),
+      density: pins.density ?? .app,
+      reduceMotion: pins.reduceMotion ?? systemReduceMotion,
+      language: pins.language ?? TenseigoLanguage(locale: locale)
+    )
+  }
+}
+
+extension TenseigoEnvironment {
+  /// 기기 달력이 음력 · 이슬람력이어도 계절은 웹처럼 양력 달로 — 시간대만 기기를 따른다
+  static func gregorianMonth(_ date: Date, in timeZone: TimeZone) -> Int {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    return calendar.component(.month, from: date)
+  }
+}
+
+extension EnvironmentValues {
+  /// 모드에 맞춰 풀린 토큰. 앱 맨 위의 `.tenseigo()` 가 정한다 — 없으면 밝게 · 봄 · 앱.
+  @Entry public var tenseigo = TenseigoEnvironment()
+  /// nil 이면 바깥에 `.tenseigo(...)` 가 없다 — 맨 바깥만 창(상태 표시줄 · 알림창)의 밝기를 정한다
+  @Entry var tenseigoPins: TenseigoPins? = nil
+}
+
+extension View {
+  /// 앱 맨 위(또는 모드를 바꿀 영역)에서 모드를 정한다.
+  /// 정하지 않은 값은 바깥 `.tenseigo(...)` 를, 그것도 없으면 기기를 따른다 — 밝기는 기기의 다크 모드,
+  /// 계절은 오늘이 속한 달, 동작 줄이기 · 언어는 기기 설정, 화면 종류는 앱(`.app`).
+  /// `reduceMotion` 은 사용자가 앱 안에서 직접 고른 값을 저장했을 때만 넘긴다 — `false` 로 고정하면 기기의 동작 줄이기가 꺼진다.
+  /// 시트처럼 따로 뜨는 화면의 바탕까지 밝기를 맞추려면 그 내용에 `.preferredColorScheme` 을 직접 건다(창 밝기는 맨 바깥 `.tenseigo` 만 정한다).
+  public func tenseigo(
+    theme: TenseigoTheme? = nil,
+    season: TenseigoSeason? = nil,
+    density: TenseigoDensity? = nil,
+    reduceMotion: Bool? = nil,
+    language: TenseigoLanguage? = nil
+  ) -> some View {
+    modifier(TenseigoRoot(pins: TenseigoPins(theme: theme, season: season, density: density, reduceMotion: reduceMotion, language: language)))
+  }
+}
+
+private struct TenseigoRoot: ViewModifier {
+  let pins: TenseigoPins
+  @Environment(\.tenseigoPins) private var outer
+  @Environment(\.colorScheme) private var scheme
+  @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+  @Environment(\.locale) private var locale
+  @Environment(\.timeZone) private var timeZone
+  /// 날짜가 바뀌면(자정 · 시간대 변경 · 앱이 다시 열림) 다시 읽어 계절이 달 경계를 넘게 한다
+  @State private var now = Date.now
+
+  func body(content: Content) -> some View {
+    let merged = (outer ?? TenseigoPins()).overridden(by: pins)
+    let env = TenseigoEnvironment.resolve(merged, scheme: scheme, month: TenseigoEnvironment.gregorianMonth(now, in: timeZone), systemReduceMotion: systemReduceMotion, locale: locale)
+    let pinned: ColorScheme? = merged.theme.map { $0 == .dark ? .dark : .light }
+    let isOutermost = outer == nil
+    return content
+      .environment(\.tenseigoPins, merged)
+      .environment(\.tenseigo, env)
+      // 밝기를 정했으면 그 아래 시스템 부품(목록 · 시트 · 입력칸)도 같은 밝기로 — 정하지 않았으면 기기 그대로
+      .environment(\.colorScheme, pinned ?? scheme)
+      .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in now = .now }
+      // 창 단위(상태 표시줄 · 알림창) 밝기는 맨 바깥에서, 밝기를 정했을 때만 — 안쪽에서 걸면 창 전체가 뒤집히고,
+      // 정하지 않았는데 nil 을 걸면 앱이 안쪽에 건 .preferredColorScheme 을 지운다(바깥 값이 안쪽 값을 대신한다)
+      .transformPreference(PreferredColorSchemeKey.self) { value in
+        if isOutermost, let pinned { value = pinned }
+      }
+  }
+}

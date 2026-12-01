@@ -12,7 +12,7 @@ extension Color {
 }
 
 /// 의미 층 색. 화면 코드는 `TenseigoColors.resolve(theme, season, density).textMuted` 처럼 쓴다.
-public struct TenseigoColors {
+public struct TenseigoColors: Sendable {
   public let bg: Color
   public let surface: Color
   public let surfaceRaised: Color
@@ -1092,7 +1092,7 @@ public struct TenseigoColors {
   }
 }
 
-public struct TenseigoTextStyle {
+public struct TenseigoTextStyle: Sendable {
   public let size: CGFloat
   public let lineHeight: CGFloat
   public let weight: Font.Weight
@@ -1100,7 +1100,7 @@ public struct TenseigoTextStyle {
   public let trackingEm: CGFloat
 }
 
-public struct TenseigoTypeScale {
+public struct TenseigoTypeScale: Sendable {
   public let display: TenseigoTextStyle
   public let title: TenseigoTextStyle
   public let headline: TenseigoTextStyle
@@ -1200,7 +1200,7 @@ public enum TenseigoRadius {
 }
 
 /// 그림자는 y · blur · 투명도 세 값만 쓴다.
-public struct TenseigoElevation {
+public struct TenseigoElevation: Sendable {
   public let y: CGFloat
   public let blur: CGFloat
   public let opacity: Double
@@ -1229,7 +1229,7 @@ public enum TenseigoEase {
 }
 
 /// 스프링 정본. 백오피스(admin)는 튕김 없는 짧은 스프링으로 바뀌고 누름 확대도 없다.
-public struct TenseigoSprings {
+public struct TenseigoSprings: Sendable {
   public let snappy: Animation
   public let gentle: Animation
   public let bouncy: Animation

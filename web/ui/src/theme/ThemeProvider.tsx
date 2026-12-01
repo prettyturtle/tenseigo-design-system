@@ -73,7 +73,7 @@ function readInitial(defaults: Partial<ThemeState>, storageKey: string): ThemeSt
 
 export interface ThemeProviderProps {
   children: ReactNode;
-  /** 저장된 값도, OS 설정도 없을 때 쓸 값 */
+  /** 저장된 값 · 첫 화면 스크립트가 건 값이 없을 때 쓸 값 — 기기 설정(다크 모드 · 동작 줄이기)보다 먼저 쓴다 */
   defaults?: Partial<ThemeState>;
   /** false 면 localStorage 에 기억하지 않는다 */
   persist?: boolean;

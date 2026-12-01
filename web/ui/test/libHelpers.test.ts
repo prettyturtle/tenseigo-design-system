@@ -1,5 +1,6 @@
 // 한 곳으로 모은 도우미(lib/clock · number · random · clipboard · chart · tones · ruby · romaji · 계절) — 옮기기 전 사본과 같은 답을 내는지 표로 맞춰 본다
 import { CircleAlert, CircleCheck, Info, Sparkles, TriangleAlert } from 'lucide-react';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { copyText as copyFromButton } from '../src/actions/CopyButton.tsx';
 import { alertTones } from '../src/feedback/alertTones.ts';
@@ -284,6 +285,14 @@ describe('계절 · 모드 목록 — 한 규칙 한 목록', () => {
   };
   it('첫 화면 스크립트의 계절 = seasonOfMonth (12달 모두)', () => {
     for (let m = 1; m <= 12; m++) expect(runAt(m), `${m}월`).toBe(seasonOfMonth(m));
+  });
+  it('SwiftUI TenseigoSeason.of(month:) = seasonOfMonth (ios Theme.swift 의 case 범위)', () => {
+    const swift = readFileSync(new URL('../../../ios/Sources/TenseigoUI/Theme.swift', import.meta.url), 'utf8');
+    const body = /static func of\(month: Int\)[\s\S]*?switch month \{([\s\S]*?)\n {4}\}/.exec(swift)?.[1] ?? '';
+    const ranges = [...body.matchAll(/case (\d+)\.\.\.(\d+): \.(\w+)/g)].map((m) => [Number(m[1]), Number(m[2]), m[3]!] as const);
+    const fallback = /default: \.(\w+)/.exec(body)?.[1];
+    expect(ranges.length).toBeGreaterThan(0);
+    for (let m = 1; m <= 12; m++) expect(ranges.find(([a, b]) => m >= a && m <= b)?.[2] ?? fallback, `${m}월`).toBe(seasonOfMonth(m));
   });
   it('ThemeProvider seasonOf = seasonOfMonth', () => {
     for (let m = 1; m <= 12; m++) expect(seasonOf(new Date(2026, m - 1, 15))).toBe(seasonOfMonth(m));

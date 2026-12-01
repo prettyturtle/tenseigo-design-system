@@ -157,6 +157,44 @@ TenseigoProvider(theme = TenseigoTheme.Light, season = TenseigoSeason.Autumn, de
           ]}
         />
       </Section>
+
+      <Section
+        title="정하지 않은 값은 기기를 따릅니다"
+        description="앱(SwiftUI, 그리고 같은 모양의 Compose 목표 API)은 정하지 않은 값을 계속 기기에서 읽습니다 — 밝기는 기기의 다크 모드, 계절은 오늘이 속한 달, 동작 줄이기와 언어(한국어 · 일본어)는 기기 설정이고 화면 종류는 앱(app)입니다. 사용자가 앱 안에서 직접 고른 값만 저장해 넘기고, 동작 줄이기를 false 로 고정하지 않습니다. 안쪽에서 다시 정하면 그 영역만 바뀌고 정하지 않은 값은 바깥 것을 이어받습니다. 웹은 밝기 · 계절을 처음 방문 때 정해 기억하고, 동작 줄이기는 사용자가 고르기 전까지 기기를 따릅니다."
+      >
+        <CodeTabs
+          items={[
+            { id: 'web', label: '웹 (React · Tailwind)', lang: 'tsx', code: `// 밝기 · 계절은 처음 방문 때 기기의 다크 모드 · 오늘 달로 정하고 그 뒤로 기억한다
+// persist={false} 면 기억하지 않아 새로 열 때마다 다시 정한다(예전에 저장된 값이 있으면 그 값)
+// defaults 는 저장값 · 첫 화면 스크립트 값이 없을 때 기기 설정보다 먼저 쓴다
+<ThemeProvider defaults={{ density: 'app' }}>
+  <App />
+</ThemeProvider>` },
+            { id: 'swift', label: 'SwiftUI', lang: 'swift', code: `@main struct LearnApp: App {
+  // 사용자가 고른 밝기만 저장 — nil 이면 기기의 다크 모드를 따른다
+  @AppStorage("tenseigo.theme") private var theme: TenseigoTheme?
+
+  var body: some Scene {
+    WindowGroup {
+      ContentView().tenseigo(theme: theme, density: .app)
+    }
+  }
+}
+
+// 화면 안에서는 ts 하나로 — 이 영역만 가을로 보이려면 .tenseigo(season: .autumn)
+@Environment(\\.tenseigo) private var ts
+Text("오늘의 단어").tenseigoText(ts.type.title).foregroundStyle(ts.colors.text)` },
+            { id: 'kotlin', label: 'Compose', lang: 'kotlin', code: `// 사용자가 고른 밝기만 저장 — null 이면 기기의 다크 모드를 따른다
+val theme by settings.theme.collectAsState(initial = null)
+TenseigoProvider(theme = theme, density = TenseigoDensity.App) {
+  App()
+}
+
+// 화면 안에서는 Tenseigo 하나로
+Text("오늘의 단어", style = Tenseigo.type.title, color = Tenseigo.colors.text)` },
+          ]}
+        />
+      </Section>
     </>
   );
 }
