@@ -78,7 +78,7 @@ export default function TypewriterTextPage() {
 </p>`,
             swift: `TTypewriterText("{今日|きょう}から{高校生|こうこうせい}だね。", finished: skip) { done = true }
   .id(lineId)
-  .tenseigoText(ts.type.jaLine)`,
+  .tenseigoText(ts.type.jaLine, family: .jp)`,
             kotlin: `key(lineId) {
   TTypewriterText(
     text = "{今日|きょう}から{高校生|こうこうせい}だね。",

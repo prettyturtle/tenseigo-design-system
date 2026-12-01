@@ -12,7 +12,9 @@ let package = Package(
   targets: [
     // tokens/ 빌드가 만드는 Tokens.swift 하나만 — 손으로 고치지 않고, 같은 폴더에 다른 파일이 들어와도 컴파일하지 않는다(CI 가 빌드 결과와 대조)
     .target(name: "TenseigoTokens", path: "ios/Sources/TenseigoTokens", sources: ["Tokens.swift"]),
-    .target(name: "TenseigoUI", dependencies: ["TenseigoTokens"], path: "ios/Sources/TenseigoUI"),
+    // 글꼴(Pretendard · Noto Sans JP 가변)과 라이선스를 폴더째 넣는다 — 앱이 처음 글자를 그릴 때 등록한다(Fonts.swift)
+    // hako-debt: 두 글꼴 전체(약 16MB)를 넣는다. 쓰는 앱의 용량이 문제되면 서브셋 생성이나 글꼴을 따로 고를 수 있는 product 로 나눈다(서브셋의 이름 문제는 ios/FONTS.md)
+    .target(name: "TenseigoUI", dependencies: ["TenseigoTokens"], path: "ios/Sources/TenseigoUI", resources: [.copy("Resources/Fonts")]),
     .testTarget(name: "TenseigoUITests", dependencies: ["TenseigoUI"], path: "ios/Tests/TenseigoUITests"),
   ],
   swiftLanguageModes: [.v6]

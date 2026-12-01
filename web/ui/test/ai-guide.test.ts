@@ -81,6 +81,9 @@ describe('AI-GUIDE.md', () => {
     'tokens/README.md',
     'web/ui/CHANGELOG.md',
     'tokens/CHANGELOG.md',
+    // SwiftUI 패키지는 git 으로 받아 가므로 ios 문서도 쓰는 앱의 AI 가 읽는다
+    'ios/README.md',
+    'ios/FONTS.md',
     ...readdirSync(`${repo}.changeset`).filter((f) => f.endsWith('.md')).map((f) => `.changeset/${f}`),
   ];
   it.each(agentRead)('%s 에 숨은 글자 · 숨는 구문이 없다', (file) => {
@@ -106,6 +109,9 @@ describe('AI-GUIDE.md', () => {
     ...walk('web/ui/brand', /\.svg$/),
     ...walk('tokens/tokens', /\.json$/),
     ...walk('tokens/scripts', /\.ts$/),
+    ...walk('ios/Sources', /\.(swift|txt)$/),
+    ...walk('ios/Tests', /\.swift$/),
+    'Package.swift',
     'web/ui/contract.schema.json',
     'web/ui/package.json',
     'web/ui/LICENSE',

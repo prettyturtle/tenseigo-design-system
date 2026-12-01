@@ -559,7 +559,7 @@ public struct TenseigoTextStyle: Sendable {
   public let size: CGFloat
   public let lineHeight: CGFloat
   public let weight: Font.Weight
-  /// em 단위 자간 (size 를 곱해 kerning 으로 쓴다)
+  /// em 단위 자간 (size 를 곱해 tracking 으로 쓴다 — CSS letter-spacing 과 같다)
   public let trackingEm: CGFloat
 }
 

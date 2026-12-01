@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI 패키지에 가변 글꼴 Pretendard · Noto Sans JP 를 넣고 .tenseigoText(ts.type.body) 를 더했습니다 — 크기 · 행간 · 자간 · 굵기를 토큰대로, 큰 글자 설정에는 크기와 행간을 같은 배율로 키웁니다. 섞인 글의 한자 · 한글도 두 글꼴을 이어 그립니다', page: '/foundations/typography' },
       { type: 'added', text: 'SwiftUI 에 모드를 정하는 .tenseigo(theme:season:density:reduceMotion:language:) 와 화면에서 읽는 @Environment(\\.tenseigo)(ts.colors · ts.type · ts.springs · ts.elevation)가 생겼습니다 — 정하지 않은 값은 기기의 다크 모드 · 오늘 달 · 동작 줄이기 · 언어를 따르고, 안쪽에서 다시 정하면 그 영역만 바뀝니다. 계절 페이지에 쓰는 법이 있습니다', page: '/foundations/seasons' },
       { type: 'fixed', text: '문서 예제와 부품 계약의 SwiftUI · Compose 코드가 실제 토큰 이름을 씁니다 — TSpace · TType · TenseigoColor 처럼 두 벌이거나 없던 이름을 DESIGN.md 「이름 규칙」대로(모드마다 다른 값은 ts.colors · Tenseigo.colors 같은 환경 값, 바뀌지 않는 값은 TenseigoSpace.s4 같은 타입 이름) 맞추고, SwiftUI 글자는 .tenseigoText(ts.type.body) 로 고쳤습니다', page: '/foundations/mobile' },
       { type: 'changed', text: 'Compose 토큰의 글자 묶음이 Compose TextStyle 을 담고(TenseigoTextStyle 은 없어짐), Swift 토큰의 TenseigoFontFamily 가 sans · jp · mono 열거형이 되었습니다(이름 목록은 .names)', page: '/foundations/typography' },

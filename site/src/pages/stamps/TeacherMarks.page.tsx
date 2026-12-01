@@ -177,7 +177,7 @@ TStamp(stamp = TStamps.Kagikakko)    // 「」 강조`,
       }
     TRubyText("ありがとうございます。")
   }
-  .tenseigoText(ts.type.jaLine)
+  .tenseigoText(ts.type.jaLine, family: .jp)
 }
 TStamp(stamp: .oohanamaru, size: 96, delay: 1400).id(round)   // 만점 카드`,
             kotlin: `Row(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s3)) {

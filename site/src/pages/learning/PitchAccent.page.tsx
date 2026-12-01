@@ -32,7 +32,7 @@ export default function PitchAccentPage() {
   <PitchAccent kana="はし" accent={1} />
 </p>`,
             swift: `TPitchAccent(kana: "はし", accent: 1)
-  .tenseigoText(ts.type.jaLine)`,
+  .tenseigoText(ts.type.jaLine, family: .jp)`,
             kotlin: `ProvideTextStyle(Tenseigo.type.jaLine) {
   TPitchAccent(kana = "はし", accent = 1)
 }`,

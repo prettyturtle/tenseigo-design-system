@@ -180,6 +180,11 @@ describe('네이티브 예제 · 계약 메모의 토큰 이름', () => {
     expect(bad).toEqual([]);
   });
 
+  it('SwiftUI 일본어 대사(ts.type.jaLine)는 일본어 글꼴로 — 웹 .jp 와 같게 family: .jp', () => {
+    const bad = all.filter((s) => s.lang === 'swift').flatMap((s) => [...s.code.matchAll(/\.tenseigoText\(ts\.type\.jaLine\b[^)]*\)/g)].filter((m) => !/family:\s*\.jp\b/.test(m[0])).map((m) => `${s.where} — ${m[0]}`));
+    expect(bad).toEqual([]);
+  });
+
   it('SwiftUI 글자 스타일은 .tenseigoText(ts.type.<역할>) — Font 가 아니라 행간 · 자간까지 담는다', () => {
     // 시스템 글꼴(.font(.title) · .font(.system(…)))은 두고, 토큰 글자 역할을 .font 로 입히는 것만 막는다
     const TOKEN_FONT = /\.font\(\s*(?:ts\.type|Tenseigo|type\.|(?:display|title|headline|jaLine|body|label|caption|pron)\b)|\.fontDesign\(\s*\.?(?:sans|jp|mono)\b/;
