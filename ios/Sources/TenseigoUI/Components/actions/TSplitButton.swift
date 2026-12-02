@@ -14,6 +14,7 @@ public struct TSplitButton: View {
   private let action: () -> Void
   @State private var groupSize: CGSize = .zero
   @Environment(\.tenseigo) private var ts
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   /// `menuLabel` 은 화살표 버튼과 메뉴의 읽어 주는 이름(기본 「더 보기」 — 「저장 방법」처럼 주기를 권한다). `menuDisabled` 는 화살표만 막는다
   public init(_ title: String, variant: TButton.Variant = .primary, size: TButton.Size = .md, loading: Bool = false, menuLabel: String? = nil, menuDisabled: Bool = false, items: [TMenuEntry], onSelect: @escaping (String) -> Void, action: @escaping () -> Void) {
@@ -53,7 +54,8 @@ public struct TSplitButton: View {
     .environment(\.tButtonGroupSlot, TButtonGroupSlot(fill: false, attached: .horizontal, groupSize: groupSize))
     .coordinateSpace(.named(TButtonGroupSlot.space))
     .onGeometryChange(for: CGSize.self) { $0.size } action: { groupSize = $0 }
-    .fixedSize()
+    // 큰 글자(AX 크기)에서는 폭을 묶지 않아 화면 밖으로 넘치지 않고 제목 끝을 줄인다(길게 눌러 크게 보기)
+    .fixedSize(horizontal: Self.fixesWidth(dynamicTypeSize), vertical: true)
     .accessibilityElement(children: .contain)
   }
 
@@ -65,6 +67,11 @@ public struct TSplitButton: View {
     var style = TButtonStyle(variant, size: size)
     style.paddingX = TenseigoSpace.s2
     return style
+  }
+
+  /// 제 폭으로 묶는가 — 기본 글자 크기에서는 늘 제 폭, AX 크기에서는 받은 폭 안에서
+  nonisolated static func fixesWidth(_ size: DynamicTypeSize) -> Bool {
+    !size.isAccessibilitySize
   }
 
   /// 채운 버튼은 1pt 틈, 테두리 버튼은 테두리 1pt 를 겹친다

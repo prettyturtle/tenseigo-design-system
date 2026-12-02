@@ -42,7 +42,8 @@ extension View {
 
   /// 처음 쓰는 사람에게 화면의 요소를 하나씩 비춰 주는 안내(코치마크). 화면 맨 위(뿌리)에 단다 — 대상만 뚫린 막 위에 카드(「1/3」 · 제목 · 설명 · 건너뛰기 · 이전 · 다음)가 붙는다.
   /// 열림과 단계는 부모가 가진다(제어만). 막은 뒤 화면 누름을 막고, 대상은 누를 수 없다 — 비춰 보여 주기만. 단계가 바뀌면 뚫린 자리가 미끄러지고 카드가 새로 떠오른다(동작 줄이기면 바로 옮기고 투명도만).
-  /// 마지막 확인 · 건너뛰기 · 닫기 몸짓이면 `onClose` — 부모가 `isPresented` 를 내린다.
+  /// 마지막 확인 · 건너뛰기 · 닫기 몸짓 · 하드웨어 키보드 Esc 면 `onClose` — 부모가 `isPresented` 를 내린다. 단계마다 읽기 프로그램은 그 단계 제목부터 읽는다.
+  /// 글자가 커서 카드가 화면보다 길면 카드 높이를 화면 안으로 묶고 글 칸만 구른다(버튼 줄은 남는다).
   /// 화면 밖(스크롤 아래)에 있는 대상은 비추지 못한다 — 단계를 바꾸기 전에 앱이 ScrollViewReader 로 대상을 화면에 들인다(대상이 화면과 겹치지 않으면 카드는 가운데에 뜬다).
   public func tTour(
     isPresented: Binding<Bool>,
@@ -98,7 +99,7 @@ private struct TourSurface: View {
   let labels: TourLabels
   let onClose: (TTourCloseReason) -> Void
   @State private var card: CGSize = .zero
-  @AccessibilityFocusState private var nextFocused: Bool
+  @AccessibilityFocusState private var titleFocused: Bool
   @Environment(\.tenseigo) private var ts
 
   var body: some View {
@@ -113,7 +114,7 @@ private struct TourSurface: View {
     let slide: Animation? = ts.reduceMotion ? nil : TenseigoEase.standard(TenseigoDuration.base)
     ZStack(alignment: .topLeading) {
       // 막 — 뒤 화면 누름을 막고, 대상 자리만 둥글게 뚫는다
-      ts.colors.scrim
+      TenseigoScrim()
         .mask {
           Rectangle()
             .overlay(alignment: .topLeading) {
@@ -130,7 +131,7 @@ private struct TourSurface: View {
         .contentShape(Rectangle())
         .onTapGesture {}
         .accessibilityHidden(true)
-      cardView(i: i, current: current)
+      cardView(i: i, current: current, maxHeight: TTourRules.maxCardHeight(viewport: viewport, margin: TenseigoSpace.s3, safe: safe))
         .frame(width: cardWidth)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { card = $0 }
         .offset(x: layout.card.x, y: layout.card.y)
@@ -140,13 +141,42 @@ private struct TourSurface: View {
     }
     .frame(width: viewport.width, height: viewport.height, alignment: .topLeading)
     .animation(ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.fast) : ts.springs.snappy, value: i)
-    .onAppear { nextFocused = true }
-    .onChange(of: i) { nextFocused = true }
+    // Esc — .onKeyPress 는 포커스가 있어야 받아 열자마자는 먹지 않는다. 보이지 않는 취소 단추에 키를 단다(TDialog 와 같다)
+    .background { EscapeKey { onClose(.escape) } }
+    .task(id: i) {
+      // 카드가 새로 떠오른 뒤 그 단계 제목으로 — 너무 이르면 사라지는 앞 카드에 머문다
+      try? await Task.sleep(for: .seconds(TenseigoDuration.base))
+      if !Task.isCancelled { titleFocused = true }
+    }
   }
 
-  private func cardView(i: Int, current: TTourStep) -> some View {
-    let ui = ts.messages.ui
+  private func cardView(i: Int, current: TTourStep, maxHeight: CGFloat) -> some View {
     let last = i == steps.count - 1
+    let capped = CappedHeight(limit: maxHeight)
+    return capped {
+      VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
+        // 글 칸 — 화면에 들어가면 그대로, 넘치면 이 칸만 구른다
+        ViewThatFits(in: .vertical) {
+          texts(i: i, current: current, last: last)
+          ScrollView { texts(i: i, current: current, last: last) }.scrollBounceBehavior(.basedOnSize)
+        }
+        buttons(i: i, last: last)
+      }
+      .padding(TenseigoSpace.s4)
+    }
+    .foregroundStyle(ts.colors.text)
+    .background {
+      RoundedRectangle(cornerRadius: TenseigoRadius.lg).fill(ts.colors.surfaceRaised)
+        .shadow(color: .black.opacity(ts.elevation[1].opacity), radius: ts.elevation[1].blur / 2, y: ts.elevation[1].y)
+    }
+    .overlay { RoundedRectangle(cornerRadius: TenseigoRadius.lg).strokeBorder(ts.colors.border, lineWidth: 1) }
+    .accessibilityElement(children: .contain)
+    .accessibilityAddTraits(.isModal)
+    .accessibilityAction(.escape) { onClose(.escape) }
+  }
+
+  private func texts(i: Int, current: TTourStep, last: Bool) -> some View {
+    let ui = ts.messages.ui
     return VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
       HStack(spacing: TenseigoSpace.s2) {
         Text(TenseigoMessages.fill(ui.tourStep, ["n": i + 1, "total": steps.count]))
@@ -162,33 +192,43 @@ private struct TourSurface: View {
       Text(current.title)
         .tenseigoText(ts.type.label, weight: .semibold)
         .accessibilityAddTraits(.isHeader)
+        .accessibilityFocused($titleFocused)
       if let body = current.body {
         Text(body).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
       }
-      HStack(spacing: TenseigoSpace.s2) {
-        Spacer(minLength: 0)
-        if i > 0 {
-          TButton(labels.prev ?? ui.tourPrev, variant: .secondary, size: .sm) { step = i - 1 }
-        }
-        TButton(last ? (labels.done ?? ui.ok) : (labels.next ?? ui.tourNext), size: .sm) {
-          if last { onClose(.done) } else { step = i + 1 }
-        }
-        .accessibilityFocused($nextFocused)
-      }
-      .padding(.top, TenseigoSpace.s3)
     }
     .fixedSize(horizontal: false, vertical: true)
-    .padding(TenseigoSpace.s4)
-    .foregroundStyle(ts.colors.text)
-    .background {
-      RoundedRectangle(cornerRadius: TenseigoRadius.lg).fill(ts.colors.surfaceRaised)
-        .shadow(color: .black.opacity(ts.elevation[1].opacity), radius: ts.elevation[1].blur / 2, y: ts.elevation[1].y)
+  }
+
+  private func buttons(i: Int, last: Bool) -> some View {
+    let ui = ts.messages.ui
+    return HStack(spacing: TenseigoSpace.s2) {
+      Spacer(minLength: 0)
+      if i > 0 {
+        TButton(labels.prev ?? ui.tourPrev, variant: .secondary, size: .sm) { step = i - 1 }
+      }
+      TButton(last ? (labels.done ?? ui.ok) : (labels.next ?? ui.tourNext), size: .sm) {
+        if last { onClose(.done) } else { step = i + 1 }
+      }
     }
-    .overlay { RoundedRectangle(cornerRadius: TenseigoRadius.lg).strokeBorder(ts.colors.border, lineWidth: 1) }
-    .accessibilityElement(children: .contain)
-    .accessibilityAddTraits(.isModal)
-    .accessibilityAction(.escape) { onClose(.escape) }
-    .onKeyPress(.escape) { onClose(.escape); return .handled }
+    .padding(.top, TenseigoSpace.s3)
+    .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
+/// 자식에게 높이를 상한까지만 제안하고 자식 크기를 그대로 돌려준다 — `.frame(maxHeight:)` 는 내용이 짧아도 카드를 상한까지 늘린다
+private struct CappedHeight: Layout {
+  let limit: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let child = subviews.first else { return .zero }
+    let cap = TTourRules.cappedProposal(proposal.height, max: limit)
+    let size = child.sizeThatFits(ProposedViewSize(width: proposal.width, height: cap))
+    return CGSize(width: size.width, height: TTourRules.cardHeight(content: size.height, proposal: proposal.height, max: limit))
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
   }
 }
 
@@ -203,6 +243,21 @@ enum TTourRules {
     /// 카드 왼쪽 위
     let card: CGPoint
     let placement: TTourStep.Placement
+  }
+
+  /// 카드 최대 높이 — 화면에서 안전 영역과 위아래 margin 을 뺀 만큼
+  static func maxCardHeight(viewport: CGSize, margin: CGFloat, safe: EdgeInsets) -> CGFloat {
+    max(0, viewport.height - safe.top - safe.bottom - margin * 2)
+  }
+
+  /// 카드에 제안할 높이 — 받은 제안과 상한 중 작은 쪽
+  nonisolated static func cappedProposal(_ proposal: CGFloat?, max: CGFloat) -> CGFloat {
+    min(proposal ?? .infinity, max)
+  }
+
+  /// 카드 높이 — 내용이 들어가면 내용 높이 그대로, 넘치면 상한(글 칸이 구른다)
+  nonisolated static func cardHeight(content: CGFloat, proposal: CGFloat?, max: CGFloat) -> CGFloat {
+    min(content, cappedProposal(proposal, max: max))
   }
 
   static func clamped(_ index: Int, count: Int) -> Int {

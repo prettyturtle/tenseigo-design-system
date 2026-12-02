@@ -115,6 +115,30 @@ import Testing
     #expect(TTextField.disablesAutocorrection(variant: .default, masked: false, contentType: .oneTimeCode))
     #expect(!TTextField.disablesAutocorrection(variant: .default, masked: false, contentType: nil))
     #expect(!TTextField.disablesAutocorrection(variant: .multiline, masked: false, contentType: .fullStreetAddress))
+    #expect(TTextField.disablesAutocorrection(variant: .default, masked: false, contentType: .URL))
+    #expect(TTextField.disablesAutocorrection(variant: .default, masked: false, contentType: nil, keyboard: .emailAddress))
+    // 비밀번호 자동 채우기 칸은 변형이 비밀번호가 아니어도 고치지 않는다
+    #expect(TTextField.disablesAutocorrection(variant: .default, masked: false, contentType: .newPassword))
+  }
+
+  /// 이메일 · 주소 칸은 첫 글자를 대문자로 바꾸지 않고, 그 밖에는 걸지 않아 앱이 건 값을 덮지 않는다
+  @Test func autocapitalizationIsOffOnlyForAddressLikeFields() {
+    #expect(TTextField.disablesAutocapitalization(variant: .default, masked: false, contentType: .emailAddress, keyboard: .default))
+    #expect(TTextField.disablesAutocapitalization(variant: .default, masked: false, contentType: nil, keyboard: .emailAddress))
+    #expect(TTextField.disablesAutocapitalization(variant: .default, masked: false, contentType: .username, keyboard: .default))
+    #expect(TTextField.disablesAutocapitalization(variant: .ja, masked: false, contentType: nil, keyboard: .default))
+    #expect(!TTextField.disablesAutocapitalization(variant: .default, masked: false, contentType: nil, keyboard: .default))
+    #expect(!TTextField.disablesAutocapitalization(variant: .default, masked: false, contentType: .name, keyboard: .default))
+  }
+
+  /// 키보드를 주지 않으면 자동 채우기 종류로 — 이메일 · 주소 · 전화
+  @Test func keyboardFollowsTheContentType() {
+    #expect(TTextField.resolvedKeyboard(nil, contentType: .emailAddress, masked: false) == .emailAddress)
+    #expect(TTextField.resolvedKeyboard(nil, contentType: .URL, masked: false) == .URL)
+    #expect(TTextField.resolvedKeyboard(nil, contentType: .telephoneNumber, masked: false) == .phonePad)
+    #expect(TTextField.resolvedKeyboard(nil, contentType: nil, masked: true) == .numberPad)
+    #expect(TTextField.resolvedKeyboard(nil, contentType: .name, masked: false) == .default)
+    #expect(TTextField.resolvedKeyboard(.asciiCapable, contentType: .emailAddress, masked: false) == .asciiCapable)
   }
 
   #if os(iOS)
@@ -129,12 +153,15 @@ import Testing
   }
   #endif
 
-  /// 오류 상태면 「오류」를 도움말 앞에 읽는다
-  @Test func errorHintComesFirst() {
+  /// 오류 상태는 값(가린 칸은 이름)으로 읽는다
+  @Test func errorIsSpokenWithTheValue() {
     let ui = TenseigoMessages.builtin(.ko).ui
-    #expect(TTextField.hint(status: .error, help: "이메일 형식이 아니에요", ui: ui) == "오류, 이메일 형식이 아니에요")
-    #expect(TTextField.hint(status: .default, help: nil, ui: ui) == "")
-    #expect(TTextField.hint(status: .error, help: nil, ui: ui) == "오류")
+    // 오류는 힌트가 아니라 값에 — 힌트를 끈 사람도 듣는다. 가린 비밀번호는 값 대신 이름에
+    #expect(TTextField.spokenValue("sakura@", error: true, ui: ui) == "sakura@, 오류")
+    #expect(TTextField.spokenValue("sakura", error: false, ui: ui) == "sakura")
+    #expect(TTextField.spokenValue("", error: true, ui: ui) == "오류")
+    #expect(TTextField.spokenLabel("비밀번호", error: true, ui: ui) == "비밀번호, 오류")
+    #expect(TTextField.spokenLabel("비밀번호", error: false, ui: ui) == "비밀번호")
   }
 
   /// 음수 묶음은 빼고 음수 칸 수는 0 으로 — 앱이 죽지 않게

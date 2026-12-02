@@ -66,3 +66,19 @@ import Testing
     #expect(center.items.map(\.id) == ["c"])
   }
 }
+
+@Suite struct ToastSwitchAndKeyboard {
+  /// 스위치 제어도 VoiceOver 처럼 — 행동 있는 토스트는 저절로 닫지 않는다
+  @Test func switchControlKeepsActionToastsOpen() {
+    #expect(TToast.staysOpen(voiceOver: false, switchControl: true, hasAction: true))
+    #expect(!TToast.staysOpen(voiceOver: false, switchControl: true, hasAction: false))
+    #expect(!TToast.staysOpen(voiceOver: false, switchControl: false, hasAction: true))
+  }
+
+  /// 보조 기술 초점이나 하드웨어 키보드 포커스가 안에 있으면 남은 시간을 멈춘다
+  @Test func focusPausesTheTimer() {
+    #expect(TToast.paused(assistiveFocus: false, keyFocus: true))
+    #expect(TToast.paused(assistiveFocus: true, keyFocus: false))
+    #expect(!TToast.paused(assistiveFocus: false, keyFocus: false))
+  }
+}

@@ -46,6 +46,11 @@ public enum TSelectPresentation: Sendable {
   func usesSheet(compact: Bool) -> Bool {
     self == .sheet || (self == .auto && compact)
   }
+
+  /// 열려 있는 동안은 연 때의 갈래(frozen)를 지킨다 — 열린 채 돌리거나 창 크기가 바뀌어 갈래가 바뀌면 열린 목록 · 시트가 사라진다
+  func usesSheet(compact: Bool, frozen: Bool?) -> Bool {
+    frozen ?? usesSheet(compact: compact)
+  }
 }
 
 /// 찾기 · 묶음 — 웹 normalizeQuery · filterOptions · groupsOf 와 같은 규칙
@@ -96,6 +101,8 @@ public struct TSelect: View {
   private let reserveHelp: Bool
   private let onValueChange: ((String) -> Void)?
   @State private var sheetOpen = false
+  /// 연 때의 갈래(시트인가) — 시트가 열린 동안 지킨다
+  @State private var frozenSheet: Bool?
   @State private var tick = 0
   @FocusState private var focused: Bool
   @Environment(\.tenseigo) private var ts
@@ -132,9 +139,12 @@ public struct TSelect: View {
   public var body: some View {
     let selected = options.first { $0.value == value.wrappedValue }
     let shown = selected?.label ?? (placeholder ?? ts.messages.ui.select)
-    TFieldFrame(label, hideLabel: hideLabel, status: status, help: help, reserveHelp: reserveHelp, disabled: !isEnabled) {
+    let sheet = presentation.usesSheet(compact: sizeClass == .compact, frozen: frozenSheet)
+    // 시트 갈래는 열림 상태를 값에 붙여 읽는다(웹 aria-expanded). 시스템 메뉴는 시스템이 「팝업 버튼」으로 읽고 열면 초점이 메뉴로 간다
+    let state = sheet ? Text(verbatim: ", \(TAccordion.stateText(open: sheetOpen, ts.messages.ui))") : Text(verbatim: "")
+    TFieldFrame(label, hideLabel: hideLabel, status: status, help: help, reserveHelp: reserveHelp, disabled: !isEnabled, announces: focused || sheetOpen) {
       Group {
-        if presentation.usesSheet(compact: sizeClass == .compact) {
+        if sheet {
           Button { sheetOpen = true } label: { box(selected, open: sheetOpen) }
             .buttonStyle(.plain)
             .tSheet(isPresented: $sheetOpen, title: label, showClose: true) {
@@ -157,9 +167,10 @@ public struct TSelect: View {
       .focused($focused)
       .accessibilityLabel(label)
       // 고른 값은 그 말로 읽게 — 일본어 보기는 일본어로
-      .accessibilityValue(selected.map { Text($0.labelText) } ?? Text(shown))
+      .accessibilityValue((selected.map { Text($0.labelText) } ?? Text(shown)) + state)
       .tenseigoHaptic(.selection, trigger: tick)
     }
+    .onChange(of: sheetOpen) { _, now in frozenSheet = now ? sheet : nil }
   }
 
   /// 칸 — 앞 아이콘 · 고른 값(또는 안내 글자, 한 줄 말줄임) · 아래 꺾쇠(열리면 위로)
@@ -255,6 +266,8 @@ struct SelectOptionList: View {
   /// 더 고를 수 없을 때(MultiSelect max) 고르지 않은 칸을 흐린다
   var limitReached = false
   var onRemove: ((TSelectOption) -> Void)?
+  /// 화살표로 고른 칸의 값(하드웨어 키보드)
+  var active: String? = nil
   let choose: (String) -> Void
   @Environment(\.tenseigo) private var ts
 
@@ -271,7 +284,7 @@ struct SelectOptionList: View {
           }
           ForEach(g.items) { o in
             let on = selected.contains(o.value)
-            SelectOptionRow(option: o, selected: on, marked: marked, onRemove: onRemove.map { remove in { remove(o) } }) { choose(o.value) }
+            SelectOptionRow(option: o, selected: on, marked: marked, active: active == o.value, onRemove: onRemove.map { remove in { remove(o) } }) { choose(o.value) }
               .disabled(o.disabled || (limitReached && !on))
           }
         }
@@ -291,6 +304,8 @@ struct SelectOptionRow: View {
   let option: TSelectOption
   let selected: Bool
   let marked: Bool
+  /// 화살표로 고른 칸 — 웹 활성 줄(bg-surface-2)
+  var active = false
   var onRemove: (() -> Void)?
   let action: () -> Void
   @Environment(\.tenseigo) private var ts
@@ -320,6 +335,7 @@ struct SelectOptionRow: View {
         .padding(.horizontal, TenseigoSpace.s3)
         .padding(.vertical, TenseigoSpace.s2)
         .frame(minHeight: TenseigoSize.touch)
+        .background(active ? ts.colors.surface2 : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.sm))
         .contentShape(Rectangle())
       }
       .buttonStyle(MenuRowStyle())

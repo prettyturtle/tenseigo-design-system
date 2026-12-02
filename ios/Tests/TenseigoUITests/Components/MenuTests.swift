@@ -34,3 +34,13 @@ import Testing
     #expect(MenuRows.firstAction([.separator]) == nil)
   }
 }
+
+@Suite struct MenuFrozenBranch {
+  /// 시트로 연 동안은 화면 폭이 바뀌어도 시트 갈래 — 회전에 사라지지 않게
+  @Test func openSheetKeepsItsBranch() {
+    #expect(TMenu<EmptyView>.usesSheet(.auto, compact: false, frozen: true))
+    #expect(!TMenu<EmptyView>.usesSheet(.auto, compact: true, frozen: false))
+    #expect(TMenu<EmptyView>.usesSheet(.auto, compact: true, frozen: nil))
+    #expect(!TMenu<EmptyView>.usesSheet(.popover, compact: true, frozen: nil))
+  }
+}

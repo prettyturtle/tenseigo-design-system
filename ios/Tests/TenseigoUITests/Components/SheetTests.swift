@@ -64,3 +64,38 @@ import Testing
     #expect(SheetSnapCycle.step(0, by: 1, count: 3) == 1)
   }
 }
+
+@Suite struct SheetWideAndTyping {
+  typealias M = SheetModifier<EmptyView, EmptyView>
+  typealias P = SheetPanel<EmptyView, EmptyView>
+
+  /// 넓은 화면의 가운데 창은 손잡이가 없으니 닫히는 시트면 닫기(×)
+  @Test func wideSheetsShowCloseInsteadOfHandle() {
+    #expect(M.showsClose(false, snapPoints: nil, regular: true, dismissible: true))
+    #expect(!M.showsClose(false, snapPoints: nil, regular: true, dismissible: false))
+    #expect(!M.showsClose(false, snapPoints: nil, regular: false, dismissible: true))
+  }
+
+  /// 글을 치는 동안은 높이를 붙잡는다 — 아직 재지 않았으면 잰 값
+  @Test func heightHoldsWhileTyping() {
+    #expect(P.nextFit(current: 420, measured: 260, editing: true) == 420)
+    #expect(P.nextFit(current: 420, measured: 260, editing: false) == 260)
+    #expect(P.nextFit(current: 0, measured: 260, editing: true) == 260)
+  }
+
+  /// 읽어 주는 이름 — 제목이 먼저, 없으면 label
+  @Test func nameIsTitleThenLabel() {
+    #expect(P.name(title: "듣기 설정", label: "설정") == "듣기 설정")
+    #expect(P.name(title: nil, label: "채점 결과") == "채점 결과")
+  }
+
+  /// 넓은 화면이면 행동 목록 · 알림을 팝오버로 — 열 때 고른 모양은 닫힐 때까지
+  @Test func actionSheetBecomesPopoverOnWideScreens() {
+    #expect(ActionSheetModifier.usesPopover(adapts: true, contained: false, regular: true, frozen: nil))
+    #expect(!ActionSheetModifier.usesPopover(adapts: true, contained: true, regular: true, frozen: nil))
+    #expect(!ActionSheetModifier.usesPopover(adapts: false, contained: false, regular: true, frozen: nil))
+    #expect(!ActionSheetModifier.usesPopover(adapts: true, contained: false, regular: false, frozen: nil))
+    #expect(ActionSheetModifier.usesPopover(adapts: true, contained: false, regular: false, frozen: true))
+    #expect(!ActionSheetModifier.usesPopover(adapts: true, contained: false, regular: true, frozen: false))
+  }
+}

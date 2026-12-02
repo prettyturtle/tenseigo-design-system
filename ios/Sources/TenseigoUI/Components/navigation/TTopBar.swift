@@ -131,6 +131,8 @@ public struct TTopBar<Leading: View, Center: View, Actions: View>: View {
           .lineLimit(1)
           .accessibilityAddTraits(.isHeader)
           .accessibilityHeading(titleAs)
+          // 막대 높이가 정해져 큰 글자에서 줄어든 제목을 길게 눌러 크게 본다
+          .accessibilityShowsLargeContentViewer()
         if let subtitle {
           Text(subtitle).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).lineLimit(1)
         }

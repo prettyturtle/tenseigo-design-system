@@ -113,6 +113,11 @@ public struct TSidebar: View {
 
   private var current: String? { value?.wrappedValue ?? inner }
 
+  /// 포인터를 올렸을 때 띄울 이름 — 접혔을 때만(펼치면 이름이 보이므로 빈 글)
+  nonisolated static func pointerHelp(_ item: TSidebarItem, collapsed: Bool) -> String {
+    collapsed ? item.label : ""
+  }
+
   public var body: some View {
     VStack(alignment: .leading, spacing: TenseigoSpace.s4) {
       if let header {
@@ -151,6 +156,8 @@ public struct TSidebar: View {
     .padding(TenseigoSpace.s2)
     .frame(width: Self.width(collapsed: collapsed))
     .frame(maxHeight: .infinity, alignment: .top)
+    // NavigationSplitView 의 sidebar 칸에 두면 칸 폭도 막대 폭에 맞춘다(시스템 기본 폭이면 막대 옆이 빈다)
+    .navigationSplitViewColumnWidth(Self.width(collapsed: collapsed))
     .background(ts.colors.surface)
     .clipped()
     .animation(ts.reduceMotion ? nil : TenseigoEase.emphasized(TenseigoDuration.slow), value: collapsed)
@@ -211,6 +218,8 @@ public struct TSidebar: View {
     .disabled(item.disabled)
     .opacity(item.disabled ? TenseigoState.disabled : 1)
     .tenseigoFocusRing(cornerRadius: TenseigoRadius.md)
+    // 접힌 막대는 아이콘만 보여 포인터를 올리면 이름을 띄운다
+    .help(Self.pointerHelp(item, collapsed: collapsed))
     // 접혀도 이름 · 개수를 읽는다
     .accessibilityLabel([item.label, item.count].compactMap(\.self).joined(separator: ", "))
     .accessibilityHint(item.hint ?? "")

@@ -43,7 +43,8 @@ extension View {
   /// 화면 가운데 확인 창. 열리면 뒤 화면을 막고(누르기 · 굴리기 · 읽기 프로그램 모두) 닫히면 연 요소로 포커스가 돌아간다.
   /// 버튼을 누르면 그 `value`, 바깥을 누르면 "outside", Esc · 읽기 프로그램의 닫기 몸짓이면 "escape" 로 `onRequestClose` 를 부른다 — 앱이 `isPresented` 를 내린다.
   /// 바깥 눌러 닫기는 변형을 따르고(`closeOnOutside` 로 덮어쓰기), 닫지 않는 창은 바깥을 누르면 살짝 튄다. 0.94배 · 8pt 아래에서 gentle 스프링으로 떠오른다(동작 줄이기면 투명도만).
-  /// 뒤 클로저는 설명 아래 내용(입력 변형의 입력칸 등). 입력칸의 처음 포커스는 앱이 정한다 — 입력칸에 `.focused($f)` 를 걸고 `.task { f = true }` 로.
+  /// 뒤 클로저는 설명 아래 내용(입력 변형의 입력칸 등). 입력 변형 안의 TTextField 는 첫 칸이 처음 포커스를 받고, 한 줄 칸의 Return 이 저장(`onSubmit`)을 누른다.
+  /// 열리면 읽기 프로그램은 제목부터 읽는다. 하드웨어 키보드의 Return 은 확인(위험 변형은 취소), Esc 는 닫기 요청이다.
   /// 시스템 전체 화면 덮개는 한 뷰에 하나만 뜬다 — 다음 창은 앞 창의 `onClosed` 에서 열고(onRequestClose 에서 열면 조용히 뜨지 않는다), 시트 위의 창은 시트 내용 쪽에 붙인다.
   public func tDialog<Extra: View>(
     isPresented: Binding<Bool>,
@@ -239,7 +240,8 @@ struct DialogSurface<Extra: View>: View {
   let extra: Extra
   @State private var nudge = false
   @State private var celebrated = 0
-  @AccessibilityFocusState private var focused: String?
+  @State private var input = TenseigoDialogInput()
+  @AccessibilityFocusState private var titleFocused: Bool
   @Environment(\.tenseigo) private var ts
 
   var body: some View {
@@ -247,6 +249,8 @@ struct DialogSurface<Extra: View>: View {
     let layout = DialogSpec.layout(v)
     let list = DialogSpec.ordered(spec.actions ?? DialogSpec.defaults(v, ts.messages.ui), layout: layout)
     let card = Self.card(phase, reduceMotion: ts.reduceMotion)
+    // 그릴 때마다 지금 단추(꺼짐 · 처리 중)로 다시 묶는다 — 관찰하지 않는 참조라 다시 그리게 하지 않는다
+    let _ = (input.submit = { submitInput(list) })
     GeometryReader { g in
       ScrollView {
         cardView(list: list, layout: layout)
@@ -264,7 +268,7 @@ struct DialogSurface<Extra: View>: View {
       .scrollBounceBehavior(.basedOnSize)
     }
     .background {
-      ts.colors.scrim.ignoresSafeArea().opacity(phase == .shown ? 1 : 0).accessibilityHidden(true)
+      TenseigoScrim().ignoresSafeArea().opacity(phase == .shown ? 1 : 0).accessibilityHidden(true)
     }
     .accessibilityAction(.escape) { request("escape") }
     // Esc — .onKeyPress 는 포커스가 있어야 받으므로, 보이지 않는 취소 단추에 키를 단다
@@ -272,9 +276,9 @@ struct DialogSurface<Extra: View>: View {
     .tenseigoHaptic(.success, trigger: celebrated) { _, new in new > 0 }
     .task {
       if v == .celebration { celebrated += 1 }
-      // 카드가 떠오른 뒤 처음 포커스(위험 변형은 취소 — 실수로 지우지 않게)를 읽기 프로그램에 준다
+      // 카드가 떠오른 뒤 읽기 프로그램을 제목으로 — 무엇을 묻는지 듣고 단추로 간다(TFeedbackSheet 와 같다)
       try? await Task.sleep(for: .seconds(TenseigoDuration.base))
-      focused = Self.firstFocus(list, variant: v)
+      titleFocused = true
     }
   }
 
@@ -295,6 +299,7 @@ struct DialogSurface<Extra: View>: View {
         Text(spec.title).tenseigoText(ts.type.headline).foregroundStyle(ts.colors.text)
           .multilineTextAlignment(textAlign)
           .accessibilityAddTraits(.isHeader)
+          .accessibilityFocused($titleFocused)
         if let description = spec.description {
           Text(description).tenseigoText(ts.type.label, weight: .regular).foregroundStyle(ts.colors.textMuted)
             .multilineTextAlignment(textAlign)
@@ -302,6 +307,7 @@ struct DialogSurface<Extra: View>: View {
         }
         if Extra.self != EmptyView.self {
           extra.frame(maxWidth: .infinity, alignment: .leading).padding(.top, TenseigoSpace.s4)
+            .environment(\.tenseigoDialogInput, spec.variant == .input ? input : nil)
         }
         actions(list, layout: layout).padding(.top, TenseigoSpace.s5)
       }
@@ -320,21 +326,24 @@ struct DialogSurface<Extra: View>: View {
   }
 
   @ViewBuilder private func actions(_ list: [TDialogAction], layout: DialogSpec.Layout) -> some View {
+    let main = Self.defaultAction(list, variant: spec.variant)
     if layout == .column {
-      VStack(spacing: TenseigoSpace.s2) { ForEach(list) { button($0, layout: layout) } }
+      VStack(spacing: TenseigoSpace.s2) { ForEach(list) { button($0, layout: layout, main: main) } }
     } else {
-      // 가로로 들어가면 같은 폭, 글이 길면 확인이 위로 오게 쌓는다(웹 flex-wrap-reverse)
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: TenseigoSpace.s2) { ForEach(list) { button($0, layout: layout) } }
-        VStack(spacing: TenseigoSpace.s2) { ForEach(list.reversed()) { button($0, layout: layout) } }
-      }
+      DialogActionsLayout(spacing: TenseigoSpace.s2) { ForEach(list) { button($0, layout: layout, main: main) } }
     }
   }
 
-  private func button(_ a: TDialogAction, layout: DialogSpec.Layout) -> some View {
+  private func button(_ a: TDialogAction, layout: DialogSpec.Layout, main: String?) -> some View {
     TButton(a.label, variant: DialogSpec.buttonVariant(a.role, layout: layout), loading: a.loading, block: true) { press(a) }
       .disabled(a.disabled)
-      .accessibilityFocused($focused, equals: a.value)
+      .keyboardShortcut(a.value == main ? .defaultAction : nil)
+  }
+
+  /// 입력칸의 Return — 저장 단추를 누른 것과 같다(꺼져 있거나 처리 중이면 아무것도 하지 않는다)
+  private func submitInput(_ list: [TDialogAction]) {
+    guard let save = list.first(where: { $0.role == .confirm }), !save.disabled, !save.loading else { return }
+    press(save)
   }
 
   private func press(_ a: TDialogAction) {
@@ -385,6 +394,85 @@ struct DialogSurface<Extra: View>: View {
     case .confirm: list.first { $0.role == .confirm || $0.role == .destructive }?.value ?? list.first?.value
     }
   }
+
+  /// 하드웨어 키보드 Return 이 누를 단추 — 처음 포커스와 같다(위험은 취소).
+  /// 입력 변형은 없다 — Return 은 입력칸이 받아 저장을 누르므로(tenseigoDialogInput), 단추에도 걸면 두 번 저장된다
+  nonisolated static func defaultAction(_ list: [TDialogAction], variant: TDialogVariant) -> String? {
+    variant == .input ? nil : firstFocus(list, variant: variant)
+  }
+}
+
+/// 단추 줄 — 가로로 들어가면 같은 폭으로 나란히, 아니면 세로로 쌓되 확인이 위로(웹 flex-wrap-reverse).
+/// 단추를 한 벌만 그려 배치가 바뀌어도(글자 크기 · 회전) 포커스 · 누름 상태가 끊기지 않는다 — ViewThatFits 는 두 벌을 그린다
+struct DialogActionsLayout: Layout {
+  let spacing: CGFloat
+
+  /// 단추들이 제 폭 그대로 한 줄에 들어가는지
+  nonisolated static func fitsRow(_ widths: [CGFloat], spacing: CGFloat, available: CGFloat) -> Bool {
+    widths.reduce(0, +) + spacing * CGFloat(max(0, widths.count - 1)) <= available
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }
+    let width = proposal.width ?? (ideal.reduce(0, +) + spacing * CGFloat(max(0, ideal.count - 1)))
+    return CGSize(width: width, height: frames(subviews, width: width, ideal: ideal).map(\.maxY).max() ?? 0)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }
+    for (i, f) in frames(subviews, width: bounds.width, ideal: ideal).enumerated() {
+      subviews[i].place(at: CGPoint(x: bounds.minX + f.minX, y: bounds.minY + f.minY), proposal: ProposedViewSize(f.size))
+    }
+  }
+
+  /// 단추마다 자리(줄 안 좌표) — 한 줄이면 같은 폭, 아니면 넘긴 순서를 뒤집어 위에서부터 꽉 찬 폭
+  private func frames(_ subviews: Subviews, width: CGFloat, ideal: [CGFloat]) -> [CGRect] {
+    let n = subviews.count
+    guard n > 0 else { return [] }
+    if Self.fitsRow(ideal, spacing: spacing, available: width) {
+      let w = max(0, (width - spacing * CGFloat(n - 1)) / CGFloat(n))
+      let h = subviews.map { $0.sizeThatFits(ProposedViewSize(width: w, height: nil)).height }.max() ?? 0
+      return (0..<n).map { CGRect(x: (w + spacing) * CGFloat($0), y: 0, width: w, height: h) }
+    }
+    var out = Array(repeating: CGRect.zero, count: n)
+    var y: CGFloat = 0
+    for i in (0..<n).reversed() {
+      let h = subviews[i].sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+      out[i] = CGRect(x: 0, y: y, width: width, height: h)
+      y += h + spacing
+    }
+    return out
+  }
+}
+
+/// 투명도 줄이기를 켜면 같은 막을 한 겹 더 깔아 뒤 화면이 덜 비친다 — 새 색을 만들지 않고 scrim 토큰만(확인 창 · 시트 · 투어 · 기다림 막)
+struct TenseigoScrim: View {
+  @Environment(\.tenseigo) private var ts
+  @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+  var body: some View {
+    ts.colors.scrim.overlay { if reduceTransparency { ts.colors.scrim } }
+  }
+}
+
+/// 확인 창(입력 변형)이 안쪽 입력칸에 내려 주는 것 — 한 줄 칸의 Return 제출, 처음 포커스를 받을 칸 하나.
+/// TTextField 가 읽는다: 자기 `onSubmit` 이 없는 한 줄 칸은 Return(조합이 끝난 뒤)에 `submit()`, 나타날 때 `claimFirstFocus()` 가 true 인 칸 하나만 포커스를 가져간다(그사이 `focusTaken` 이 서면 건너뛴다)
+@MainActor final class TenseigoDialogInput {
+  var submit: () -> Void = {}
+  /// 창 안의 칸이 이미 초점을 받았다(앱이 준 `.focused` 등) — 미뤄 둔 첫 포커스는 건너뛴다
+  var focusTaken = false
+  private var claimed = false
+
+  /// 처음 포커스를 받을 칸인지 — 먼저 물은 칸 하나만 true
+  func claimFirstFocus() -> Bool {
+    defer { claimed = true }
+    return !claimed
+  }
+}
+
+extension EnvironmentValues {
+  /// 입력 변형 확인 창의 내용 자리에서만 있다
+  @Entry var tenseigoDialogInput: TenseigoDialogInput? = nil
 }
 
 /// 키보드 Esc(취소 단축키)를 받는 보이지 않는 단추 — 확인 창 · 시트가 뒤에 깐다. 읽기 프로그램은 escape 동작을 따로 받는다

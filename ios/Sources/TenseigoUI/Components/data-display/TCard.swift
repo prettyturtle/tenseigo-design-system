@@ -29,6 +29,7 @@ public struct TCard<Media: View, Leading: View, Trailing: View, Footer: View, Co
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.openURL) private var openURL
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   /// 보이기만 하는 면. 뒤 클로저는 본문
   // 본문은 기본값 없이 받는다 — Swift 6 의 뒤 클로저는 앞의 기본값 있는 클로저 칸(trailing · footer)부터 채우므로, 뒤에 꼭 받을 칸이 있어야 그 칸들을 건너뛴다
@@ -235,13 +236,16 @@ public struct TCard<Media: View, Leading: View, Trailing: View, Footer: View, Co
     if has.head {
       HStack(spacing: TenseigoSpace.s2) {
         if has.leading { leading }
-        HStack(alignment: .firstTextBaseline, spacing: TenseigoSpace.s2) {
+        // 큰 글자(AX 크기)에서는 제목 · 설명을 위아래로 쌓고 줄을 바꿔 자르지 않는다(계약 — 고정 높이로 자르지 않음). 그 밖에는 한 줄 그대로
+        let stacked = TCardRules.stacksDividedHead(dynamicTypeSize)
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: TenseigoSpace.s1)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: TenseigoSpace.s2))
+        layout {
           if let title {
-            Text(title).tenseigoText(ts.type.body, weight: .bold).lineLimit(1)
+            Text(title).tenseigoText(ts.type.body, weight: .bold).lineLimit(stacked ? nil : 1)
               .accessibilityAddTraits(titleAs == nil ? [] : .isHeader)
               .accessibilityHeading(titleAs ?? .unspecified)
           }
-          if let description { Text(description).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textSubtle).lineLimit(1) }
+          if let description { Text(description).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textSubtle).lineLimit(stacked ? nil : 1) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilitySortPriority(1)
@@ -287,9 +291,10 @@ struct InheritedText: ViewModifier {
   let style: TenseigoTextStyle
   let color: Color
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   func body(content: Content) -> some View {
-    let m = TenseigoTextMetrics(style, family: .sans, dynamicTypeSize: dynamicTypeSize)
+    let m = TenseigoTextMetrics(style, family: .sans, dynamicTypeSize: dynamicTypeSize, legibility: legibility)
     content
       .font(Font(m.font as CTFont))
       .tracking(m.tracking)
@@ -300,6 +305,11 @@ struct InheritedText: ViewModifier {
 
 /// 화면과 테스트가 같이 쓰는 규칙
 enum TCardRules {
+  /// 나눈 카드 머리의 제목 · 설명을 쌓는가 — AX 크기에서만
+  static func stacksDividedHead(_ size: DynamicTypeSize) -> Bool {
+    size.isAccessibilitySize
+  }
+
   /// 고른 카드의 안쪽 고리 — 웹 inset 2px accentStrong
   static let selectedRingWidth: CGFloat = 2 // tokens-only: 웹 inset 0 0 0 2px 와 같은 고리 굵기(테두리 굵기 토큰 없음)
 

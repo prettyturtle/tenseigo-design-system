@@ -21,15 +21,10 @@ struct DocSnippet_Navigation_AppScreen_1: View {
 // site/src/pages/navigation/AppScreen.page.tsx:140
 struct DocSnippet_Navigation_AppScreen_3: View {
   @Environment(\.tenseigo) private var ts
-  @Environment(\.horizontalSizeClass) private var size
   var body: some View {
-
-    TAppScreen(top: { TTopBar(title: "오늘 배운 말") }) {
-      if size == .regular {
-        HStack(alignment: .top, spacing: TenseigoSpace.s8) { <#T##Lines()##EmptyView#>; <#T##WeekCard().frame(maxWidth: TenseigoComponent.Popover.maxWidth)##EmptyView#> }
-      } else {
-        VStack(spacing: TenseigoSpace.s6) { <#T##Lines()##EmptyView#>; <#T##WeekCard()##EmptyView#> }
-      }
+    // 틀 폭이 breakpoint.lg 이상이면 오른쪽 칸, 좁으면 본문 아래 — 창 크기를 바꿔도 패널 상태가 그대로 남는다
+    TAppScreen(top: { TTopBar(title: "오늘 배운 말") }, aside: { <#T##WeekCard()##EmptyView#> }) {
+      <#T##Lines()##EmptyView#>
     }
   }
 }

@@ -21,6 +21,10 @@ public struct TMultiSelect: View {
   private let status: TFieldStatus
   private let reserveHelp: Bool
   @State private var open = false
+  /// 읽기 초점이 칸 단추에 있다 — 고르고 닫힌 뒤 세운 오류도 읽어 준다(열려 있을 때만 알리면 놓친다)
+  @AccessibilityFocusState private var triggerFocused: Bool
+  /// 연 때의 갈래(시트인가) — 열린 동안 지킨다
+  @State private var frozenSheet: Bool?
   @State private var tick = 0
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
@@ -69,21 +73,23 @@ public struct TMultiSelect: View {
     // 최대 판정은 toggled 와 같은 기준 — 목록에 있는 고른 값 수
     let atLimit = Self.atLimit(count: picked.count, max: max)
     let shownHelp = help ?? (atLimit ? max.map { TenseigoMessages.fill(ui.multiSelectMax, ["n": $0]) } : nil)
-    TFieldFrame(label, hideLabel: hideLabel, status: status, help: shownHelp, reserveHelp: reserveHelp, disabled: !isEnabled) {
+    let sheet = presentation.usesSheet(compact: sizeClass == .compact, frozen: frozenSheet)
+    TFieldFrame(label, hideLabel: hideLabel, status: status, help: shownHelp, reserveHelp: reserveHelp, disabled: !isEnabled, announces: open || triggerFocused) {
       Group {
-        if presentation.usesSheet(compact: sizeClass == .compact) {
+        if sheet {
           field(picked, show: { open = true })
             .tSheet(isPresented: $open, title: label, showClose: true) { panel(atLimit: atLimit) }
         } else {
           TPopover(label: label, isPresented: $open) { _ in
             panel(atLimit: atLimit)
-          } trigger: { toggle in
+          } trigger: { toggle, _ in
             field(picked, show: toggle)
           }
         }
       }
       .tenseigoHaptic(.selection, trigger: tick)
     }
+    .onChange(of: open) { _, now in frozenSheet = now ? sheet : nil }
   }
 
   private func panel(atLimit: Bool) -> some View {
@@ -102,7 +108,9 @@ public struct TMultiSelect: View {
       }
       .buttonStyle(.plain)
       .accessibilityLabel(label)
-      .accessibilityValue(picked.isEmpty ? (placeholder ?? ui.select) : TenseigoMessages.fill(ui.multiSelectCount, ["n": picked.count]))
+      .accessibilityFocused($triggerFocused)
+      // 고른 수에 열림 상태를 붙여 읽는다(웹 aria-expanded)
+      .accessibilityValue("\(picked.isEmpty ? (placeholder ?? ui.select) : TenseigoMessages.fill(ui.multiSelectCount, ["n": picked.count])), \(TAccordion.stateText(open: open, ui))")
       HStack(spacing: TenseigoSpace.s2) {
         if let leadingIcon { leadingIcon.size(.md).foregroundStyle(ts.colors.textMuted).allowsHitTesting(false) }
         switch summary {
@@ -206,9 +214,7 @@ struct SelectPanel: View {
   @State private var draft = ""
   /// 좁히기에 쓰는 글자 — 입력기 조합이 끝난 것만(조합 중 글자로 좁히면 목록이 들썩인다)
   @State private var settled = ""
-  @State private var probe = EditProbe()
   @State private var listHeight: CGFloat = 0
-  @FocusState private var searchFocused: Bool
   @Environment(\.tenseigo) private var ts
 
   private var searchText: Binding<String> { query ?? $draft }
@@ -217,27 +223,10 @@ struct SelectPanel: View {
     let shown = SelectOptions.filter(options, query: query == nil ? settled : searchText.wrappedValue)
     VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
       if searchable {
-        HStack(spacing: TenseigoSpace.s2) {
-          TIcon(.search, size: .md).foregroundStyle(ts.colors.textMuted)
-          TextField(ts.messages.ui.search, text: searchText)
-            .tenseigoText(ts.type.body)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .focused($searchFocused)
-            .onSubmit { onSubmit?(searchText.wrappedValue) }
-            .onChange(of: draft) { _, now in if !probe.isComposing { settled = now } }
-            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
-              guard let f = note.object as? (UIView & UITextInput) else { return }
-              DispatchQueue.main.async { if searchFocused, f.isFirstResponder { probe.field = f } }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidChangeNotification)) { note in
-              // 조합이 끝나는 순간 그 글자로 좁힌다
-              guard let f = probe.field, (note.object as AnyObject) === f, f.markedTextRange == nil else { return }
-              DispatchQueue.main.async { settled = draft }
-            }
-        }
-        .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
-        .modifier(FieldBox(round: true))
+        // 찾기 칸은 TTextField 검색 — 조합이 끝난 글자로만 좁히고(onSettle), 지우기 · Esc 비우기가 따라온다
+        TTextField(ts.messages.ui.search, variant: .search, value: searchText, placeholder: ts.messages.ui.search, reserveHelp: false, onSettle: { settled = $0 }, onSubmit: onSubmit)
+          .textInputAutocapitalization(.never)
+          .autocorrectionDisabled()
       }
       if shown.isEmpty {
         Text(emptyText ?? ts.messages.ui.noMatch).tenseigoText(ts.type.label, weight: .regular).foregroundStyle(ts.colors.textMuted)

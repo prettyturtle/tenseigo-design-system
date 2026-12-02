@@ -25,6 +25,9 @@ public struct TToolbarItem: Identifiable {
 /// 도구 막대 — 겉모양은 따로 없고 버튼 · 묶음 · 구분선(TDivider(orientation: .vertical))을 그대로 늘어놓는다.
 /// 가로 막대는 한 줄에 안 들어가면 다음 줄로 넘어간다. `overflow` 를 주면 한 줄을 지키고 뒤에서부터 「더 보기」 메뉴로 옮긴다.
 /// 읽기 프로그램은 막대 이름 아래에서 칸을 하나씩 읽는다.
+/// 가로 막대는 폭에 맞는 모양을 고르느라 `content` 를 여러 벌 그려 두고, 폭이 바뀌면(회전 · 창 크기) 다른 벌로 바뀐다 —
+/// `content` 안 부품이 스스로 든 상태(@State · 비제어 TIconButton 토글)는 그때 처음으로 돌아가므로, 켜짐 · 고름은 앱의 바인딩으로 넘긴다.
+// hako-debt: ViewThatFits 로 벌을 고른다. 칸 상태가 남아야 하는 막대가 생기면 넘침 칸 수를 Layout 이 정하고 「더 보기」 목록은 잰 값으로 만드는 한 벌 배치로
 public struct TToolbar<Content: View>: View {
   /// 칸 사이 — xs: space.1(아이콘 버튼끼리) · sm: space.2(글자 버튼끼리)
   public enum Gap: Sendable, CaseIterable {

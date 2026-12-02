@@ -59,7 +59,8 @@ public struct TRadioGroup: View {
           }
           .focused($focus, equals: o.value)
           .accessibilityAddTraits(checked ? .isSelected : [])
-          .accessibilityHint(invalid ? ts.messages.ui.invalidState : "")
+          // 오류는 힌트가 아니라 값에(웹 aria-invalid) — 힌트를 끈 사람도 듣는다
+          .accessibilityValue(invalid ? ts.messages.ui.invalidState : "")
           .disabled(o.disabled)
         }
       }

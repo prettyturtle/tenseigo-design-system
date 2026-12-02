@@ -298,7 +298,7 @@
   },
   "platform": {
     "web": "<input role=combobox> + 공용 목록. 좁히기는 onSettle 와 같은 규칙",
-    "swiftui": "TCombobox(_:hideLabel:freeText:leadingIcon:options:value:presentation:placeholder:emptyText:help:status:reserveHelp:onSubmit:onRemoveOption:) — TextField + 칸 아래 떠 있는 목록. 입력기 조합 중(markedTextRange)에는 좁히지 않는다 · freeText 는 onSubmit 으로 친 글자를 낸다. 지울 수 있는 보기는 줄 끝 × 버튼. presentation auto · sheet 는 찾기 칸이 붙은 .tSheet. 고르기(비자유 입력)에서 Return 은 앞뒤 빈칸을 뺀 검색어가 있을 때만 좁혀진 첫 칸을 고르고, 비었으면 값을 바꾸지 않고 닫는다. 시트로 열면 freeText 는 시트의 찾기 칸이 곧 값이고 Return 은 그 글자로 onSubmit 뒤 닫는다. 앱이 값을 비우면 freeText 칸 글자도 따라 비운다",
+    "swiftui": "TCombobox(_:hideLabel:freeText:leadingIcon:options:value:presentation:placeholder:emptyText:help:status:reserveHelp:onSubmit:onRemoveOption:submitLabel:onNext:) — TextField + 칸 아래 떠 있는 목록. 입력기 조합 중(markedTextRange)에는 좁히지 않는다 · freeText 는 onSubmit 으로 친 글자를 낸다. 지울 수 있는 보기는 줄 끝 × 버튼. presentation auto · sheet 는 찾기 칸이 붙은 .tSheet. 고르기(비자유 입력)에서 Return 은 앞뒤 빈칸을 뺀 검색어가 있을 때만 좁혀진 첫 칸을 고르고, 비었으면 값을 바꾸지 않고 닫는다. 시트로 열면 freeText 는 시트의 찾기 칸이 곧 값이고 Return 은 그 글자로 onSubmit 뒤 닫는다. 앱이 값을 비우면 freeText 칸 글자도 따라 비운다. 칸 아래 자리가 키보드에 가려 목록보다 작고 위가 더 넓으면 목록을 칸 위로 연다(KeyboardSpace.opensUp). 하드웨어 ↑↓ 로 칸을 옮기고(surface2 바탕) Return 으로 고른다. 목록 스크롤은 .scrollDismissesKeyboard(.never). 열린 동안은 연 때의 갈래(떠 있는 목록 · 시트)를 지킨다 — 돌리거나 창 크기가 바뀌어도 열린 것이 사라지지 않는다. 칸의 값 뒤에 펼침 · 접힘(ui.accordionExpanded · accordionCollapsed)을 읽는다(웹 aria-expanded)",
     "compose": "ExposedDropdownMenuBox + 편집 가능한 TextField. composition 이 있으면 좁히지 않는다 · freeText: keyboardActions(onSearch/onDone) 로 친 글자를 낸다. 지울 수 있는 보기는 DropdownMenuItem 의 trailingIcon(IconButton 지우기)"
   }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 켜고 끄기(설정). 누르는 동안 손잡이가 옆으로 늘어나고, 놓으면 snappy 스프링으로 미끄러진다.
 /// 손잡이는 knob(라이트 흰색 · 다크 먹색), 꺼진 길은 borderInput(바탕과 3:1), 켜진 길은 accentStrong. 라벨을 눌러도 바뀐다.
+/// 기기의 「켬/끔 레이블」(손쉬운 사용)을 켰을 때만 길에 켬 I · 끔 O 표시를 그린다 — 기본 모양은 그대로
 public struct TSwitch: View {
   private let label: String
   private let description: String?
@@ -85,6 +86,8 @@ struct SwitchTrack: View {
   let checked: Bool
   @Environment(\.tenseigo) private var ts
   @Environment(\.tenseigoChoicePressed) private var pressed
+  /// 기기의 「켬/끔 레이블」 설정 — 화면이 뜬 뒤에 읽고 바뀌면 따라간다
+  @State private var onOffLabels = false
 
   var body: some View {
     let k = Self.knob(checked: checked, pressed: pressed)
@@ -92,6 +95,19 @@ struct SwitchTrack: View {
     ZStack(alignment: .leading) {
       Capsule().fill(checked ? ts.colors.accentStrong : ts.colors.borderInput)
         .animation(TenseigoEase.standard(TenseigoDuration.base), value: checked)
+      if onOffLabels {
+        // 손잡이가 비운 쪽에 — 켬은 세로 막대 I, 끔은 동그라미 O(시스템 스위치와 같다). 색은 손잡이와 같은 knob(두 길 바탕과 대비 검사됨)
+        Group {
+          if checked {
+            Capsule().fill(ts.colors.knob).frame(width: ChoiceGeometry.ring, height: TenseigoSpace.s3)
+          } else {
+            Circle().strokeBorder(ts.colors.knob, lineWidth: ChoiceGeometry.ring).frame(width: TenseigoSpace.s3, height: TenseigoSpace.s3)
+          }
+        }
+        .frame(width: TenseigoComponent.Switch.thumb)
+        .offset(x: Self.labelX(checked: checked))
+        .accessibilityHidden(true)
+      }
       Capsule().fill(ts.colors.knob)
         .frame(width: k.width, height: TenseigoComponent.Switch.thumb)
         .shadow(color: .black.opacity(e.opacity), radius: e.blur / 2, y: e.y)
@@ -101,6 +117,19 @@ struct SwitchTrack: View {
         .animation(ts.springs.snappy, value: pressed)
     }
     .frame(width: TenseigoComponent.Switch.width, height: TenseigoComponent.Switch.height)
+    #if os(iOS)
+    .onAppear { onOffLabels = UIAccessibility.isOnOffSwitchLabelsEnabled }
+    .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.onOffSwitchLabelsDidChangeNotification)) { _ in
+      onOffLabels = UIAccessibility.isOnOffSwitchLabelsEnabled
+    }
+    #endif
+  }
+
+  /// 켬 · 끔 표시 칸(손잡이 폭)의 왼쪽 자리 — 손잡이가 없는 쪽: 켬이면 왼쪽, 끔이면 오른쪽
+  nonisolated static func labelX(checked: Bool) -> CGFloat {
+    let s = TenseigoComponent.Switch.self
+    let inset = (s.height - s.thumb) / 2
+    return checked ? inset : s.width - inset - s.thumb
   }
 
   /// 손잡이 폭과 왼쪽에서의 자리 — 길 안쪽 여백은 (길 높이 - 손잡이)/2, 켜짐이면 오른쪽 끝에 붙는다

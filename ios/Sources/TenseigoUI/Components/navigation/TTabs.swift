@@ -165,6 +165,7 @@ public struct TTabs: View {
     .tenseigoFocusRing(cornerRadius: soft ? TenseigoRadius.full : 0)
     .accessibilityLabel(TTabsRules.accessibilityText(label: item.label, count: item.count))
     .accessibilityAddTraits(selected ? .isSelected : [])
+    .accessibilityShowsLargeContentViewer()
   }
 
   /// 고른 탭 표시 — 밑줄 · 알약이 새 탭으로 미끄러진다(동작 줄이기면 제자리에서 투명도로)

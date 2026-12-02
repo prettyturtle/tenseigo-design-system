@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// 손으로 만지는 동작 — 슬라이더 끌기 · 누르기 · 세로 쓸기, 그리고 뒤로 버튼이 있는 막대의 밀어서 뒤로.
@@ -53,6 +54,7 @@ final class GestureUITests: XCTestCase {
 
   /// 뒤로 버튼이 있는 막대가 떠 있는 둘째 화면 — 왼쪽 가장자리에서 밀면 이전 화면으로
   func testEdgeSwipeGoesBack() throws {
+    try skipOnSplitCatalog()
     let app = launch("component:TopBar")
     let title = app.staticTexts["先輩に挨拶"]
     XCTAssertTrue(title.waitForExistence(timeout: 15), "TopBar 페이지가 열리지 않았습니다")
@@ -64,6 +66,7 @@ final class GestureUITests: XCTestCase {
   /// iOS 26 — 화면 한가운데 빈 곳에서 오른쪽으로 밀어도 이전 화면으로(버튼 · 카드 같은 누름은 밀기를 붙잡지 않는다)
   func testCenterSwipeGoesBack() throws {
     guard #available(iOS 26.0, *) else { throw XCTSkip("한가운데 밀기는 iOS 26 부터") }
+    try skipOnSplitCatalog()
     let app = launch("component:TopBar")
     let title = app.staticTexts["先輩に挨拶"]
     XCTAssertTrue(title.waitForExistence(timeout: 15), "TopBar 페이지가 열리지 않았습니다")
@@ -159,6 +162,11 @@ final class GestureUITests: XCTestCase {
     swipeRight(lab.app, from: f.minX + f.width * 0.2, to: f.minX + f.width * 0.9, y: f.midY)
     assertStays(lab, "서명 칸 위에서 그었는데 이전 화면으로 돌아갔습니다")
     XCTAssertNotEqual(lab.pad.value as? String, before, "서명 칸 위에서 그었는데 서명이 남지 않았습니다")
+  }
+
+  /// 아이패드 · 맥 카탈로그는 부품 페이지를 사이드바 세 칸의 오른쪽 칸에 연다 — 밀어서 돌아갈 이전 화면이 없다. 밀어서 뒤로는 실험 화면(lab) 테스트가 덮는다
+  private func skipOnSplitCatalog() throws {
+    if UIDevice.current.userInterfaceIdiom == .pad { throw XCTSkip("아이패드 카탈로그는 세 칸 구조라 부품 페이지에 뒤로 갈 화면이 없다") }
   }
 
   private func assertGone(_ element: XCUIElement, _ message: String) {

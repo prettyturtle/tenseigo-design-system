@@ -144,7 +144,8 @@ final class TextFieldKeyboardUITests: XCTestCase {
     let value = field.value as? String ?? ""
     XCTAssertTrue(value.isEmpty || value == field.placeholderValue, "지우기 뒤에 글이 남았습니다: \(value)")
     app.typeText("c")
-    XCTAssertEqual(field.value as? String, "c", "지우기 뒤 친 글이 칸에 들어가지 않습니다")
+    // 오류 상태인 칸은 값 뒤에 「, 오류」를 붙여 읽는다(F13) — 친 글만 본다
+    XCTAssertEqual((field.value as? String)?.components(separatedBy: ", ").first, "c", "지우기 뒤 친 글이 칸에 들어가지 않습니다")
   }
 
   /// 시트 안 칸을 편집하다 시트의 빈 곳(설명 글)을 누르면 키보드가 내려간다 — 시트 아래 화면의 유지 구역이 시트 위 누름을 막지 않는다

@@ -57,7 +57,7 @@ export default function TreeSelectPage() {
       <Section title="예제" description="키보드는 Tree 그대로입니다 — ↑↓ 줄, → 펼치기 · 첫 자식, ← 접기 · 부모, Home · End, 글자로 찾기. 찾기 칸에서 ↓ 를 누르면 나무로 갑니다. Esc 나 바깥을 누르면 닫히고 칸으로 돌아갑니다.">
         <Example
           title="하나 고르기 — 찾기 칸"
-          description="잎(장면)을 누르면 고르고 닫힙니다. 자식이 있는 줄(급 · 단원)을 누르면 펼치기만 합니다(selectableParents 로 바꿀 수 있음). 찾으면 맞는 길만 남기고 펼칩니다."
+          description="잎(장면)을 누르면 고르고 닫힙니다. 자식이 있는 줄(급 · 단원)을 누르면 펼치기만 합니다(selectableParents 로 바꿀 수 있음). 찾으면 맞는 길만 남기고 펼칩니다. 앱은 넓은 화면(아이패드 · 맥)에서 칸에 붙는 팝오버로, 휴대폰에서 아래 시트로 엽니다."
           code={{
             web: `<TreeSelect label="장면" nodes={course} value={scene} onValueChange={setScene} searchable placeholder="장면을 선택해 주세요" />`,
             swift: `TTreeSelect("장면", nodes: course, value: $scene, searchable: true, placeholder: "장면을 선택해 주세요")`,

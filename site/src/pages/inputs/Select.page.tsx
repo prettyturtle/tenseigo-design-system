@@ -271,7 +271,7 @@ TSelect(label = "화면 언어", options = languages, value = language, onValueC
         </Example>
         <Example
           title="얼굴 · 설명이 있는 칸 · 휴대폰에서는 아래 시트로"
-          description="칸마다 avatar(얼굴) · thumbnail(작은 그림) · description(한 줄 설명)을 줄 수 있습니다. 주면 줄이 늘어나고(최소 44), 주지 않으면 지금과 같습니다. presentation=&quot;auto&quot; 면 휴대폰(손가락 화면 · 640 보다 좁은 화면)에서 목록을 아래 시트로 열고, 화면이 뜬 뒤에 정하므로 서버가 그린 첫 화면은 늘 같습니다. 첫 칸이 auto(넓은 화면에서는 칸 아래, 휴대폰에서는 시트)이고, 두 번째 칸은 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다. 그림은 문서 사이트의 인물 그림이고, 실제 화면에서는 인물 데이터에서 받습니다."
+          description="칸마다 avatar(얼굴) · thumbnail(작은 그림) · description(한 줄 설명)을 줄 수 있습니다. 주면 줄이 늘어나고(최소 44), 주지 않으면 지금과 같습니다. presentation=&quot;auto&quot; 면 휴대폰(손가락 화면 · 640 보다 좁은 화면)에서 목록을 아래 시트로 열고, 화면이 뜬 뒤에 정하므로 서버가 그린 첫 화면은 늘 같습니다. 첫 칸이 auto(넓은 화면에서는 칸 아래, 휴대폰에서는 시트)이고, 두 번째 칸은 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다. 그림은 문서 사이트의 인물 그림이고, 실제 화면에서는 인물 데이터에서 받습니다. 열린 채 기기를 돌리거나 창 크기가 바뀌어도 연 모양을 지킵니다."
           code={{
             web: `const people = [
   { value: 'sakura', label: '사쿠라', avatar: { name: '사쿠라', src: sakuraFace }, description: '소꿉친구 · 유치원부터' },

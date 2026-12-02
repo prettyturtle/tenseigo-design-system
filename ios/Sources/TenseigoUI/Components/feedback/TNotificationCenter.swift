@@ -21,6 +21,7 @@ public struct TNotificationItem: Identifiable, Sendable, Equatable {
 }
 
 /// 종 버튼 + 읽지 않은 수 배지. 누르면 아래 시트에 알림 목록 — 아이콘 · 제목 · 본문 · 온 때 · 읽지 않음 점.
+/// 아이패드처럼 넓은 화면(가로 regular)에서는 종 아래 팝오버로 뜬다(웹과 같은 패널, 목록이 길면 창 높이의 60% 에서 구른다) — 열린 채 화면 폭이 바뀌어도 닫힐 때까지 연 모양을 지킨다.
 /// 하나씩 · 모두 읽음 표시, 빈 목록 안내, 목록 아래 더 불러오기 자리가 있다. 읽음 상태는 부르는 쪽이 items 로 내려 준다.
 public struct TNotificationCenter: View {
   private let items: [TNotificationItem]
@@ -33,7 +34,10 @@ public struct TNotificationCenter: View {
   private let external: Binding<Bool>?
   private let loadMore: AnyView?
   @State private var own = false
+  /// 열 때 고른 모양(팝오버인지) — 닫힐 때까지 지킨다
+  @State private var frozen: Bool?
   @Environment(\.tenseigo) private var ts
+  @Environment(\.horizontalSizeClass) private var sizeClass
 
   /// `onSelect` 는 알림을 눌렀을 때 — 시트를 먼저 닫은 뒤 부르고(그 알림의 화면으로 옮겨 가도 시트가 위에 남지 않게), 읽지 않은 알림이면 `onMarkRead` 도 같이 부른다. `onMarkRead` · `onMarkAllRead` 가 없으면 그 버튼이 없다.
   /// `isPresented` 를 주면 열림을 앱이 가진다
@@ -63,9 +67,44 @@ public struct TNotificationCenter: View {
   public var body: some View {
     let t = ts.messages.ui
     let unread = Self.unreadCount(items)
+    let popover = ActionSheetModifier.usesPopover(adapts: true, contained: false, regular: sizeClass == .regular, frozen: frozen)
     TIconButton(Self.buttonLabel(unread: unread, text: t), icon: .bell, variant: .ghost) { open.wrappedValue = true }
       .tIndicator(count: unread, label: TenseigoMessages.fill(t.notificationsUnreadCount, ["n": unread]))
-      .tSheet(isPresented: open, title: t.notifications) { panel(unread: unread) }
+      .tSheet(isPresented: ActionSheetModifier.gate(open, open: !popover), title: t.notifications) { panel(unread: unread) }
+      .background {
+        PanelPopover(isPresented: ActionSheetModifier.gate(open, open: popover), placement: .bottom, align: .end) { maxWidth, windowHeight in
+          AnyView(popoverPanel(unread: unread, width: maxWidth, windowHeight: windowHeight))
+        }
+        .accessibilityHidden(true)
+      }
+      .onChange(of: open.wrappedValue, initial: true) { _, now in
+        frozen = now ? ActionSheetModifier.usesPopover(adapts: true, contained: false, regular: sizeClass == .regular, frozen: frozen) : nil
+      }
+  }
+
+  /// 넓은 화면의 팝오버 — 웹 패널처럼 폭은 popover.maxWidth, 머리 「알림」, 목록이 길면 그 칸만 구른다
+  private func popoverPanel(unread: Int, width: CGFloat, windowHeight: CGFloat) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text(ts.messages.ui.notifications).tenseigoText(ts.type.label).foregroundStyle(ts.colors.text)
+        .accessibilityAddTraits(.isHeader)
+        .padding(.horizontal, TenseigoSpace.s4)
+        .padding(.top, TenseigoSpace.s3)
+      ScrollView {
+        panel(unread: unread).padding(TenseigoSpace.s4)
+      }
+      .scrollBounceBehavior(.basedOnSize)
+      .frame(maxHeight: Self.listMaxHeight(window: windowHeight))
+      .fixedSize(horizontal: false, vertical: true)
+    }
+    .frame(width: width)
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(ts.messages.ui.notifications)
+  }
+
+  /// 팝오버 목록의 높이 상한 — 웹 max-h-[60dvh]
+  // hako-debt: 패널 최대 높이 토큰이 없어 웹처럼 창 높이의 60% 로 둔다, 토큰이 생기면 바꾼다
+  nonisolated static func listMaxHeight(window: CGFloat) -> CGFloat {
+    window.isFinite ? window * 0.6 : .infinity // tokens-only: 웹 NotificationCenter 의 max-h-[60dvh]
   }
 
   @ViewBuilder

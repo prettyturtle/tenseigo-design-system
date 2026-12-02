@@ -432,14 +432,14 @@ TTextField(label = "답", variant = TTextFieldVariant.Ja, value = value, onValue
         <Example
           align="stretch"
           title="반환 키 이름 · 다음 칸으로 (submitLabel)"
-          description="앱의 화면 키보드는 반환 키 이름을 칸마다 바꿀 수 있습니다. 이메일 칸은 「다음」으로 비밀번호 칸에 초점을 옮기고, 비밀번호 칸은 「이동」으로 로그인합니다. 주지 않으면 칸 종류로 정합니다(검색 칸 검색 · 일본어 답 완료 · 그 밖 Return). 숫자판 · 전화 · 여러 줄처럼 반환 키가 없는 키보드에는 포커스가 있을 때 키보드 위에 「완료」 막대가 붙습니다. 웹 TextField 는 일본어 답 칸에 「완료」, 검색 칸에 「검색」 반환 키 이름(enterKeyHint)을 정하고, 그 밖의 칸은 브라우저가 정합니다. 앱에서 입력 중 칸 밖을 누르면 키보드가 내려갑니다(맨 바깥 .tenseigo 의 dismissesKeyboardOnTapOutside, 기본 켜짐). 칸 상자 안(보기 · 지우기 · 마이크 단추 포함)을 누르면 그대로입니다."
+          description="앱의 화면 키보드는 반환 키 이름을 칸마다 바꿀 수 있습니다. 이메일 칸은 「다음」으로 비밀번호 칸에 초점을 옮기고, 비밀번호 칸은 「이동」으로 로그인합니다. 주지 않으면 칸 종류로 정합니다(검색 칸 검색 · 일본어 답 완료 · 그 밖 Return). 숫자판 · 전화 · 여러 줄처럼 반환 키가 없는 키보드에는 포커스가 있을 때 키보드 위에 「완료」 막대가 붙습니다. 앱에서 onNext 를 주면 반환 키와 키보드 위 막대가 「다음」이 되어 숫자판에서도 다음 칸으로 갑니다. 키보드 종류를 주지 않으면 자동 채우기 종류로 고르고(이메일 · 주소 · 전화), 이메일 · 주소 · 아이디 칸은 첫 글자를 대문자로 바꾸지 않습니다. 웹 TextField 는 일본어 답 칸에 「완료」, 검색 칸에 「검색」 반환 키 이름(enterKeyHint)을 정하고, 그 밖의 칸은 브라우저가 정합니다. 앱에서 입력 중 칸 밖을 누르면 키보드가 내려갑니다(맨 바깥 .tenseigo 의 dismissesKeyboardOnTapOutside, 기본 켜짐). 칸 상자 안(보기 · 지우기 · 마이크 단추 포함)을 누르면 그대로입니다."
           code={{
             web: `<TextField label="이메일" type="email" autoComplete="email" onSubmit={() => password.current?.focus()} />
 <TextField ref={password} variant="password" label="비밀번호" autoComplete="current-password" onSubmit={signIn} />`,
             swift: `enum LoginField { case account, password }
 @FocusState private var loginFocus: LoginField?
 
-TTextField("이메일", value: $email, keyboard: .emailAddress, contentType: .emailAddress, submitLabel: .next, onSubmit: { _ in loginFocus = .password })
+TTextField("이메일", value: $email, contentType: .emailAddress, onNext: { loginFocus = .password })
   .focused($loginFocus, equals: .account)
 TTextField("비밀번호", variant: .password, value: $pw, submitLabel: .go, onSubmit: { _ in signIn() })
   .focused($loginFocus, equals: .password)`,

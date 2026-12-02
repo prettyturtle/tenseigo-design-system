@@ -18,7 +18,8 @@ public enum TTableDensity: Sendable, CaseIterable {
 
 /// 정렬 · 선택 없는 기본 표 — 제목 · 머리 줄 · 숫자 열(오른쪽 정렬) · 촘촘함 · 줄무늬. 선과 머리 칸은 백오피스 데이터 표와 같다.
 /// 놓인 칸보다 넓으면 표 상자 안에서 가로로 민다(글을 자르지 않는다). 글자가 커지면 줄이 높아진다. 정렬 · 선택 · 페이지가 필요하면 데이터 표를 쓴다.
-// hako-debt: 넘치면 가로 밀기로만 바꾼다(ViewThatFits) — 웹처럼 긴 글 칸이 줄을 바꿔 들어맞게 하지 못한다. 긴 글 열이 잦으면 열 폭을 재어 나누는 Layout 으로
+/// 이름(caption · label)을 주지 않으면 「표」로 읽는다.
+// hako-debt: 넘치면 가로 밀기로만 바꾼다 — 웹처럼 긴 글 칸이 줄을 바꿔 들어맞게 하지 못한다. 긴 글 열이 잦으면 열 폭을 재어 나누는 Layout 으로
 public struct TTable<Rows: View>: View {
   private let caption: String?
   private let hideCaption: Bool
@@ -27,6 +28,8 @@ public struct TTable<Rows: View>: View {
   private let zebra: Bool
   private let columns: [TTableColumn]
   private let rows: Rows
+  /// 가로 굴림 칸의 폭 — 표가 이보다 좁으면 이 폭까지 늘린다
+  @State private var viewport: CGFloat = 0
   @Environment(\.tenseigo) private var ts
 
   /// `caption` 이 표의 이름이 된다(없으면 `label` 을 읽어 준다). 뒤 클로저에 TTableRow 를 늘어놓는다
@@ -60,16 +63,18 @@ public struct TTable<Rows: View>: View {
           .overlay(alignment: .bottom) { Rectangle().fill(ts.colors.border).frame(height: 1) }
           .accessibilityAddTraits(.isHeader)
       }
-      ViewThatFits(in: .horizontal) {
-        grid
-        ScrollView(.horizontal) { grid }
+      // 한 벌만 그린다 — 넘치지 않으면 칸 폭까지 늘어 굴리지 않고, 넘치면 민다. 두 벌을 두면 폭이 바뀔 때 칸 상태가 처음으로 돌아간다
+      ScrollView(.horizontal) {
+        TableFillWidth(viewport: viewport) { grid }
       }
+      .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+      .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.width } action: { _, now in viewport = now }
     }
     .background(ts.colors.surface, in: shape)
     .clipShape(shape)
     .overlay { shape.strokeBorder(ts.colors.border, lineWidth: 1) }
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(caption ?? label ?? "")
+    .accessibilityLabel(caption ?? label ?? ts.messages.ui.tableLabel)
   }
 
   private var grid: some View {
@@ -204,8 +209,28 @@ private extension Text {
   func monospacedDigit(_ on: Bool) -> Text { on ? monospacedDigit() : self }
 }
 
+/// 가로 굴림 안의 표 — 칸보다 좁으면 칸 폭까지 늘려(머리 칸이 남는 폭을 나눠 가진다, 웹 w-full) 넓으면 제 폭 그대로
+private struct TableFillWidth: Layout {
+  let viewport: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let child = subviews.first else { return .zero }
+    let width = TTableRules.fillWidth(ideal: child.sizeThatFits(.unspecified).width, viewport: viewport)
+    return child.sizeThatFits(ProposedViewSize(width: width, height: nil))
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: nil))
+  }
+}
+
 /// 화면과 테스트가 같이 쓰는 규칙
 enum TTableRules {
+  /// 굴림 안 표의 폭 — 제 폭과 칸 폭 중 큰 쪽
+  nonisolated static func fillWidth(ideal: CGFloat, viewport: CGFloat) -> CGFloat {
+    Swift.max(ideal, viewport)
+  }
+
   struct Row: Equatable {
     var minY: CGFloat
     var maxY: CGFloat

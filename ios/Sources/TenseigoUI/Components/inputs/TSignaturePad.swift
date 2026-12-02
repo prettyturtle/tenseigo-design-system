@@ -21,16 +21,19 @@ public struct TSignaturePad: View {
     }
   }
 
-  /// 서명 상태 — 다시 넘기면 그 서명을 다시 보여 준다(고치기 화면)
+  /// 서명 상태 — 다시 넘기면 그 서명을 다시 보여 준다(고치기 화면).
+  /// `aspect` 는 획을 그은 칸의 가로 ÷ 세로 — 칸 폭이 바뀌어도(기기 돌림 · 창 크기) 서명을 늘이지 않고 같은 배율로 가운데에 그린다. 모르면(nil · 웹에서 온 값) 칸에 맞춘다
   public struct Value: Equatable, Sendable {
     public var mode: Mode
     public var strokes: [[Point]]
     public var typed: String
+    public var aspect: Double?
 
-    public init(mode: Mode = .draw, strokes: [[Point]] = [], typed: String = "") {
+    public init(mode: Mode = .draw, strokes: [[Point]] = [], typed: String = "", aspect: Double? = nil) {
       self.mode = mode
       self.strokes = strokes
       self.typed = typed
+      self.aspect = aspect
     }
 
     public var isEmpty: Bool { mode == .draw ? strokes.isEmpty : typed.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -90,6 +93,7 @@ public struct TSignaturePad: View {
             TButton(t.signatureUndo, variant: .ghost, size: .sm, leadingIcon: TIcon(.undo2)) {
               var v = value
               guard v.strokes.popLast() != nil else { return }
+              if v.strokes.isEmpty { v.aspect = nil }
               commit(v)
             }
             .disabled(value.strokes.isEmpty)
@@ -136,7 +140,10 @@ public struct TSignaturePad: View {
     DragGesture(minimumDistance: 0, coordinateSpace: .local)
       .onChanged { g in
         let size = CGSize(width: Swift.max(1, padWidth), height: TenseigoSize.touch * 4)
-        live = Self.extend(live, with: Self.point(g.location, in: size), starting: g.translation == .zero)
+        let starting = g.translation == .zero
+        // 칸 비율이 그은 때와 달라졌으면 새 획 앞에 지금 칸 기준으로 옮겨 둔다 — 보이는 그림은 그대로이고, 새 획이 옛 칸 안에 갇히지 않는다
+        if starting, !value.strokes.isEmpty, value.aspect != Double(size.width / size.height) { store(Self.rebased(value, to: size)) }
+        live = Self.extend(live, with: Self.point(g.location, in: Self.inkBox(size, aspect: value.strokes.isEmpty ? nil : value.aspect)), starting: starting)
       }
       .onEnded { _ in
         guard let stroke = live else { return }
@@ -144,6 +151,7 @@ public struct TSignaturePad: View {
         var v = value
         let first = v.strokes.isEmpty
         v.strokes.append(stroke)
+        if first { v.aspect = Double(Swift.max(1, padWidth) / (TenseigoSize.touch * 4)) }
         commit(v)
         if first { AccessibilityNotification.Announcement(ts.messages.ui.signatureDone).post() }
       }
@@ -160,14 +168,22 @@ public struct TSignaturePad: View {
     clears += 1
     live = nil
     var v = value
-    if v.mode == .type { v.typed = "" } else { v.strokes = [] }
+    if v.mode == .type { v.typed = "" } else {
+      v.strokes = []
+      v.aspect = nil
+    }
     commit(v)
     AccessibilityNotification.Announcement(ts.messages.ui.signatureCleared).post()
   }
 
   private func commit(_ v: Value) {
-    if let external { external.wrappedValue = v } else { own = v }
+    store(v)
     onChange?(export(v))
+  }
+
+  /// 그림이 바뀌지 않는 고침(배율 옮기기) — PNG 를 다시 넘기지 않는다
+  private func store(_ v: Value) {
+    if let external { external.wrappedValue = v } else { own = v }
   }
 
   /// 밝은 화면 글자색 잉크로 칸의 2배 크기 PNG — 비었으면 nil
@@ -181,8 +197,34 @@ public struct TSignaturePad: View {
 
   /// 칸 안 비율 점 — 칸 밖으로 나가도 0~1 로 가둔다(웹 `toSignaturePoint`)
   nonisolated static func point(_ location: CGPoint, in size: CGSize, pressure: Double = 0.5) -> Point {
+    point(location, in: CGRect(origin: .zero, size: size), pressure: pressure)
+  }
+
+  /// 그림 칸(inkBox) 안 비율 점
+  nonisolated static func point(_ location: CGPoint, in box: CGRect, pressure: Double = 0.5) -> Point {
     let clamp = { (v: Double) in Swift.min(1, Swift.max(0, v)) }
-    return Point(x: clamp(location.x / size.width), y: clamp(location.y / size.height), p: pressure)
+    return Point(x: clamp((location.x - box.minX) / box.width), y: clamp((location.y - box.minY) / box.height), p: pressure)
+  }
+
+  /// 획을 그리는 칸 — 그은 때의 비율(aspect)을 지켜 지금 칸에 들어가는 가장 큰 칸을 가운데에. 비율을 모르면 칸 전체
+  nonisolated static func inkBox(_ size: CGSize, aspect: Double?) -> CGRect {
+    guard let aspect, aspect > 0, size.width > 0, size.height > 0 else { return CGRect(origin: .zero, size: size) }
+    let ratio = CGFloat(aspect)
+    let w = Swift.min(size.width, size.height * ratio)
+    let h = w / ratio
+    return CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2, width: w, height: h)
+  }
+
+  /// 지금 칸 전체를 기준으로 옮긴 서명 — 보이는 그림은 같다(옛 그림 칸 안 자리를 지금 칸 비율로)
+  nonisolated static func rebased(_ v: Value, to size: CGSize) -> Value {
+    guard size.width > 0, size.height > 0 else { return v }
+    let box = inkBox(size, aspect: v.aspect)
+    var out = v
+    out.strokes = v.strokes.map { s in
+      s.map { p in Point(x: Double((CGFloat(p.x) * box.width + box.minX) / size.width), y: Double((CGFloat(p.y) * box.height + box.minY) / size.height), p: p.p) }
+    }
+    out.aspect = Double(size.width / size.height)
+    return out
   }
 
   /// 누른 힘에 따른 선 굵기 — 힘을 모르면 0.5 로 와서 기본 굵기(웹 `inkWidth`). 기본 2.5 는 펜 굵기라 화면 토큰이 아니다
@@ -211,8 +253,10 @@ private struct SignatureInk: View {
           .position(x: geo.size.width / 2, y: geo.size.height / 2)
       } else {
         Canvas { g, size in
+          // 그은 때의 비율로 — 칸 폭이 바뀌어도 늘이지 않는다
+          let box = TSignaturePad.inkBox(size, aspect: value.strokes.isEmpty ? nil : value.aspect)
           for s in value.strokes + (live.map { [$0] } ?? []) {
-            draw(s, size: size, in: g)
+            draw(s, box: box, in: g)
           }
         }
       }
@@ -221,9 +265,9 @@ private struct SignatureInk: View {
     .accessibilityHidden(true)
   }
 
-  private func draw(_ s: [TSignaturePad.Point], size: CGSize, in g: GraphicsContext) {
+  private func draw(_ s: [TSignaturePad.Point], box: CGRect, in g: GraphicsContext) {
     guard let first = s.first else { return }
-    let at = { (p: TSignaturePad.Point) in CGPoint(x: p.x * size.width, y: p.y * size.height) }
+    let at = { (p: TSignaturePad.Point) in CGPoint(x: box.minX + p.x * box.width, y: box.minY + p.y * box.height) }
     if s.count == 1 {
       let r = TSignaturePad.inkWidth(first.p) / 2
       g.fill(Path(ellipseIn: CGRect(x: at(first).x - r, y: at(first).y - r, width: r * 2, height: r * 2)), with: .color(ink))
@@ -233,8 +277,8 @@ private struct SignatureInk: View {
       let a = s[i - 1], b = s[i]
       let prev = i >= 2 ? s[i - 2] : a
       var path = Path()
-      path.move(to: CGPoint(x: (prev.x + a.x) / 2 * size.width, y: (prev.y + a.y) / 2 * size.height))
-      path.addQuadCurve(to: CGPoint(x: (a.x + b.x) / 2 * size.width, y: (a.y + b.y) / 2 * size.height), control: at(a))
+      path.move(to: CGPoint(x: box.minX + (prev.x + a.x) / 2 * box.width, y: box.minY + (prev.y + a.y) / 2 * box.height))
+      path.addQuadCurve(to: CGPoint(x: box.minX + (a.x + b.x) / 2 * box.width, y: box.minY + (a.y + b.y) / 2 * box.height), control: at(a))
       g.stroke(path, with: .color(ink), style: StrokeStyle(lineWidth: TSignaturePad.inkWidth((a.p + b.p) / 2), lineCap: .round, lineJoin: .round))
     }
   }

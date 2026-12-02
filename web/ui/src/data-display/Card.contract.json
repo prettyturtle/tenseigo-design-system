@@ -259,7 +259,7 @@
   },
   "platform": {
     "web": "<div> · <button> · <a> 하나로, 고리는 inset box-shadow. href 면 target · rel 을 <a> 에 그대로, target 이 다른 창(_blank · 이름 붙인 창)이면 rel 에 noopener noreferrer 를 더함 + sr-only 「새 창」",
-    "swiftui": "TCard — VStack 면 + .background(면 색, in: RoundedRectangle(TenseigoRadius.lg)) · outline 은 strokeBorder(border, 1), elevated 는 ts.elevation[1] 그림자. 뒤 클로저가 Void 면 카드 전체가 Button(TPressStyle — pressScale · snappy, .tenseigoFocusRing), 뷰면 본문 — 둘 다면 `TCard(...) { action } content: { … }`. 고름은 selected: 로 .overlay(RoundedRectangle.strokeBorder(accentStrong, 2)) + .isSelected + 누를 때 .tenseigoHaptic(.selection). 바깥 주소는 href: URL 로 openURL(브라우저) + .accessibilityHint(「새 창」 문구). titleAs: .h2 · .h3 는 제목에 .isHeader · .accessibilityHeading. 비활성은 .disabled(true)",
+    "swiftui": "TCard — VStack 면 + .background(면 색, in: RoundedRectangle(TenseigoRadius.lg)) · outline 은 strokeBorder(border, 1), elevated 는 ts.elevation[1] 그림자. 뒤 클로저가 Void 면 카드 전체가 Button(TPressStyle — pressScale · snappy, .tenseigoFocusRing), 뷰면 본문 — 둘 다면 `TCard(...) { action } content: { … }`. 고름은 selected: 로 .overlay(RoundedRectangle.strokeBorder(accentStrong, 2)) + .isSelected + 누를 때 .tenseigoHaptic(.selection). 바깥 주소는 href: URL 로 openURL(브라우저) + .accessibilityHint(「새 창」 문구). titleAs: .h2 · .h3 는 제목에 .isHeader · .accessibilityHeading. 비활성은 .disabled(true). divided 머리는 큰 글자(AX 크기)에서 제목 · 설명을 위아래로 쌓고 줄을 바꾼다(AnyLayout)",
     "compose": "Card/OutlinedCard 를 토큰으로 덮어씀 (onClick 버전), 누름은 interactionSource 로 graphicsLayer scale, 고름은 border(2.dp) — Surface 크기는 그대로. 바깥 주소(다른 창 target)는 LocalUriHandler.openUri 로 브라우저에서 열고 semantics 에 「새 창」 문구"
   }
 }

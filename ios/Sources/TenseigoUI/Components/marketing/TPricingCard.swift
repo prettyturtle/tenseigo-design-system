@@ -36,6 +36,7 @@ public struct TPricingCard: View {
   private let action: AnyView?
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   /// `badge` 를 비우면 「추천」(추천 요금제에만 보인다)
   public init<A: View>(plan: Plan, billing: TPricingCardBilling, badge: String? = nil, @ViewBuilder action: () -> A = { EmptyView() }) {
@@ -155,7 +156,7 @@ public struct TPricingCard: View {
       return Text(TenseigoMessages.fill(ui.pricingBilledYearly, ["n": n, "amount": Self.won(plan.yearly)]))
     }
     let m = TenseigoTextMetrics(ts.type.caption, family: .sans, dynamicTypeSize: dynamicTypeSize)
-    let bold = Font(TenseigoTextMetrics.font(family: .sans, size: m.size, weight: Font.Weight.semibold.tenseigoValue) as CTFont)
+    let bold = Font(TenseigoTextMetrics.font(family: .sans, size: m.size, weight: TenseigoTextMetrics.legibleWeight(Font.Weight.semibold.tenseigoValue, bold: legibility == .bold)) as CTFont)
     return Text(p.before) + Text(p.amount).font(bold).foregroundStyle(ts.colors.accentStrong) + Text(p.after)
   }
 }

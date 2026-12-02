@@ -71,7 +71,7 @@
   },
   "platform": {
     "web": "읽기 <button> ↔ 편집 <input> 을 같은 상자에서 바꿔 그린다 (크기 잡기 글자 위에 입력칸을 겹침)",
-    "swiftui": "TInlineEdit(label, text: $text) { next in try await save(next) } — Text 버튼 ↔ TextField 를 같은 높이에서 바꾼다(@FocusState, .onSubmit · 포커스를 잃으면 저장, 하드웨어 Esc 는 .onKeyPress 로 취소, 화면 키보드는 편집 중에만 키보드 위 「취소 · 완료」 막대). 저장 중 TSpinner, 오류를 던지면 원래 값 + 오류 문구 + haptic.error",
+    "swiftui": "TInlineEdit(label, text: $text) { next in try await save(next) } — Text 버튼 ↔ TextField 를 같은 높이에서 바꾼다(@FocusState, .onSubmit · 포커스를 잃으면 저장, 하드웨어 Esc 는 .onKeyPress 로 취소, 화면 키보드는 편집 중에만 키보드 위 「취소 · 완료」 막대). 저장 중 TSpinner, 오류를 던지면 원래 값 + 오류 문구 + haptic.error. maxLength 는 입력기 조합이 끝난 글에만 건다(조합 중에 자르면 조합이 깨진다)",
     "compose": "Text ↔ BasicTextField 를 같은 Box 크기로 바꾼다 (FocusRequester, ImeAction.Done 저장, onKeyEvent Esc 취소), 저장 중 CircularProgressIndicator"
   }
 }

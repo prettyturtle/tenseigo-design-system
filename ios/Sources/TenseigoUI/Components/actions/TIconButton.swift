@@ -153,6 +153,8 @@ public struct TIconButton: View {
     .opacity(isEnabled ? 1 : TenseigoState.disabled)
     .accessibilityLabel(label)
     .accessibilityAddTraits(Self.traits(pressed))
+    // 글자 없이 아이콘만 있어 큰 글자에서도 크기가 그대로 — 길게 누르면 이름을 크게 보인다
+    .accessibilityShowsLargeContentViewer()
     .tenseigoHaptic(.selection, trigger: haptics)
     .onChange(of: isOn) { old, new in
       if Self.shouldPop(pop: pop, from: old, to: new) { pops += 1 }

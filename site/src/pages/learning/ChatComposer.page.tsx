@@ -86,7 +86,7 @@ export default function ChatComposerPage() {
       <Section title="예제">
         <Example
           title="답변 예시 · 마이크"
-          description="칩을 누르면 칸에 채워지고(고쳐서 보낼 수 있음) 그 칩이 골라진 모양이 됩니다. 칸은 한 줄에서 다섯 줄까지 자라고, 비어 있으면 보내기가 꺼집니다. ChatThread 의 composer 자리에 그대로 넣습니다."
+          description="칩을 누르면 칸에 채워지고(고쳐서 보낼 수 있음) 그 칩이 골라진 모양이 됩니다. 칸은 한 줄에서 다섯 줄까지 자라고, 비어 있으면 보내기가 꺼집니다. ChatThread 의 composer 자리에 그대로 넣습니다. 상대가 답하는 동안 보내기만 끄려면 앱은 sendDisabled 를 씁니다 — disabled 와 달리 칸과 키보드가 그대로입니다."
           code={{
             web: `<ChatComposer
   value={draft}
@@ -167,6 +167,7 @@ TChatComposer(value = draft, onValueChange = { draft = it }, label = "댓글", p
         <A11yNotes
           items={[
             '일본어 입력기로 변환하는 중의 Enter 는 변환 확정이라 보내지 않습니다(Safari 의 keyCode 229 포함). Shift+Enter 는 줄바꿈입니다.',
+            '앱에서 화면 키보드의 Return 은 줄바꿈이고, 하드웨어 키보드의 Return 은 보내기입니다(Shift+Return 은 줄바꿈, 변환 중은 확정). 변환 중에 보내기 버튼을 누르면 변환을 확정한 글을 보냅니다.',
             '보낸 뒤에는 포커스가 칸으로 돌아옵니다. 보내기 버튼은 눌러도 칸의 포커스를 빼앗지 않아 휴대폰 키보드가 내려가지 않습니다.',
             '칩 줄은 「답변 예시」 묶음으로 읽히고, 넘치면 옆으로 밀어 봅니다(ScrollFog).',
             '화면 아래에 붙을 때는 홈 막대 같은 안전 영역만큼 띄웁니다.',

@@ -44,7 +44,7 @@ struct DocSnippet_Inputs_TextField_5: View {
   @FocusState private var loginFocus: LoginField?
   var body: some View {
 
-    TTextField("이메일", value: <#$email#>, keyboard: .emailAddress, contentType: .emailAddress, submitLabel: .next, onSubmit: { _ in loginFocus = .password })
+    TTextField("이메일", value: <#$email#>, contentType: .emailAddress, onNext: { loginFocus = .password })
       .focused($loginFocus, equals: .account)
     TTextField("비밀번호", variant: .password, value: <#$pw#>, submitLabel: .go, onSubmit: { _ in <#signIn()#> })
       .focused($loginFocus, equals: .password)

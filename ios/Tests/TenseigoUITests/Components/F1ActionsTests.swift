@@ -6,6 +6,8 @@ import Testing
   @Test func filledSplitsByOnePointAndOutlinedOverlapsTheBorder() {
     #expect(TSplitButton.spacing(.primary) == 1 && TSplitButton.spacing(.danger) == 1 && TSplitButton.spacing(.ghost) == 1)
     #expect(TSplitButton.spacing(.secondary) == -1)
+    // 큰 글자(AX 크기)에서만 폭을 풀어 화면 밖으로 넘치지 않게
+    #expect(TSplitButton.fixesWidth(.xxxLarge) && !TSplitButton.fixesWidth(.accessibility1))
   }
 
   @Test(arguments: [TenseigoLanguage.ko, .ja])

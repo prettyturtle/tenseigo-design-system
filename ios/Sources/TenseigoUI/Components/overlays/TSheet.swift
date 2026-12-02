@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 시트가 닫아 달라고 한 까닭 — 손잡이 누름 · 끌어내림(시스템 시트의 바깥 누름 포함) · 닫기(×) · 바깥 누름(부모 틀 안 시트) · Esc
 public enum TSheetCloseReason: Sendable {
@@ -35,6 +36,9 @@ extension View {
   /// `contained` 는 화면이 아니라 이 뷰 안에 띄운다(휴대폰 틀 미리보기 — 모달 아님). `snapPoints` 를 주면 그 높이들에만 멈춘다(`snapIndex` 는 낮은 것부터 0).
   /// 멈출 높이가 둘 이상이면 손잡이를 누를 때 다음 높이로 바뀌고(마지막 다음은 처음), 하나 이하면 손잡이를 누르면 닫힌다.
   /// 시스템 시트를 끌어내리는 것은 이미 닫힌 뒤의 알림(`.drag`)이라 거절할 수 없다 — 닫히면 안 되는 시트는 `dismissible: false` 로 끌기를 막는다(이때 바깥 누름 튐은 없다)
+  /// 아이패드처럼 넓은 화면(가로 regular)에서는 가운데 창으로 떠 높이가 내용만큼이고, 손잡이 대신 닫기(×)를 단다 — 이때 `snapPoints` 는 쓰지 않는다.
+  /// 안쪽 입력칸에 글을 치는 동안에는 높이를 붙잡아 둔다(찾기 결과가 줄어도 시트가 들썩이지 않게) — 키보드를 내리면 내용에 맞춘다.
+  /// 읽어 주는 이름은 `title`, 없으면 `label` — 둘 다 없으면 개발 빌드에서 멈춘다
   public func tSheet<Content: View, Footer: View>(
     isPresented: Binding<Bool>,
     contained: Bool = false,
@@ -105,18 +109,24 @@ struct SheetModifier<Inner: View, Foot: View>: ViewModifier {
   /// 부모 틀 안 시트가 그려져 있는가 — isPresented 를 움직임과 함께 따라간다
   @State private var visible = false
   @Environment(\.tenseigo) private var ts
+  @Environment(\.horizontalSizeClass) private var sizeClass
 
   func body(content: Content) -> some View {
     if contained {
       content.overlay { containedSheet }.clipped()
     } else {
+      let regular = sizeClass == .regular
       content.sheet(isPresented: systemBinding, onDismiss: onClosed) {
         SheetPanel(
           title: title, description: description, label: label, dismissible: dismissible,
-          showClose: Self.showsClose(showClose, snapPoints: snapPoints), scrolls: true,
+          showClose: Self.showsClose(showClose, snapPoints: snapPoints, regular: regular, dismissible: dismissible), scrolls: true,
           content: panel.content, footer: panel.footer, request: request, fitHeight: $fitHeight,
-          snap: sortedSnaps.count >= 2 ? SheetSnapCycle(index: snapIndex ?? $ownSnap, count: sortedSnaps.count) : nil
+          snap: !regular && sortedSnaps.count >= 2 ? SheetSnapCycle(index: snapIndex ?? $ownSnap, count: sortedSnaps.count) : nil,
+          regular: regular
         )
+        // 넓은 화면의 가운데 창은 멈출 높이를 무시한다 — 폭은 시스템 창 폭, 높이는 내용만큼(화면보다 길면 시스템이 자른다)
+        .frame(idealHeight: fitHeight > 0 ? fitHeight : nil)
+        .presentationSizing(.form.fitted(horizontal: false, vertical: true))
         .presentationDetents(detents, selection: detentSelection)
         .presentationDragIndicator(.hidden)
         .presentationCornerRadius(TenseigoRadius.xl)
@@ -162,7 +172,7 @@ struct SheetModifier<Inner: View, Foot: View>: ViewModifier {
   @ViewBuilder private var containedSheet: some View {
     ZStack(alignment: .bottom) {
       if visible {
-        ts.colors.scrim
+        TenseigoScrim()
           .transition(.opacity)
           .onTapGesture { dismissible ? request(.outside) : bump() }
           .accessibilityHidden(true)
@@ -207,9 +217,10 @@ struct SheetModifier<Inner: View, Foot: View>: ViewModifier {
     return points.filter { seen.insert($0).inserted }.sorted { $0.ratio < $1.ratio }
   }
 
-  /// 멈출 높이가 둘 이상이면 닫기(×)를 기본으로 보인다 — 손잡이를 누르면 높이가 바뀌므로
-  nonisolated static func showsClose(_ showClose: Bool, snapPoints: [TSheetSnapPoint]?) -> Bool {
-    showClose || (snapPoints?.count ?? 0) >= 2
+  /// 멈출 높이가 둘 이상이면 닫기(×)를 기본으로 보인다 — 손잡이를 누르면 높이가 바뀌므로.
+  /// 넓은 화면(가로 regular)의 가운데 창은 손잡이가 없으니 닫히는 시트면 닫기를 단다
+  nonisolated static func showsClose(_ showClose: Bool, snapPoints: [TSheetSnapPoint]?, regular: Bool = false, dismissible: Bool = true) -> Bool {
+    showClose || (snapPoints?.count ?? 0) >= 2 || (regular && dismissible)
   }
 
   nonisolated static func clamp(_ i: Int, count: Int) -> Int {
@@ -253,9 +264,13 @@ struct SheetPanel<Content: View, Footer: View>: View {
   @Binding var fitHeight: CGFloat
   /// 멈출 높이가 둘 이상인 시스템 시트 — 손잡이가 닫기 대신 높이를 바꾼다
   var snap: SheetSnapCycle?
+  /// 넓은 화면(가로 regular)의 가운데 창 — 손잡이 자리를 비운다(닫기는 머리의 ×)
+  var regular = false
   @State private var headerHeight: CGFloat = 0
   @State private var bodyHeight: CGFloat = 0
   @State private var footerHeight: CGFloat = 0
+  /// 안쪽 입력칸에 글을 치는 중 — 그동안은 높이를 붙잡는다
+  @State private var editing = false
   @Environment(\.tenseigo) private var ts
 
   var body: some View {
@@ -295,10 +310,20 @@ struct SheetPanel<Content: View, Footer: View>: View {
     }
     .frame(maxWidth: TenseigoComponent.Sheet.maxWidth)
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(title ?? label ?? "")
+    .accessibilityLabel(Self.name(title: title, label: label))
     .accessibilityAction(.escape) { request(.escape) }
     // Esc — .onKeyPress 는 포커스가 있어야 받으므로, 보이지 않는 취소 단추에 키를 단다
     .background { EscapeKey { request(.escape) } }
+    .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in editing = true }
+    .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { _ in editing = true }
+    .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidEndEditingNotification)) { _ in editing = false; update() }
+    .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidEndEditingNotification)) { _ in editing = false; update() }
+  }
+
+  /// 읽어 주는 이름 — 제목, 없으면 label. 둘 다 없으면 이름 없는 묶음이 되므로 개발 빌드에서 멈춘다
+  nonisolated static func name(title: String?, label: String?) -> String {
+    assert(title != nil || label != nil, "TenseigoUI: 제목 없는 시트 · 팝오버에는 label 을 줍니다(읽기 프로그램이 읽을 이름)")
+    return title ?? label ?? ""
   }
 
   private var padded: some View {
@@ -324,7 +349,9 @@ struct SheetPanel<Content: View, Footer: View>: View {
   }
 
   @ViewBuilder private func handle(_ ui: TenseigoMessages.UI) -> some View {
-    if let snap {
+    if regular {
+      Color.clear.frame(height: TenseigoSpace.s6).accessibilityHidden(true)
+    } else if let snap {
       let i = SheetModifier<EmptyView, EmptyView>.clamp(snap.index.wrappedValue, count: snap.count)
       Button { snap.index.wrappedValue = SheetSnapCycle.next(i, count: snap.count) } label: { grip }
         .buttonStyle(.plain)
@@ -359,10 +386,15 @@ struct SheetPanel<Content: View, Footer: View>: View {
 
   /// 시스템 시트의 높이 — 머리 + 내용 + 아래 버튼
   private func update() {
-    fitHeight = Self.fit(header: headerHeight, body: bodyHeight, footer: footerHeight)
+    fitHeight = Self.nextFit(current: fitHeight, measured: Self.fit(header: headerHeight, body: bodyHeight, footer: footerHeight), editing: editing)
   }
 
   nonisolated static func fit(header: CGFloat, body: CGFloat, footer: CGFloat) -> CGFloat {
     (header + body + footer).rounded(.up)
+  }
+
+  /// 글을 치는 동안은 잰 높이가 바뀌어도 지금 높이를 지킨다(아직 재지 않았으면 잰 값)
+  nonisolated static func nextFit(current: CGFloat, measured: CGFloat, editing: Bool) -> CGFloat {
+    editing && current > 0 ? current : measured
   }
 }

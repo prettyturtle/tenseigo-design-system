@@ -13,6 +13,18 @@ import Testing
     #expect(TTableRules.rows(cells) == [.init(minY: 0, maxY: 32, header: true), .init(minY: 32, maxY: 82, header: false), .init(minY: 82, maxY: 126, header: false)])
   }
 
+  /// 굴림 칸보다 좁은 표는 칸 폭까지 늘고(머리 칸이 나눠 가짐), 넓으면 제 폭 그대로 민다
+  @Test func tableFillsTheViewportOrScrolls() {
+    #expect(TTableRules.fillWidth(ideal: 240, viewport: 350) == 350)
+    #expect(TTableRules.fillWidth(ideal: 600, viewport: 350) == 600)
+  }
+
+  /// 이름을 주지 않은 표 · 타임라인은 기본 이름으로 읽는다(이름 없는 묶음이 되지 않게)
+  @Test func unnamedTableAndTimelineHaveDefaultNames() {
+    #expect(TenseigoMessages.builtin(.ko).ui.tableLabel == "표" && TenseigoMessages.builtin(.ja).ui.tableLabel == "表")
+    #expect(TenseigoMessages.builtin(.ko).ui.timelineLabel == "타임라인" && TenseigoMessages.builtin(.ja).ui.timelineLabel == "タイムライン")
+  }
+
   @Test func zebraStripesEvenBodyRows() {
     // 0 = 머리 줄, 1 = 몸통 첫째, 2 = 몸통 둘째(줄무늬)
     #expect(!TTableRules.isStriped(row: 0, header: true))

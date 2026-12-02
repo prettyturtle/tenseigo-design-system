@@ -15,6 +15,7 @@ public struct TPitchAccent: View {
   private let label: String?
   private let style: TenseigoTextStyle?
   @Environment(\.tenseigo) private var ts
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   /// `accent` 는 도쿄 말 악센트 번호(0 평판 · n 은 n 번째 박 뒤에서 내려감), `levels` 는 박마다 높낮이를 직접(accent 보다 이긴다). `mora` 는 박을 직접 나눠 줄 때.
   /// `style` 은 가나의 글자 단계(기본 ts.type.jaLine)
@@ -33,7 +34,10 @@ public struct TPitchAccent: View {
     let lv = levels.flatMap { $0.count == parts.count ? $0 : nil } ?? Self.levels(count: parts.count, accent: accent)
     let drop = Self.drop(levels: lv, accent: levels == nil ? accent : nil, count: parts.count)
     let pattern = lv.map { $0 == .high ? t.pitchHigh : t.pitchLow }.joined(separator: " ")
-    HStack(spacing: 0) {
+    let wraps = Self.wraps(dynamicTypeSize)
+    // 큰 글자(AX 크기)에서는 박을 다음 줄로 넘긴다 — 긴 낱말이 화면 밖으로 넘치지 않게. 배치만 바꿔 같은 박 그림을 쓴다
+    let layout = wraps ? AnyLayout(TFlowLayout(spacing: 0, lineSpacing: TenseigoSpace.s1)) : AnyLayout(HStackLayout(spacing: 0))
+    layout {
       ForEach(Array(parts.enumerated()), id: \.offset) { i, m in
         VStack(spacing: TenseigoSpace.s1) {
           // 높음은 위 선, 낮음은 아래 선. 높이가 바뀌는 박은 왼쪽 세로선으로 잇고, 내림 자리는 오른쪽에 꺾인 선
@@ -48,7 +52,7 @@ public struct TPitchAccent: View {
         }
       }
     }
-    .fixedSize()
+    .fixedSize(horizontal: !wraps, vertical: true)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(label.map { Text($0) } ?? Text(TRubyText.japanese(kana)) + Text(", " + TenseigoMessages.fill(t.pitchOf, ["pattern": pattern])))
   }
@@ -56,6 +60,11 @@ public struct TPitchAccent: View {
   private var line: some View { Rectangle().fill(ts.colors.accentStrong) }
 
   // MARK: 규칙 — 웹 PitchAccent 와 같다
+
+  /// 박 줄을 줄 바꿈하는가 — AX 크기에서만(기본 글자 크기 모양은 그대로)
+  nonisolated static func wraps(_ size: DynamicTypeSize) -> Bool {
+    size.isAccessibilitySize
+  }
 
   /// 가나를 박으로 — きょう → きょ · う, がっこう → が · っ · こ · う(작은 ゃゅょ · ぁぃぅぇぉ · ゎ 는 앞 박에 붙는다)
   nonisolated static func splitMora(_ kana: String) -> [String] {

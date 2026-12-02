@@ -60,3 +60,21 @@ import Testing
     #expect(bottom.card.y + card.height <= 844 - 34 - 12)
   }
 }
+
+@Suite struct TourLargeText {
+  /// 카드 최대 높이 — 화면에서 안전 영역과 위아래 margin 을 뺀 만큼(넘치면 글 칸이 구른다)
+  @Test func cardIsCappedInsideTheScreen() {
+    let safe = EdgeInsets(top: 59, leading: 0, bottom: 34, trailing: 0)
+    #expect(TTourRules.maxCardHeight(viewport: CGSize(width: 390, height: 844), margin: 12, safe: safe) == CGFloat(844 - 59 - 34 - 24))
+    #expect(TTourRules.maxCardHeight(viewport: CGSize(width: 390, height: 20), margin: 12, safe: safe) == 0)
+  }
+
+  /// 카드 높이 — 내용이 들어가면 내용 높이 그대로(상한까지 늘지 않는다), 넘치면 상한
+  @Test func cardHugsContentUntilTheCap() {
+    #expect(TTourRules.cardHeight(content: 180, proposal: 844, max: 727) == 180)
+    #expect(TTourRules.cardHeight(content: 180, proposal: nil, max: 727) == 180)
+    #expect(TTourRules.cardHeight(content: 1200, proposal: 844, max: 727) == 727)
+    #expect(TTourRules.cardHeight(content: 1200, proposal: 500, max: 727) == 500)
+    #expect(TTourRules.cappedProposal(nil, max: 727) == 727)
+  }
+}

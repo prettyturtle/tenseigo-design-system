@@ -44,6 +44,9 @@ import Testing
   @Test func nearBottomWithinSpace12() {
     #expect(TChatThread<EmptyView>.isNearBottom(contentHeight: 1000, offset: 560, visible: 400))
     #expect(!TChatThread<EmptyView>.isNearBottom(contentHeight: 1000, offset: 500, visible: 400))
+    // 말풍선은 가운데 열(sheet.maxWidth) 안 줄 폭의 88% — 아이패드에서 880pt 로 늘지 않게
+    #expect(TChatThread<EmptyView>.bubbleMaxWidth(container: 390) == (390 - TenseigoSpace.s4 * 2) * 0.88)
+    #expect(TChatThread<EmptyView>.bubbleMaxWidth(container: 1024) == (TenseigoComponent.Sheet.maxWidth - TenseigoSpace.s4 * 2) * 0.88)
   }
 
   @Test func statusLooks() {

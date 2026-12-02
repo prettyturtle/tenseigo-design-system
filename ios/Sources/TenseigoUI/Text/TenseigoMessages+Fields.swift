@@ -18,11 +18,13 @@ extension TenseigoMessages {
     public let noMatch: String
     public let noRows: String
     public let loading: String
+    public let loadingDone: String
     public let select: String
     public let darkMode: String
     public let showPassword: String
     public let hidePassword: String
     public let keyboardDone: String
+    public let keyboardNext: String
     public let menu: String
     public let openMenu: String
     public let palette: String
@@ -301,6 +303,8 @@ extension TenseigoMessages {
     public let tableColumns: String
     public let tableColumnsTitle: String
     public let tableCompact: String
+    public let tableLabel: String
+    public let timelineLabel: String
     public let fileListLabel: String
     public let fileUploading: String
     public let fileDone: String
@@ -610,6 +614,10 @@ extension TenseigoMessages {
     public let calendarPicked: String
     public let calendarChanged: String
     public let calendarCancelled: String
+    public let calendarMoveDayEarlier: String
+    public let calendarMoveDayLater: String
+    public let calendarEndLater: String
+    public let calendarEndEarlier: String
     public let gridHint: String
     public let gridRowHeader: String
     public let gridCellLabel: String
@@ -662,11 +670,13 @@ extension TenseigoMessages {
       noMatch = c.read(String.self, "noMatch", or: "")
       noRows = c.read(String.self, "noRows", or: "")
       loading = c.read(String.self, "loading", or: "")
+      loadingDone = c.read(String.self, "loadingDone", or: "")
       select = c.read(String.self, "select", or: "")
       darkMode = c.read(String.self, "darkMode", or: "")
       showPassword = c.read(String.self, "showPassword", or: "")
       hidePassword = c.read(String.self, "hidePassword", or: "")
       keyboardDone = c.read(String.self, "keyboardDone", or: "")
+      keyboardNext = c.read(String.self, "keyboardNext", or: "")
       menu = c.read(String.self, "menu", or: "")
       openMenu = c.read(String.self, "openMenu", or: "")
       palette = c.read(String.self, "palette", or: "")
@@ -945,6 +955,8 @@ extension TenseigoMessages {
       tableColumns = c.read(String.self, "tableColumns", or: "")
       tableColumnsTitle = c.read(String.self, "tableColumnsTitle", or: "")
       tableCompact = c.read(String.self, "tableCompact", or: "")
+      tableLabel = c.read(String.self, "tableLabel", or: "")
+      timelineLabel = c.read(String.self, "timelineLabel", or: "")
       fileListLabel = c.read(String.self, "fileListLabel", or: "")
       fileUploading = c.read(String.self, "fileUploading", or: "")
       fileDone = c.read(String.self, "fileDone", or: "")
@@ -1254,6 +1266,10 @@ extension TenseigoMessages {
       calendarPicked = c.read(String.self, "calendarPicked", or: "")
       calendarChanged = c.read(String.self, "calendarChanged", or: "")
       calendarCancelled = c.read(String.self, "calendarCancelled", or: "")
+      calendarMoveDayEarlier = c.read(String.self, "calendarMoveDayEarlier", or: "")
+      calendarMoveDayLater = c.read(String.self, "calendarMoveDayLater", or: "")
+      calendarEndLater = c.read(String.self, "calendarEndLater", or: "")
+      calendarEndEarlier = c.read(String.self, "calendarEndEarlier", or: "")
       gridHint = c.read(String.self, "gridHint", or: "")
       gridRowHeader = c.read(String.self, "gridRowHeader", or: "")
       gridCellLabel = c.read(String.self, "gridCellLabel", or: "")

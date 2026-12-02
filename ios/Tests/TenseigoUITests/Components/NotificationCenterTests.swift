@@ -45,3 +45,11 @@ import Testing
     #expect(TNotificationCenter.selectSteps(read) == [.close, .select])
   }
 }
+
+@Suite struct NotificationCenterPopover {
+  /// 넓은 화면 팝오버의 목록 높이 상한 — 창 높이의 60%(웹 max-h-[60dvh])
+  @Test func listIsCappedAtSixtyPercent() {
+    #expect(TNotificationCenter.listMaxHeight(window: 1000) == 600)
+    #expect(TNotificationCenter.listMaxHeight(window: .infinity) == .infinity)
+  }
+}

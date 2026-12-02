@@ -209,7 +209,7 @@
   },
   "platform": {
     "web": "<textarea> + 거울 상자로 잰 「@」 자리에 붙인 공용 목록(OptionList). 값 계산은 inputs/mention.ts (parse · serialize · shift · query · insert)",
-    "swiftui": "TMentionInput(label, options: [TMention.Option], value: $markup) — TextField(axis: .vertical, selection:)(iOS 18 TextSelection 으로 커서 자리)에서 커서 앞 「@찾는말」 을 찾아 칸 아래에 사람 목록을 펼친다(줄 누름은 surface2 바탕, 여러 줄이라 포커스가 있을 때 키보드 위 「완료」 막대). 멘션 자리는 UTF-16 범위로 들고 값은 웹과 같은 토큰 「@[이름](id)」 — TMention.ids(in:) 로 알림 받을 사람. markup 은 닫는 「]」 · 「)」 자리를 뒤에서 한 번 훑어 읽고(5만 자를 넘으면 멘션을 찾지 않는다), 글이 바뀌면 선택 자리를 새 끝으로. 멘션 통째 지우기는 지운 뒤의 커서로 자리를 정한다. 토큰의 label 은 보여 주기용 — 서버는 id 로 사람을 다시 찾아 이름을 정규화한다",
+    "swiftui": "TMentionInput(label, options: [TMention.Option], value: $markup) — TextField(axis: .vertical, selection:)(iOS 18 TextSelection 으로 커서 자리)에서 커서 앞 「@찾는말」 을 찾아 칸 아래에 사람 목록을 펼친다(줄 누름은 surface2 바탕, 여러 줄이라 포커스가 있을 때 키보드 위 「완료」 막대). 멘션 자리는 UTF-16 범위로 들고 값은 웹과 같은 토큰 「@[이름](id)」 — TMention.ids(in:) 로 알림 받을 사람. markup 은 닫는 「]」 · 「)」 자리를 뒤에서 한 번 훑어 읽고(5만 자를 넘으면 멘션을 찾지 않는다), 글이 바뀌면 선택 자리를 새 끝으로. 멘션 통째 지우기는 지운 뒤의 커서로 자리를 정한다. 토큰의 label 은 보여 주기용 — 서버는 id 로 사람을 다시 찾아 이름을 정규화한다. 입력기 조합 중에는 찾는말 · 목록을 바꾸지 않고 조합이 끝난 뒤 좁힌다. 하드웨어 ↑↓ 로 줄을 옮기고 Return 으로 넣는다(꺼진 줄은 건너뜀). 목록이 열리면 둘러싼 스크롤을 굴려 키보드에 가리지 않게 한다",
     "compose": "BasicTextField(TextFieldValue) — composition 이 null 일 때 찾고, TextLayoutResult.getCursorRect 자리에 Popup 목록. 멘션은 AnnotatedString 주석(id) + 같은 토큰으로 저장",
     "notes": [
       "사람이 친 글 속 「@[」 · 「\\」 는 「@\\[」 · 「\\\\」 로 막아 저장한다 — 토큰을 흉내 낸 글이 멘션이 되지 않게. 세 플랫폼과 서버가 같은 규칙으로 쓰고 읽는다",

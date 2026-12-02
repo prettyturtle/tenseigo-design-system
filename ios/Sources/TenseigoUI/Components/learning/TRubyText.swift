@@ -124,6 +124,7 @@ struct RubyLine: View {
   let revealed: Int?
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   private struct Unit: Identifiable {
     let id: Int
@@ -155,8 +156,8 @@ struct RubyLine: View {
   }
 
   var body: some View {
-    let m = TenseigoTextMetrics(style, family: family, dynamicTypeSize: dynamicTypeSize)
-    let rubyFont = TenseigoTextMetrics.font(family: .jp, size: m.size * ts.type.rubyScale, weight: ts.type.rubyWeight.tenseigoValue)
+    let m = TenseigoTextMetrics(style, family: family, dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+    let rubyFont = TenseigoTextMetrics.font(family: .jp, size: m.size * ts.type.rubyScale, weight: TenseigoTextMetrics.legibleWeight(ts.type.rubyWeight.tenseigoValue, bold: legibility == .bold))
     let gap = ts.type.rubyGap * (m.size / style.size)
     let hasReading = showReading && segments.contains { $0.reading != nil }
     // 첫 줄 읽기가 글 상자 위로 넘치는 만큼 비워 둔다

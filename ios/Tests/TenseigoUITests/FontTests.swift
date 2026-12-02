@@ -63,6 +63,21 @@ import UIKit
     }
   }
 
+  /// 시스템 「굵은 글씨」 — 켰을 때만 400→600 · 600→700, 900 상한
+  @Test func boldTextSettingRaisesTheWeight() {
+    #expect([300, 400, 500, 600, 700, 800, 900].map { TenseigoTextMetrics.legibleWeight($0, bold: true) } == [500, 600, 600, 700, 800, 900, 900])
+    #expect(TenseigoTextMetrics.legibleWeight(400, bold: false) == 400)
+    let body = TenseigoTypeScale.resolve(.app).body
+    let bold = TenseigoTextMetrics(body, family: .sans, dynamicTypeSize: .large, legibility: .bold)
+    #expect((CTFontCopyVariation(bold.font as CTFont) as? [Int: Double])?[wght] == Double(TenseigoTextMetrics.legibleWeight(body.weight.tenseigoValue, bold: true)))
+    let regular = TenseigoTextMetrics(body, family: .sans, dynamicTypeSize: .large, legibility: .regular)
+    // 기본 굵기(400)는 가변 글꼴의 기본 인스턴스라 변형 값이 비어 있다
+    #expect(((CTFontCopyVariation(regular.font as CTFont) as? [Int: Double])?[wght] ?? 400) == Double(body.weight.tenseigoValue))
+    // 고정폭도 따라 굵어진다
+    let mono = TenseigoTextMetrics(body, family: .mono, dynamicTypeSize: .large, legibility: .bold)
+    #expect(mono.font.fontDescriptor.symbolicTraits.contains(.traitMonoSpace))
+  }
+
   @Test func metricsFollowTheTokenAtDefaultSize() {
     let body = TenseigoTypeScale.resolve(.app).body
     let m = TenseigoTextMetrics(body, family: .sans, dynamicTypeSize: .large)

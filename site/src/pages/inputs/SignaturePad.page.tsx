@@ -80,7 +80,7 @@ TSignaturePad("보호자 서명", status: missing ? .error : .default, help: hel
           <ConsentDemo />
         </Example>
       </Section>
-      <Section title="저장한 서명 고치기" description="onValueChange 의 둘째 값(방식 · 획 · 이름)을 저장해 두었다가 value 나 defaultValue 로 넘기면 그 서명을 다시 보여 줍니다. 획은 칸에 대한 비율이라 칸 크기가 달라도 같은 서명입니다.">
+      <Section title="저장한 서명 고치기" description="onValueChange 의 둘째 값(방식 · 획 · 이름)을 저장해 두었다가 value 나 defaultValue 로 넘기면 그 서명을 다시 보여 줍니다. 획은 칸에 대한 비율이라 칸 크기가 달라도 같은 서명입니다. 앱은 그은 때의 칸 비율(aspect)도 함께 저장해, 기기를 돌려 칸 폭이 바뀌어도 서명을 늘이지 않고 가운데에 그립니다.">
         <Example
           code={{
             web: `const [sign, setSign] = useState<SignatureValue>(saved)   // { mode, strokes, typed }

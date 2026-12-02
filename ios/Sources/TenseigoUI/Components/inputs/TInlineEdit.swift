@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 제자리 편집 — 평소에는 글자로 보이고, 누르면 같은 자리 같은 크기의 입력칸이 된다.
 /// 완료(Return · 키보드 위 「완료」) · 칸 밖으로 나가면 저장, Esc(하드웨어 키보드) · 키보드 위 「취소」는 취소. 저장이 끝날 때까지 「저장 중」, 실패하면 원래 값으로 돌아가고 오류 문구와 오류 진동.
+/// `maxLength` 는 입력기 조합이 끝난 뒤에 자른다 — 조합 중에 자르면 가나 · 한글 조합이 깨진다.
 public struct TInlineEdit: View {
   /// 읽기 → 편집 → (저장 중) → 읽기. 저장 중에는 글자 · 취소 · 다시 시작을 받지 않는다(웹 `inlineEditReducer`)
   struct Machine: Equatable {
@@ -44,6 +45,7 @@ public struct TInlineEdit: View {
   private let onSave: ((String) async throws -> Void)?
   @State private var machine = Machine()
   @State private var fails = 0
+  @State private var probe = EditProbe()
   @FocusState private var focused: Bool
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
@@ -104,13 +106,14 @@ public struct TInlineEdit: View {
     let pending = machine.mode == .pending
     return HStack(spacing: TenseigoSpace.s2) {
       TextField(label, text: Binding(get: { machine.draft }, set: { v in
-        machine = machine.reduce(.type(maxLength.map { String(v.prefix($0)) } ?? v))
+        machine = machine.reduce(.type(probe.isComposing ? v : TextEdits.limited(v, max: maxLength)))
       }), prompt: Text(placeholder ?? t.inlineEditEmpty).foregroundStyle(ts.colors.textSubtle))
         .accessibilityLabel(label)
         .tenseigoText(ts.type.body)
         .focused($focused)
         .submitLabel(.done)
         .onSubmit(save)
+        .watchesComposition(probe, focused: { focused }, ended: { machine = machine.reduce(.type(TextEdits.limited(machine.draft, max: maxLength))) })
         // 화면 키보드에는 Esc 가 없어 키보드 위에 「취소 · 완료」를 둔다
         .modifier(KeyboardBar(shown: focused && machine.mode == .edit, onCancel: { machine = machine.reduce(.cancel) }, onDone: save))
         .disabled(pending)
@@ -138,7 +141,7 @@ public struct TInlineEdit: View {
 
   private func save() {
     guard machine.mode == .edit else { return }
-    let next = machine.draft
+    let next = TextEdits.limited(machine.draft, max: maxLength)
     if next == text {
       machine = machine.reduce(.cancel)
       return

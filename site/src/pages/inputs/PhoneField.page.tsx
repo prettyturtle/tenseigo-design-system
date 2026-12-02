@@ -38,7 +38,7 @@ export default function PhoneFieldPage() {
       <Section title="예제">
         <Example
           title="휴대폰 번호 + 검사"
-          description="칸을 떠날 때 isValidKrPhone(값, { mobileOnly: true }) 로 검사해 status 로 알립니다. 가운데를 고쳐도 커서가 그 자리에 남습니다."
+          description="칸을 떠날 때 isValidKrPhone(값, { mobileOnly: true }) 로 검사해 status 로 알립니다. 가운데를 고쳐도 커서가 그 자리에 남습니다. 앱의 전화 숫자판에는 반환 키가 없어 키보드 위 막대가 「완료」이고, onNext 를 주면 「다음」이 됩니다."
           code={{
             web: `const [phone, setPhone] = useState('');
 const bad = phone.length > 0 && !isValidKrPhone(phone, { mobileOnly: true });

@@ -43,7 +43,7 @@ export default function MentionInputPage() {
   return (
     <>
       <PageHeader meta={meta} importLine="import { MentionInput } from '@tenseigo/ui/inputs/MentionInput';" />
-      <Section title="예제" description="「@」 뒤에 글자를 치면 이름 · 찾을 말로 좁힙니다. ↑↓ 로 옮기고 Enter 나 Tab 으로 넣고, Esc 로 닫습니다. 멘션 바로 뒤에서 Backspace 를 누르면 멘션이 통째로 지워집니다. 일본어 · 한국어 입력기로 조합하는 동안에는 찾지 않습니다.">
+      <Section title="예제" description="「@」 뒤에 글자를 치면 이름 · 찾을 말로 좁힙니다(입력기 변환이 끝난 뒤). ↑↓ 로 옮기고 Enter 나 Tab 으로 넣고, Esc 로 닫습니다. 멘션 바로 뒤에서 Backspace 를 누르면 멘션이 통째로 지워집니다. 일본어 · 한국어 입력기로 조합하는 동안에는 찾지 않습니다.">
         <Example
           code={{
             web: `<MentionInput

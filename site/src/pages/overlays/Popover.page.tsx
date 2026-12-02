@@ -100,6 +100,39 @@ function FeedbackDemo() {
   );
 }
 
+/** 트리거가 고른 값을 보여 주는 꼴 — 열림 · 닫힘은 트리거가 받은 속성(aria-expanded)이 알린다 */
+function TriggerValueDemo() {
+  const [choice, setChoice] = useState('보통');
+  return (
+    <Popover
+      label="글자 크기"
+      trigger={(p) => (
+        <Button {...p} variant="secondary">
+          글자 크기 {choice}
+        </Button>
+      )}
+    >
+      {(close) => (
+        <div className="flex gap-2">
+          {['작게', '보통', '크게'].map((v) => (
+            <Button
+              key={v}
+              size="sm"
+              variant={v === choice ? 'primary' : 'ghost'}
+              onClick={() => {
+                setChoice(v);
+                close();
+              }}
+            >
+              {v}
+            </Button>
+          ))}
+        </div>
+      )}
+    </Popover>
+  );
+}
+
 export default function PopoverPage() {
   return (
     <>
@@ -160,6 +193,31 @@ export default function PopoverPage() {
           <Popover placement="top" label="위에 열기" trigger={(p) => <IconButton {...p} variant="outline" label="표시 설정 (위로 열기)" icon={Settings2} />}>
             placement="top" — 위에 자리가 없으면 아래로 뒤집힙니다.
           </Popover>
+        </Example>
+
+        <Example
+          title="트리거가 고른 값을 보여 줄 때"
+          description="트리거는 열림 · 닫힘을 「펼쳐짐」 · 「접힘」으로 읽어 줍니다. 웹은 trigger 가 받는 속성(aria-expanded)을 펼쳐 넣으면 되고, 앱은 트리거가 버튼 하나면 저절로 붙습니다. 고른 값처럼 트리거가 자기 값을 읽어 줘야 하면 앱은 열림(isOpen)도 받아 그 값에 함께 싣습니다."
+          code={{
+            web: `<Popover label="글자 크기" trigger={(p) => <Button {...p} variant="secondary">글자 크기 {choice}</Button>}>
+  {(close) => …}
+</Popover>`,
+            swift: `TPopover(label: "글자 크기") { close in
+  …
+} trigger: { toggle, isOpen in
+  TButton("글자 크기 \\(choice)", variant: .secondary) { toggle() }
+    .accessibilityLabel("글자 크기")
+    .accessibilityValue("\\(choice), \\(isOpen ? ts.messages.ui.accordionExpanded : ts.messages.ui.accordionCollapsed)")
+}`,
+            kotlin: `TPopover(label = "글자 크기",
+  trigger = { toggle, expanded ->
+    TButton(text = "글자 크기 $choice", variant = TButtonVariant.Secondary, onPress = toggle,
+      modifier = Modifier.semantics { stateDescription = if (expanded) "펼쳐짐" else "접힘" })
+  },
+  content = { close -> … })`,
+          }}
+        >
+          <TriggerValueDemo />
         </Example>
       </Section>
 

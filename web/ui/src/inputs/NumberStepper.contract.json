@@ -258,7 +258,7 @@
   },
   "platform": {
     "web": "role=spinbutton 값 + 버튼 둘을 입력칸 상자 안에",
-    "swiftui": "TNumberStepper(label, value: $n, min:, max:, step:, unit:, loading:, onRemove:) — 상자 안 HStack(TIconButton − · Text · TIconButton +), 값 칸은 .accessibilityAdjustableAction. onRemove: 가장 작을 때 − 자리에 TIconButton(.trash), 값 칸에 .accessibilityActions 로 삭제. loading: 값 대신 TSpinner, 단추 .disabled",
+    "swiftui": "TNumberStepper(label, value: $n, min:, max:, step:, unit:, loading:, onRemove:) — 상자 안 HStack(TIconButton − · Text · TIconButton +), 값 칸은 .accessibilityAdjustableAction. onRemove: 가장 작을 때 − 자리에 TIconButton(.trash), 값 칸에 .accessibilityActions 로 삭제. loading: 값 대신 TSpinner, 단추 .disabled. 오류(status error)는 값 칸이 수 뒤에 「, 오류」로 읽는다",
     "compose": "Row(IconButton, Text, IconButton) + Modifier.semantics { setProgress / stateDescription } · onRemove: 가장 작을 때 − 자리에 IconButton(휴지통) + customActions(삭제). loading: Text 대신 CircularProgressIndicator(sm), 단추 enabled=false"
   }
 }

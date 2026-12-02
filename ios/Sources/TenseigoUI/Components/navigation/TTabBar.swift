@@ -164,6 +164,8 @@ private struct TabBarButton: View {
     .tenseigoFocusRing(cornerRadius: TenseigoRadius.lg)
     .accessibilityLabel(TTabBar.accessibilityText(label: item.label, badge: item.badge, messages: ts.messages.ui))
     .accessibilityAddTraits(selected ? .isSelected : [])
+    // 큰 글자에서 한 줄로 줄어든 라벨 — 길게 누르면 크게 보인다(시스템 탭 막대와 같다)
+    .accessibilityShowsLargeContentViewer { Text(item.label) }
     .onChange(of: selected) { _, now in if now { picked += 1 } }
   }
 

@@ -88,3 +88,31 @@ import Testing
   }
   #endif
 }
+
+@Suite struct PopoverStateAndKeyboard {
+  /// 인자 하나 트리거에는 열림을 읽기 값으로 붙이고, 열림을 받는 트리거에는 붙이지 않는다
+  @Test func triggerAnnouncesExpandedState() {
+    let ui = TenseigoMessages.builtin(.ko).ui
+    typealias P = TPopover<EmptyView, EmptyView>
+    #expect(P.stateValue(open: true, announces: true, ui) == ui.accordionExpanded)
+    #expect(P.stateValue(open: false, announces: true, ui) == ui.accordionCollapsed)
+    #expect(P.stateValue(open: true, announces: false, ui) == nil)
+  }
+
+  #if os(iOS)
+  /// 키보드가 덮은 아래쪽은 패널이 놓일 칸에서 뺀다 — 모자라면 위로 뒤집힌다
+  @Test func keyboardShrinksTheViewport() {
+    let window = CGRect(x: 0, y: 0, width: 390, height: 844)
+    let safe = UIEdgeInsets(top: 59, left: 0, bottom: 34, right: 0)
+    #expect(PanelPopover.viewport(window: window, safe: safe, keyboard: nil) == CGRect(x: 0, y: 59, width: 390, height: 751))
+    let kb = CGRect(x: 0, y: 508, width: 390, height: 336)
+    let v = PanelPopover.viewport(window: window, safe: safe, keyboard: kb)
+    #expect(v == CGRect(x: 0, y: 59, width: 390, height: 449))
+    // 키보드 위 아래 자리가 모자라면 위로
+    let anchor = CGRect(x: 20, y: 400, width: 44, height: 44)
+    #expect(PanelPopover.side(.bottom, anchor: anchor, panelHeight: 200, viewport: v) == .top)
+    // 화면 밖으로 내려간 키보드는 빼지 않는다
+    #expect(PanelPopover.viewport(window: window, safe: safe, keyboard: CGRect(x: 0, y: 844, width: 390, height: 336)) == CGRect(x: 0, y: 59, width: 390, height: 751))
+  }
+  #endif
+}

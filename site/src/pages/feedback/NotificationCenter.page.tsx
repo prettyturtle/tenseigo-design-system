@@ -59,7 +59,7 @@ export default function NotificationCenterPage() {
       <Section title="예제">
         <Example
           title="알림 목록"
-          description="알림을 누르면 onSelect 와 (읽지 않았으면) onMarkRead 가 불립니다. 목록 아래 자리(loadMore)에는 「더 보기」 버튼이나 불러오는 중 표시를 둡니다."
+          description="알림을 누르면 onSelect 와 (읽지 않았으면) onMarkRead 가 불립니다. 목록 아래 자리(loadMore)에는 「더 보기」 버튼이나 불러오는 중 표시를 둡니다. 앱은 휴대폰에서 아래 시트로, 아이패드처럼 넓은 화면에서는 이 패널처럼 종 아래에 엽니다."
           code={{
             web: `<NotificationCenter
   items={items}

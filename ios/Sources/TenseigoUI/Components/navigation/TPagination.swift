@@ -20,6 +20,8 @@ public struct TPagination: View {
   private let label: String?
   private let onChange: ((Int) -> Void)?
   @State private var inner: Int
+  /// 번호 줄이 칸보다 넓어 굴러가는 중인가
+  @State private var rowOverflows = false
   @Environment(\.tenseigo) private var ts
 
   /// 제어 — 지금 쪽(1부터)은 부모의 `page`. `siblings` 는 지금 쪽 양옆 번호 수(칸 수 = siblings × 2 + 5)
@@ -91,18 +93,7 @@ public struct TPagination: View {
           .accessibilityValue(Self.compactValue(page: p, count: count))
           .accessibilityAddTraits(.updatesFrequently)
       case .pages:
-        // 칸 순서로 그린다 — 쪽을 옮겨도 칸은 제자리에 있고 숫자만 바뀐다
-        ForEach(Array(Self.range(page: p, count: count, siblings: siblings).enumerated()), id: \.offset) { _, slot in
-          switch slot {
-          case .page(let n): pageButton(n, current: n == p)
-          case .start, .end:
-            Text(verbatim: "…")
-              .tenseigoText(ts.type.label)
-              .foregroundStyle(ts.colors.textSubtle)
-              .frame(minWidth: TenseigoComponent.Pagination.item, minHeight: TenseigoComponent.Pagination.item)
-              .accessibilityHidden(true)
-          }
-        }
+        pageRow(p)
       }
       TIconButton(ui.nextPage, icon: .chevronRight) { go(p + 1) }.disabled(p >= count)
     }
@@ -112,6 +103,54 @@ public struct TPagination: View {
     .onChange(of: p) { _, now in
       if variant == .compact { AccessibilityNotification.Announcement(Self.compactValue(page: now, count: count)).post() }
     }
+  }
+
+  /// 번호 줄 — 칸이 모자라면 이 줄만 가로로 굴러가고 이전 · 다음은 늘 보인다(웹 overflow-x-auto). 지금 쪽이 늘 보이게 굴린다
+  private func pageRow(_ p: Int) -> some View {
+    let slots = Self.range(page: p, count: count, siblings: siblings)
+    // 굴림 칸이 남는 폭을 다 차지하지 않게 내용 폭으로, 화살표가 먼저 자리를 갖게 우선순위는 낮게
+    return ContentWidthLayout {
+      ScrollViewReader { proxy in
+        ScrollView(.horizontal, showsIndicators: false) {
+          HStack(spacing: TenseigoSpace.s1) {
+            // 칸 순서로 그린다 — 쪽을 옮겨도 칸은 제자리에 있고 숫자만 바뀐다
+            ForEach(Array(slots.enumerated()), id: \.offset) { i, slot in
+              Group {
+                switch slot {
+                case .page(let n): pageButton(n, current: n == p)
+                case .start, .end:
+                  Text(verbatim: "…")
+                    .tenseigoText(ts.type.label)
+                    .foregroundStyle(ts.colors.textSubtle)
+                    .frame(minWidth: TenseigoComponent.Pagination.item, minHeight: TenseigoComponent.Pagination.item)
+                    .accessibilityHidden(true)
+                }
+              }
+              .id(i)
+            }
+          }
+          // 굴림 칸 안에 위아래 space.1 을 두고 밖에서 되돌린다 — 자리는 그대로인데 넓힌 누르는 영역(44) · 포커스 고리가 칸 밖에서 잘리지 않는다
+          .padding(.vertical, TenseigoSpace.s1)
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .scrollClipDisabled()
+        .onScrollGeometryChange(for: Bool.self) { TTabsRules.overflows(content: $0.contentSize.width, container: $0.containerSize.width) } action: { _, now in rowOverflows = now }
+        // 넘치면 가로는 자르고(양옆 화살표 밑으로 번호가 비치지 않게), 다 들어가면 첫 · 끝 칸 고리까지 보이게 넓힌다
+        .mask { Rectangle().padding(.horizontal, rowOverflows ? 0 : -TenseigoSpace.s1) }
+        .padding(.vertical, -TenseigoSpace.s1)
+        .onAppear { if let i = Self.slotIndex(page: p, in: slots) { proxy.scrollTo(i, anchor: .center) } }
+        .onChange(of: p) { _, now in
+          guard let i = Self.slotIndex(page: now, in: Self.range(page: now, count: count, siblings: siblings)) else { return }
+          withAnimation(TenseigoEase.standard(TenseigoDuration.base)) { proxy.scrollTo(i, anchor: .center) }
+        }
+      }
+    }
+    .layoutPriority(-1)
+  }
+
+  /// 지금 쪽이 놓인 칸 번호 — 번호 줄을 그 칸으로 굴린다
+  nonisolated static func slotIndex(page: Int, in slots: [Slot]) -> Int? {
+    slots.firstIndex(of: .page(page))
   }
 
   /// 압축형이 읽는 값 — 보이는 그대로 「3 / 12」
@@ -137,5 +176,22 @@ public struct TPagination: View {
     .tenseigoHitArea()
     .accessibilityLabel(TenseigoMessages.fill(ts.messages.ui.pageN, ["n": n]))
     .accessibilityAddTraits(current ? .isSelected : [])
+  }
+}
+
+/// 가로 굴림 칸이 남는 폭을 다 차지하지 않게 — 내용이 들어가면 내용 폭, 넘치면 주어진 폭까지만
+struct ContentWidthLayout: Layout {
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let child = subviews.first else { return .zero }
+    let width = Self.width(proposed: proposal.width, ideal: child.sizeThatFits(.unspecified).width)
+    return child.sizeThatFits(ProposedViewSize(width: width, height: proposal.height))
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+  }
+
+  nonisolated static func width(proposed: CGFloat?, ideal: CGFloat) -> CGFloat {
+    proposed.map { Swift.min($0, ideal) } ?? ideal
   }
 }

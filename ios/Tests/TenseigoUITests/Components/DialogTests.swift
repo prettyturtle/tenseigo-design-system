@@ -72,3 +72,31 @@ import Testing
     #expect(!M.finishesClose(isPresented: true))
   }
 }
+
+@Suite struct DialogKeyboardAndLayout {
+  typealias S = DialogSurface<EmptyView>
+
+  /// 하드웨어 Return — 확인 단추, 위험 변형은 취소(실수로 지우지 않게). 입력 변형은 입력칸이 Return 을 받으므로 단추에 걸지 않는다(두 번 저장 방지)
+  @Test func returnKeyPressesTheSafeDefault() {
+    let ui = TenseigoMessages.builtin(.ko).ui
+    func list(_ v: TDialogVariant) -> [TDialogAction] { DialogSpec.ordered(DialogSpec.defaults(v, ui), layout: DialogSpec.layout(v)) }
+    #expect(S.defaultAction(list(.confirm), variant: .confirm) == "confirm")
+    #expect(S.defaultAction(list(.danger), variant: .danger) == "cancel")
+    #expect(S.defaultAction(list(.input), variant: .input) == nil)
+    #expect(S.defaultAction(list(.alert), variant: .alert) == "confirm")
+  }
+
+  /// 단추 줄 — 제 폭 합이 들어가면 한 줄, 아니면 세로로 쌓는다(ViewThatFits(in: .horizontal) 와 같은 판정)
+  @Test func actionsStayInARowWhileTheyFit() {
+    #expect(DialogActionsLayout.fitsRow([100, 100], spacing: 8, available: 208))
+    #expect(!DialogActionsLayout.fitsRow([100, 100], spacing: 8, available: 207))
+    #expect(DialogActionsLayout.fitsRow([120], spacing: 8, available: 120))
+  }
+
+  /// 입력 변형의 첫 포커스는 먼저 물은 칸 하나만
+  @MainActor @Test func onlyTheFirstFieldTakesFocus() {
+    let input = TenseigoDialogInput()
+    #expect(input.claimFirstFocus())
+    #expect(!input.claimFirstFocus())
+  }
+}

@@ -238,7 +238,7 @@
   },
   "platform": {
     "web": "숨긴 <input type=checkbox> + 그린 상자 (peer). 체크는 pathLength=1 + stroke-dashoffset",
-    "swiftui": "TCheckbox(label, checked: $on, description:, indeterminate:, invalid:, disabled:, variant:) — 줄 전체가 Button, 상자는 RoundedRectangle(TenseigoComponent.Checkbox.radius) + 체크 Path.trim(from: 0, to: on ? 1 : 0)(동작 줄이기는 투명도), 상자를 첫 줄 높이 칸에 둔다. 읽기는 .accessibilityRepresentation { Toggle } + 설명은 accessibilityHint · variant=card 는 CheckboxGroup 과 같은 카드. VoiceOver 토글도 화면 누름과 같은 길(TCheckbox.next + 선택 진동), 카드의 trailing 도 토글 라벨에. invalid 면 hint 앞에 ts.messages.ui.invalidState",
+    "swiftui": "TCheckbox(label, checked: $on, description:, indeterminate:, invalid:, disabled:, variant:) — 줄 전체가 Button, 상자는 RoundedRectangle(TenseigoComponent.Checkbox.radius) + 체크 Path.trim(from: 0, to: on ? 1 : 0)(동작 줄이기는 투명도), 상자를 첫 줄 높이 칸에 둔다. 읽기는 .accessibilityRepresentation { Toggle } + 설명은 accessibilityHint · variant=card 는 CheckboxGroup 과 같은 카드. VoiceOver 토글도 화면 누름과 같은 길(TCheckbox.next + 선택 진동), 카드의 trailing 도 토글 라벨에. invalid 면 이름 뒤에 「, 오류」(ts.messages.ui.invalidState) — 힌트를 끈 사람도 듣게. 값은 시스템이 읽는 켬 · 끔이라 덮지 않는다",
     "compose": "Row(Modifier.toggleable(role = Role.Checkbox)) + Canvas 로 상자와 체크 (PathMeasure 로 획 그리기) · variant=card 는 CheckboxGroup 과 같은 카드"
   },
   "variants": [

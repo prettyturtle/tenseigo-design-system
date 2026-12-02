@@ -168,7 +168,7 @@
   },
   "platform": {
     "web": "<nav> + 고정 칸 수 목록 (paginationRange)",
-    "swiftui": "TPagination(page: $page 또는 defaultPage:, pageCount:, siblings:, variant: .pages | .compact, label:, onChange:) — HStack(TIconButton 이전 · 번호 Button · … · TIconButton 다음), 칸은 웹 paginationRange 와 같은 규칙(칸 수 고정). 앱 목록은 보통 무한 스크롤이라 압축형을 먼저. siblings 는 0 ~ 5 로 자른다. 압축형은 값 「3 / 12」 를 읽고, 쪽이 바뀌면 알린다",
+    "swiftui": "TPagination(page: $page 또는 defaultPage:, pageCount:, siblings:, variant: .pages | .compact, label:, onChange:) — HStack(TIconButton 이전 · 번호 Button · … · TIconButton 다음), 칸은 웹 paginationRange 와 같은 규칙(칸 수 고정). 앱 목록은 보통 무한 스크롤이라 압축형을 먼저. siblings 는 0 ~ 5 로 자른다. 압축형은 값 「3 / 12」 를 읽고, 쪽이 바뀌면 알린다. 번호 줄만 가로 ScrollView(TTabs 방식 — 넘칠 때만 굴리고 지금 쪽 칸으로 굴림, 이전 · 다음은 바깥에 늘 보임). 굴림 칸은 내용 폭(넘치면 남은 폭)만 차지한다",
     "compose": "Row(IconButton · TextButton…) 같은 규칙, 압축형 기본"
   }
 }

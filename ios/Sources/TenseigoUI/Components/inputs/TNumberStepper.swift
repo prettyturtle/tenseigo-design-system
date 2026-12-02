@@ -76,8 +76,8 @@ public struct TNumberStepper: View {
         .contentShape(.accessibility, HitAreaShape())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-        .accessibilityValue(loading ? t.loading : spoken)
-        .accessibilityHint(TTextField.hint(status: status, help: help, ui: t))
+        .accessibilityValue(loading ? t.loading : TTextField.spokenValue(spoken, error: status == .error, ui: t))
+        .accessibilityHint(help ?? "")
         .accessibilityAdjustableAction { direction in
           guard !locked else { return }
           switch direction {

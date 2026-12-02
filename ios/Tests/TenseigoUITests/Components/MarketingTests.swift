@@ -11,6 +11,8 @@ import Testing
 
   @Test func ctaBandIsOneRowFrom672() {
     #expect(!TCTABand.isRow(width: 671) && TCTABand.isRow(width: 672))
+    // 큰 글자(AX 크기)면 넓어도 쌓는다
+    #expect(!TCTABand.isRow(width: 1000, accessibilitySize: true))
   }
 
   @Test func revealRisesEighteenOrOnlyFades() {

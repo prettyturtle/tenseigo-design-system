@@ -137,8 +137,15 @@ final class KeyboardDismissTap: NSObject, UIGestureRecognizerDelegate {
   }
 
   @objc private func fire(_ r: UITapGestureRecognizer) {
-    guard r.state == .ended else { return }
-    window?.endEditing(true)
+    guard r.state == .ended, let field = editing else { return }
+    // 누른 단추가 초점을 다른 칸으로 옮기면(오류 요약 · 「다음」) 옮겨 간 칸의 키보드까지 내리지 않게 — 누를 때의 칸이 아직 첫 응답자일 때만.
+    // 두 박자 뒤 — SwiftUI 가 @FocusState 를 첫 응답자에 반영하는 것도 한 박자 미뤄진다(EditProbe.restoreCaret 과 같다)
+    DispatchQueue.main.async { [weak self, weak field] in
+      DispatchQueue.main.async {
+        guard let self, let field, field.isFirstResponder else { return }
+        self.window?.endEditing(true)
+      }
+    }
   }
 
   func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }

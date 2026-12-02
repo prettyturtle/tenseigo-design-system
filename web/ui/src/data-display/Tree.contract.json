@@ -61,7 +61,7 @@
   },
   "platform": {
     "web": "ul[role=tree] 중첩 + 로빙 tabindex. 자식 높이는 grid-template-rows 0fr → 1fr",
-    "swiftui": "TTree(_ label:, nodes: [TTreeNode], expanded: $Set<String>, selection: $String?, checked: $Set<String>) — 보이는 줄만 펼쳐(visibleTreeItems 와 같은 순수 함수) VStack 으로, 펼침은 withAnimation(gentle) + 화살표 .rotationEffect(snappy). 체크 상자 모드는 줄을 .accessibilityRepresentation { Toggle } 로(일부는 .accessibilityValue), 아니면 버튼 + .isSelected · 펼침 상태 값. 펼치기 · 접기는 .accessibilityAction(named:). 펼치기 동작 이름은 treeExpand · treeCollapse. 잎 줄의 화살표 자리는 누름을 받지 않아 줄 고르기로 넘어간다. 꺼진 줄은 .disabled",
+    "swiftui": "TTree(_ label:, nodes: [TTreeNode], expanded: $Set<String>, selection: $String?, checked: $Set<String>) — 보이는 줄만 펼쳐(visibleTreeItems 와 같은 순수 함수) VStack 으로, 펼침은 withAnimation(gentle) + 화살표 .rotationEffect(snappy). 체크 상자 모드는 줄을 .accessibilityRepresentation { Toggle } 로(일부 체크 · 펼침 상태는 .accessibilityValue), 아니면 버튼 + .isSelected · 펼침 상태 값. 펼치기 · 접기는 .accessibilityAction(named:). 펼치기 동작 이름은 treeExpand · treeCollapse. 잎 줄의 화살표 자리는 누름을 받지 않아 줄 고르기로 넘어간다. 꺼진 줄은 .disabled. 하드웨어 키보드는 트리 하나가 .focusable() 한 자리 — .onKeyPress 로 ↑↓ · → · ← · Home · End(웹과 같은 규칙), Return 고르기, Space 체크(없으면 고르기), 포커스 줄에 color.focus 고리",
     "compose": "LazyColumn 에 보이는 줄만 펼쳐 그리고 Modifier.semantics { stateDescription; selected } — 체크는 TriStateCheckbox(ToggleableState) 를 줄의 Modifier.triStateToggleable 로 합침, 높이는 animateContentSize(gentle)",
     "notes": ["lazy 로딩(자식을 펼칠 때 받기)은 아직 없음 — 다 받아 둔다"]
   }

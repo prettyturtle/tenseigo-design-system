@@ -12,6 +12,7 @@ public struct TKbd: View {
   private let label: String?
   private let size: Size
   @Environment(\.tenseigo) private var ts
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   /// `label` 은 기호만 있을 때 읽어 주는 이름(예: Command K)
   public init(keys: [String], label: String? = nil, size: Size = .md) {
@@ -33,16 +34,24 @@ public struct TKbd: View {
     }
   }
 
+  /// 키 줄을 줄 바꿈하는가 — AX 크기에서만
+  nonisolated static func wraps(_ size: DynamicTypeSize) -> Bool {
+    size.isAccessibilitySize
+  }
+
   public var body: some View {
     let m = Self.metrics(size)
     let shape = RoundedRectangle(cornerRadius: TenseigoRadius.sm)
-    HStack(spacing: TenseigoSpace.s1) {
+    let wraps = Self.wraps(dynamicTypeSize)
+    // 큰 글자(AX 크기)에서는 키를 다음 줄로 넘기고 키 하나도 폭 안에서 줄인다 — 화면 밖으로 넘치지 않게
+    let layout = wraps ? AnyLayout(TFlowLayout(spacing: TenseigoSpace.s1)) : AnyLayout(HStackLayout(spacing: TenseigoSpace.s1))
+    layout {
       ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
         Text(key)
           .tenseigoText(ts.type.caption, family: .mono)
           .foregroundStyle(ts.colors.textMuted)
           .lineLimit(1)
-          .fixedSize()
+          .fixedSize(horizontal: !wraps, vertical: true)
           .padding(.horizontal, m.paddingX)
           .frame(minWidth: m.side, minHeight: m.side)
           .background(ts.colors.surface, in: shape)

@@ -20,6 +20,8 @@ public struct TDatePicker: View {
   private let hideLabel: Bool
   @State private var own: String
   @State private var open = false
+  /// 읽기 초점이 칸 단추에 있다 — 고르고 닫힌 뒤 세운 오류도 읽어 준다(열려 있을 때만 알리면 놓친다)
+  @AccessibilityFocusState private var triggerFocused: Bool
   @State private var focus = CalendarDay(year: 2000, month: 1, day: 1)
   @State private var today: CalendarDay?
   @State private var picks = 0
@@ -51,9 +53,10 @@ public struct TDatePicker: View {
       TPopover(placement: .bottom, align: .start, label: TenseigoMessages.fill(t.calendarOf, ["label": label]), isPresented: $open) { close in
         panel(selected: selected, close: close)
           .padding(TenseigoSpace.s3)
-      } trigger: { toggle in
+      } trigger: { toggle, _ in
         FieldTrigger(label: label, value: shown, placeholder: placeholder ?? Self.placeholder(granularity, t), icon: .calendarDays, status: status, open: open, help: help, action: toggle)
-      }
+          .accessibilityFocused($triggerFocused)
+      }, announces: open || triggerFocused
     )
     .tenseigoHaptic(.selection, trigger: picks)
     .onChange(of: open) { _, now in
@@ -226,7 +229,8 @@ private struct PeriodGrid: View {
   }
 }
 
-/// 입력칸 모양의 여는 버튼 — TDatePicker · TTimePicker 가 같은 칸을 쓴다. 읽기는 「라벨, 고른 값」
+/// 입력칸 모양의 여는 버튼 — TDatePicker · TTimePicker · TCascader · TTreeSelect 가 같은 칸을 쓴다. 읽기는 「라벨, 고른 값, 펼쳐짐 · 접힘」(웹 aria-expanded).
+/// TPopover 안에서는 두 인자 트리거(`{ toggle, _ in }`)로 — 한 인자 꼴은 TPopover 가 열림만 값에 덮어 고른 값이 읽히지 않는다
 struct FieldTrigger: View {
   let label: String
   let value: String?
@@ -255,7 +259,7 @@ struct FieldTrigger: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel(label)
-    .accessibilityValue(value ?? placeholder)
+    .accessibilityValue("\(value ?? placeholder), \(TAccordion.stateText(open: open, ts.messages.ui))")
     .accessibilityHint(help ?? "")
   }
 }

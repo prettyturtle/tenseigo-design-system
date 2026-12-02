@@ -32,12 +32,14 @@ public struct TPressStyle: ButtonStyle {
     var overlay: Double = 0
   }
 
-  nonisolated static func effect(pressed: Bool, reduceMotion: Bool, pressScale: CGFloat) -> Effect {
-    guard pressed else { return Effect() }
-    // 확대 없는 밀도는 겹, 동작 줄이기는 투명도 — 둘이 겹치면 둘 다(웹은 두 규칙이 함께 걸린다)
-    let overlay = pressScale < 1 ? 0 : TenseigoState.pressed
+  /// `hovered` 는 포인터가 올라간 상태(아이패드 트랙패드 · 마우스) — 누르지 않을 때 내용 색을 state.hover 만큼 덮는다(웹 :hover 와 같다)
+  nonisolated static func effect(pressed: Bool, reduceMotion: Bool, pressScale: CGFloat, hovered: Bool = false) -> Effect {
+    let hover = hovered ? TenseigoState.hover : 0
+    guard pressed else { return Effect(overlay: hover) }
+    // 확대 없는 밀도는 겹, 동작 줄이기는 투명도 — 둘이 겹치면 둘 다(웹은 두 규칙이 함께 걸린다). 확대하는 밀도는 누르는 동안에도 hover 겹 그대로
+    let overlay = pressScale < 1 ? hover : TenseigoState.pressed
     if reduceMotion { return Effect(opacity: TenseigoMotion.pressOpacityReduced, overlay: overlay) }
-    return pressScale < 1 ? Effect(scale: pressScale) : Effect(overlay: overlay)
+    return pressScale < 1 ? Effect(scale: pressScale, overlay: overlay) : Effect(overlay: overlay)
   }
 
   /// 누를 때는 바로(instant), 뗄 때 크기는 snappy 스프링, 투명도 · 겹은 fast + standard(웹과 같다)
@@ -55,10 +57,12 @@ public struct TPressStyle: ButtonStyle {
     let scale: Scale
     let shape: AnyShape
     @Environment(\.tenseigo) private var ts
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var hovered = false
 
     var body: some View {
       let pressScale = scale == .icon ? CGFloat(TenseigoMotion.pressScaleIcon(ts.density)) : ts.springs.pressScale
-      let e = TPressStyle.effect(pressed: configuration.isPressed, reduceMotion: ts.reduceMotion, pressScale: pressScale)
+      let e = TPressStyle.effect(pressed: configuration.isPressed, reduceMotion: ts.reduceMotion, pressScale: pressScale, hovered: hovered && isEnabled)
       let animation: Animation =
         switch TPressStyle.motion(pressed: configuration.isPressed, pressScale: pressScale, reduceMotion: ts.reduceMotion) {
         case .instant: TenseigoEase.standard(TenseigoDuration.instant)
@@ -72,6 +76,8 @@ public struct TPressStyle: ButtonStyle {
           .scaleEffect(e.scale)
           .opacity(e.opacity)
       }
+      // 터치에는 hover 가 없어 겹이 뜨지 않는다 — 포인터가 올라가면 fast 로 옅게 덮는다
+      .onHover { now in withAnimation(TenseigoEase.standard(TenseigoDuration.fast)) { hovered = now } }
     }
   }
 }
@@ -96,8 +102,9 @@ extension View {
 
   /// 보이는 크기가 작아도 누르는 영역을 size.touch(44) 이상으로 — 레이아웃은 그대로(웹 hit-area 와 같다). Button 에 건다.
   /// 넓힌 영역끼리 겹치면 나중 것이 누름을 가져가므로, 이렇게 넓힌 작은 컨트롤끼리는 가운데 사이를 44 이상 둔다.
+  /// 넓히는 것은 누름(.interaction)뿐 — 포인터 hover 모양 · 길게 눌러 띄운 그림은 보이는 칸 그대로 둔다
   public func tenseigoHitArea() -> some View {
-    contentShape(HitAreaShape())
+    contentShape(.interaction, HitAreaShape())
   }
 
   /// trigger 가 바뀔 때 진동 — haptic 토큰(selection · success · error)을 시스템 피드백으로

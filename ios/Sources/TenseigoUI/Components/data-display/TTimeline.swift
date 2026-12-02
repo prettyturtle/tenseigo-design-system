@@ -81,7 +81,8 @@ public struct TTimeline: View {
       }
     }
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(label ?? "")
+    // 이름을 주지 않으면 「타임라인」 — 이름 없는 묶음이 되지 않게
+    .accessibilityLabel(label ?? ts.messages.ui.timelineLabel)
   }
 
   private func dot(_ item: TTimelineItem) -> some View {

@@ -45,6 +45,7 @@ public struct TStrokeTrace: View {
   /// 긋는 중 — 제스처가 취소되면(전화 · 제어 센터 · 스크롤이 가져감) onEnded 없이 false 로 돌아온다
   @GestureState private var drawing = false
   @Environment(\.tenseigo) private var ts
+  @Environment(\.legibilityWeight) private var legibility
 
   /// `strokes` 는 획마다 SVG 경로(d), 쓰는 순서대로 — 좌표는 0 ~ box 칸 안(기본 109, KanjiVG 와 같은 칸). `tolerance` 는 허용 거리(칸 한 변에 대한 비율).
   /// `showModel: false` 면 본보기와 시작 동그라미를 숨긴다(외워서 쓰기)
@@ -151,7 +152,7 @@ public struct TStrokeTrace: View {
         if let s = Self.pathStart(d) {
           // 웹 SVG <text x y> 처럼 그 점이 글자의 왼쪽 기준선
           Text(verbatim: "\(i + 1)")
-            .font(Font(TenseigoTextMetrics.font(family: .sans, size: box * Self.numberRatio * scale, weight: Font.Weight.semibold.tenseigoValue)))
+            .font(Font(TenseigoTextMetrics.font(family: .sans, size: box * Self.numberRatio * scale, weight: TenseigoTextMetrics.legibleWeight(Font.Weight.semibold.tenseigoValue, bold: legibility == .bold))))
             .foregroundStyle(ts.colors.textMuted)
             .alignmentGuide(.leading) { _ in -(s.x - box * Self.numberOffset.x) * scale }
             .alignmentGuide(.top) { d in d[.firstTextBaseline] - (s.y - box * Self.numberOffset.y) * scale }

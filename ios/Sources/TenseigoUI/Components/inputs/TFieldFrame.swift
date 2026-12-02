@@ -18,6 +18,8 @@ public struct TFieldFrame<Content: View>: View {
   private let disabled: Bool
   /// 안의 칸이 라벨 · 도움말을 스스로 읽는다(TTextField) — 틀은 보이기만 한다
   private let describesItself: Bool
+  /// 도움말 · 오류가 바뀌면 읽어 줄지 — 글 칸은 초점이 있을 때만(폼을 낼 때 모든 칸의 오류가 한꺼번에 겹쳐 읽히지 않게 — 그때는 오류 요약이 읽는다)
+  private let announces: Bool
   private let content: Content
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -28,7 +30,12 @@ public struct TFieldFrame<Content: View>: View {
     self.init(label, hideLabel: hideLabel, status: status, result: nil, help: help, aside: aside, reserveHelp: reserveHelp, disabled: disabled, describesItself: false, content: content())
   }
 
-  init(_ label: String, hideLabel: Bool, status: TFieldStatus, result: TTextField.Result?, help: String?, aside: String?, reserveHelp: Bool, disabled: Bool, describesItself: Bool, content: Content) {
+  /// 부품 안에서 — 도움말 · 오류를 초점이 있거나 열려 있을 때만 읽는다
+  init(_ label: String, hideLabel: Bool, status: TFieldStatus, help: String?, reserveHelp: Bool, disabled: Bool, announces: Bool, @ViewBuilder content: () -> Content) {
+    self.init(label, hideLabel: hideLabel, status: status, result: nil, help: help, aside: nil, reserveHelp: reserveHelp, disabled: disabled, describesItself: false, content: content(), announces: announces)
+  }
+
+  init(_ label: String, hideLabel: Bool, status: TFieldStatus, result: TTextField.Result?, help: String?, aside: String?, reserveHelp: Bool, disabled: Bool, describesItself: Bool, content: Content, announces: Bool = true) {
     self.label = label
     self.hideLabel = hideLabel
     self.status = status
@@ -39,6 +46,7 @@ public struct TFieldFrame<Content: View>: View {
     self.disabled = disabled
     self.describesItself = describesItself
     self.content = content
+    self.announces = announces
   }
 
   public var body: some View {
@@ -74,7 +82,7 @@ public struct TFieldFrame<Content: View>: View {
     .accessibilityLabel(label)
     // 도움말 · 오류가 새로 생기거나 바뀌면 읽어 준다(웹 aria-live polite)
     .onChange(of: help) { _, now in
-      if let now { AccessibilityNotification.Announcement(now).post() }
+      if announces, let now { AccessibilityNotification.Announcement(now).post() }
     }
   }
 

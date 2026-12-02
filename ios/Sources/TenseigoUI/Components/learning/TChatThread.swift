@@ -95,6 +95,9 @@ public struct TChatThread<Composer: View>: View {
           Color.clear.frame(height: 1).id(Self.bottomID)
         }
         .padding(TenseigoSpace.s4)
+        // 넓은 화면(아이패드)에서는 가운데 열(sheet.maxWidth) — 말풍선이 화면 폭을 따라 끝없이 늘지 않게
+        .frame(maxWidth: TenseigoComponent.Sheet.maxWidth)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label ?? t.chatLog)
       }
@@ -156,7 +159,7 @@ public struct TChatThread<Composer: View>: View {
         if let f = m.footer { bubble(m, me: me) { f } } else { bubble(m, me: me) { EmptyView() } }
       }
       // 웹 max-w-[88%] — 줄 폭(안쪽 여백을 뺀)의 88%
-      .containerRelativeFrame(.horizontal, alignment: me ? .trailing : .leading) { w, _ in (w - TenseigoSpace.s4 * 2) * Self.bubbleWidth }
+      .containerRelativeFrame(.horizontal, alignment: me ? .trailing : .leading) { w, _ in Self.bubbleMaxWidth(container: w) }
       if m.status != nil || m.time != nil {
         statusLine(m, me: me)
           .padding(me ? .trailing : .leading, TenseigoComponent.SpeakerBubble.avatar + TenseigoSpace.s3)
@@ -240,7 +243,12 @@ public struct TChatThread<Composer: View>: View {
     }
   }
 
-  static var bubbleWidth: CGFloat { 0.88 } // tokens-only: 웹 말풍선 최대 폭 max-w-[88%]
+  nonisolated static var bubbleWidth: CGFloat { 0.88 } // tokens-only: 웹 말풍선 최대 폭 max-w-[88%]
+
+  /// 말풍선 최대 폭 — 가운데 열(굴림 칸 폭과 sheet.maxWidth 중 작은 쪽)에서 안쪽 여백을 뺀 줄 폭의 88%
+  nonisolated static func bubbleMaxWidth(container: CGFloat) -> CGFloat {
+    (Swift.min(container, TenseigoComponent.Sheet.maxWidth) - TenseigoSpace.s4 * 2) * bubbleWidth
+  }
 
   /// 얼굴 색 — 정하지 않으면 상대 accent · 나 neutral(웹 `msg.tone ?? (me ? 'neutral' : 'accent')`)
   nonisolated static func tone(_ m: TChatMessage) -> TAvatarTone {

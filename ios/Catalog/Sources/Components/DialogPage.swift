@@ -7,7 +7,6 @@ struct DialogPage: View {
   @State private var open: TDialogVariant?
   @State private var nickname = ""
   @State private var last = ""
-  @FocusState private var nicknameFocused: Bool
   @State private var chainAsk = false
   @State private var chainDone = false
   @State private var chainReason = ""
@@ -38,10 +37,7 @@ struct DialogPage: View {
       TDialogAction(value: "cancel", label: "취소", role: .cancel),
     ], onRequestClose: close)
     .tDialog(isPresented: binding(.input), variant: .input, title: "닉네임 바꾸기", onSubmit: { close("save") }, onRequestClose: close) {
-      // 처음 포커스는 앱이 준다 — 입력칸에 .focused 를 걸고 창이 뜨면 .task 로
       TTextField("닉네임", value: $nickname, reserveHelp: false)
-        .focused($nicknameFocused)
-        .task { nicknameFocused = true }
     }
     .tDialog(isPresented: $chainAsk, title: "고친 내용을 저장할까요?", onRequestClose: { reason in
       chainReason = reason

@@ -61,17 +61,24 @@ struct TenseigoTextMetrics {
 
   private static let wght = 0x7767_6874 // 'wght'
 
-  init(_ style: TenseigoTextStyle, family: TenseigoFontFamily, dynamicTypeSize: DynamicTypeSize, weight: Font.Weight? = nil) {
+  /// `legibility` 는 시스템 「굵은 글씨」 설정(@Environment(\.legibilityWeight)) — .bold 면 굵기를 올린다
+  init(_ style: TenseigoTextStyle, family: TenseigoFontFamily, dynamicTypeSize: DynamicTypeSize, weight: Font.Weight? = nil, legibility: LegibilityWeight? = nil) {
     // 모든 역할을 본문 곡선 하나로 키워 일본어 대사 · 후리가나와 본문의 비율이 그대로 남게 한다
     let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
     let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: style.size, compatibleWith: traits)
     let scale = size / style.size
-    let weight = (weight ?? style.weight).tenseigoValue
+    let weight = Self.legibleWeight((weight ?? style.weight).tenseigoValue, bold: legibility == .bold)
     self.size = size
     lineHeight = style.lineHeight * scale
     // 일본어 글은 자간 0 — 웹 .jp 와 같다
     tracking = family == .jp ? 0 : style.trackingEm * size
     font = Self.font(family: family, size: size, weight: weight)
+  }
+
+  /// 「굵은 글씨」 설정이면 굵기를 올린다 — 400 이하 +200(400→600), 그 위 +100(600→700), 900 상한. 꺼져 있으면 그대로
+  nonisolated static func legibleWeight(_ weight: Int, bold: Bool) -> Int {
+    guard bold else { return weight }
+    return min(900, weight + (weight <= 400 ? 200 : 100))
   }
 
   static func font(family: TenseigoFontFamily, size: CGFloat, weight: Int) -> UIFont {
@@ -119,9 +126,10 @@ private struct TenseigoTextModifier: ViewModifier {
   let family: TenseigoFontFamily
   let weight: Font.Weight?
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   func body(content: Content) -> some View {
-    let m = TenseigoTextMetrics(style, family: family, dynamicTypeSize: dynamicTypeSize, weight: weight)
+    let m = TenseigoTextMetrics(style, family: family, dynamicTypeSize: dynamicTypeSize, weight: weight, legibility: legibility)
     content
       .font(Font(m.font as CTFont))
       .tracking(m.tracking)

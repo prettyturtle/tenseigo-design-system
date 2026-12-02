@@ -63,6 +63,9 @@ public struct TMenu<Trigger: View>: View {
   private let trigger: (_ toggle: @escaping () -> Void) -> Trigger
   @State private var tick = 0
   @State private var sheetOpen = false
+  /// 시트로 연 동안은 시트 갈래를 지킨다 — 열린 채 회전 · 창 크기가 바뀌어 auto 의 갈래가 바뀌면 시트가 사라지므로.
+  /// 말풍선 메뉴(시스템 Menu)는 화면 폭이 바뀌면 시스템이 스스로 닫는다
+  @State private var frozenSheet: Bool?
   @Environment(\.horizontalSizeClass) private var sizeClass
 
   /// `label` 은 읽어 주는 이름(예: 「더 보기」)
@@ -83,11 +86,14 @@ public struct TMenu<Trigger: View>: View {
   }
 
   public var body: some View {
-    if Self.usesSheet(presentation, compact: sizeClass == .compact) {
-      trigger { sheetOpen = true }
+    if Self.usesSheet(presentation, compact: sizeClass == .compact, frozen: frozenSheet) {
+      trigger {
+        frozenSheet = true
+        sheetOpen = true
+      }
         .modifier(ActionSheetModifier(
           isPresented: $sheetOpen, contained: false, label: label, title: nil, description: nil,
-          actions: items, selectedValue: selectedValue, cancelLabel: nil, onClosed: nil, onSelect: choose
+          actions: items, selectedValue: selectedValue, cancelLabel: nil, onClosed: { frozenSheet = nil }, onSelect: choose
         ))
         .tenseigoHaptic(.selection, trigger: tick)
     } else {
@@ -95,9 +101,9 @@ public struct TMenu<Trigger: View>: View {
     }
   }
 
-  /// 시트로 열지 — auto 는 휴대폰처럼 좁은 화면에서만
-  nonisolated static func usesSheet(_ p: Presentation, compact: Bool) -> Bool {
-    p == .sheet || (p == .auto && compact)
+  /// 시트로 열지 — auto 는 휴대폰처럼 좁은 화면에서만. 시트로 연 동안(frozen)은 그 갈래 그대로
+  nonisolated static func usesSheet(_ p: Presentation, compact: Bool, frozen: Bool? = nil) -> Bool {
+    frozen ?? (p == .sheet || (p == .auto && compact))
   }
 
   private var popoverMenu: some View {

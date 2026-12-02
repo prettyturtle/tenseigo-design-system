@@ -7,8 +7,8 @@ import TenseigoUI
 struct DocSnippet_Overlays_ActionSheet_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
-    EmptyView()
-    .tActionSheet(
+    TIconButton("학습 기록 메뉴", icon: .ellipsis) { _ = true }
+      .tActionSheet(
       isPresented: <#$open#>,
       label: "학습 기록 메뉴",
       title: "お疲れさまです",
@@ -23,7 +23,7 @@ struct DocSnippet_Overlays_ActionSheet_1: View {
   }
 }
 
-// site/src/pages/overlays/ActionSheet.page.tsx:149
+// site/src/pages/overlays/ActionSheet.page.tsx:150
 struct DocSnippet_Overlays_ActionSheet_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {

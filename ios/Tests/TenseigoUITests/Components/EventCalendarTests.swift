@@ -70,6 +70,21 @@ import Testing
     #expect(E.snapFrom(550, 7, step: 15) == 5 && E.snapFrom(540, -8, step: 15) == -15)
   }
 
+  /// 하드웨어 키보드로 든 일정 — 위아래 눈금, Shift 는 끝 시각만(최소 눈금 하나), 좌우는 주 보기에서만 하루
+  @Test func keyboardLiftMovesBySnapAndDay() {
+    let l = E.KeyLift()
+    #expect(E.lifted(l, key: .down, shift: false, weekView: false, step: 15, duration: 60) == .init(minutes: 15))
+    #expect(E.lifted(l, key: .up, shift: true, weekView: false, step: 15, duration: 60) == .init(grow: -15))
+    #expect(E.lifted(.init(grow: -45), key: .up, shift: true, weekView: false, step: 15, duration: 60) == .init(grow: -45))
+    #expect(E.lifted(l, key: .right, shift: false, weekView: true, step: 15, duration: 60) == .init(days: 1))
+    #expect(E.lifted(l, key: .left, shift: false, weekView: false, step: 15, duration: 60) == nil)
+    #expect(E.lifted(l, key: .left, shift: true, weekView: true, step: 15, duration: 60) == nil)
+    let start = E.toMinutes("2026-11-27T09:00"), end = E.toMinutes("2026-11-27T10:00")
+    let r = E.liftedRange(start: start, end: end, lift: .init(days: 1, minutes: 30, grow: 15), step: 15)
+    #expect(E.fromMinutes(r.start) == "2026-11-28T09:30" && E.fromMinutes(r.end) == "2026-11-28T10:45")
+    #expect(E.fromMinutes(E.liftedRange(start: start, end: end, lift: .init(grow: -120), step: 15).end) == "2026-11-27T09:15")
+  }
+
   @Test func eventsReadWithDateAndTime() {
     let t = TenseigoMessages.builtin(.ko).ui
     let timed = E.place(TCalendarEvent(id: "a", title: "원어민 검수", start: "2026-11-27T10:00", end: "2026-11-27T11:30"), seoul)

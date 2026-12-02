@@ -232,7 +232,7 @@ const VARIANT_CODE: { title: string; note: string; code: ExampleCode }[] = [
   },
   {
     title: '입력',
-    note: '확인·Enter 는 onSubmit 으로 옵니다 (입력기 변환 중 Enter 는 제출이 아님). 검사는 부모가 합니다.',
+    note: '확인·Enter 는 onSubmit 으로 옵니다 (입력기 변환 중 Enter 는 제출이 아님). 검사는 부모가 합니다. 앱도 같아서 첫 입력칸에 처음 포커스가 가고 Return 이 저장을 누릅니다.',
     code: {
       web: `<Dialog
   variant="input"

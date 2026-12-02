@@ -210,7 +210,7 @@
   },
   "platform": {
     "web": "role=tablist + 로빙 tabindex, 표시는 Motion layoutId, 패널은 grid 한 칸 겹침. swipeable: 패널을 flex 줄 + scroll-snap(mandatory · always), 지금 패널은 IntersectionObserver 로 재고 탭은 scrollTo",
-    "swiftui": "HStack 탭 버튼 + 표시는 matchedGeometryEffect, 패널은 ZStack 에 모두 두고 opacity — 높이는 가장 큰 패널 (또는 TabView(.page) 는 쓰지 않음). swipeable: TabView(selection:).tabViewStyle(.page(indexDisplayMode: .never)) 를 탭 줄 아래에. 고른 값이 비었거나 없거나 꺼진 탭이면 첫 켜진 탭을 고른 것으로 본다(웹 resolveTabValue). 꺼진 탭으로는 고르기 · 밀어 넘기기 모두 가지 않는다(swipeable 은 켜진 탭의 패널만)",
+    "swiftui": "HStack 탭 버튼 + 표시는 matchedGeometryEffect, 패널은 ZStack 에 모두 두고 opacity — 높이는 가장 큰 패널 (또는 TabView(.page) 는 쓰지 않음). swipeable: TabView(selection:).tabViewStyle(.page(indexDisplayMode: .never)) 를 탭 줄 아래에. 고른 값이 비었거나 없거나 꺼진 탭이면 첫 켜진 탭을 고른 것으로 본다(웹 resolveTabValue). 꺼진 탭으로는 고르기 · 밀어 넘기기 모두 가지 않는다(swipeable 은 켜진 탭의 패널만). 탭은 .accessibilityShowsLargeContentViewer",
     "compose": "TabRow/ScrollableTabRow + indicator = Modifier.tabIndicatorOffset 을 spring(snappy) 로, 패널은 Box 에 겹쳐 alpha. swipeable: HorizontalPager(state) 와 TabRow 를 pagerState.currentPage 로 잇기"
   },
   "gestures": [

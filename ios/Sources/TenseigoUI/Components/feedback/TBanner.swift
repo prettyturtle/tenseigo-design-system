@@ -31,6 +31,7 @@ public struct TBanner: View {
   @State private var shown: Bool
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   /// `title` 은 굵은 앞부분, `text` 는 문장. `onDismiss` 를 주면 닫기(×)가 생긴다. `showsIcon: false` 면 아이콘 없이
   public init(open: Bool = true, tone: Tone = .info, icon: TIcon? = nil, showsIcon: Bool = true, title: String? = nil, text: String? = nil, onDismiss: (() -> Void)? = nil) {
@@ -106,10 +107,10 @@ public struct TBanner: View {
     .accessibilityElement(children: .contain)
   }
 
-  /// 굵은 제목 + 문장을 한 글로 이어 줄바꿈이 자연스럽게
+  /// 굵은 제목 + 문장을 한 글로 이어 줄바꿈이 자연스럽게. 굵은 앞부분도 .tenseigoText 와 같은 계산(큰 글자 · 「굵은 글씨」 설정)을 거친다
   private func message(accent: Color) -> some View {
-    let m = TenseigoTextMetrics(ts.type.label, family: .sans, dynamicTypeSize: dynamicTypeSize)
-    let bold = Font(TenseigoTextMetrics.font(family: .sans, size: m.size, weight: Font.Weight.semibold.tenseigoValue) as CTFont)
+    let m = TenseigoTextMetrics(ts.type.label, family: .sans, dynamicTypeSize: dynamicTypeSize, weight: .semibold, legibility: legibility)
+    let bold = Font(m.font as CTFont)
     var line = Text(verbatim: "")
     if let title { line = line + Text(title + (text == nil ? "" : " ")).font(bold).foregroundStyle(tone == .info ? ts.colors.text : accent) }
     if let text { line = line + Text(text) }

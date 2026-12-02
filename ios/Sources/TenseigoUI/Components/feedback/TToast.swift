@@ -138,24 +138,26 @@ enum ToastPart: Hashable {
   case message, action
 }
 
-/// 머무는 동안 남은 시간을 재고 끝나면 닫는다 — 화면 읽기 초점이 토스트(문구 · 버튼)에 있으면 줄이지 않는다(읽을 시간 보장, WCAG 2.2.1).
-/// VoiceOver 가 켜져 있고 행동 버튼이 있으면 저절로 닫지 않는다 — 버튼까지 가기 전에 사라지지 않게
+/// 머무는 동안 남은 시간을 재고 끝나면 닫는다 — 보조 기술(VoiceOver · 스위치 제어) 초점이나 하드웨어 키보드 포커스가 토스트(문구 · 버튼)에 있으면 줄이지 않는다(읽을 시간 보장, WCAG 2.2.1).
+/// VoiceOver · 스위치 제어가 켜져 있고 행동 버튼이 있으면 저절로 닫지 않는다 — 한 칸씩 옮겨 버튼까지 가기 전에 사라지지 않게
 private struct TimedToast: View {
   let item: TToast
   let center: TToastCenter
   @AccessibilityFocusState private var focused: ToastPart?
+  @FocusState private var keyFocused: Bool
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+  @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
 
   var body: some View {
-    ToastBody(item: item, focus: $focused) { center.dismiss(item.id) }
+    ToastBody(item: item, focus: $focused, keyFocus: $keyFocused) { center.dismiss(item.id) }
       .task(id: item.version) {
-        guard item.duration.isFinite, !TToast.staysOpen(voiceOver: voiceOver, hasAction: item.action != nil) else { return }
+        guard item.duration.isFinite, !TToast.staysOpen(voiceOver: voiceOver, switchControl: switchControl, hasAction: item.action != nil) else { return }
         var left = item.duration
         let tick = TenseigoDuration.instant
         while left > 0 {
           try? await Task.sleep(for: .seconds(tick))
           if Task.isCancelled { return }
-          if focused == nil { left -= tick }
+          if !TToast.paused(assistiveFocus: focused != nil, keyFocus: keyFocused) { left -= tick }
         }
         center.dismiss(item.id)
       }
@@ -163,9 +165,14 @@ private struct TimedToast: View {
 }
 
 extension TToast {
-  /// 저절로 닫지 않을지 — VoiceOver 로 행동 버튼까지 가야 하는 토스트
-  nonisolated static func staysOpen(voiceOver: Bool, hasAction: Bool) -> Bool {
-    voiceOver && hasAction
+  /// 저절로 닫지 않을지 — VoiceOver · 스위치 제어로 행동 버튼까지 가야 하는 토스트
+  nonisolated static func staysOpen(voiceOver: Bool, switchControl: Bool = false, hasAction: Bool) -> Bool {
+    (voiceOver || switchControl) && hasAction
+  }
+
+  /// 남은 시간을 멈출지 — 보조 기술 초점이나 하드웨어 키보드 포커스가 토스트 안에 있을 때
+  nonisolated static func paused(assistiveFocus: Bool, keyFocus: Bool) -> Bool {
+    assistiveFocus || keyFocus
   }
 
   /// 읽어 줄 글 — 위험은 하던 말을 끊고 바로(웹 role=alert), 나머지는 하던 말 뒤에 차례대로(polite)
@@ -180,6 +187,8 @@ extension TToast {
 struct ToastBody: View {
   let item: TToast
   var focus: AccessibilityFocusState<ToastPart?>.Binding?
+  /// 하드웨어 키보드(Tab) 포커스가 행동 버튼에 있는지 — 있는 동안 저절로 닫히지 않는다
+  var keyFocus: FocusState<Bool>.Binding?
   let onActionDone: () -> Void
   @Environment(\.tenseigo) private var ts
 
@@ -223,6 +232,7 @@ struct ToastBody: View {
         .tenseigoHitArea()
         .padding(.leading, TenseigoSpace.s1)
         .modifier(ToastFocus(focus: focus, part: .action))
+        .modifier(ToastKeyFocus(focus: keyFocus))
       }
     }
     .foregroundStyle(ts.colors.toastFg)
@@ -241,6 +251,15 @@ private struct ToastFocus: ViewModifier {
 
   func body(content: Content) -> some View {
     if let focus { content.accessibilityFocused(focus, equals: part) } else { content }
+  }
+}
+
+/// 하드웨어 키보드 포커스를 행동 버튼에 묶는다
+private struct ToastKeyFocus: ViewModifier {
+  let focus: FocusState<Bool>.Binding?
+
+  func body(content: Content) -> some View {
+    if let focus { content.focused(focus) } else { content }
   }
 }
 

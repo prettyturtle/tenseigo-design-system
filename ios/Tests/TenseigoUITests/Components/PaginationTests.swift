@@ -24,6 +24,20 @@ import Testing
   @Test func slotCountNeverChanges() {
     for page in 1...20 { #expect(TPagination.range(page: page, count: 20).count == 7) }
   }
+
+  /// 번호 줄이 굴러가도 지금 쪽 칸이 보이게 — 그 칸 번호로 굴린다
+  @Test func scrollsToTheCurrentPageSlot() {
+    #expect(TPagination.slotIndex(page: 10, in: TPagination.range(page: 10, count: 20)) == 3)
+    #expect(TPagination.slotIndex(page: 20, in: TPagination.range(page: 20, count: 20)) == 6)
+    #expect(TPagination.slotIndex(page: 1, in: TPagination.range(page: 1, count: 20)) == 0)
+  }
+
+  /// 번호 줄은 들어가면 내용 폭, 넘치면 남은 폭까지만(아이폰 350 에 392 짜리 줄)
+  @Test func pageRowTakesContentWidthUpToTheSpaceLeft() {
+    #expect(ContentWidthLayout.width(proposed: 350, ideal: 392) == 350)
+    #expect(ContentWidthLayout.width(proposed: 600, ideal: 392) == 392)
+    #expect(ContentWidthLayout.width(proposed: nil, ideal: 392) == 392)
+  }
 }
 
 @Suite struct PaginationSiblings {

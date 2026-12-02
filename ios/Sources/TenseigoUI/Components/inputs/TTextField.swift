@@ -66,12 +66,15 @@ public struct TTextField: View {
   let onMicPress: (() -> Void)?
   let onRomajiInput: ((String, String) -> Void)?
   let onComplete: ((String) -> Void)?
+  let onNext: (() -> Void)?
   @State private var own: String
 
   /// `value` 를 주지 않으면 부품이 값을 스스로 가진다(`defaultValue` 로 시작). `help` 는 도움말 · 오류 · 성공 문구(status 에 따라 색 · 아이콘).
   /// `reserveHelp: false` 면 도움말이 없을 때 자리를 비운다. `romaji` · `onRomajiInput` 은 일본어 답 전용, `rows` · `maxRows` 는 여러 줄,
   /// `length` · `onComplete` 는 코드 칸. `keyboard` · `contentType` 은 키보드 종류와 자동 채우기(기본은 변형에 맞춘다).
   /// `submitLabel` 은 반환 키 이름(기본: 일본어 답 완료 · 검색 검색 · 그 밖 Return) — 숫자판 · 전화 · 여러 줄처럼 반환 키가 없는 키보드는 포커스가 있을 때 키보드 위에 「완료」 막대를 단다.
+  /// `onNext` 는 다음 칸으로 초점을 넘길 때 — 주면 반환 키가 「다음」이 되고(`submitLabel` 을 주지 않았을 때), 키보드 위 막대도 「완료」 대신 「다음」. `onSubmit` 다음에 부른다.
+  /// 키보드 종류를 주지 않으면 자동 채우기 종류로 고른다(이메일 · 주소 · 전화). 이메일 · 주소 · 아이디 · 비밀번호 칸은 첫 글자를 대문자로 바꾸지 않는다 — 그 밖에는 걸지 않아 바깥에서 건 값을 덮지 않는다.
   /// `revealed` 는 비밀번호 보기를 부르는 쪽이 가질 때(웹 revealed) — 주지 않으면 부품이 가지고, 포커스를 잃거나 앱이 뒤로 가면 다시 가린다.
   /// 편집 중 보기를 바꾸면 바깥 `.focused` 값이 한순간 nil 을 거쳐 돌아온다 — 그 값의 onChange 로 「칸을 떠남」을 판단하면 이 순간을 걸러야 한다
   public init(
@@ -106,15 +109,17 @@ public struct TTextField: View {
     onSubmit: ((String) -> Void)? = nil,
     onMicPress: (() -> Void)? = nil,
     onRomajiInput: ((String, String) -> Void)? = nil,
-    onComplete: ((String) -> Void)? = nil
+    onComplete: ((String) -> Void)? = nil,
+    onNext: (() -> Void)? = nil
   ) {
-    self.init(label, variant: variant, value: value, defaultValue: defaultValue, placeholder: placeholder, help: help, reserveHelp: reserveHelp, status: status, result: result, digitMask: variant == .multiline ? nil : mask?.digitMask, unit: unit, leadingIcon: leadingIcon, clearable: clearable, showCount: showCount, countLimit: countLimit, micActive: micActive, romaji: romaji, capsLockHint: capsLockHint, hideLabel: hideLabel, rows: rows, maxRows: maxRows, length: length, readOnly: readOnly, revealed: revealed, keyboard: keyboard, contentType: contentType, submitLabel: submitLabel, onSettle: onSettle, onSubmit: onSubmit, onMicPress: onMicPress, onRomajiInput: onRomajiInput, onComplete: onComplete)
+    self.init(label, variant: variant, value: value, defaultValue: defaultValue, placeholder: placeholder, help: help, reserveHelp: reserveHelp, status: status, result: result, digitMask: variant == .multiline ? nil : mask?.digitMask, unit: unit, leadingIcon: leadingIcon, clearable: clearable, showCount: showCount, countLimit: countLimit, micActive: micActive, romaji: romaji, capsLockHint: capsLockHint, hideLabel: hideLabel, rows: rows, maxRows: maxRows, length: length, readOnly: readOnly, revealed: revealed, keyboard: keyboard, contentType: contentType, submitLabel: submitLabel, onSettle: onSettle, onSubmit: onSubmit, onMicPress: onMicPress, onRomajiInput: onRomajiInput, onComplete: onComplete, onNext: onNext)
   }
 
   init(
     _ label: String, variant: Variant, value: Binding<String>?, defaultValue: String, placeholder: String?, help: String?, reserveHelp: Bool, status: TFieldStatus, result: Result?, digitMask: DigitMask?, unit: String?,
     leadingIcon: TIcon?, clearable: Bool, showCount: Bool, countLimit: Int?, micActive: Bool, romaji: Romaji?, capsLockHint: Bool, hideLabel: Bool, rows: Int, maxRows: Int, length: Int, readOnly: Bool,
-    revealed: Binding<Bool>? = nil, keyboard: UIKeyboardType?, contentType: UITextContentType?, submitLabel: SubmitLabel? = nil, onSettle: ((String) -> Void)?, onSubmit: ((String) -> Void)?, onMicPress: (() -> Void)?, onRomajiInput: ((String, String) -> Void)?, onComplete: ((String) -> Void)?
+    revealed: Binding<Bool>? = nil, keyboard: UIKeyboardType?, contentType: UITextContentType?, submitLabel: SubmitLabel? = nil, onSettle: ((String) -> Void)?, onSubmit: ((String) -> Void)?, onMicPress: (() -> Void)?, onRomajiInput: ((String, String) -> Void)?, onComplete: ((String) -> Void)?,
+    onNext: (() -> Void)? = nil
   ) {
     self.label = label
     self.variant = variant
@@ -148,6 +153,7 @@ public struct TTextField: View {
     self.onMicPress = onMicPress
     self.onRomajiInput = onRomajiInput
     self.onComplete = onComplete
+    self.onNext = onNext
   }
 
   var valueBinding: Binding<String> {
@@ -173,12 +179,32 @@ public struct TTextField: View {
     new != old && new == .wrong
   }
 
-  /// 자동 고침을 끄는 칸 — 일본어 답 · 비밀번호 · 숫자 형식, 그리고 이름 · 주소 · 카드 · 인증 코드처럼 고치면 안 되는 자동 채우기 칸.
+  /// 자동 고침을 끄는 칸 — 일본어 답 · 비밀번호 · 숫자 형식, 아이디 · 이메일 · 웹 주소(URL) · 비밀번호 · 카드 · 인증 코드 자동 채우기, 이메일 · URL 키보드.
   /// 그 밖에는 걸지 않아(nil) 바깥에서 건 `.autocorrectionDisabled` 를 덮지 않는다
-  nonisolated static func disablesAutocorrection(variant: Variant, masked: Bool, contentType: UITextContentType?) -> Bool {
+  nonisolated static func disablesAutocorrection(variant: Variant, masked: Bool, contentType: UITextContentType?, keyboard: UIKeyboardType = .default) -> Bool {
     if variant == .ja || variant == .password || masked { return true }
+    if [.emailAddress, .URL].contains(keyboard) { return true }
     guard let contentType else { return false }
-    return [.username, .emailAddress, .creditCardNumber, .oneTimeCode].contains(contentType)
+    return [.username, .emailAddress, .URL, .password, .newPassword, .creditCardNumber, .oneTimeCode].contains(contentType)
+  }
+
+  /// 첫 글자 대문자를 끄는 칸 — 일본어 답 · 비밀번호 · 숫자 형식, 아이디 · 이메일 · 웹 주소(URL) · 비밀번호 · 인증 코드 자동 채우기, 이메일 · URL 키보드.
+  /// 그 밖에는 걸지 않는다 — nil 을 걸면 바깥에서 건 `.textInputAutocapitalization(.never)` 를 덮는다
+  nonisolated static func disablesAutocapitalization(variant: Variant, masked: Bool, contentType: UITextContentType?, keyboard: UIKeyboardType) -> Bool {
+    if variant == .ja || variant == .password || masked { return true }
+    if [.emailAddress, .URL].contains(keyboard) { return true }
+    guard let contentType else { return false }
+    return [.username, .emailAddress, .URL, .password, .newPassword, .oneTimeCode].contains(contentType)
+  }
+
+  /// 키보드 종류 — 주지 않으면 숫자 형식은 숫자판, 자동 채우기가 이메일 · 주소 · 전화면 그 키보드
+  nonisolated static func resolvedKeyboard(_ explicit: UIKeyboardType?, contentType: UITextContentType?, masked: Bool) -> UIKeyboardType {
+    if let explicit { return explicit }
+    if masked { return .numberPad }
+    if contentType == .emailAddress { return .emailAddress }
+    if contentType == .URL { return .URL }
+    if contentType == .telephoneNumber { return .phonePad }
+    return .default
   }
 
   #if os(iOS)
@@ -188,9 +214,15 @@ public struct TTextField: View {
   }
   #endif
 
-  /// 덧붙여 읽어 줄 말 — 오류 상태면 「오류」를 맨 앞에, 그다음 도움말(웹 aria-invalid + aria-describedby)
-  nonisolated static func hint(status: TFieldStatus, help: String?, ui: TenseigoMessages.UI) -> String {
-    [status == .error ? ui.invalidState : nil, help].compactMap(\.self).joined(separator: ", ")
+  /// 읽어 줄 값 — 오류 상태면 값 뒤에 「오류」(웹 aria-invalid). 힌트를 끈 사람도 듣게 힌트가 아니라 값에 둔다
+  nonisolated static func spokenValue(_ value: String, error: Bool, ui: TenseigoMessages.UI) -> String {
+    guard error else { return value }
+    return value.isEmpty ? ui.invalidState : "\(value), \(ui.invalidState)"
+  }
+
+  /// 가린 비밀번호 칸의 읽기 이름 — 값을 덮으면 가린 글이 읽히므로 오류는 이름 뒤에 붙인다
+  nonisolated static func spokenLabel(_ label: String, error: Bool, ui: TenseigoMessages.UI) -> String {
+    error ? "\(label), \(ui.invalidState)" : label
   }
 
   /// 글자 수 — 웹 Array.from(v).length 처럼 코드 포인트로 센다
@@ -328,6 +360,8 @@ private struct TextInput: View {
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.scenePhase) private var scenePhase
+  /// 입력 확인 창(TDialog .input) 안이면 — Return 으로 저장 · 첫 칸 포커스
+  @Environment(\.tenseigoDialogInput) private var dialogInput
 
   init(field: TTextField, value: Binding<String>) {
     self.field = field
@@ -342,7 +376,8 @@ private struct TextInput: View {
   private var inert: Bool { !isEnabled || field.readOnly }
   /// 포커스 모양 — 칸을 갈아 끼우는 동안에도 켜 둔다(테두리 · 아이콘이 깜빡이지 않게)
   private var lit: Bool { focused || swapping }
-  private var keyboardType: UIKeyboardType { field.keyboard ?? (field.mask != nil ? .numberPad : .default) }
+  private var keyboardType: UIKeyboardType { TTextField.resolvedKeyboard(field.keyboard, contentType: field.contentType, masked: field.mask != nil) }
+  private var isError: Bool { field.status == .error }
 
   /// 비밀번호를 보이는 중인가 — 부르는 쪽이 가지면 그 값을 쓴다
   private var revealedPassword: Bool {
@@ -356,13 +391,15 @@ private struct TextInput: View {
     TFieldFrame(
       field.label, hideLabel: field.hideLabel || isSearch, status: field.status, result: field.result, help: helpText,
       aside: field.showCount && !isPassword ? TTextField.count(value, limit: field.countLimit) : nil, reserveHelp: field.reserveHelp, disabled: !isEnabled, describesItself: true,
-      content: boxArea(helpText: helpText)
+      content: boxArea(helpText: helpText), announces: lit
     )
     .onChange(of: value) { _, now in syncDisplay(now) }
     .onChange(of: focused) { _, now in
       if now {
         // 보기 바꾸기(toggleReveal)는 새 칸이 초점을 돌려받는 여기서 끝난다
         swapping = false
+        // 확인 창 안에서 앱(또는 사람)이 먼저 초점을 줬으면 미뤄 둔 첫 포커스가 뺏지 않게
+        dialogInput?.focusTaken = true
       } else if !swapping {
         capsOn = false
         // 칸을 떠나면 보이던 비밀번호를 다시 가린다(어깨 너머로 보이지 않게)
@@ -466,8 +503,8 @@ private struct TextInput: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(field.label)
-        .accessibilityValue(shownValue)
-        .accessibilityHint(TTextField.hint(status: field.status, help: helpText, ui: ts.messages.ui))
+        .accessibilityValue(TTextField.spokenValue(shownValue, error: isError, ui: ts.messages.ui))
+        .accessibilityHint(helpText ?? "")
     } else {
       editor(helpText: helpText)
     }
@@ -477,31 +514,35 @@ private struct TextInput: View {
   private func editor(helpText: String?) -> some View {
     // 자리표시가 없을 때 nil 을 넘기면 SwiftUI 가 이름(label)을 자리표시로 그린다 — 웹처럼 비워 둔다
     let prompt = Text(field.placeholder ?? "").foregroundStyle(isSearch ? ts.colors.textMuted : ts.colors.textSubtle)
+    let ui = ts.messages.ui
+    let secure = isPassword && !revealedPassword
     Group {
-      if isPassword && !revealedPassword {
+      if secure {
         SecureField(field.label, text: $display, prompt: prompt)
       } else if isArea {
         TextField(field.label, text: $display, prompt: prompt, axis: .vertical)
           .lineLimit(field.rows...field.maxRows)
+          .accessibilityValue(TTextField.spokenValue(display, error: isError, ui: ui))
       } else {
         TextField(field.label, text: $display, prompt: prompt)
+          .accessibilityValue(TTextField.spokenValue(display, error: isError, ui: ui))
       }
     }
     .modifier(InputText(ja: isJa))
     .focused($focused)
     .keyboardType(keyboardType)
     .textContentType(field.contentType ?? (isPassword ? .password : nil))
-    .textInputAutocapitalization(isJa || isPassword || field.mask != nil ? .never : nil)
-    .modifier(AutocorrectionOff(off: TTextField.disablesAutocorrection(variant: field.variant, masked: field.mask != nil, contentType: field.contentType)))
-    .submitLabel(field.submitLabel ?? (isJa ? .done : isSearch ? .search : .return))
-    .onSubmit(submit)
+    .modifier(AutocapitalizationOff(off: TTextField.disablesAutocapitalization(variant: field.variant, masked: field.mask != nil, contentType: field.contentType, keyboard: keyboardType)))
+    .modifier(AutocorrectionOff(off: TTextField.disablesAutocorrection(variant: field.variant, masked: field.mask != nil, contentType: field.contentType, keyboard: keyboardType)))
+    .submitLabel(field.submitLabel ?? (field.onNext != nil && !isArea ? .next : isJa ? .done : isSearch ? .search : .return))
+    .onSubmit { submit() }
     #if os(iOS)
-    .modifier(KeyboardBar(shown: focused && TTextField.needsDoneBar(keyboard: keyboardType, multiline: isArea)) { focused = false })
+    .modifier(KeyboardBar(shown: focused && TTextField.needsDoneBar(keyboard: keyboardType, multiline: isArea), onNext: field.onNext == nil ? nil : { submit(fromBar: true) }) { focused = false })
     #endif
     .frame(maxWidth: .infinity, alignment: .leading)
-    // prompt 를 주면 SwiftUI 는 이름을 읽기 이름으로 쓰지 않는다 — 직접 단다
-    .accessibilityLabel(field.label)
-    .accessibilityHint(TTextField.hint(status: field.status, help: helpText, ui: ts.messages.ui))
+    // prompt 를 주면 SwiftUI 는 이름을 읽기 이름으로 쓰지 않는다 — 직접 단다. 오류는 값에(가린 칸은 이름에)
+    .accessibilityLabel(secure ? TTextField.spokenLabel(field.label, error: isError, ui: ui) : field.label)
+    .accessibilityHint(helpText ?? "")
     .onChange(of: display) { _, now in edited(now) }
     .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { capture($0) }
     .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { capture($0) }
@@ -517,6 +558,13 @@ private struct TextInput: View {
       // hako-debt: 글자 칸(UITextField)이 키를 먼저 먹어 이 손잡이까지 오는지 실기(하드웨어 키보드)로 확인하지 못했다. 안 오면 UIKit 칸의 pressesBegan 의 modifierFlags.alphaShift 로 읽는다
       if field.capsLockHint && isPassword { capsOn = press.modifiers.contains(.capsLock) }
       return .ignored
+    }
+    .onAppear {
+      // 입력 확인 창의 첫 칸만 — 창이 떠오른 뒤에 포커스를 가져간다
+      guard !field.readOnly, dialogInput?.claimFirstFocus() == true else { return }
+      DispatchQueue.main.asyncAfter(deadline: .now() + TenseigoDuration.base) {
+        if dialogInput?.focusTaken != true { focused = true }
+      }
     }
   }
 
@@ -646,22 +694,39 @@ private struct TextInput: View {
     value = v
   }
 
-  private func submit() {
-    guard !isArea, let onSubmit = field.onSubmit else { return }
-    if field.mask != nil { return onSubmit(value) }
-    var v = display
-    if let romaji = field.romaji {
-      let raw = v
-      v = RomajiKana.finish(raw, katakana: romaji == .katakana)
-      field.onRomajiInput?(raw, v)
-      if v != raw {
-        probe.settled = v
-        display = v
-        push(v)
-        field.onSettle?(v)
-      }
+  /// 반환 키(여러 줄은 키보드 위 「다음」만) — onSubmit 다음에 onNext
+  private func submit(fromBar: Bool = false) {
+    switch TTextField.submitRoute(multiline: isArea, fromBar: fromBar, hasSubmit: field.onSubmit != nil, hasNext: field.onNext != nil, inDialog: dialogInput != nil, composing: probe.isComposing) {
+    case .dialogSave:
+      // 남은 로마자를 가나로 마무리해 값에 올린 뒤 저장
+      if field.mask == nil { finishRomaji() }
+      dialogInput?.submit()
+      return
+    case .ignore: return
+    case .field: break
     }
-    onSubmit(v)
+    defer { field.onNext?() }
+    if field.mask != nil {
+      field.onSubmit?(value)
+      return
+    }
+    field.onSubmit?(finishRomaji())
+  }
+
+  /// 로마자 칸이면 남은 로마자를 가나로 마무리해 값에 올린다 — 마무리한 글(로마자 칸이 아니면 지금 글)
+  @discardableResult
+  private func finishRomaji() -> String {
+    let raw = display
+    guard let romaji = field.romaji else { return raw }
+    let v = RomajiKana.finish(raw, katakana: romaji == .katakana)
+    field.onRomajiInput?(raw, v)
+    if v != raw {
+      probe.settled = v
+      display = v
+      push(v)
+      field.onSettle?(v)
+    }
+    return v
   }
 
   private func syncDisplay(_ now: String) {
@@ -721,12 +786,15 @@ private struct KeyboardHolder: UIViewRepresentable {
 struct KeyboardBar: ViewModifier {
   let shown: Bool
   let onCancel: (() -> Void)?
+  /// 주면 「완료」 대신 「다음」 — 다음 칸으로 초점을 넘긴다
+  let onNext: (() -> Void)?
   let onDone: () -> Void
   @Environment(\.tenseigo) private var ts
 
-  init(shown: Bool, onCancel: (() -> Void)? = nil, onDone: @escaping () -> Void) {
+  init(shown: Bool, onCancel: (() -> Void)? = nil, onNext: (() -> Void)? = nil, onDone: @escaping () -> Void) {
     self.shown = shown
     self.onCancel = onCancel
+    self.onNext = onNext
     self.onDone = onDone
   }
 
@@ -740,13 +808,22 @@ struct KeyboardBar: ViewModifier {
             Button(action: onCancel) { Text(t.cancel).tenseigoText(ts.type.body).foregroundStyle(ts.colors.accentStrong) }
           }
           Spacer()
-          Button(action: onDone) { Text(t.keyboardDone).tenseigoText(ts.type.body, weight: .semibold).foregroundStyle(ts.colors.accentStrong) }
+          Button(action: onNext ?? onDone) { Text(onNext == nil ? t.keyboardDone : t.keyboardNext).tenseigoText(ts.type.body, weight: .semibold).foregroundStyle(ts.colors.accentStrong) }
         }
       }
     }
     #else
     content
     #endif
+  }
+}
+
+/// 첫 글자 대문자 끄기 — 끌 때만 건다. nil 을 걸면 바깥에서 건 값까지 덮는다
+private struct AutocapitalizationOff: ViewModifier {
+  let off: Bool
+
+  func body(content: Content) -> some View {
+    if off { content.textInputAutocapitalization(.never) } else { content }
   }
 }
 
@@ -893,12 +970,14 @@ private struct CodeField: View {
 
   var body: some View {
     let digits = TTextField.codeDigits(value, length: field.length)
-    TFieldFrame(field.label, hideLabel: field.hideLabel, status: field.status, result: nil, help: field.help, aside: nil, reserveHelp: field.reserveHelp, disabled: !isEnabled, describesItself: true, content: cells(digits))
+    TFieldFrame(field.label, hideLabel: field.hideLabel, status: field.status, result: nil, help: field.help, aside: nil, reserveHelp: field.reserveHelp, disabled: !isEnabled, describesItself: true, content: cells(digits), announces: focused)
       .onChange(of: field.status) { old, now in
         if now == .error, old != .error, !ts.reduceMotion { shakes += 1 }
       }
       .tenseigoHaptic(.success, trigger: digits.count == field.length) { old, new in !old && new }
       .onChange(of: draft) { _, raw in typed(raw) }
+      // 읽기 전용 — VoiceOver · Tab 으로 숨은 칸에 와도 숫자판을 올리지 않는다
+      .onChange(of: focused) { _, now in if now, field.readOnly { focused = false } }
       // 앱이 값을 바꾸면(비우기 등) 숨은 칸도 따라간다
       .onChange(of: value) { _, now in if draft != now { draft = now } }
   }
@@ -937,8 +1016,11 @@ private struct CodeField: View {
         .foregroundStyle(.clear)
         .tint(.clear)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // 읽기 전용은 눌러도 숫자판이 뜨지 않게 — 끄지(.disabled) 않고 누름만 막아 읽기 프로그램이 흐리게 읽지 않게
+        .allowsHitTesting(!field.readOnly)
         .accessibilityLabel(field.label)
-        .accessibilityHint(TTextField.hint(status: field.status, help: field.help, ui: ts.messages.ui))
+        .accessibilityValue(TTextField.spokenValue(draft, error: field.status == .error, ui: ts.messages.ui))
+        .accessibilityHint(field.help ?? "")
     }
     .modifier(FieldShake(kind: .inputError, trigger: shakes))
     .tenseigoKeepsKeyboard(!field.readOnly)
@@ -955,6 +1037,24 @@ private struct CodeField: View {
 }
 
 extension TTextField {
+  /// 반환 키 · 키보드 위 「다음」을 누가 받나
+  enum SubmitRoute: Equatable {
+    /// 입력 확인 창의 저장
+    case dialogSave
+    /// 칸의 onSubmit · onNext
+    case field
+    /// 아무것도 하지 않는다
+    case ignore
+  }
+
+  /// 입력 확인 창 안의 한 줄 칸이 따로 할 일이 없으면 창의 저장(조합 중이면 무시 — 조합 확정 Return 이다).
+  /// 그 밖에는 onSubmit · onNext 가 있을 때만 — 여러 줄 칸은 반환 키가 줄바꿈이라 키보드 위 막대에서만
+  nonisolated static func submitRoute(multiline: Bool, fromBar: Bool, hasSubmit: Bool, hasNext: Bool, inDialog: Bool, composing: Bool) -> SubmitRoute {
+    if !multiline, !fromBar, !hasSubmit, !hasNext, inDialog { return composing ? .ignore : .dialogSave }
+    guard !multiline || fromBar, hasSubmit || hasNext else { return .ignore }
+    return .field
+  }
+
   /// 코드 칸 값 — 숫자만(전각은 반각으로) 칸 수까지
   nonisolated static func codeDigits(_ raw: String, length: Int) -> [Character] {
     Array(DigitMask.halfWidth(raw).filter(\.isASCIIDigit).prefix(Swift.max(0, length)))

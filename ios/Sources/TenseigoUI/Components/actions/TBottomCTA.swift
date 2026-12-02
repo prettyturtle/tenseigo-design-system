@@ -145,13 +145,10 @@ public struct TBottomCTA: View {
     if let secondary {
       switch layout {
       case .row:
-        // 둘이 나란히 들어가면 보조 → 주요, 모자라면 주요가 위로
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: TenseigoSpace.s2) {
-            button(secondary, fallback: .secondary)
-            button(primary, fallback: .primary)
-          }
-          stack(secondary)
+        // 둘이 나란히 들어가면 보조 → 주요, 모자라면 주요가 위로. 한 벌을 배치만 바꿔 놓아(TDialog 와 같은 배치) 폭이 바뀌어도 단추 상태 · 포커스가 남는다
+        DialogActionsLayout(spacing: TenseigoSpace.s2) {
+          button(secondary, fallback: .secondary)
+          button(primary, fallback: .primary)
         }
       case .column:
         stack(secondary)

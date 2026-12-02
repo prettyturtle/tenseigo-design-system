@@ -445,6 +445,53 @@ public struct TEventCalendar: View {
     return (start, fromMinutes(Swift.min(s + dayMinutes - minDuration, Swift.max(s + minDuration, toMinutes(end) + minutes))))
   }
 
+  /// 키보드 · 읽기 프로그램으로 옮긴 만큼 — 날 · 시작 분 · 끝 분(끝 시각만)
+  struct KeyLift: Equatable, Sendable {
+    var days = 0
+    var minutes = 0
+    var grow = 0
+  }
+
+  /// 든 일정을 옮기는 화살표
+  enum LiftKey: Equatable, Sendable {
+    case up, down, left, right
+
+    init?(_ key: KeyEquivalent) {
+      switch key {
+      case .upArrow: self = .up
+      case .downArrow: self = .down
+      case .leftArrow: self = .left
+      case .rightArrow: self = .right
+      default: return nil
+      }
+    }
+  }
+
+  /// 화살표 하나 — 위아래는 눈금(step)만큼, Shift 면 끝 시각만(최소 step 분 · 24시간에서 step 모자란 데까지), 좌우는 주 보기에서 하루. 안 쓰는 키면 nil(웹 onEventKey 와 같다)
+  nonisolated static func lifted(_ l: KeyLift, key: LiftKey, shift: Bool, weekView: Bool, step: Int, duration: Int) -> KeyLift? {
+    var next = l
+    switch key {
+    case .up, .down:
+      let dir = key == .up ? -1 : 1
+      if shift {
+        next.grow = Swift.min(dayMinutes - step - duration, Swift.max(step - duration, l.grow + dir * step))
+      } else {
+        next.minutes += dir * step
+      }
+    case .left, .right:
+      guard weekView, !shift else { return nil }
+      next.days += key == .left ? -1 : 1
+    }
+    return next
+  }
+
+  /// 옮긴 만큼 적용한 시작 · 끝 분 — 옮긴 뒤 끝 시각만 바꾼다(resize 와 같은 상한 · 하한)
+  nonisolated static func liftedRange(start: Int, end: Int, lift: KeyLift, step: Int) -> (start: Int, end: Int) {
+    let d = lift.days * dayMinutes + lift.minutes
+    let s = start + d
+    return (s, Swift.min(s + dayMinutes - step, Swift.max(s + step, end + d + lift.grow)))
+  }
+
   /// base 분에서 raw 분 끌었을 때 옮길 분 — 끝이 시간표 눈금(step)에 붙게
   nonisolated static func snapFrom(_ base: Int, _ raw: Double, step: Int) -> Int {
     Int(((Double(base) + raw) / Double(step)).rounded()) * step - base
@@ -781,6 +828,9 @@ private struct TimeBlockView: View {
   let weekView: Bool
   @GestureState private var moveBy: CGSize = .zero
   @GestureState private var stretch: CGFloat = 0
+  /// 하드웨어 키보드로 든 일정 — Space 로 들고 화살표로 옮긴 만큼, 놓을 때 한 번에 쓴다(웹과 같다)
+  @State private var held: TEventCalendar.KeyLift?
+  @FocusState private var focused: Bool
   @Environment(\.tenseigo) private var ts
 
   var body: some View {
@@ -788,11 +838,16 @@ private struct TimeBlockView: View {
     let t = ts.messages.ui
     let step = cal.snapStep
     let minutePt = hour / 60
+    let lift = held.map { TEventCalendar.liftedRange(start: placed.start, end: placed.end, lift: $0, step: step) }
+    // 키보드로 든 만큼 — 끝 시각은 최소 길이에 막힌 값 그대로
+    let keyDy = CGFloat(held?.minutes ?? 0) * minutePt
+    let keyDx = CGFloat(held?.days ?? 0) * columnWidth
+    let keyGrow = lift.map { CGFloat(($0.end - $0.start) - (placed.end - placed.start)) * minutePt } ?? 0
     // 끄는 동안 눈금 단위로만 보이게 옮긴다 — 놓기 전까지 값은 그대로
-    let dy = CGFloat(TEventCalendar.snapFrom(placed.start, Double(moveBy.height / minutePt), step: step)) * minutePt
-    let dx = weekView ? (moveBy.width / columnWidth).rounded() * columnWidth : 0
-    let grow = CGFloat(TEventCalendar.snapFrom(placed.end, Double(stretch / minutePt), step: step)) * minutePt
-    let dragging = moveBy != .zero || stretch != 0
+    let dy = CGFloat(TEventCalendar.snapFrom(placed.start, Double(moveBy.height / minutePt), step: step)) * minutePt + keyDy
+    let dx = (weekView ? (moveBy.width / columnWidth).rounded() * columnWidth : 0) + keyDx
+    let grow = CGFloat(TEventCalendar.snapFrom(placed.end, Double(stretch / minutePt), step: step)) * minutePt + keyGrow
+    let dragging = moveBy != .zero || stretch != 0 || held != nil
     let editable = cal.canEdit && !placed.allDay
     let e = ts.elevation[1]
     let r = TenseigoRadius.sm
@@ -834,6 +889,21 @@ private struct TimeBlockView: View {
         card
       }
     }
+    // 옮길 수 있으면 하드웨어 키보드로 들고 옮긴다 — 고를 수 없는 일정도 Tab 으로 포커스를 받는다
+    .modifier(KeyLiftKeys(
+      enabled: editable, selectable: cal.selectable, weekView: weekView, step: step, duration: placed.end - placed.start, cornerRadius: r, held: $held, focused: $focused,
+      say: { AccessibilityNotification.Announcement($0).post() },
+      picked: TenseigoMessages.fill(t.calendarPicked, ["label": TEventCalendar.eventLabel(event.title, placed, t)]),
+      cancelled: t.calendarCancelled,
+      when: { l in
+        let range = TEventCalendar.liftedRange(start: placed.start, end: placed.end, lift: l, step: step)
+        return TEventCalendar.whenText(TEventCalendar.Placed(id: event.id, allDay: false, startDay: "", endDay: "", start: range.start, end: range.end), t)
+      },
+      commit: { l in
+        let range = TEventCalendar.liftedRange(start: placed.start, end: placed.end, lift: l, step: step)
+        cal.change(event.id, to: (TEventCalendar.fromMinutes(range.start), TEventCalendar.fromMinutes(range.end)))
+      }
+    ))
     .offset(x: dx, y: dy)
     .zIndex(dragging ? 1 : 0)
     .simultaneousGesture(DragGesture(minimumDistance: TenseigoSpace.s2).updating($moveBy) { v, s, _ in s = v.translation }.onEnded { v in
@@ -850,6 +920,118 @@ private struct TimeBlockView: View {
     .modifier(AdjustMinutes(enabled: editable) { dir in
       cal.change(event.id, to: TEventCalendar.move(start: TEventCalendar.fromMinutes(placed.start), end: TEventCalendar.fromMinutes(placed.end), days: 0, minutes: dir * step))
     })
+    // 끌기 대신 — 읽기 프로그램 동작으로 하루씩(주 보기) · 끝 시각을 눈금만큼
+    .modifier(MoveActions(enabled: editable, weekView: weekView, endEditable: !block.continuesAfter, step: step, messages: t) { lift in
+      let range = TEventCalendar.liftedRange(start: placed.start, end: placed.end, lift: lift, step: step)
+      cal.change(event.id, to: (TEventCalendar.fromMinutes(range.start), TEventCalendar.fromMinutes(range.end)))
+    })
+  }
+}
+
+/// 읽기 프로그램 동작 — 하루 앞 · 뒤(주 보기), 끝 시각 늦추기 · 당기기. 위아래 쓸기(시각)는 AdjustMinutes
+private struct MoveActions: ViewModifier {
+  let enabled: Bool
+  let weekView: Bool
+  let endEditable: Bool
+  let step: Int
+  let messages: TenseigoMessages.UI
+  let apply: (TEventCalendar.KeyLift) -> Void
+
+  func body(content: Content) -> some View {
+    content
+      .accessibilityActions {
+        if enabled && weekView {
+          Button(messages.calendarMoveDayEarlier) { apply(.init(days: -1)) }
+          Button(messages.calendarMoveDayLater) { apply(.init(days: 1)) }
+        }
+        if enabled && endEditable {
+          Button(TenseigoMessages.fill(messages.calendarEndLater, ["n": step])) { apply(.init(grow: step)) }
+          Button(TenseigoMessages.fill(messages.calendarEndEarlier, ["n": step])) { apply(.init(grow: -step)) }
+        }
+      }
+  }
+}
+
+/// 하드웨어 키보드 들기 — Space 로 들고, 화살표로 옮기고(Shift+위아래는 끝 시각), Space · Return 으로 놓고, Esc 로 취소. 포커스가 떠나면 취소
+private struct KeyLiftKeys: ViewModifier {
+  let enabled: Bool
+  let selectable: Bool
+  let weekView: Bool
+  let step: Int
+  let duration: Int
+  let cornerRadius: CGFloat
+  @Binding var held: TEventCalendar.KeyLift?
+  var focused: FocusState<Bool>.Binding
+  let say: (String) -> Void
+  let picked: String
+  let cancelled: String
+  let when: (TEventCalendar.KeyLift) -> String
+  let commit: (TEventCalendar.KeyLift) -> Void
+
+  func body(content: Content) -> some View {
+    if enabled {
+      content
+        // 고를 수 있는 일정은 이미 버튼이라 포커스를 받는다 — 아니면 여기서 받게 하고 고리도 그린다
+        .focusable(!selectable)
+        .focused(focused)
+        .modifier(OwnFocusRing(enabled: !selectable, cornerRadius: cornerRadius, focused: focused.wrappedValue))
+        .onKeyPress(keys: [.space, .return, .escape, .upArrow, .downArrow, .leftArrow, .rightArrow]) { handle($0) }
+        .onChange(of: focused.wrappedValue) { _, now in
+          guard !now, held != nil else { return }
+          held = nil
+          say(cancelled)
+        }
+    } else {
+      content
+    }
+  }
+
+  private func handle(_ press: KeyPress) -> KeyPress.Result {
+    switch press.key {
+    case .space, .return:
+      if let lift = held {
+        held = nil
+        commit(lift)
+        return .handled
+      }
+      // Return 은 들지 않는다 — 고를 수 있는 일정의 버튼 누름으로 넘긴다
+      guard press.key == .space else { return .ignored }
+      held = TEventCalendar.KeyLift()
+      say(picked)
+      return .handled
+    case .escape:
+      guard held != nil else { return .ignored }
+      held = nil
+      say(cancelled)
+      return .handled
+    default:
+      guard let lift = held, let key = TEventCalendar.LiftKey(press.key),
+        let next = TEventCalendar.lifted(lift, key: key, shift: press.modifiers.contains(.shift), weekView: weekView, step: step, duration: duration)
+      else { return .ignored }
+      held = next
+      say(when(next))
+      return .handled
+    }
+  }
+}
+
+/// 버튼이 아닌 일정이 키보드 포커스를 받을 때의 고리 — 버튼이면 tenseigoFocusRing 이 이미 그린다
+private struct OwnFocusRing: ViewModifier {
+  let enabled: Bool
+  let cornerRadius: CGFloat
+  let focused: Bool
+  @Environment(\.tenseigo) private var ts
+
+  func body(content: Content) -> some View {
+    content
+      .focusEffectDisabled()
+      .overlay {
+        RoundedRectangle(cornerRadius: FocusRingGeometry.cornerRadius(for: cornerRadius))
+          .stroke(ts.colors.focus, lineWidth: FocusRingGeometry.width)
+          .padding(-FocusRingGeometry.outset)
+          .opacity(enabled && focused ? 1 : 0)
+          .allowsHitTesting(false)
+      }
   }
 }
 

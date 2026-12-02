@@ -156,7 +156,7 @@
   },
   "platform": {
     "web": "popover=manual (최상위 층) + 위치 계산(placeFloating), DOM 은 트리거 옆에 남아 모달 다이얼로그 안에서도 동작",
-    "swiftui": "TPopover(title:placement:align:label:isPresented:) { close in … } trigger: { toggle in … } — UIKit 팝오버(UIPopoverPresentationController)를 꼭지 없는 바탕(UIPopoverBackgroundView, 꼭지 높이 0)으로 띄운다. 면(surfaceRaised · border · TenseigoRadius.lg · 그림자 2단)은 바탕이 그리고, 폭은 내용만큼(최대 popover.maxWidth). 아이폰에서도 시트가 아닌 말풍선으로. 쪽 고르기 · 뒤집기는 placeFloating 규칙으로 정해 그 한쪽만 허락하고 트리거와 8pt 띄운다. 화면 안으로 당기기 · 바깥 누름 · 포커스 복귀는 시스템 몫",
+    "swiftui": "TPopover(title:placement:align:label:isPresented:) { close in … } trigger: { toggle in … } — UIKit 팝오버(UIPopoverPresentationController)를 꼭지 없는 바탕(UIPopoverBackgroundView, 꼭지 높이 0)으로 띄운다. 면(surfaceRaised · border · TenseigoRadius.lg · 그림자 2단)은 바탕이 그리고, 폭은 내용만큼(최대 popover.maxWidth). 아이폰에서도 시트가 아닌 말풍선으로. 쪽 고르기 · 뒤집기는 placeFloating 규칙으로 정해 그 한쪽만 허락하고 트리거와 8pt 띄운다. 화면 안으로 당기기 · 바깥 누름 · 포커스 복귀는 시스템 몫. 인자 하나 트리거(trigger: { toggle in })에는 열림을 .accessibilityValue(「펼쳐짐」 · 「접힘」)로 붙이고(aria-expanded), 트리거가 자기 값(고른 날짜 등)을 읽어 줘야 하면 trigger: { toggle, isOpen in } 꼴로 받아 직접 싣는다. 패널 안 입력칸이 키보드를 올리면 키보드 틀 알림으로 자리를 다시 잡아 키보드 위 칸에서 쪽을 고르고(모자라면 뒤집기), 호스팅은 safeAreaRegions = .keyboard. title · label 이 둘 다 없으면 개발 빌드에서 assert",
     "compose": "Popup(popupPositionProvider = 같은 규칙: 아래 우선 · 뒤집기 · 12dp 안으로) + AnimatedVisibility(scaleIn(0.96, transformOrigin) + fadeIn)",
     "notes": [
       "자리 규칙(placeFloating: 아래 우선, 모자라면 위, 가장자리 12pt)은 세 플랫폼 공통"

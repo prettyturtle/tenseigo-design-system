@@ -16,6 +16,7 @@ public struct TProse: View {
   private let measure: Bool
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   /// `measure` 는 한 줄 길이를 읽기 좋은 폭(약 65글자 폭)으로 묶는다 — 표 · 코드가 넓게 필요하면 false
   public init(markdown: String, size: Size = .md, measure: Bool = true) {
@@ -109,10 +110,10 @@ public struct TProse: View {
     for run in text.runs {
       let intent = run.inlinePresentationIntent ?? []
       if intent.contains(.code) {
-        text[run.range].font = Font(TenseigoTextMetrics.font(family: .mono, size: size, weight: (base ?? style.weight).tenseigoValue) as CTFont)
+        text[run.range].font = Font(TenseigoTextMetrics.font(family: .mono, size: size, weight: TenseigoTextMetrics.legibleWeight((base ?? style.weight).tenseigoValue, bold: legibility == .bold)) as CTFont)
         text[run.range].backgroundColor = ts.colors.surface2
       } else if let weight = Self.inlineWeight(intent) {
-        text[run.range].font = Font(TenseigoTextMetrics.font(family: .sans, size: size, weight: weight.tenseigoValue) as CTFont)
+        text[run.range].font = Font(TenseigoTextMetrics.font(family: .sans, size: size, weight: TenseigoTextMetrics.legibleWeight(weight.tenseigoValue, bold: legibility == .bold)) as CTFont)
       }
       if let url = run.link, !Self.allowsLink(url) {
         // 글을 쓴 사람이 고른 주소라 믿지 않는다 — 눌러도 앱 밖 동작이 일어나지 않게 글자만 남긴다

@@ -25,12 +25,16 @@ export interface UiText {
   noMatch: string;
   noRows: string;
   loading: string;
+  /** LoadingOverlay — 기다림 막이 걷힐 때 읽기 프로그램에 알리는 말(앱 — 막이 보였을 때만) */
+  loadingDone: string;
   select: string;
   darkMode: string;
   showPassword: string;
   hidePassword: string;
   /** 앱(SwiftUI · Compose) 키보드 위 막대 — 반환 키가 없는 키보드(숫자판 · 전화 · 여러 줄)에서 입력을 마치고 키보드를 닫는다 */
   keyboardDone: string;
+  /** 앱(SwiftUI · Compose) 키보드 위 막대 — 다음 칸이 있는 칸(onNext)에서 입력을 마치고 다음 칸으로 */
+  keyboardNext: string;
   menu: string;
   /** AdminShell — 좁은 화면에서 옆 메뉴 서랍을 여는 ☰ 단추 */
   openMenu: string;
@@ -356,6 +360,9 @@ export interface UiText {
   tableColumns: string;
   tableColumnsTitle: string;
   tableCompact: string;
+  /** 앱(SwiftUI) Table · Timeline — 이름(caption · label)을 주지 않았을 때 읽어 주는 묶음 이름(화면에 보이지 않음) */
+  tableLabel: string;
+  timelineLabel: string;
   /** FileList — 목록 이름 · 상태 · 단추 ({name} 은 파일 이름, {percent} 는 진행률) */
   fileListLabel: string;
   fileUploading: string;
@@ -757,6 +764,11 @@ export interface UiText {
   calendarPicked: string;
   calendarChanged: string;
   calendarCancelled: string;
+  /** 앱(SwiftUI) EventCalendar — 끌지 않고 일정을 옮기는 읽기 프로그램 동작 이름(주 보기 하루씩 · 끝 시각 {n}분씩) */
+  calendarMoveDayEarlier: string;
+  calendarMoveDayLater: string;
+  calendarEndLater: string;
+  calendarEndEarlier: string;
   // ── Wave 4 v-grid 고치는 표 · 조건 만들기 (이 줄 바로 아래에 이 묶음의 키만 더한다) ──
   /** EditableGrid — 아래 줄 안내 · 행 머리 열 이름 · 편집 칸 이름({row}{column}) · 오류 칸 아래 줄({message}{text}) */
   gridHint: string;
@@ -821,11 +833,13 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     noMatch: '맞는 항목이 없어요',
     noRows: '조건에 맞는 항목이 없어요',
     loading: '불러오는 중',
+    loadingDone: '완료했어요',
     select: '선택해 주세요',
     darkMode: '다크 모드',
     showPassword: '비밀번호 보기',
     hidePassword: '비밀번호 숨기기',
     keyboardDone: '완료',
+    keyboardNext: '다음',
     menu: '메뉴',
     openMenu: '메뉴 열기',
     palette: '빠른 실행',
@@ -1112,6 +1126,8 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     tableColumns: '표시할 열 선택',
     tableColumnsTitle: '표시할 열',
     tableCompact: '좁게 보기',
+    tableLabel: '표',
+    timelineLabel: '타임라인',
     fileListLabel: '올린 파일',
     fileUploading: '업로드 중 {percent}',
     fileDone: '업로드됨',
@@ -1440,6 +1456,10 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     calendarPicked: '{label}. 화살표로 옮겨 주세요.',
     calendarChanged: '{title} 일정을 바꿨어요: {when}',
     calendarCancelled: '일정 바꾸기를 취소했어요.',
+    calendarMoveDayEarlier: '하루 앞으로 옮기기',
+    calendarMoveDayLater: '하루 뒤로 옮기기',
+    calendarEndLater: '끝 시각 {n}분 늦추기',
+    calendarEndEarlier: '끝 시각 {n}분 당기기',
     // ── Wave 4 v-grid 고치는 표 · 조건 만들기 (이 줄 바로 아래에 이 묶음의 키만 더한다) ──
     gridHint: 'Enter 또는 F2 로 칸을 수정하고, 엑셀에서 복사한 칸을 붙여 넣을 수 있어요.',
     gridRowHeader: '행 번호',
@@ -1527,11 +1547,13 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     noMatch: '該当する項目がありません',
     noRows: '該当する項目がありません',
     loading: '読み込み中',
+    loadingDone: '完了しました',
     select: '選択してください',
     darkMode: 'ダークモード',
     showPassword: 'パスワードを表示',
     hidePassword: 'パスワードを非表示',
     keyboardDone: '完了',
+    keyboardNext: '次へ',
     menu: 'メニュー',
     openMenu: 'メニューを開く',
     palette: 'クイック実行',
@@ -1818,6 +1840,8 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     tableColumns: '表示する列を選択',
     tableColumnsTitle: '表示する列',
     tableCompact: '詰めて表示',
+    tableLabel: '表',
+    timelineLabel: 'タイムライン',
     fileListLabel: 'アップロードしたファイル',
     fileUploading: 'アップロード中 {percent}',
     fileDone: 'アップロード済み',
@@ -2146,6 +2170,10 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     calendarPicked: '{label}。矢印キーで移動してください。',
     calendarChanged: '{title}の予定を変更しました: {when}',
     calendarCancelled: '予定の変更を取り消しました。',
+    calendarMoveDayEarlier: '1日前に移動',
+    calendarMoveDayLater: '1日後に移動',
+    calendarEndLater: '終了時刻を{n}分遅らせる',
+    calendarEndEarlier: '終了時刻を{n}分早める',
     // ── Wave 4 v-grid 고치는 표 · 조건 만들기 (이 줄 바로 아래에 이 묶음의 키만 더한다) ──
     gridHint: 'Enter または F2 でセルを編集できます。Excel からコピーしたセルも貼り付けられます。',
     gridRowHeader: '行番号',

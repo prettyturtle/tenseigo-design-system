@@ -15,6 +15,7 @@ public struct TCTABand: View {
   private let actions: AnyView
   @State private var width: CGFloat = 0
   @Environment(\.tenseigo) private var ts
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   /// `stamp` 는 왼쪽 장식 도장(기본 하나마루) — nil 이면 없음
   public init<A: View>(title: String, description: String? = nil, tone: Tone = .accent, stamp: TStampDefinition? = .hanamaru, @ViewBuilder actions: () -> A) {
@@ -25,8 +26,9 @@ public struct TCTABand: View {
     self.actions = AnyView(actions())
   }
 
-  /// 한 줄로 놓을 안쪽 폭인지 — 웹 @2xl(42rem). 웹 컨테이너 질의는 여백(p-6)을 뺀 안쪽 폭을 본다
-  nonisolated static func isRow(width: CGFloat) -> Bool { width >= TMarketing.rowBreakpoint }
+  /// 한 줄로 놓을 안쪽 폭인지 — 웹 @2xl(42rem). 웹 컨테이너 질의는 여백(p-6)을 뺀 안쪽 폭을 본다.
+  /// 큰 글자(AX 크기)면 넓어도 쌓는다 — 한 줄에서는 버튼이 제 폭으로 묶여 글이 좁아지다 넘친다
+  nonisolated static func isRow(width: CGFloat, accessibilitySize: Bool = false) -> Bool { !accessibilitySize && width >= TMarketing.rowBreakpoint }
 
   /// 도장 72(웹 Stamp size 72) — 움직이지 않는 장식
   @ViewBuilder private var stampView: some View {
@@ -34,7 +36,7 @@ public struct TCTABand: View {
   }
 
   public var body: some View {
-    let row = Self.isRow(width: width - 2 * TenseigoSpace.s6)
+    let row = Self.isRow(width: width - 2 * TenseigoSpace.s6, accessibilitySize: dynamicTypeSize.isAccessibilitySize)
     let shape = RoundedRectangle(cornerRadius: TenseigoRadius.xl)
     let copy = VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
       Text(title).tenseigoText(ts.type.title).foregroundStyle(ts.colors.text).accessibilityAddTraits(.isHeader).accessibilityHeading(.h2)

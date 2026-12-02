@@ -193,6 +193,8 @@ struct ButtonShell: View {
     .focused($focused)
     .tenseigoFocusRing(cornerRadius: m.radius)
     .tenseigoHitArea()
+    // 한 줄이라 큰 글자에서 끝이 줄면 길게 눌러 크게 본다
+    .accessibilityShowsLargeContentViewer()
     .opacity(isEnabled ? 1 : TenseigoState.disabled)
     // 붙인 묶음에서 포커스 고리가 이웃 버튼에 가리지 않게 위로
     .zIndex(focused ? 1 : 0)

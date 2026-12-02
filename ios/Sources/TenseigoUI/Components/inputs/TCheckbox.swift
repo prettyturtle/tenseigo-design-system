@@ -52,9 +52,9 @@ public struct TCheckbox: View {
       .disabled(disabled)
   }
 
-  /// 덧붙여 읽어 줄 말 — 오류면 「오류」를 맨 앞에(웹 aria-invalid), 그다음 설명 · 꺼진 까닭
-  nonisolated static func hint(invalid: Bool, description: String?, extra: String?, ui: TenseigoMessages.UI) -> String {
-    [invalid ? ui.invalidState : nil, description, extra].compactMap(\.self).joined(separator: ", ")
+  /// 덧붙여 읽어 줄 말 — 설명 · 꺼진 까닭. 오류는 힌트가 아니라 이름 뒤에(힌트를 끈 사람도 듣게 — 토글의 값은 켬 · 끔이라 덮지 않는다)
+  nonisolated static func hint(description: String?, extra: String?) -> String {
+    [description, extra].compactMap(\.self).joined(separator: ", ")
   }
 
   /// 누른 뒤의 켜짐 — 일부(―)에서 누르면 켜짐(켜져 있어도 끄지 않는다). 웹 Checkbox 와 같다
@@ -105,7 +105,7 @@ struct CheckboxControl: View {
         spokenToggle(spoken)
       }
     }
-    .accessibilityHint(TCheckbox.hint(invalid: invalid, description: description, extra: hint, ui: ts.messages.ui))
+    .accessibilityHint(TCheckbox.hint(description: description, extra: hint))
     .tenseigoHaptic(.selection, trigger: spokenTaps)
   }
 
@@ -113,14 +113,16 @@ struct CheckboxControl: View {
   /// 카드의 끝 칸(가격 등)은 글이 아닌 뷰라 그때만 뷰째 넣는다
   /// 꺼짐은 토글에 다시 건다 — 바깥 .disabled 가 대신 세운 토글까지 내려오지 않으면 켜져 있는 칸으로 읽히고 눌린다(TSwitch 와 같다)
   @ViewBuilder private func spokenToggle(_ isOn: Binding<Bool>) -> some View {
+    // 오류(웹 aria-invalid)는 이름 뒤에 — 값은 시스템이 읽는 켬 · 끔이라 덮지 않는다
+    let named = invalid ? label + Text(verbatim: ", \(ts.messages.ui.invalidState)") : label
     if let trailing = card?.trailing {
       Toggle(isOn: isOn) {
-        label
+        named
         trailing
       }
       .disabled(!isEnabled)
     } else {
-      Toggle(isOn: isOn) { EmptyView() }.accessibilityLabel(label).disabled(!isEnabled)
+      Toggle(isOn: isOn) { EmptyView() }.accessibilityLabel(named).disabled(!isEnabled)
     }
   }
 }

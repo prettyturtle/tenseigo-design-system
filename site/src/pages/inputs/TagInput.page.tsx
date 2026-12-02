@@ -28,7 +28,7 @@ export default function TagInputPage() {
       <PageHeader meta={meta} importLine="import { TagInput } from '@tenseigo/ui/inputs/TagInput';" />
       <Section title="예제">
         <Example
-          description="Enter · 쉼표로 넣고, 빈 칸에서 Backspace 로 마지막 태그를 지웁니다. 「봄, 여름, 가을」 처럼 쉼표로 이은 글을 붙여넣으면 셋으로 나눠 넣습니다. 일본어 입력기 변환 중 Enter 는 넣기가 아닙니다."
+          description="Enter · 쉼표로 넣고, 빈 칸에서 Backspace 로 마지막 태그를 지웁니다. 「봄, 여름, 가을」 처럼 쉼표로 이은 글을 붙여넣으면 셋으로 나눠 넣습니다. 일본어 입력기 변환 중 Enter 는 넣기가 아닙니다. 앱에서는 칸을 떠날 때 친 글을 태그로 넣고, onNext 를 주면 빈 칸에서 Return 으로 다음 칸에 갑니다."
           code={{
             web: `const [tags, setTags] = useState(['배구부', '봄']);
 <TagInput label="장면 태그" value={tags} onValueChange={setTags} />`,

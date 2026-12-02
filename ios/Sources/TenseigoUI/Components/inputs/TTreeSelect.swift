@@ -21,11 +21,17 @@ public struct TTreeSelect: View {
   private let hideLabel: Bool
   private let defaultExpanded: [String]
   @State private var open = false
+  /// 읽기 초점이 칸 단추에 있다 — 고르고 닫힌 뒤 세운 오류도 읽어 준다(열려 있을 때만 알리면 놓친다)
+  @AccessibilityFocusState private var triggerFocused: Bool
   @State private var query = ""
   @State private var expanded: Set<String>
   @State private var picks = 0
+  /// 연 때의 갈래(시트인가) — 열린 동안 지킨다
+  @State private var frozenSheet: Bool?
+  @State private var panelHeight: CGFloat = 0
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.horizontalSizeClass) private var sizeClass
 
   /// 하나 고르기 — `value` 는 고른 마디 id(빈 글은 안 고름). `selectableParents` 면 자식이 있는 마디도 고른다(기본은 누르면 펼치기만)
   public init(_ label: String, nodes: [TTreeNode], value: Binding<String>, selectableParents: Bool = false, searchable: Bool = false, defaultExpanded: [String] = [], placeholder: String? = nil, emptyText: String? = nil, help: String? = nil, reserveHelp: Bool = true, status: TFieldStatus = .default, hideLabel: Bool = false) {
@@ -55,10 +61,29 @@ public struct TTreeSelect: View {
 
   public var body: some View {
     let t = ts.messages.ui
+    // 넓은 화면(아이패드 · 맥)은 칸에 붙는 팝오버, 좁으면 아래 시트(HIG)
+    let sheet = TSelectPresentation.auto.usesSheet(compact: sizeClass == .compact, frozen: frozenSheet)
     TFieldFrame(label, hideLabel: hideLabel, status: status, result: nil, help: help, aside: nil, reserveHelp: reserveHelp, disabled: !isEnabled, describesItself: true, content:
-      FieldTrigger(label: label, value: shown(t), placeholder: placeholder ?? t.select, icon: .chevronDown, status: status, open: open, help: help) { open = true }
+      Group {
+        if sheet {
+          FieldTrigger(label: label, value: shown(t), placeholder: placeholder ?? t.select, icon: .chevronDown, status: status, open: open, help: help) { open = true }
+            .accessibilityFocused($triggerFocused)
+            .tSheet(isPresented: $open, title: label) { panel }
+        } else {
+          TPopover(label: label, isPresented: $open) { _ in
+            ScrollView {
+              panel.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(minHeight: 0, idealHeight: panelHeight, maxHeight: panelHeight)
+          } trigger: { toggle, _ in
+            FieldTrigger(label: label, value: shown(t), placeholder: placeholder ?? t.select, icon: .chevronDown, status: status, open: open, help: help, action: toggle)
+              .accessibilityFocused($triggerFocused)
+          }
+        }
+      }, announces: open || triggerFocused
     )
-    .tSheet(isPresented: $open, title: label) { panel }
+    .onChange(of: open) { _, now in frozenSheet = now ? sheet : nil }
     .tenseigoHaptic(.selection, trigger: picks)
     // 열 때 고른 마디까지 펼친다. 지난번에 찾았으면 찾느라 펼친 마디는 처음 펼침으로 되돌린다(웹 TreeSelect 와 같다)
     .onChange(of: open) { _, now in
@@ -99,13 +124,8 @@ public struct TTreeSelect: View {
     let index = TTreeRules.countedLeafIndex(nodes)
     VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
       if searchable {
-        HStack(spacing: TenseigoSpace.s2) {
-          TIcon(.search, size: .md).foregroundStyle(ts.colors.textMuted).accessibilityHidden(true)
-          TextField(TenseigoMessages.fill(t.treeSelectSearch, ["label": label]), text: $query)
-            .tenseigoText(ts.type.body)
-        }
-        .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
-        .modifier(FieldBox(round: true))
+        let search = TenseigoMessages.fill(t.treeSelectSearch, ["label": label])
+        TTextField(search, variant: .search, value: $query, placeholder: search, reserveHelp: false)
       }
       if shownNodes.isEmpty {
         Text(emptyText ?? t.noMatch).tenseigoText(ts.type.body).foregroundStyle(ts.colors.textMuted)

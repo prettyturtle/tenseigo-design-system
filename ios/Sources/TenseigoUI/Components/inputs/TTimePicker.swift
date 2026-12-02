@@ -20,6 +20,8 @@ public struct TTimePicker: View {
   private let hideLabel: Bool
   @State private var own: String
   @State private var open = false
+  /// 읽기 초점이 칸 단추에 있다 — 고르고 닫힌 뒤 세운 오류도 읽어 준다(열려 있을 때만 알리면 놓친다)
+  @AccessibilityFocusState private var triggerFocused: Bool
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
 
@@ -58,9 +60,10 @@ public struct TTimePicker: View {
           }
         }
         .padding(TenseigoSpace.s3)
-      } trigger: { toggle in
+      } trigger: { toggle, _ in
         FieldTrigger(label: label, value: shown.isEmpty ? nil : Self.format(shown, t, hourCycle), placeholder: placeholder ?? t.timePlaceholder, icon: .clock, status: status, open: open, help: help, action: toggle)
-      }
+          .accessibilityFocused($triggerFocused)
+      }, announces: open || triggerFocused
     )
   }
 

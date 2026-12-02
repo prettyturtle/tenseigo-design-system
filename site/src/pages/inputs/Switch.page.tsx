@@ -44,7 +44,7 @@ TSwitch(label = "AI 자유 대화 (Plus AI)", block = true, disabled = true)`,
           <SettingsDemo />
         </Example>
       </Section>
-      <Section title="상태" description="꺼진 길은 color.borderInput 이라 바탕과 3:1 이상, 손잡이는 color.knob(라이트 흰색 · 다크 먹색)입니다.">
+      <Section title="상태" description="꺼진 길은 color.borderInput 이라 바탕과 3:1 이상, 손잡이는 color.knob(라이트 흰색 · 다크 먹색)입니다. 앱에서는 기기의 「켬/끔 레이블」 설정을 켰을 때만 길에 I · O 표시가 붙습니다.">
         <VariantGrid columns={4}>
           <Variant label="off">
             <Switch label="꺼짐" hideLabel />

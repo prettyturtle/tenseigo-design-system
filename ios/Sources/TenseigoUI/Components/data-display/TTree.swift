@@ -23,6 +23,7 @@ public struct TTreeNode: Identifiable, Sendable {
 
 /// 펼쳐 보는 계층(급 → 단원 → 장면). 줄 하나를 고르고(`selection`), `checked` 를 주면 줄마다 세 갈래 체크 상자(켜짐 · 꺼짐 · 일부)를 둔다 — 체크는 잎 id 만 들고 부모는 잎에서 계산한다.
 /// 펼치면 자식이 gentle 스프링으로 나타나고 화살표가 90° 돈다(동작 줄이기면 바로). 닫힌 자식은 그리지 않아 읽지 않는다. 체크가 바뀌면 선택 진동.
+/// 하드웨어 키보드: Tab 으로 들어오면 ↑↓ 줄 옮김 · → 펼치기(펼쳤으면 첫 자식) · ← 접기(아니면 부모) · Home · End, Return 고르기, Space 체크(체크 상자가 없으면 고르기).
 public struct TTree: View {
   private let label: String
   private let nodes: [TTreeNode]
@@ -33,6 +34,9 @@ public struct TTree: View {
   @State private var ownExpanded: Set<String>
   @State private var ownSelection: String?
   @State private var checkTick = 0
+  /// 키보드 포커스 줄 — 트리가 포커스를 받는 동안만 고리를 그린다
+  @State private var cursor: String?
+  @FocusState private var focused: Bool
   @Environment(\.tenseigo) private var ts
 
   /// 펼침 · 고른 줄 · 체크를 주면 부르는 쪽이 가진다(비우면 트리가 스스로 기억 — 처음 펼친 줄은 `defaultExpanded`). `checked` 를 주면 체크 상자가 생긴다
@@ -58,11 +62,26 @@ public struct TTree: View {
 
   public var body: some View {
     let index = checkedBinding == nil ? [:] : TTreeRules.countedLeafIndex(nodes)
+    let visible = TTreeRules.visible(nodes, expanded: expanded)
+    let at = TTreeRules.cursor(cursor, selected: selected, visible: visible)
     VStack(alignment: .leading, spacing: 0) {
-      ForEach(TTreeRules.visible(nodes, expanded: expanded), id: \.node.id) { item in
+      ForEach(visible, id: \.node.id) { item in
         row(item.node, level: item.level, index: index)
+          .overlay {
+            RoundedRectangle(cornerRadius: TenseigoRadius.md)
+              .stroke(ts.colors.focus, lineWidth: FocusRingGeometry.width)
+              .opacity(focused && item.node.id == at ? 1 : 0)
+              .allowsHitTesting(false)
+          }
           .transition(.opacity)
       }
+    }
+    // 하드웨어 키보드 — 트리 하나가 Tab 한 자리, 줄 사이는 화살표(웹 Tree 와 같다)
+    .focusable()
+    .focused($focused)
+    .focusEffectDisabled()
+    .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow, .home, .end, .return, .space]) { press in
+      key(press.key, at: at, visible: visible)
     }
     .tenseigoHaptic(.selection, trigger: checkTick)
     .accessibilityElement(children: .contain)
@@ -75,6 +94,25 @@ public struct TTree: View {
   }
 
   private var motion: Animation? { ts.reduceMotion ? nil : ts.springs.gentle }
+
+  private func key(_ key: KeyEquivalent, at: String?, visible: [TTreeRules.Visible]) -> KeyPress.Result {
+    guard let at, let node = visible.first(where: { $0.node.id == at })?.node else { return .ignored }
+    switch key {
+    case .return:
+      select(node)
+    case .space:
+      if checkedBinding != nil { toggleCheck(node) } else { select(node) }
+    default:
+      guard let move = TTreeRules.Move(key), let step = TTreeRules.step(move, from: at, visible: visible, expanded: expanded) else { return .ignored }
+      switch step {
+      case .focus(let id): cursor = id
+      case .toggle(let id):
+        cursor = id
+        toggleExpand(id)
+      }
+    }
+    return .handled
+  }
 
   private func toggleExpand(_ id: String) {
     var next = expandedBinding?.wrappedValue ?? ownExpanded
@@ -91,6 +129,7 @@ public struct TTree: View {
   }
 
   private func select(_ node: TTreeNode) {
+    cursor = node.id
     guard !node.disabled else { return }
     if let selectionBinding { selectionBinding.wrappedValue = node.id } else { ownSelection = node.id }
   }
@@ -175,10 +214,10 @@ private struct TreeRowReading: ViewModifier {
     if let state {
       content
         .accessibilityRepresentation {
+          // 일부 체크 · 펼침 상태는 값으로 — 힌트는 설정에 따라 읽지 않는다
           Toggle(isOn: Binding(get: { state == .checked }, set: { _ in toggleCheck() })) { Text(label) }
-            .accessibilityValue(state == .mixed ? messages.checkboxMixed : "")
+            .accessibilityValue(TTreeRules.checkValue(mixed: state == .mixed, expandState: expandState, messages))
         }
-        .accessibilityHint(expandState)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .modifier(ExpandAction(enabled: parent, name: expandName, action: toggleExpand))
     } else {
@@ -218,6 +257,60 @@ enum TTreeRules {
   static func visible(_ nodes: [TTreeNode], expanded: Set<String>, level: Int = 0) -> [Visible] {
     nodes.flatMap { n -> [Visible] in
       [Visible(node: n, level: level)] + (expanded.contains(n.id) ? visible(n.children, expanded: expanded, level: level + 1) : [])
+    }
+  }
+
+  /// 체크 상자 줄이 읽는 값 — 일부 체크 · 펼침 상태를 이어서(둘 다 없으면 빈 값)
+  static func checkValue(mixed: Bool, expandState: String, _ ui: TenseigoMessages.UI) -> String {
+    [mixed ? ui.checkboxMixed : "", expandState].filter { !$0.isEmpty }.joined(separator: ", ")
+  }
+
+  /// 키보드 포커스 줄 — 지난 포커스 줄이 보이면 그 줄, 없으면 고른 줄, 그것도 안 보이면 첫 줄(웹 Tree 와 같다)
+  static func cursor(_ last: String?, selected: String?, visible: [Visible]) -> String? {
+    let ids = visible.map(\.node.id)
+    return [last, selected].compactMap(\.self).first(where: ids.contains) ?? ids.first
+  }
+
+  /// 줄 옮기는 키
+  enum Move: Equatable {
+    case up, down, left, right, home, end
+
+    init?(_ key: KeyEquivalent) {
+      switch key {
+      case .upArrow: self = .up
+      case .downArrow: self = .down
+      case .leftArrow: self = .left
+      case .rightArrow: self = .right
+      case .home: self = .home
+      case .end: self = .end
+      default: return nil
+      }
+    }
+  }
+
+  /// 키 하나의 결과 — 포커스를 옮기거나 그 줄을 펼치고 접는다
+  enum Step: Equatable {
+    case focus(String)
+    case toggle(String)
+  }
+
+  /// ↓↑ 보이는 다음 · 이전 줄, → 닫힌 부모는 펼치고 펼친 부모는 첫 자식, ← 펼친 부모는 접고 아니면 부모, Home · End 처음 · 끝. 갈 곳이 없으면 nil
+  static func step(_ move: Move, from id: String, visible: [Visible], expanded: Set<String>) -> Step? {
+    guard let i = visible.firstIndex(where: { $0.node.id == id }) else { return nil }
+    let row = visible[i]
+    let parent = !row.node.children.isEmpty
+    let open = expanded.contains(id)
+    switch move {
+    case .down: return i + 1 < visible.count ? .focus(visible[i + 1].node.id) : nil
+    case .up: return i > 0 ? .focus(visible[i - 1].node.id) : nil
+    case .home: return visible.first.map { .focus($0.node.id) }
+    case .end: return visible.last.map { .focus($0.node.id) }
+    case .right:
+      guard parent else { return nil }
+      return open ? (i + 1 < visible.count ? .focus(visible[i + 1].node.id) : nil) : .toggle(id)
+    case .left:
+      if parent && open { return .toggle(id) }
+      return visible[..<i].last { $0.level == row.level - 1 }.map { .focus($0.node.id) }
     }
   }
 

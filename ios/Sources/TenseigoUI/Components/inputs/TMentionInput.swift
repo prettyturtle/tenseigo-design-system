@@ -195,6 +195,11 @@ public struct TMentionInput: View {
   @State private var inserts = 0
   /// 코드로 바꾼 글 — 그 바뀜이 다시 들어와도 멘션을 또 옮기지 않게
   @State private var programmatic: String?
+  /// 입력기 조합 중에 보일 찾는 말 — 조합 전 마지막 것(조합 중 글자로 찾으면 목록 · 수 알림 · 서버 찾기가 글자마다 흔들린다)
+  @State private var held: Query?
+  /// 화살표로 고른 사람(하드웨어 키보드)
+  @State private var active: Int?
+  @State private var probe = EditProbe()
   @FocusState private var focused: Bool
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
@@ -215,13 +220,30 @@ public struct TMentionInput: View {
     self.onQueryChange = onQueryChange
   }
 
+  /// 「@」 자리와 그 뒤 찾는 말
+  struct Query: Equatable {
+    var start: Int
+    var query: String
+  }
+
   private var caret: Int {
     TMention.caret(text, selection)
   }
 
+  /// 지금 글의 찾는 말 — 칸에 초점이 있을 때만
+  private var liveQuery: Query? {
+    guard focused, let q = TMention.queryAt(text, caret: caret, mentions: mentions) else { return nil }
+    return Query(start: q.start, query: q.query)
+  }
+
+  /// 찾는 말에 맞는 사람 — 목록에 보이는 앞 6명
+  private func matches(_ q: String) -> [TMention.Option] {
+    Array(options.filter { TextMatch.matches(q, [$0.label] + $0.keywords) }.prefix(6))
+  }
+
   public var body: some View {
-    let query = focused ? TMention.queryAt(text, caret: caret, mentions: mentions) : nil
-    let found = query.map { q in options.filter { TextMatch.matches(q.query, [$0.label] + $0.keywords) } } ?? []
+    let query = probe.isComposing ? held : liveQuery
+    let found = query.map { matches($0.query) } ?? []
     TFieldFrame(label, hideLabel: hideLabel, status: status, result: nil, help: help, aside: nil, reserveHelp: reserveHelp, disabled: !isEnabled, describesItself: true, content:
       VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
         TextField(label, text: $text, selection: $selection, prompt: Text(placeholder ?? "").foregroundStyle(ts.colors.textSubtle), axis: .vertical)
@@ -231,6 +253,13 @@ public struct TMentionInput: View {
           .focused($focused)
           // 여러 줄이라 반환 키가 줄바꿈 — 키보드를 닫을 길을 키보드 위에 둔다
           .modifier(KeyboardBar(shown: focused) { focused = false })
+          .watchesComposition(probe, focused: { focused }, ended: { held = liveQuery })
+          // hako-debt: 칸이 ↑↓ 로 커서도 옮기는지 기기 미확인 — 옮기면 keyCommands 로
+          .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            guard query != nil, let next = ListKeys.step(active: active, down: press.key == .downArrow, enabled: found.map { !$0.disabled }) else { return .ignored }
+            active = next
+            return .handled
+          }
           .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
           .padding(.vertical, TenseigoSpace.s3)
           .modifier(FieldBox(status: status, focused: focused, autoHeight: true))
@@ -238,25 +267,29 @@ public struct TMentionInput: View {
           .accessibilityHint(help ?? "")
         if let query {
           // 사람을 골라 넣은 뒤에도 계속 친다
-          list(found, query: query).tenseigoKeepsKeyboard()
+          list(found, query: query).tenseigoKeepsKeyboard().revealsAboveKeyboard()
         }
-      }
+      }, announces: focused && !probe.isComposing
     )
     .onAppear { load(markup) }
     .onChange(of: markup) { _, now in if now != TMention.serialize(text, mentions) { load(now) } }
     .onChange(of: text) { old, now in edited(old, now) }
-    .onChange(of: query?.query) { _, now in onQueryChange?(now) }
+    .onChange(of: liveQuery) { _, now in if !probe.isComposing { held = now } }
+    .onChange(of: query?.query) { _, now in
+      active = nil
+      onQueryChange?(now)
+    }
     .tenseigoHaptic(.selection, trigger: inserts)
   }
 
-  private func list(_ found: [TMention.Option], query: (start: Int, query: String)) -> some View {
+  private func list(_ found: [TMention.Option], query: Query) -> some View {
     let t = ts.messages.ui
     return VStack(alignment: .leading, spacing: 0) {
       if found.isEmpty {
         Text(emptyText ?? t.noMatch).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
           .padding(TenseigoSpace.s3)
       }
-      ForEach(found.prefix(6)) { o in
+      ForEach(Array(found.enumerated()), id: \.element.id) { i, o in
         Button { insert(o, at: query) } label: {
           VStack(alignment: .leading, spacing: 0) {
             Text(o.label).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text)
@@ -264,6 +297,8 @@ public struct TMentionInput: View {
           }
           .frame(maxWidth: .infinity, minHeight: TenseigoSize.touch, alignment: .leading)
           .padding(.horizontal, TenseigoSpace.s3)
+          // 화살표로 고른 줄(웹 활성 줄 bg-surface-2)
+          .background(active == i ? ts.colors.surface2 : .clear)
           .contentShape(Rectangle())
         }
         // 목록 줄은 줄어들지 않고 바탕이 옅게 깔린다(TActionSheet · TSelect 줄과 같다)
@@ -297,6 +332,15 @@ public struct TMentionInput: View {
       programmatic = nil
       return
     }
+    // 화살표로 고른 사람이 있을 때 하드웨어 Return — 줄바꿈 대신 그 사람을 넣는다(웹 Enter)
+    if let i = active, TextEdits.insertedNewline(old: old, now: now), let q = TMention.queryAt(old, caret: caret - 1, mentions: mentions) {
+      let found = matches(q.query)
+      if found.indices.contains(i), !found[i].disabled {
+        setText(old)
+        insert(found[i], at: Query(start: q.start, query: q.query))
+        return
+      }
+    }
     if let whole = TMention.removeWhole(prev: old, next: now, mentions: mentions, caret: caret) {
       mentions = whole.mentions
       setText(whole.text)
@@ -308,7 +352,7 @@ public struct TMentionInput: View {
     if next != markup { markup = next }
   }
 
-  private func insert(_ who: TMention.Option, at q: (start: Int, query: String)) {
+  private func insert(_ who: TMention.Option, at q: Query) {
     let r = TMention.insert(text, mentions, start: q.start, end: q.start + 1 + q.query.utf16.count, who: who)
     mentions = r.mentions
     setText(r.text)

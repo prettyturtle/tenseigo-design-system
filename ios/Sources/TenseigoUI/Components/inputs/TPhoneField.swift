@@ -15,10 +15,14 @@ public struct TPhoneField: View {
   private let leadingIcon: TIcon?
   private let clearable: Bool
   private let readOnly: Bool
+  private let submitLabel: SubmitLabel?
+  private let onSubmit: ((String) -> Void)?
+  private let onNext: (() -> Void)?
   private let onValueChange: ((String, String) -> Void)?
 
-  /// `digits` 는 숫자만(01012345678). `onValueChange` 는 숫자와 하이픈을 넣은 모양을 함께 준다
-  public init(_ label: String, digits: Binding<String>? = nil, defaultValue: String = "", placeholder: String? = nil, help: String? = nil, reserveHelp: Bool = true, status: TFieldStatus = .default, hideLabel: Bool = false, leadingIcon: TIcon? = nil, clearable: Bool = false, readOnly: Bool = false, onValueChange: ((String, String) -> Void)? = nil) {
+  /// `digits` 는 숫자만(01012345678). `onValueChange` 는 숫자와 하이픈을 넣은 모양을 함께 준다.
+  /// `onSubmit` 은 숫자만으로, `onNext` 는 다음 칸으로 초점을 넘길 때 — 주면 키보드 위 막대가 「완료」 대신 「다음」(TTextField 와 같다)
+  public init(_ label: String, digits: Binding<String>? = nil, defaultValue: String = "", placeholder: String? = nil, help: String? = nil, reserveHelp: Bool = true, status: TFieldStatus = .default, hideLabel: Bool = false, leadingIcon: TIcon? = nil, clearable: Bool = false, readOnly: Bool = false, submitLabel: SubmitLabel? = nil, onSubmit: ((String) -> Void)? = nil, onNext: (() -> Void)? = nil, onValueChange: ((String, String) -> Void)? = nil) {
     self.label = label
     self.digits = digits
     self.defaultValue = defaultValue
@@ -30,6 +34,9 @@ public struct TPhoneField: View {
     self.leadingIcon = leadingIcon
     self.clearable = clearable
     self.readOnly = readOnly
+    self.submitLabel = submitLabel
+    self.onSubmit = onSubmit
+    self.onNext = onNext
     self.onValueChange = onValueChange
   }
 
@@ -37,7 +44,7 @@ public struct TPhoneField: View {
     TTextField(
       label, variant: .default, value: digits, defaultValue: Self.digits(defaultValue), placeholder: placeholder, help: help, reserveHelp: reserveHelp, status: status, result: nil, digitMask: Self.mask, unit: nil,
       leadingIcon: leadingIcon, clearable: clearable, showCount: false, countLimit: nil, micActive: false, romaji: nil, capsLockHint: false, hideLabel: hideLabel, rows: 2, maxRows: 5, length: 6, readOnly: readOnly,
-      keyboard: .phonePad, contentType: .telephoneNumber, onSettle: onValueChange.map { change in { d in change(d, Self.format(d)) } }, onSubmit: nil, onMicPress: nil, onRomajiInput: nil, onComplete: nil
+      keyboard: .phonePad, contentType: .telephoneNumber, submitLabel: submitLabel, onSettle: onValueChange.map { change in { d in change(d, Self.format(d)) } }, onSubmit: onSubmit, onMicPress: nil, onRomajiInput: nil, onComplete: nil, onNext: onNext
     )
   }
 

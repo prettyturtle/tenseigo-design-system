@@ -17,6 +17,8 @@ public enum TPopoverAlign: Sendable {
 /// 버튼 옆에 붙는 작은 패널 — 단어 뜻 · 짧은 설정처럼 그 자리 내용. 누르면 열리고 바깥 누름 · Esc 로 닫힌다. 화면을 막지 않는다.
 /// 아이폰에서도 시트가 아니라 말풍선으로 열리고, 웹처럼 꼭지 없이 트리거에서 space.2 떨어진다. 원하는 쪽에 자리가 모자라고 반대쪽이 더 넓으면 뒤집고, 시스템이 화면 안으로 당긴다.
 /// 트리거는 `toggle` 을, 내용은 `close` 를 받는다. 열림을 앱이 들고 있으려면 `isPresented:` 를 준다.
+/// 트리거가 버튼 하나면 열림 · 닫힘(「펼쳐짐」 · 「접힘」)을 읽어 준다. 트리거가 자기 값(고른 날짜 등)을 읽어 줘야 하면 `trigger: { toggle, isOpen in }` 꼴로 받아 그 값에 열림을 함께 싣는다(이때는 붙이지 않는다).
+/// 패널 안 입력칸에 포커스가 가면 키보드를 피해 자리를 다시 잡는다(아래 자리가 모자라면 위로 뒤집는다).
 /// 패널은 트리거 쪽 환경을 그대로 받는다. 다만 패널 안의 `@Environment(\.dismiss)` 는 패널이 아니라 바깥 화면(시트 등)을 닫을 수 있으니 내용은 `close` 로 닫는다.
 public struct TPopover<Content: View, Trigger: View>: View {
   private let title: String?
@@ -25,13 +27,13 @@ public struct TPopover<Content: View, Trigger: View>: View {
   private let label: String?
   private let binding: Binding<Bool>?
   private let content: (_ close: @escaping () -> Void) -> Content
-  private let trigger: (_ toggle: @escaping () -> Void) -> Trigger
+  private let trigger: (_ toggle: @escaping () -> Void, _ isOpen: Bool) -> Trigger
+  /// 열림을 트리거에 읽기 값으로 붙일지 — 트리거가 열림을 받아 스스로 싣는 꼴이면 붙이지 않는다
+  private let announcesState: Bool
   @State private var own = false
-  #if !os(iOS)
   @Environment(\.tenseigo) private var ts
-  #endif
 
-  /// `title` 은 패널 위 한 줄(읽어 주는 이름), 제목이 없으면 `label` 을 읽어 준다
+  /// `title` 은 패널 위 한 줄(읽어 주는 이름), 제목이 없으면 `label` 을 읽어 준다 — 둘 다 없으면 개발 빌드에서 멈춘다
   public init(
     title: String? = nil,
     placement: TPopoverPlacement = .bottom,
@@ -41,21 +43,50 @@ public struct TPopover<Content: View, Trigger: View>: View {
     @ViewBuilder content: @escaping (_ close: @escaping () -> Void) -> Content,
     @ViewBuilder trigger: @escaping (_ toggle: @escaping () -> Void) -> Trigger
   ) {
+    self.init(title: title, placement: placement, align: align, label: label, isPresented: isPresented, announcesState: true, content: content) { toggle, _ in trigger(toggle) }
+  }
+
+  /// 트리거가 열림(`isOpen`)도 받는 꼴 — 트리거가 자기 읽기 값에 열림을 직접 싣는다(TPopover 는 붙이지 않는다)
+  public init(
+    title: String? = nil,
+    placement: TPopoverPlacement = .bottom,
+    align: TPopoverAlign = .center,
+    label: String? = nil,
+    isPresented: Binding<Bool>? = nil,
+    @ViewBuilder content: @escaping (_ close: @escaping () -> Void) -> Content,
+    @ViewBuilder trigger: @escaping (_ toggle: @escaping () -> Void, _ isOpen: Bool) -> Trigger
+  ) {
+    self.init(title: title, placement: placement, align: align, label: label, isPresented: isPresented, announcesState: false, content: content, trigger: trigger)
+  }
+
+  private init(
+    title: String?, placement: TPopoverPlacement, align: TPopoverAlign, label: String?, isPresented: Binding<Bool>?, announcesState: Bool,
+    content: @escaping (_ close: @escaping () -> Void) -> Content,
+    trigger: @escaping (_ toggle: @escaping () -> Void, _ isOpen: Bool) -> Trigger
+  ) {
     self.title = title
     self.placement = placement
     self.align = align
     self.label = label
     binding = isPresented
+    self.announcesState = announcesState
     self.content = content
     self.trigger = trigger
   }
 
+  /// 트리거에 붙일 읽기 값 — 열림 「펼쳐짐」 · 닫힘 「접힘」. 트리거가 스스로 싣는 꼴이면 nil
+  nonisolated static func stateValue(open: Bool, announces: Bool, _ ui: TenseigoMessages.UI) -> String? {
+    announces ? TAccordion.stateText(open: open, ui) : nil
+  }
+
   public var body: some View {
     let open = binding ?? $own
+    let state = Self.stateValue(open: open.wrappedValue, announces: announcesState, ts.messages.ui)
     #if os(iOS)
-    trigger { open.wrappedValue.toggle() }
+    trigger({ open.wrappedValue.toggle() }, open.wrappedValue)
+      .modifier(OptionalAccessibilityValue(value: state))
       .background {
-        PanelPopover(isPresented: open, placement: placement, align: align) { maxWidth in
+        PanelPopover(isPresented: open, placement: placement, align: align) { maxWidth, _ in
           AnyView(PopoverPanel(title: title, label: label, maxWidth: maxWidth) {
             content { open.wrappedValue = false }
           })
@@ -64,7 +95,8 @@ public struct TPopover<Content: View, Trigger: View>: View {
       }
     #else
     // UIKit 팝오버가 없는 곳은 시스템 .popover — 꼭지가 있고 면은 시스템이 그린다
-    trigger { open.wrappedValue.toggle() }
+    trigger({ open.wrappedValue.toggle() }, open.wrappedValue)
+      .modifier(OptionalAccessibilityValue(value: state))
       .popover(isPresented: open, attachmentAnchor: .point(Self.anchor(placement, align)), arrowEdge: Self.arrowEdge(placement)) {
         PopoverPanel(title: title, label: label, maxWidth: TenseigoComponent.Popover.maxWidth) {
           content { open.wrappedValue = false }
@@ -122,7 +154,16 @@ struct PopoverPanel<Content: View>: View {
     }
     .padding(TenseigoSpace.s4)
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(title ?? label ?? "")
+    .accessibilityLabel(SheetPanel<EmptyView, EmptyView>.name(title: title, label: label))
+  }
+}
+
+/// 값이 있을 때만 읽기 값을 붙인다 — 빈 값으로 덮으면 트리거가 가진 값까지 지운다
+struct OptionalAccessibilityValue: ViewModifier {
+  let value: String?
+
+  func body(content: Content) -> some View {
+    if let value { content.accessibilityValue(value) } else { content }
   }
 }
 
@@ -133,7 +174,10 @@ struct PanelPopover: UIViewControllerRepresentable {
   @Binding var isPresented: Bool
   let placement: TPopoverPlacement
   let align: TPopoverAlign
-  let panel: (_ maxWidth: CGFloat) -> AnyView
+  /// 닫히는 움직임이 끝난 뒤(코드로 닫든 바깥 누름이든)
+  var onClosed: (() -> Void)? = nil
+  /// 패널을 그린다 — 받는 값은 패널 최대 폭과 창 높이(목록 높이 상한을 정할 때)
+  let panel: (_ maxWidth: CGFloat, _ windowHeight: CGFloat) -> AnyView
 
   func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -189,6 +233,13 @@ struct PanelPopover: UIViewControllerRepresentable {
     min(TenseigoComponent.Popover.maxWidth, window - TenseigoSpace.s6)
   }
 
+  /// 패널이 놓일 수 있는 칸 — 창의 안전 영역에서 키보드가 덮은 아래쪽을 뺀다(키보드 틀은 창 좌표)
+  nonisolated static func viewport(window: CGRect, safe: UIEdgeInsets, keyboard: CGRect?) -> CGRect {
+    let area = window.inset(by: safe)
+    guard let keyboard, keyboard.height > 0, keyboard.minY < area.maxY, keyboard.maxY > area.minY else { return area }
+    return CGRect(x: area.minX, y: area.minY, width: area.width, height: max(0, keyboard.minY - area.minY))
+  }
+
   /// 트리거와 같은 자리 · 크기의 보이지 않는 칸 — 팝오버의 sourceView
   final class Anchor: UIViewController {
     var appeared: (() -> Void)?
@@ -237,9 +288,37 @@ struct PanelPopover: UIViewControllerRepresentable {
     private var closing = false
     /// 띄우기를 다음 차례로 미뤄 둠 — 한 번에 열림이 여러 번 바뀌어도 한 번만 띄운다
     private var presentQueued = false
+    /// 떠 있는 키보드 틀(창 좌표) — 패널 안 입력칸이 키보드를 올리면 그 위로 자리를 다시 잡는다
+    private var keyboard: CGRect?
+    private var keyboardObservers: [NSObjectProtocol] = []
 
     init(_ parent: PanelPopover) {
       self.parent = parent
+    }
+
+    private func watchKeyboard() {
+      guard keyboardObservers.isEmpty else { return }
+      let center = NotificationCenter.default
+      let changed = center.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { [weak self] note in
+        let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
+        MainActor.assumeIsolated { self?.keyboardMoved(frame) }
+      }
+      let hidden = center.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { [weak self] _ in
+        MainActor.assumeIsolated { self?.keyboardMoved(nil) }
+      }
+      keyboardObservers = [changed, hidden]
+    }
+
+    private func unwatchKeyboard() {
+      for o in keyboardObservers { NotificationCenter.default.removeObserver(o) }
+      keyboardObservers = []
+      keyboard = nil
+    }
+
+    private func keyboardMoved(_ screenFrame: CGRect?) {
+      guard let window = anchor?.view.window else { return }
+      keyboard = screenFrame.map { window.convert($0, from: window.screen.coordinateSpace) }
+      place()
     }
 
     func sync() {
@@ -257,6 +336,7 @@ struct PanelPopover: UIViewControllerRepresentable {
 
     func tearDown() {
       closing = false
+      unwatchKeyboard()
       guard let host else { return }
       self.host = nil
       if host.presentingViewController != nil { host.dismiss(animated: false) }
@@ -276,7 +356,8 @@ struct PanelPopover: UIViewControllerRepresentable {
       guard !closing, let anchor, let window = anchor.view.window else { return }
       let host = Host(rootView: root())
       host.view.backgroundColor = .clear
-      host.safeAreaRegions = []
+      // 창의 안전 영역은 받지 않고, 키보드가 패널을 덮으면 그만큼만 안쪽으로 줄인다
+      host.safeAreaRegions = .keyboard
       host.sizingOptions = .preferredContentSize
       host.preferredContentSize = host.sizeThatFits(in: window.bounds.size)
       host.modalPresentationStyle = .popover
@@ -289,6 +370,7 @@ struct PanelPopover: UIViewControllerRepresentable {
       host.escaped = { [weak self] in self?.closeByUser() }
       self.host = host
       style(host)
+      watchKeyboard()
       place()
       anchor.present(host, animated: true)
     }
@@ -305,10 +387,12 @@ struct PanelPopover: UIViewControllerRepresentable {
         return
       }
       self.host = nil
+      unwatchKeyboard()
       guard host.presentingViewController != nil else { return }
       closing = true
       host.dismiss(animated: true) { [weak self] in
         self?.closing = false
+        self?.parent.onClosed?()
         self?.sync()
       }
     }
@@ -322,7 +406,8 @@ struct PanelPopover: UIViewControllerRepresentable {
     private func place() {
       guard let host, let popover = host.popoverPresentationController, let source = anchor?.view, let window = source.window else { return }
       let size = host.preferredContentSize
-      let side = PanelPopover.side(parent.placement, anchor: source.convert(source.bounds, to: window), panelHeight: size.height, viewport: window.bounds.inset(by: window.safeAreaInsets))
+      let viewport = PanelPopover.viewport(window: window.bounds, safe: window.safeAreaInsets, keyboard: keyboard)
+      let side = PanelPopover.side(parent.placement, anchor: source.convert(source.bounds, to: window), panelHeight: size.height, viewport: viewport)
       popover.permittedArrowDirections = side == .bottom ? .up : .down
       popover.sourceRect = PanelPopover.sourceRect(side, parent.align, anchor: source.bounds, panelWidth: size.width, layoutDirection: environment.layoutDirection)
       popover.containerView?.setNeedsLayout()
@@ -330,9 +415,9 @@ struct PanelPopover: UIViewControllerRepresentable {
 
     /// 새 호스팅은 트리거 쪽 환경을 모르므로 통째로 건넨다 — 토큰 · 모드 · 언어 · 앱이 넣은 값까지 트리거 자리와 같다
     private func root() -> AnyView {
-      let width = (anchor?.view.window ?? host?.view.window)?.bounds.width ?? .infinity
+      let bounds = (anchor?.view.window ?? host?.view.window)?.bounds
       return AnyView(
-        parent.panel(PanelPopover.maxWidth(window: width))
+        parent.panel(PanelPopover.maxWidth(window: bounds?.width ?? .infinity), bounds?.height ?? .infinity)
           .environment(\.self, environment)
       )
     }
@@ -353,7 +438,9 @@ struct PanelPopover: UIViewControllerRepresentable {
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
       host = nil
       closing = false
+      unwatchKeyboard()
       parent.isPresented = false
+      parent.onClosed?()
     }
   }
 }
@@ -439,8 +526,9 @@ extension View {
 private struct DefaultFontModifier: ViewModifier {
   let style: TenseigoTextStyle
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   func body(content: Content) -> some View {
-    content.font(Font(TenseigoTextMetrics(style, family: .sans, dynamicTypeSize: dynamicTypeSize).font as CTFont))
+    content.font(Font(TenseigoTextMetrics(style, family: .sans, dynamicTypeSize: dynamicTypeSize, legibility: legibility).font as CTFont))
   }
 }

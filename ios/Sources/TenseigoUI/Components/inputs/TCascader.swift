@@ -35,11 +35,17 @@ public struct TCascader: View {
   private let status: TFieldStatus
   private let hideLabel: Bool
   @State private var open = false
+  /// 읽기 초점이 칸 단추에 있다 — 고르고 닫힌 뒤 세운 오류도 읽어 준다(열려 있을 때만 알리면 놓친다)
+  @AccessibilityFocusState private var triggerFocused: Bool
   @State private var drill: [Int] = []
   @State private var query = ""
   @State private var picks = 0
+  /// 연 때의 갈래(시트인가) — 열린 동안 지킨다
+  @State private var frozenSheet: Bool?
+  @State private var panelHeight: CGFloat = 0
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.horizontalSizeClass) private var sizeClass
 
   /// `levels` 는 단계마다 읽어 주는 이름(예: 급 · 단원 · 장면 — 없으면 「1번째 목록」), `separator` 는 칸에 보일 경로 사이 글자(기본 「 / 」)
   public init(_ label: String, options: [TCascaderOption], levels: [String]? = nil, path: Binding<[String]>, searchable: Bool = false, changeOnSelect: Bool = false, separator: String? = nil, placeholder: String? = nil, help: String? = nil, reserveHelp: Bool = true, status: TFieldStatus = .default, hideLabel: Bool = false) {
@@ -60,10 +66,31 @@ public struct TCascader: View {
   public var body: some View {
     let t = ts.messages.ui
     let chosen = Self.pathOptions(options, path)
+    let shown = chosen.isEmpty ? nil : chosen.map(\.label).joined(separator: separator ?? t.cascaderSeparator)
+    let title = TenseigoMessages.fill(t.cascaderPanel, ["label": label])
+    // 넓은 화면(아이패드 · 맥)은 칸에 붙는 팝오버, 좁으면 아래 시트(HIG)
+    let sheet = TSelectPresentation.auto.usesSheet(compact: sizeClass == .compact, frozen: frozenSheet)
     TFieldFrame(label, hideLabel: hideLabel, status: status, result: nil, help: help, aside: nil, reserveHelp: reserveHelp, disabled: !isEnabled, describesItself: true, content:
-      FieldTrigger(label: label, value: chosen.isEmpty ? nil : chosen.map(\.label).joined(separator: separator ?? t.cascaderSeparator), placeholder: placeholder ?? t.select, icon: .chevronDown, status: status, open: open, help: help) { open = true }
+      Group {
+        if sheet {
+          FieldTrigger(label: label, value: shown, placeholder: placeholder ?? t.select, icon: .chevronDown, status: status, open: open, help: help) { open = true }
+            .accessibilityFocused($triggerFocused)
+            .tSheet(isPresented: $open, title: title) { panel }
+        } else {
+          TPopover(label: title, isPresented: $open) { _ in
+            ScrollView {
+              panel.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(minHeight: 0, idealHeight: panelHeight, maxHeight: panelHeight)
+          } trigger: { toggle, _ in
+            FieldTrigger(label: label, value: shown, placeholder: placeholder ?? t.select, icon: .chevronDown, status: status, open: open, help: help, action: toggle)
+              .accessibilityFocused($triggerFocused)
+          }
+        }
+      }, announces: open || triggerFocused
     )
-    .tSheet(isPresented: $open, title: TenseigoMessages.fill(t.cascaderPanel, ["label": label])) { panel }
+    .onChange(of: open) { _, now in frozenSheet = now ? sheet : nil }
     .tenseigoHaptic(.selection, trigger: picks)
     .onChange(of: open) { _, now in
       guard now else { return }
@@ -78,12 +105,7 @@ public struct TCascader: View {
     let t = ts.messages.ui
     VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
       if searchable {
-        HStack(spacing: TenseigoSpace.s2) {
-          TIcon(.search, size: .md).foregroundStyle(ts.colors.textMuted).accessibilityHidden(true)
-          TextField(t.search, text: $query).tenseigoText(ts.type.body)
-        }
-        .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
-        .modifier(FieldBox(round: true))
+        TTextField(t.search, variant: .search, value: $query, placeholder: t.search, reserveHelp: false)
       }
       if !query.trimmingCharacters(in: .whitespaces).isEmpty {
         results(Self.search(options, query, changeOnSelect: changeOnSelect))

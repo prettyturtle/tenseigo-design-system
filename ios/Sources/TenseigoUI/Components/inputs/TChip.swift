@@ -26,6 +26,7 @@ public struct TChip: View {
   @State private var tick = 0
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   /// 고름을 앱이 들고 있는 칩. `count` 는 필터 칩 오른쪽 개수 — 자리 구분을 넣은 글자로 줘도 된다
   public init(_ label: String, variant: Variant = .choice, icon: TIcon? = nil, size: Size = .md, selected: Binding<Bool>, count: (any CustomStringConvertible)? = nil) {
@@ -61,6 +62,7 @@ public struct TChip: View {
     let style = size == .sm ? ts.type.caption : ts.type.label
     let check = Self.checkMark(selected: selected, reduceMotion: ts.reduceMotion)
     let iconMark = Self.checkMark(selected: !selected, reduceMotion: ts.reduceMotion)
+    let wraps = Self.wrapsText(dynamicTypeSize)
     Button {
       if toggle {
         tick += 1
@@ -69,7 +71,7 @@ public struct TChip: View {
       action?()
     } label: {
       HStack(spacing: TenseigoSpace.s2) {
-        Text(label).tenseigoText(style, weight: .medium).lineLimit(1).fixedSize()
+        Text(label).tenseigoText(style, weight: .medium).lineLimit(wraps ? nil : 1).fixedSize(horizontal: !wraps, vertical: true)
         if let count {
           Text(count).tenseigoText(style, weight: .medium).monospacedDigit().lineLimit(1).fixedSize()
             .foregroundStyle(selected ? AnyShapeStyle(p.fg.opacity(Self.countSelectedOpacity)) : AnyShapeStyle(ts.colors.textMuted))
@@ -109,6 +111,7 @@ public struct TChip: View {
     .tenseigoHaptic(.selection, trigger: tick)
     .accessibilityLabel(Self.accessibilityText(label: label, count: count))
     .accessibilityAddTraits(Self.traits(toggle: toggle, selected: selected))
+    .accessibilityShowsLargeContentViewer()
   }
 
   // MARK: - 화면과 테스트가 같이 쓰는 규칙
@@ -167,6 +170,11 @@ public struct TChip: View {
   nonisolated static func checkMark(selected: Bool, reduceMotion: Bool) -> Mark {
     // 0.5 는 웹 scale-50 — 나타나기 시작하는 크기
     Mark(scale: selected || reduceMotion ? 1 : 0.5, opacity: selected ? 1 : 0)
+  }
+
+  /// 큰 글자(AX 크기)에서는 글을 줄 바꿔 칩이 화면 밖으로 넘치지 않게 — 그 밖에는 한 줄 제 폭 그대로
+  nonisolated static func wrapsText(_ size: DynamicTypeSize) -> Bool {
+    size.isAccessibilitySize
   }
 
   /// 읽어 주는 이름 — 글자 + 개수

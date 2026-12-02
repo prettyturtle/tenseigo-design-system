@@ -78,7 +78,7 @@ TMultiSelect(label = "상태", options = statusOptions, value = status, onValueC
         </Example>
         <Example
           title="얼굴 · 설명이 있는 칸 · 휴대폰에서는 아래 시트로"
-          description="avatar · thumbnail · description 은 Select 와 같습니다. presentation=&quot;auto&quot; 면 휴대폰에서 아래 시트로 열고, 고르는 동안 열려 있다가 닫기(×) · 바깥 누름 · Esc 로 닫습니다. 이 예제는 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다."
+          description="avatar · thumbnail · description 은 Select 와 같습니다. presentation=&quot;auto&quot; 면 휴대폰에서 아래 시트로 열고, 고르는 동안 열려 있다가 닫기(×) · 바깥 누름 · Esc 로 닫습니다. 이 예제는 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다. 열린 채 기기를 돌리거나 창 크기가 바뀌어도 연 모양을 지킵니다."
           code={{
             web: `<MultiSelect label="함께 등장하는 인물" options={people} presentation="auto" />`,
             swift: `TMultiSelect("함께 등장하는 인물", options: people, selection: $cast, presentation: .auto)`,

@@ -208,7 +208,7 @@
   },
   "platform": {
     "web": "Sheet 안의 role=menu + MenuRow (Menu 와 같은 줄) — 취소는 Sheet footer 의 Button(secondary)",
-    "swiftui": ".tActionSheet(isPresented:contained:label:title:description:actions:cancelLabel:onClosed:onSelect:) — .tSheet 위에 TMenu 와 같은 줄(아이콘 · 이름 · 설명 · 체크)과 아래 「취소」. 시스템 .confirmationDialog 는 아이콘 · 설명 줄을 못 그려 쓰지 않는다",
+    "swiftui": ".tActionSheet(isPresented:contained:label:title:description:actions:cancelLabel:onClosed:onSelect:) — .tSheet 위에 TMenu 와 같은 줄(아이콘 · 이름 · 설명 · 체크)과 아래 「취소」. 시스템 .confirmationDialog 는 아이콘 · 설명 줄을 못 그려 쓰지 않는다. 넓은 화면(가로 regular — iPad, contained 아님)은 수식어를 단 뷰에 붙는 꼭지 없는 팝오버(TPopover 와 같은 바탕)로 뜨고 「취소」 줄이 없다 — 바깥 누름이 취소(iPad HIG). 열 때 고른 모양은 닫힐 때까지 지킨다(회전 · 창 크기가 바뀌어도 사라지지 않게)",
     "compose": "ModalBottomSheet { 행동 줄(ListItem: leadingContent = 아이콘, supportingContent = 설명) … ; HorizontalDivider ; 취소 버튼 } — 위험 줄은 colors = danger",
     "notes": [
       "iOS 시스템 확인 창은 설명 줄을 못 그리므로 설명이 있으면 시트로 그린다"

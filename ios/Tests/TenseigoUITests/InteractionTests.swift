@@ -15,6 +15,15 @@ import Testing
     #expect(TPressStyle.effect(pressed: true, reduceMotion: true, pressScale: 1) == .init(opacity: TenseigoMotion.pressOpacityReduced, overlay: TenseigoState.pressed))
   }
 
+  /// 포인터 hover — 내용 색을 state.hover 만큼(웹 :hover), 확대 밀도는 누르는 동안에도 그대로, 관리 화면 누름은 state.pressed 가 이긴다
+  @Test func pointerHoverTintsLikeTheWeb() {
+    #expect(TPressStyle.effect(pressed: false, reduceMotion: false, pressScale: 0.97, hovered: true) == .init(overlay: TenseigoState.hover))
+    #expect(TPressStyle.effect(pressed: false, reduceMotion: false, pressScale: 1, hovered: true) == .init(overlay: TenseigoState.hover))
+    #expect(TPressStyle.effect(pressed: true, reduceMotion: false, pressScale: 0.97, hovered: true) == .init(scale: 0.97, overlay: TenseigoState.hover))
+    #expect(TPressStyle.effect(pressed: true, reduceMotion: false, pressScale: 1, hovered: true) == .init(overlay: TenseigoState.pressed))
+    #expect(TPressStyle.effect(pressed: true, reduceMotion: true, pressScale: 0.97, hovered: true) == .init(opacity: TenseigoMotion.pressOpacityReduced, overlay: TenseigoState.hover))
+  }
+
   @Test func pressMotionIsInstantInAndSpringOrFadeOut() {
     #expect(TPressStyle.motion(pressed: true, pressScale: 0.97, reduceMotion: false) == .instant)
     #expect(TPressStyle.motion(pressed: false, pressScale: 0.97, reduceMotion: false) == .snappy)

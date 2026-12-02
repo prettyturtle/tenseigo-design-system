@@ -79,6 +79,8 @@ public struct TErrorSummary<Field: Hashable & Sendable>: View {
         .tenseigoFocusRing(cornerRadius: TenseigoRadius.sm)
         .accessibilityRemoveTraits(.isButton)
         .accessibilityAddTraits(.isLink)
+        // 칸으로 초점을 옮기는 링크 — 누를 때 키보드를 내렸다 다시 올리지 않게
+        .tenseigoKeepsKeyboard()
       }
     }
   }

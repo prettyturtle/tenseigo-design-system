@@ -208,7 +208,7 @@
   },
   "platform": {
     "web": "<button aria-pressed> + Motion animate (useElementAnimate — pop). onClick = onPress. 계약의 content 슬롯은 웹에서 children",
-    "swiftui": "TIconButton(_ label:icon:variant:size:action:) · 토글은 pressed: Binding<Bool>(제어) 또는 defaultPressed:(비제어) + fillWhenPressed · pop. Button + TPressStyle(.icon, shape:) — 모양은 네 모서리가 지름의 반인 UnevenRoundedRectangle(= 원), TButtonGroup(attached: true) 안에서는 맞닿은 쪽을 편다, 아이콘은 TIcon, 속 채움은 같은 경로를 .fill, pop 은 .symbolEffect(.bounce) 대신 .phaseAnimator 로 0.6 → 1(ts.springs.bouncy). 토글은 늘 .isToggle, 켜지면 .isSelected 도. 진동(.selection)은 사용자가 눌러 켤 때만 — 앱이 Binding 을 바꿀 때는 울리지 않는다",
+    "swiftui": "TIconButton(_ label:icon:variant:size:action:) · 토글은 pressed: Binding<Bool>(제어) 또는 defaultPressed:(비제어) + fillWhenPressed · pop. Button + TPressStyle(.icon, shape:) — 모양은 네 모서리가 지름의 반인 UnevenRoundedRectangle(= 원), TButtonGroup(attached: true) 안에서는 맞닿은 쪽을 편다, 아이콘은 TIcon, 속 채움은 같은 경로를 .fill, pop 은 .symbolEffect(.bounce) 대신 .phaseAnimator 로 0.6 → 1(ts.springs.bouncy). 토글은 늘 .isToggle, 켜지면 .isSelected 도. 진동(.selection)은 사용자가 눌러 켤 때만 — 앱이 Binding 을 바꿀 때는 울리지 않는다. 이름은 .accessibilityShowsLargeContentViewer — 아이콘 크기가 고정이라 큰 글자에서 길게 누르면 이름을 크게 본다",
     "compose": "IconToggleButton + Icon, animateFloatAsState(bouncy.spec()) 로 scale",
     "notes": [
       "토글은 제어(pressed + onPressedChange) · 비제어(defaultPressed) 둘 다 된다."

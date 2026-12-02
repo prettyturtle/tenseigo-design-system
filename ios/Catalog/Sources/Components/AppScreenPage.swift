@@ -7,7 +7,7 @@ struct AppScreenPage: View {
   @State private var screen: Demo?
 
   enum Demo: String, Identifiable {
-    case cta, plain
+    case cta, plain, aside
     var id: String { rawValue }
   }
 
@@ -18,6 +18,9 @@ struct AppScreenPage: View {
       }
       CatalogSection(title: "여백 없는 본문", note: "padded: false 면 목록 줄처럼 가장자리까지 채웁니다.") {
         TButton("화면 열기", variant: .secondary, size: .sm) { screen = .plain }
+      }
+      CatalogSection(title: "옆 패널 (aside)", note: "틀 폭이 1024 이상(아이패드 가로)이면 본문 오른쪽 칸에 붙어 따라오고, 좁으면 본문 아래로 내려갑니다. 아이폰을 가로로 돌리면 위 막대와 아래 칸도 본문과 함께 흘러갑니다.") {
+        TButton("화면 열기", variant: .secondary, size: .sm) { screen = .aside }
       }
     }
     .fullScreenCover(item: $screen) { demo in
@@ -34,6 +37,18 @@ struct AppScreenPage: View {
         }
       case .plain:
         WordListScreen { screen = nil }.tToaster()
+      case .aside:
+        TAppScreen(top: { TTopBar(title: "오늘 배운 말", onClose: { screen = nil }) }, bottom: {
+          TBottomCTA(primary: .init("복습 시작") { screen = nil })
+        }, aside: {
+          TCard(padding: .sm, title: "이번 주 기록", description: "5일 학습 · 대사 42개")
+        }) {
+          VStack(alignment: .leading, spacing: TenseigoSpace.s4) {
+            ForEach(1...20, id: \.self) { i in
+              TCard(padding: .sm, title: "先輩 \(i)", description: "선배 · 3과")
+            }
+          }
+        }
       }
     }
   }
