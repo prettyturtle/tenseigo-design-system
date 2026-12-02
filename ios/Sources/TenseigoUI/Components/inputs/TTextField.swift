@@ -911,8 +911,8 @@ private struct CodeField: View {
             .monospacedDigit()
             // 코드 글자 22pt 600 — 같은 크기의 글자 단계(jaLine 22)를 굵기만 바꿔 쓴다
             .tenseigoText(ts.type.jaLine, weight: .semibold)
-            .frame(maxWidth: TenseigoComponent.Otp.cellWidth)
-            .frame(maxWidth: .infinity)
+            // 웹 minmax(0, --otp-cell-width) — 칸은 48 까지만 넓어지고 좁은 화면에선 줄어든다. 넓은 화면(아이패드)에서 남는 폭은 오른쪽에 둔다
+            .frame(minWidth: 0, maxWidth: TenseigoComponent.Otp.cellWidth)
             .modifier(FieldBox(status: field.status, readOnly: field.readOnly, focused: focused && i == at, round: false))
             .overlay {
               // 찬 칸은 테두리를 조금 진하게(웹 inset-ring-text-muted)
@@ -922,6 +922,7 @@ private struct CodeField: View {
             }
         }
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityHidden(true)
       // 그림은 누름을 받지 않는다 — 위의 숨은 칸이 받아 길게 눌러 붙여넣기도 된다
       .allowsHitTesting(false)
