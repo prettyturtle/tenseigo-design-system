@@ -22,19 +22,14 @@ struct HomeView: View {
               .listRowBackground(ts.colors.surface)
           }
           ForEach(index.categories) { c in
-            let built = c.components.filter(\.isBuilt).count
-            NavigationLink(value: Route.category(c.id)) {
-              CatalogRow(title: c.title, detail: "\(built) / \(c.components.count)")
-            }
-            .listRowBackground(ts.colors.surface)
-            .accessibilityValue("\(c.components.count)개 중 \(built)개 있음")
+            NavigationLink(value: Route.category(c.id)) { CategoryRow(category: c) }
+              .listRowBackground(ts.colors.surface)
+              .accessibilityValue(CategoryRow.spoken(c))
           }
         } header: { SectionTitle("부품") }
       } else {
-        let found = index.categories.flatMap(\.components).filter { $0.name.localizedCaseInsensitiveContains(query) || $0.summary.localizedCaseInsensitiveContains(query) }
-        if found.isEmpty {
-          Text("‘\(query)’ 에 맞는 부품이 없습니다. 영문 이름이나 다른 말로 찾아 보세요.").tenseigoText(ts.type.body).foregroundStyle(ts.colors.textMuted)
-        }
+        let found = index.search(query)
+        if found.isEmpty { NotFound(query: query) }
         ForEach(found) { c in ComponentLink(component: c) }
       }
     }
@@ -68,25 +63,55 @@ struct ComponentLink: View {
   let component: CatalogIndex.Component
 
   var body: some View {
-    NavigationLink(value: Route.component(component.name)) {
-      VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
-        // 큰 글자에서 이름과 상태가 한 줄에 안 들어가면 위아래로 — 잘리지 않게
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: TenseigoSpace.s2) {
-            Text(component.name).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text).fixedSize()
-            Spacer(minLength: TenseigoSpace.s2)
-            StatusLabel(component: component).fixedSize()
-          }
-          VStack(alignment: .leading, spacing: 0) {
-            Text(component.name).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text)
-            StatusLabel(component: component)
-          }
+    NavigationLink(value: Route.component(component.name)) { ComponentRow(component: component) }
+      .listRowBackground(ts.colors.surface)
+  }
+}
+
+/// 부품 한 줄 — 이름 · 상태 · 한 줄 설명
+struct ComponentRow: View {
+  @Environment(\.tenseigo) private var ts
+  let component: CatalogIndex.Component
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
+      // 큰 글자에서 이름과 상태가 한 줄에 안 들어가면 위아래로 — 잘리지 않게
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: TenseigoSpace.s2) {
+          Text(component.name).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text).fixedSize()
+          Spacer(minLength: TenseigoSpace.s2)
+          StatusLabel(component: component).fixedSize()
         }
-        // 줄 수를 자르지 않는다 — 잘린 설명은 읽어 주는 글도 잘린다
-        Text(component.summary).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+        VStack(alignment: .leading, spacing: 0) {
+          Text(component.name).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text)
+          StatusLabel(component: component)
+        }
       }
+      // 줄 수를 자르지 않는다 — 잘린 설명은 읽어 주는 글도 잘린다
+      Text(component.summary).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
     }
-    .listRowBackground(ts.colors.surface)
+  }
+}
+
+/// 분류 한 줄 — 만든 수 / 전체 수. 읽어 주는 값(spoken)은 줄 바깥(링크 · 선택 줄)에 단다
+struct CategoryRow: View {
+  let category: CatalogIndex.Category
+
+  var body: some View {
+    CatalogRow(title: category.title, detail: "\(Self.built(category)) / \(category.components.count)")
+  }
+
+  static func built(_ c: CatalogIndex.Category) -> Int { c.components.filter(\.isBuilt).count }
+  static func spoken(_ c: CatalogIndex.Category) -> String { "\(c.components.count)개 중 \(built(c))개 있음" }
+}
+
+/// 찾기 결과가 없을 때
+struct NotFound: View {
+  @Environment(\.tenseigo) private var ts
+  let query: String
+
+  var body: some View {
+    Text("‘\(query)’ 에 맞는 부품이 없습니다. 영문 이름이나 다른 말로 찾아 보세요.").tenseigoText(ts.type.body).foregroundStyle(ts.colors.textMuted)
   }
 }
 

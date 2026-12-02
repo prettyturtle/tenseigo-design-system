@@ -21,6 +21,7 @@ struct BackToTopPage: View {
           }
         }
         .padding(TenseigoSpace.s4)
+        .catalogColumn()
       }
       .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > $0.containerSize.height } action: { _, past in
         withAnimation(ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : past ? TenseigoEase.enter(TenseigoDuration.base) : TenseigoEase.exit(TenseigoDuration.base)) { shows = past }

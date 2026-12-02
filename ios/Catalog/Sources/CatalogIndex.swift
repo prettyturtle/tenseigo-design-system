@@ -62,4 +62,9 @@ struct CatalogIndex: Decodable, Sendable {
 
   func category(_ id: String) -> Category? { categories.first { $0.id == id } }
   func component(_ name: String) -> Component? { categories.lazy.flatMap(\.components).first { $0.name == name } }
+  func category(containing name: String) -> Category? { categories.first { $0.components.contains { $0.name == name } } }
+  /// 찾기 — 부품 이름 · 한 줄 설명에서
+  func search(_ query: String) -> [Component] {
+    categories.flatMap(\.components).filter { $0.name.localizedCaseInsensitiveContains(query) || $0.summary.localizedCaseInsensitiveContains(query) }
+  }
 }

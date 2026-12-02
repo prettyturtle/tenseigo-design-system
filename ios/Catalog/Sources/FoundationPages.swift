@@ -32,8 +32,27 @@ struct CatalogScroll<Content: View>: View {
       VStack(alignment: .leading, spacing: TenseigoSpace.s6) { content }
         .padding(TenseigoSpace.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .catalogColumn()
     }
   }
+}
+
+/// 넓은 폭(아이패드 · 맥의 오른쪽 칸)에서 본문을 읽기 좋은 폭(breakpoint.md)의 가운데 열에 가둔다 — 문서 사이트 본문 열(mx-auto max-w)과 같은 자리.
+/// 좁은 폭은 그대로. 스크롤 뷰 안 내용에 건다(스크롤 뷰 자체에 걸면 열 밖에서 굴러가지 않는다)
+struct CatalogColumn: ViewModifier {
+  @Environment(\.horizontalSizeClass) private var sizeClass
+
+  func body(content: Content) -> some View {
+    // 분기 대신 값만 바꾼다 — 크기 등급이 바뀌어도 내용의 정체성(상태)이 그대로
+    let regular = sizeClass == .regular
+    content
+      .frame(maxWidth: regular ? TenseigoBreakpoint.md : nil, alignment: .leading)
+      .frame(maxWidth: regular ? .infinity : nil)
+  }
+}
+
+extension View {
+  func catalogColumn() -> some View { modifier(CatalogColumn()) }
 }
 
 /// 제목 · 설명이 붙은 칸

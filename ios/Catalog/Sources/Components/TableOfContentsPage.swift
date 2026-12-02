@@ -26,6 +26,7 @@ struct TableOfContentsPage: View {
         if pinned {
           TTableOfContents(items: items, current: current) { go($0, proxy) }
             .padding(TenseigoSpace.s4)
+            .catalogColumn()
           Rectangle().fill(ts.colors.border).frame(height: 1)
         }
         ScrollView {
@@ -57,6 +58,7 @@ struct TableOfContentsPage: View {
             Color.clear.containerRelativeFrame(.vertical)
           }
           .padding(TenseigoSpace.s4)
+          .catalogColumn()
         }
         // 옮겨 가는 도중에 손으로 굴리면 다시 보이는 절을 따른다
         .onScrollPhaseChange { _, phase in

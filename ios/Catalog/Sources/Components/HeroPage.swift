@@ -7,6 +7,7 @@ struct HeroPage: View {
   @State private var round = 0
 
   var body: some View {
+    // 본문 열(catalogColumn)에 가두지 않는다 — 「자기 폭 768 이상이면 두 칸」을 넓은 칸에서 보여 주는 페이지라서
     ScrollView {
       VStack(alignment: .leading, spacing: TenseigoSpace.s6) {
         Text("자기 폭 768 이상이면 두 칸, 좁으면 위아래로 놓습니다. 알약 · 믿음 줄 · 그림은 차례로 떠오르고, 동작 줄이기에서는 투명도만 바뀝니다.")

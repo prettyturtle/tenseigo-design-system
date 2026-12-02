@@ -24,33 +24,52 @@ enum Route: Hashable {
   case lab(String)
 }
 
+/// 아이폰은 밀어 들어가는 한 줄 이동, 아이패드 · 맥(Designed for iPad 도 .pad)은 시스템 사이드바.
+/// 크기 등급이 아니라 기기 종류로 고른다 — 큰 아이폰을 가로로 돌려도 구조가 바뀌어 상태가 날아가지 않게. 아이패드 좁은 창은 NavigationSplitView 가 스스로 접는다
 struct CatalogShell: View {
   @Environment(\.tenseigo) private var ts
+
+  var body: some View {
+    Group {
+      if UIDevice.current.userInterfaceIdiom == .pad { CatalogSplitView() } else { CatalogStack() }
+    }
+    .tint(ts.colors.primary)
+  }
+}
+
+/// 첫 화면에서 기초 · 분류 · 부품으로 밀어 들어간다
+struct CatalogStack: View {
   @State private var path: [Route] = []
 
   var body: some View {
     NavigationStack(path: $path) {
       HomeView()
         .catalogPage()
-        .navigationDestination(for: Route.self) { route in
-          // 실험 화면은 앱 화면 그대로 — 카탈로그 공통 막대 · 바탕을 씌우지 않는다
-          if case .lab(let name) = route {
-            LabScreen(name: name)
-          } else {
-            Group {
-              switch route {
-              case .foundation(let f): FoundationPage(foundation: f)
-              case .category(let id): CategoryView(id: id)
-              case .component(let name): ComponentPage(name: name)
-              case .lab: EmptyView()
-              }
-            }
-            .catalogPage()
-          }
-        }
+        .navigationDestination(for: Route.self) { RouteDestination(route: $0) }
     }
-    .tint(ts.colors.primary)
     .onAppear { if path.isEmpty, let start = Route.launchArgument { path = [start] } }
+  }
+}
+
+/// 이동 한 칸의 화면
+struct RouteDestination: View {
+  let route: Route
+
+  var body: some View {
+    // 실험 화면은 앱 화면 그대로 — 카탈로그 공통 막대 · 바탕을 씌우지 않는다
+    if case .lab(let name) = route {
+      LabScreen(name: name)
+    } else {
+      Group {
+        switch route {
+        case .foundation(let f): FoundationPage(foundation: f)
+        case .category(let id): CategoryView(id: id)
+        case .component(let name): ComponentPage(name: name)
+        case .lab: EmptyView()
+        }
+      }
+      .catalogPage()
+    }
   }
 }
 

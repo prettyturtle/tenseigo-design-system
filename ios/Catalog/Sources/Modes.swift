@@ -151,6 +151,8 @@ struct ModeBar: View {
       .padding(.horizontal, TenseigoSpace.s4)
       .padding(.vertical, TenseigoSpace.s2)
     }
+    // 넓은 폭에서는 본문과 같은 열 — 바탕은 칸 전체
+    .catalogColumn()
     .background(ts.colors.bg)
   }
 
