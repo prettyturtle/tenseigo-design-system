@@ -64,6 +64,23 @@ final class TextFieldKeyboardUITests: XCTestCase {
     throw XCTSkip(message)
   }
 
+  /// 자리표시를 주지 않은 칸은 비어 보여야 한다 — SwiftUI 는 prompt 가 없으면 이름을 자리표시로 그린다(인증 번호 첫 칸 위에 「인증 번호」가 겹친 결함)
+  func testFieldsWithoutPlaceholderShowNothing() throws {
+    let app = XCUIApplication()
+    app.launchArguments += ["-mode.language", "ko", "-route", "component:TextField"]
+    app.launch()
+    XCTAssertTrue(app.secureTextFields["비밀번호"].waitForExistence(timeout: 15), "TextField 페이지가 열리지 않았습니다")
+    for name in ["로마자로 답하기", "인증 번호", "사업자 번호", "보낼 금액"] {
+      let field = app.textFields[name]
+      for _ in 0..<8 where !field.isHittable { app.swipeUp() }
+      XCTAssertTrue(field.exists, "\(name) 칸이 없습니다")
+      XCTAssertEqual(field.placeholderValue ?? "", "", "\(name) 칸에 이름이 자리표시로 그려졌습니다")
+      if name == "인증 번호", let dir = ProcessInfo.processInfo.environment["SHOT_DIR"] {
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("code-field.png"))
+      }
+    }
+  }
+
   /// 단추를 누른 뒤 1초 동안 키보드가 한 번도 사라지지 않고 높이도 그대로인지
   private func assertKeyboardStays(_ keyboard: XCUIElement, height: CGFloat, _ step: String) {
     let end = Date().addingTimeInterval(1)

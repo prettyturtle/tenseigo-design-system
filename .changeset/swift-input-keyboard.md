@@ -13,3 +13,4 @@ SwiftUI 입력 부품의 키보드 · 포커스 동작을 iOS 앱 관례에 맞�
 - `TCascader` · `TTreeSelect` · `TTagInput` 추천 · `TMentionInput` 목록 줄은 누를 때 줄어들지 않고 회색 바탕으로 칠해집니다
 - 고르기 시트 목록을 굴리면 키보드가 내려갑니다
 - 새 기본 문구 `keyboardDone`(완료 · 完了)
+- 자리표시를 주지 않은 입력칸(`TTextField` · 코드 칸 · `TMentionInput` · `TTagInput` · `TChatComposer`)에 칸 이름이 회색 자리표시로 그려지던 것을 고쳤습니다 — 웹처럼 비어 있고, 화면 읽기는 칸 이름을 그대로 읽습니다

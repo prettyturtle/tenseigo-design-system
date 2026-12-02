@@ -64,7 +64,8 @@ public struct TChatComposer<Mic: View>: View {
       HStack(alignment: .bottom, spacing: TenseigoSpace.s2) {
         mic
         // hako-debt: 하드웨어 키보드 Return 으로 보내기(웹 Enter)가 없다 — TextField 가 Return 을 먼저 먹어 onKeyPress 로는 못 받고, 입력기 조합 중 Return 을 가르려면 UITextView 의 markedTextRange 를 봐야 한다. iPad 키보드 사용자 요청이 오면 UITextView 감싸기로
-        TextField(label ?? t.composerLabel, text: $text, prompt: placeholder.map { Text($0).foregroundStyle(ts.colors.textSubtle) }, axis: .vertical)
+        TextField(label ?? t.composerLabel, text: $text, prompt: Text(placeholder ?? "").foregroundStyle(ts.colors.textSubtle), axis: .vertical)
+          .accessibilityLabel(label ?? t.composerLabel)
           .lineLimit(1...maxRows)
           .modifier(ComposerText(lang: lang))
           .focused($focused)

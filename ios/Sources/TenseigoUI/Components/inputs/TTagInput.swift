@@ -65,7 +65,8 @@ public struct TTagInput: View {
             ForEach(Array(tags.enumerated()), id: \.element) { i, tag in
               TTag(tag, size: .sm, onRemove: isEnabled ? { remove(i) } : nil)
             }
-            TextField(label, text: $draft, selection: $selection, prompt: tags.isEmpty ? Text(placeholder ?? t.tagInputPlaceholder).foregroundStyle(ts.colors.textSubtle) : nil)
+            TextField(label, text: $draft, selection: $selection, prompt: Text(tags.isEmpty ? placeholder ?? t.tagInputPlaceholder : "").foregroundStyle(ts.colors.textSubtle))
+              .accessibilityLabel(label)
               .tenseigoText(ts.type.body)
               .focused($focused)
               // 읽어 주는 값은 친 글자만 — 표식은 읽지 않게

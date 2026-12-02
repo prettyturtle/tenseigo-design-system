@@ -106,6 +106,7 @@ public struct TInlineEdit: View {
       TextField(label, text: Binding(get: { machine.draft }, set: { v in
         machine = machine.reduce(.type(maxLength.map { String(v.prefix($0)) } ?? v))
       }), prompt: Text(placeholder ?? t.inlineEditEmpty).foregroundStyle(ts.colors.textSubtle))
+        .accessibilityLabel(label)
         .tenseigoText(ts.type.body)
         .focused($focused)
         .submitLabel(.done)

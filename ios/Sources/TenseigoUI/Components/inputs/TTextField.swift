@@ -473,7 +473,8 @@ private struct TextInput: View {
 
   @ViewBuilder
   private func editor(helpText: String?) -> some View {
-    let prompt = field.placeholder.map { Text($0).foregroundStyle(isSearch ? ts.colors.textMuted : ts.colors.textSubtle) }
+    // 자리표시가 없을 때 nil 을 넘기면 SwiftUI 가 이름(label)을 자리표시로 그린다 — 웹처럼 비워 둔다
+    let prompt = Text(field.placeholder ?? "").foregroundStyle(isSearch ? ts.colors.textMuted : ts.colors.textSubtle)
     Group {
       if isPassword && !revealedPassword {
         SecureField(field.label, text: $display, prompt: prompt)
@@ -496,6 +497,8 @@ private struct TextInput: View {
     .modifier(KeyboardBar(shown: focused && TTextField.needsDoneBar(keyboard: keyboardType, multiline: isArea)) { focused = false })
     #endif
     .frame(maxWidth: .infinity, alignment: .leading)
+    // prompt 를 주면 SwiftUI 는 이름을 읽기 이름으로 쓰지 않는다 — 직접 단다
+    .accessibilityLabel(field.label)
     .accessibilityHint(TTextField.hint(status: field.status, help: helpText, ui: ts.messages.ui))
     .onChange(of: display) { _, now in edited(now) }
     .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { capture($0) }
@@ -922,7 +925,8 @@ private struct CodeField: View {
       .accessibilityHidden(true)
       // 그림은 누름을 받지 않는다 — 위의 숨은 칸이 받아 길게 눌러 붙여넣기도 된다
       .allowsHitTesting(false)
-      TextField(field.label, text: $draft)
+      // 숨은 칸 — prompt 를 비우지 않으면 SwiftUI 가 이름을 자리표시로 첫 칸 위에 그린다
+      TextField(field.label, text: $draft, prompt: Text(verbatim: ""))
         .keyboardType(.numberPad)
         .textContentType(.oneTimeCode)
         .focused($focused)
@@ -930,6 +934,7 @@ private struct CodeField: View {
         .foregroundStyle(.clear)
         .tint(.clear)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityLabel(field.label)
         .accessibilityHint(TTextField.hint(status: field.status, help: field.help, ui: ts.messages.ui))
     }
     .modifier(FieldShake(kind: .inputError, trigger: shakes))

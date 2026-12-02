@@ -224,7 +224,8 @@ public struct TMentionInput: View {
     let found = query.map { q in options.filter { TextMatch.matches(q.query, [$0.label] + $0.keywords) } } ?? []
     TFieldFrame(label, hideLabel: hideLabel, status: status, result: nil, help: help, aside: nil, reserveHelp: reserveHelp, disabled: !isEnabled, describesItself: true, content:
       VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
-        TextField(label, text: $text, selection: $selection, prompt: placeholder.map { Text($0).foregroundStyle(ts.colors.textSubtle) }, axis: .vertical)
+        TextField(label, text: $text, selection: $selection, prompt: Text(placeholder ?? "").foregroundStyle(ts.colors.textSubtle), axis: .vertical)
+          .accessibilityLabel(label)
           .lineLimit(rows...maxRows)
           .tenseigoText(ts.type.body)
           .focused($focused)
