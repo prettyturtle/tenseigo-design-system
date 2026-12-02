@@ -121,7 +121,7 @@
   },
   "platform": {
     "web": "<div> 하나에 자식 선택자로 글자·간격 토큰 (안의 요소에 클래스를 달지 않는다)",
-    "swiftui": "Text(AttributedString(markdown:)) 블록을 VStack(spacing: TenseigoSpace.s4) 로 — 제목은 .tenseigoText(ts.type.title) · .tenseigoText(ts.type.headline) + .accessibilityAddTraits(.isHeader)",
+    "swiftui": "TProse(markdown:size:measure:) — 마크다운을 블록(제목 · 문단 · 목록 · 인용 · 코드 · 선 · 표)으로 읽어 VStack 에 쌓고 블록 사이는 웹 margin 겹침과 같은 간격, 글 안은 Text(AttributedString(markdown:)). 제목은 .tenseigoText(ts.type.title) · (ts.type.headline) + .accessibilityAddTraits(.isHeader) · .accessibilityHeading. 글 속 링크는 http · https · mailto · 상대 주소만 남기고 그 밖의 주소는 글자만",
     "compose": "Column(verticalArrangement = spacedBy(TenseigoSpace.s4)) 에 블록별 Text(AnnotatedString) — 제목은 Modifier.semantics { heading() }",
     "notes": [
       "앱은 HTML 대신 마크다운 블록으로 같은 단계·간격을 낸다",

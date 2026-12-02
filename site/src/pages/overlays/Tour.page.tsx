@@ -83,12 +83,14 @@ export default function TourPage() {
     { title: '준비 끝', body: '이제 첫 장면을 시작해 볼까요?' },
   ]}
 />`,
-            swift: `TTour(isPresented: $open, step: $step, steps: [
-  .init(target: .listen, title: "대사 듣기", body: "누르면 지금 대사를 다시 들려줘요."),
-  .init(target: .words, title: "단어장", body: "모르는 말을 모아 두는 곳이에요."),
-  .init(title: "준비 끝", body: "이제 첫 장면을 시작해 볼까요?"),
-]) { reason in open = false }
-// 대상: IconButton(...).tourAnchor(.listen)`,
+            swift: `extension TTourTarget { static let listen = TTourTarget("listen"); static let words = TTourTarget("words") }
+
+SceneScreen()   // 대상: TIconButton(…).tourAnchor(.listen)
+  .tTour(isPresented: $open, step: $step, steps: [
+    .init(target: .listen, title: "대사 듣기", body: "누르면 지금 대사를 다시 들려줘요."),
+    .init(target: .words, title: "단어장", body: "모르는 말을 모아 두는 곳이에요."),
+    .init(title: "준비 끝", body: "이제 첫 장면을 시작해 볼까요?"),
+  ]) { reason in open = false }`,
             kotlin: `TTour(
   open = open,
   step = step,

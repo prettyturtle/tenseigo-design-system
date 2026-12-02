@@ -193,7 +193,7 @@
   },
   "platform": {
     "web": "WordEntry = ListItem(leading=RubyText(+pron), title=뜻, description=처음 만난 장면 + footer, trailing=badge + Tag + AudioButton(src 또는 playing/onPlayingChange)). WordPopover = Popover(title=RubyText, trigger=점선 밑줄 button)",
-    "swiftui": "WordEntry 는 List 행(HStack: RubyText · VStack(뜻, 장면) · Tag · AudioButton). WordPopover 는 Button + .popover(isPresented:) { WordCard } — iPhone 은 .presentationCompactAdaptation(.popover). pron 은 RubyText 발음 줄, badge 는 Tag 앞 슬롯, footer 는 장면 아래 VStack 슬롯. audioSrc 없이 playing: Binding<TAudioButtonPlaying> 를 주면 AudioButton 이 상태만 그리고 재생(AVSpeechSynthesizer 등)은 부르는 쪽",
+    "swiftui": "TWordEntry(_ data: TWordData, pron:, playing:) { badge } footer: { } — TListItem(뜻) { 장면 + footer } leading: { TRubyText(word, pron:) } trailing: { badge · TTag(pos, size: .sm) · TAudioButton(size: .sm) } — 장면 · footer 가 없으면 설명을, 뒤 칸이 비면 trailing 을 넘기지 않는다. 일본어 낱말이 든 이름은 languageIdentifier \"ja\" 구간으로. TWordPopover(_ data:, isPresented:, defaultOpen:) { 문장 속 낱말 모양(기본 TRubyText) } 는 TPopover 의 trigger 가 점선 밑줄 TRubyText 버튼, 내용은 같은 자료. audioSrc 없이 playing: Binding<TAudioButtonPlaying> 를 주면 TAudioButton 이 상태만 그리고 재생(AVSpeechSynthesizer 등)은 부르는 쪽",
     "compose": "WordEntry 는 ListItem(leadingContent = RubyText, headlineContent = 뜻, supportingContent = 장면, trailingContent = Row(Tag, AudioButton)). WordPopover 는 Popup(alignment, offset) 또는 DropdownMenu 안에 같은 내용. pron 은 RubyText 발음 줄, badge 는 trailingContent 맨 앞, footer 는 supportingContent 안 장면 아래. audioSrc 없이 playing/onPlayingChange 면 AudioButton 이 상태만 그리고 재생(TextToSpeech 등)은 부르는 쪽"
   }
 }

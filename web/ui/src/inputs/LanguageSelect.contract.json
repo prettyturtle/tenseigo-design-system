@@ -131,7 +131,7 @@
   },
   "platform": {
     "web": "compact = Menu + IconButton, field = Select. 고르면 onValueChange(locale) — 쿠키 · 계정 설정에 저장하는 것은 앱",
-    "swiftui": "Menu { Picker(selection: $locale) { ForEach(languages) { Text($0.name).environment(\\.locale, Locale(identifier: $0.locale)) } } } label: { Image(systemName: \"globe\") } — 앱은 보통 시스템 설정의 앱 언어로 보낸다",
+    "swiftui": "Menu { Picker(selection: $locale) { ForEach(languages) { Text($0.name).environment(\\.locale, Locale(identifier: $0.locale)) } } } label: { TIcon(.languages) } — 앱은 보통 시스템 설정의 앱 언어로 보낸다(TIconButton 으로 설정 열기)",
     "compose": "TIconButton + DropdownMenu(언어마다 DropdownMenuItem) — 고르면 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))",
     "notes": [
       "앱은 OS 의 앱별 언어 설정이 있으므로, 앱 안 언어 고르기는 그 설정을 여는 것으로 대신할 수 있다"

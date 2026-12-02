@@ -68,8 +68,8 @@ export default function BottomCTAPage() {
 />`,
             swift: `TBottomCTA(
   helper: "목표는 설정에서 언제든 바꿀 수 있어요",
-  secondary: .init("나중에", action: later),
-  primary: .init("시작하기", action: start)
+  primary: .init("시작하기", action: start),
+  secondary: .init("나중에", action: later)   // 보이는 자리는 보조 왼쪽 · 주요 오른쪽
 )`,
             kotlin: `TBottomCTA(
   helper = "목표는 설정에서 언제든 바꿀 수 있어요",
@@ -135,7 +135,8 @@ export default function BottomCTAPage() {
   primary={{ label: '이어서 하기', onClick: resume }}
 />
 <TabBar … />`,
-            swift: `VStack(spacing: 0) {
+            swift: `// snippet: partial
+VStack(spacing: 0) {
   TBottomCTA(size: .md, helper: "오늘 학습은 3분 남았어요", helperPlacement: .below, aboveTabs: true,
              primary: .init("이어서 하기", action: resume))
   TTabBar(…)

@@ -89,7 +89,7 @@
   },
   "platform": {
     "web": "TextField 상자 안 <ul> 의 Tag + <input> (추천이 있으면 role=combobox + 최상위 층의 <ul role=listbox>)",
-    "swiftui": "TextField 상자 모양 안의 FlowLayout(Tag) + TextField(.onSubmit) — 추천은 .searchSuggestions 또는 겹침 List",
+    "swiftui": "TTagInput(label, tags: $tags, suggestions:, max:) — 입력칸 상자 안의 TFlowLayout(TTag sm · 지우기 ×) + TextField(.onSubmit 넣기, 쉼표 · 읽점이 들어오면 나눠 넣기). 추천은 칸 바로 아래 펼친 목록(좁혀진 추천 줄) — 누르면 넣는다. 빈 칸에서 하드웨어 Backspace 는 마지막 태그를 지운다. 바깥에서 같은 태그가 두 번 들어오면 처음 것만 남긴다",
     "compose": "TextField 상자 모양 안의 FlowRow(Tag) + BasicTextField(KeyboardActions) — 추천은 DropdownMenu"
   }
 }

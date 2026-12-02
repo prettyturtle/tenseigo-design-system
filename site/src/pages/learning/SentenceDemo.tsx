@@ -71,7 +71,8 @@ const [result, setResult] = useState<AnswerResult>(null);
   onChange={(v) => { setValue(v); setResult(null); }}
 />
 <Button onClick={() => setResult(value.join() === ANSWER.join() ? 'correct' : 'wrong')}>확인</Button>`,
-  swift: `@State private var value: [String] = []
+  swift: `// snippet: partial
+@State private var value: [String] = []
 @State private var result: TAnswerLineResult? = nil
 
 // 조각 이동(matchedGeometryEffect · .snappy)은 TAnswerLine 이 맡는다

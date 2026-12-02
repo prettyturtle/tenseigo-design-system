@@ -566,17 +566,18 @@ export default function CardPage() {
     </Card>
   ))}
 </div>`,
-            swift: `@Environment(\\.tenseigo) private var ts
+            swift: `// snippet: partial
+@Environment(\\.tenseigo) private var ts
 
 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
   ForEach(categories) { c in
-    TCard(variant: .filled, padding: .sm) {
+    TCard(variant: .filled, padding: .sm) { open(c) } content: {
       VStack(spacing: 8) {
         c.icon.font(.system(size: 24)).foregroundStyle(ts.colors.accentStrong)
         Text(c.label).tenseigoText(ts.type.label)
       }
       .frame(maxWidth: .infinity)
-    } onPress: { open(c) }
+    }
   }
 }`,
             kotlin: `LazyVerticalGrid(columns = GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -613,7 +614,8 @@ LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
     ))}
   </List>
 </Card>`,
-            swift: `TCard(divided: true, title: "11월 26일 주문", description: order.number,
+            swift: `// snippet: partial
+TCard(divided: true, title: "11월 26일 주문", description: order.number,
   trailing: { TTag("배송 중", tone: .accent, size: .sm) },
   footer: {
     HStack {
@@ -777,7 +779,7 @@ TCard(padding: .sm,
   TCard(padding: .sm, media: { TImage(src: p.image, alt: "", ratio: 1) }, title: p.name) { open(p) } content: {
     TPrice(amount: p.price, original: p.original, size: .sm)
   }
-  TIconButton("\\(p.name) 찜하기", icon: .heart, size: .sm, variant: .tonal, isPressed: $wished, fillWhenPressed: true, pop: true)
+  TIconButton("\\(p.name) 찜하기", icon: .heart, variant: .tonal, size: .sm, pressed: $wished, fillWhenPressed: true, pop: true)
     .padding(TenseigoSpace.s2)
 }`,
             kotlin: `Box {

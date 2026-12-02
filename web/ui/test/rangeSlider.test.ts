@@ -46,6 +46,13 @@ describe('nearestThumb — 누른 자리에서 가까운 손잡이', () => {
     expect(nearestThumb(30, [50, 50])).toBe(0);
     expect(nearestThumb(70, [50, 50])).toBe(1);
   });
+  it('끝에서 겹치면 움직일 수 있는 손잡이 — 최댓값에선 작은 쪽, 최솟값에선 큰 쪽', () => {
+    const b = { min: 0, max: 100, step: 1 };
+    expect(nearestThumb(100, [100, 100], b)).toBe(0);
+    expect(nearestThumb(0, [0, 0], b)).toBe(1);
+    // 끝이 아니면 그대로 누른 쪽 방향
+    expect(nearestThumb(70, [50, 50], b)).toBe(1);
+  });
 });
 
 describe('keyTarget — 키보드', () => {

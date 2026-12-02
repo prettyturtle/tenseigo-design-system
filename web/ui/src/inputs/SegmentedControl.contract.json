@@ -175,7 +175,7 @@
   },
   "platform": {
     "web": "auto-cols-fr 격자 + 손잡이 translateX(index × 100%) — 글자 길이를 재지 않는다",
-    "swiftui": "HStack 의 칸을 frame(maxWidth: .infinity) 로 같게, 손잡이는 matchedGeometryEffect(id: selection) + .animation(snappy). Picker(.segmented) 와 같은 규칙",
+    "swiftui": "TSegmentedControl(_:options:value:size:block:) + TSegmentOption(value:label:icon:disabled:) — 값은 Hashable 이면 무엇이든. 칸은 같은 너비 Layout(넓이가 모자라면 나눠 쓰고 글이 줄을 바꾼다), 손잡이는 칸 너비 × 번호 만큼 .offset + .animation(ts.springs.snappy) — 글자 길이를 재지 않는다. 칸마다 Button + .isSelected. ←→↑↓ 는 다음 · 앞 활성 칸을 고르고 포커스도 옮긴다(끝에서 처음으로)",
     "compose": "Row(Modifier.selectableGroup()) 의 칸을 weight(1f) 로, 손잡이 offset = index × 칸 너비 를 animateDpAsState(snappy)",
     "notes": [
       "칸 너비를 글자 길이로 재지 않는다 — 같은 너비 칸이라 손잡이 위치는 칸 번호로 정해진다",

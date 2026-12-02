@@ -74,7 +74,7 @@ TSpeakerBubble(
   pron: "[데와, 쿄-카쇼노 줏페-지오 히라이테 쿠다사이]",
   meaning: "그럼, 교과서 10쪽을 펴 주세요.",
   revealed: $revealed,
-  footer: { TAudioButton(src: URL(string: "/audio/line.mp3"), size: .sm, slow: false) }
+  footer: { TAudioButton(src: Bundle.main.url(forResource: "line", withExtension: "mp3"), size: .sm, slow: false) }
 )`,
             kotlin: `var revealed by remember { mutableStateOf(false) }
 

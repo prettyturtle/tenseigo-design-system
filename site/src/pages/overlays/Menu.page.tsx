@@ -149,7 +149,7 @@ export default function MenuPage() {
     .item(value: "delete", label: "이 기록 지우기", icon: TIcon.trash2, danger: true),
   ],
   onSelect: { value in … },
-  trigger: { toggle in TIconButton(label: "더 보기", icon: TIcon.ellipsis) { toggle() } }
+  trigger: { toggle in TIconButton("더 보기", icon: .ellipsis) { toggle() } }
 )`,
             kotlin: `TMenu(
   label = "더 보기",

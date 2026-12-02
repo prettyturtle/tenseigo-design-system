@@ -68,7 +68,7 @@
   ],
   "platform": {
     "web": "<div overflow-x-auto> + mask-image: linear-gradient (화면이 뜬 뒤 scroll · ResizeObserver 로 잼)",
-    "swiftui": "ScrollView(.horizontal) + .mask(LinearGradient) — 스크롤 위치는 onScrollGeometryChange(iOS 18) 로",
+    "swiftui": "TScrollFog(hideScrollbar:) { … } — ScrollView(.horizontal) + .mask(LinearGradient) — 스크롤 위치는 onScrollGeometryChange(iOS 18) 로",
     "compose": "LazyRow + Modifier.drawWithContent { drawContent(); drawRect(Brush.horizontalGradient, blendMode = DstIn) } — canScrollBackward · canScrollForward 로"
   }
 }

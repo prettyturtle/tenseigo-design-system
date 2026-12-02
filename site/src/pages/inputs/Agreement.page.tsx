@@ -55,7 +55,7 @@ const ok = allRequiredAgreed(items, agreed);
 <Button block disabled={…} onClick={signUp}>동의하고 가입하기</Button>`,
             swift: `TAgreement(items: items, value: $agreed, invalid: tried && !ok)
 TButton("동의하고 가입하기", block: true) { signUp() }
-// ok = allRequiredAgreed(items, agreed)`,
+// ok = TAgreement.allRequiredAgreed(items, agreed)`,
             kotlin: `TAgreement(items = items, value = agreed, onValueChange = { agreed = it }, invalid = tried && !ok)
 TButton("동의하고 가입하기", block = true, onClick = ::signUp)
 // val ok = allRequiredAgreed(items, agreed)`,
@@ -77,7 +77,7 @@ TButton("동의하고 가입하기", block = true, onClick = ::signUp)
   value={agreed}
   onValueChange={setAgreed}
 />`,
-            swift: `TAgreement(items: items, value: $agreed, expand: .inline)   // DisclosureGroup 으로 펼친다`,
+            swift: `TAgreement(items: items, value: $agreed, expand: .inline)   // 항목 바로 아래에 펼친다`,
             kotlin: `TAgreement(items = items, value = agreed, onValueChange = { agreed = it }, expand = TAgreementExpand.Inline)   // AnimatedVisibility(expandVertically)`,
           }}
         >

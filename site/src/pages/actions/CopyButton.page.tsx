@@ -57,7 +57,8 @@ export default function CopyButtonPage() {
           code={{
             web: `<p id="key-hint">이 열쇠는 다시 볼 수 없어요</p>
 <CopyButton text={apiKey} label="열쇠 복사" aria-describedby="key-hint" data-track="copy-key" />`,
-            swift: `TCopyButton(text: apiKey, label: "열쇠 복사")
+            swift: `// sensitive: 이 기기에만 두고 2분 뒤 클립보드에서 지운다(열쇠 · 인증 코드)
+TCopyButton(text: apiKey, label: "열쇠 복사", sensitive: true)
   .accessibilityHint("이 열쇠는 다시 볼 수 없어요")`,
             kotlin: `TCopyButton(text = apiKey, label = "열쇠 복사",
   modifier = Modifier.semantics { stateDescription = "이 열쇠는 다시 볼 수 없어요" })`,

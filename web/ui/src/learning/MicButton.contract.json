@@ -178,7 +178,7 @@
   },
   "platform": {
     "web": "pointerdown 에서 켜고 pointerup 시각으로 길게/짧게 판정. 고리는 CSS scale 변수",
-    "swiftui": "Button 대신 .onLongPressGesture(minimumDuration: 0, pressing:) 로 누름 추적 + 짧은 탭이면 토글. 고리 Circle().stroke().scaleEffect(1 + (ringScale-1)*level).animation(.snappy). AVAudioRecorder.averagePower → level",
+    "swiftui": "TMicButton(listening: $listening, level:) — DragGesture(minimumDistance: 0) + @GestureState 로 누름 추적(제스처가 취소돼도 떼기와 같이 끝난다 — 웹 pointercancel): 누른 순간 켜고, duration.slow 이상 눌렀거나 켜진 채로 눌렀으면 떼는 순간 끈다(짧게 누르면 토글). VoiceOver 는 .accessibilityAction 토글(꺼짐이면 무시). 듣는 중 아이콘은 속을 채운 ■(square), 두 안내 문구는 ZStack 에 겹쳐 안 쓰는 쪽 opacity 0(듣는 중 문구는 semibold). 고리 Circle().stroke().scaleEffect(1 + (ringScale-1)*level).animation(ts.springs.snappy), 동작 줄이기는 크기 고정, 안쪽 accent 면의 투명도 0.15 + 0.45·level. 녹음 · 인식 · 권한 문구는 앱 몫",
     "compose": "Modifier.pointerInput { detectTapGestures(onPress = { … tryAwaitRelease() … }) } 로 길게/짧게 판정, semantics { onClick(toggle) }. graphicsLayer { scaleX = scaleY = ring } (animateFloatAsState snappy). AudioRecord RMS → level"
   }
 }

@@ -314,7 +314,8 @@ export default function TextFieldPage() {
   onSettle={(v) => check(v)}   // 입력기 조합이 끝난 값으로만
   onSubmit={(v) => submit(v)}  // 변환 중 Enter 는 부르지 않음
 />`,
-            swift: `TTextField(
+            swift: `// snippet: partial
+TTextField(
   "이름",
   placeholder: "한글 이름",
   help: help,
@@ -520,7 +521,7 @@ TTextField(label = "답", variant = TTextFieldVariant.Ja, value = value, onValue
             web: `<TextField label="이름" reserveHelp={false} />
 <Select label="단계" options={stages} reserveHelp={false} />`,
             swift: `TTextField("이름", reserveHelp: false)
-TSelect("단계", options: stages, reserveHelp: false)`,
+TSelect("단계", options: stages, value: $stage, reserveHelp: false)`,
             kotlin: `TTextField(label = "이름", reserveHelp = false)
 TSelect(label = "단계", options = stages, reserveHelp = false)`,
           }}

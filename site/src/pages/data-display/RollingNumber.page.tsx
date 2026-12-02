@@ -60,8 +60,9 @@ export default function RollingNumberPage() {
           description="바뀐 자리만 굴러갑니다. 고정 폭 숫자라 굴러도 옆 글자가 밀리지 않고, 글자 크기 · 굵기는 감싼 글을 따릅니다."
           code={{
             web: `<p className="text-title"><RollingNumber value={xp} /> XP</p>`,
-            swift: `Text(xp, format: .number).monospacedDigit().contentTransition(.numericText(value: Double(xp)))
-  .tenseigoText(ts.type.title) // 값을 바꿀 때 withAnimation(TenseigoEase.standard(TenseigoDuration.deliberate))`,
+            swift: `// snippet: partial
+Text(xp, format: .number).monospacedDigit().contentTransition(.numericText(value: Double(xp)))
+  .tenseigoText(ts.type.title) // 값을 바꿀 때 withAnimation(ts.reduceMotion ? nil : TenseigoEase.standard(TenseigoDuration.deliberate))`,
             kotlin: `TRollingNumber(value = xp, style = Tenseigo.type.title)`,
           }}
         >
@@ -75,7 +76,7 @@ export default function RollingNumberPage() {
             web: `<RollingNumber from={0} value={earned} />`,
             swift: `@State var shown = 0
 Text(shown, format: .number).monospacedDigit().contentTransition(.numericText(value: Double(shown)))
-  .onAppear { withAnimation(TenseigoEase.standard(TenseigoDuration.deliberate)) { shown = earned } }`,
+  .onAppear { withAnimation(ts.reduceMotion ? nil : TenseigoEase.standard(TenseigoDuration.deliberate)) { shown = earned } }`,
             kotlin: `TRollingNumber(value = earned, from = 0)`,
           }}
         >

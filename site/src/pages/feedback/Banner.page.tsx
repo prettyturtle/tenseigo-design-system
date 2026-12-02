@@ -253,7 +253,7 @@ useEffect(() => {
   답은 이 기기에 저장되고, 연결되면 보내요.
 </Banner>`,
             swift: `// NWPathMonitor 로 연결 상태를 본다
-TBanner(open: !network.isConnected, tone: .danger, icon: "wifi.slash",
+TBanner(open: !network.isConnected, tone: .danger, icon: TIcon.wifiOff,
   title: "인터넷 연결이 끊겼어요", text: "답은 이 기기에 저장되고, 연결되면 보내요.")`,
             kotlin: `// ConnectivityManager.NetworkCallback 으로 연결 상태를 본다
 TBanner(open = !connected, tone = TBannerTone.Danger, icon = TIcons.WifiOff,
@@ -302,7 +302,7 @@ TBanner(open = updateReady, tone = TBannerTone.Info, title = "새 버전이 나�
   <Switch block label="맞춤 광고" checked={picked.marketing} onCheckedChange={(v) => pick('marketing', v)} />
 </Sheet>`,
             swift: `// 앱은 쿠키 대신 추적 동의(ATT)와 분석 수집 설정 — 같은 문구 · 같은 순서의 TSwitch 목록을 설정 화면에 둔다
-TSwitch("이용 분석", isOn: $analytics, description: "어떤 화면을 얼마나 보는지 세어 서비스를 고쳐요.")`,
+TSwitch("이용 분석", checked: $analytics, description: "어떤 화면을 얼마나 보는지 세어 서비스를 고쳐요.")`,
             kotlin: `// 앱은 쿠키 대신 분석 수집 설정 — 같은 문구 · 같은 순서의 TSwitch 목록을 설정 화면에 둔다
 TSwitch(label = "이용 분석", checked = analytics, onCheckedChange = { analytics = it }, description = "어떤 화면을 얼마나 보는지 세어 서비스를 고쳐요.")`,
           }}

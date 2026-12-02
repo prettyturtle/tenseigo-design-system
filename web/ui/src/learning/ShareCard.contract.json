@@ -183,7 +183,7 @@
   },
   "platform": {
     "web": "SVG 틀을 화면에 그리고, 누르면 계산된 스타일(색·굵기·글꼴)을 읽어 같은 요소를 Canvas 2D 에 다시 그려 toBlob(png) → navigator.canShare({ files }) 면 navigator.share, 아니면 a[download]",
-    "swiftui": "같은 틀을 View 로 그리고 ImageRenderer(content:).uiImage → ShareLink(item: Image) (공유 시트에 저장 포함)",
+    "swiftui": "TShareCard(variant:recipient:title:titleJa:body:date:issuer:days:seal:noSeal:fileName:shareText:scale:) — 300 × 400 틀을 Canvas 에 그리고(도장은 symbols 의 TStamp), ShareLink(item: Transferable PNG) — 공유를 누를 때만 ImageRenderer(scale).uiImage 로 PNG 를 만들어 공유 시트(저장 포함)를 연다",
     "compose": "같은 틀을 Composable 로 그리고 GraphicsLayer.toImageBitmap() → PNG 파일 → Intent.ACTION_SEND (FileProvider) / MediaStore 저장"
   }
 }

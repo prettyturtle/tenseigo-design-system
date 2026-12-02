@@ -87,10 +87,7 @@ export default function RubyTextPage() {
             web: `<p className="text-ja-line">
   <RubyText pron="[오츠카레사마데스]">{'お{疲|つか}れ{様|さま}です！'}</RubyText>
 </p>`,
-            swift: `@Environment(\\.tenseigo) private var ts
-
-TRubyText("お{疲|つか}れ{様|さま}です！", pron: "[오츠카레사마데스]")
-  .tenseigoText(ts.type.jaLine, family: .jp)`,
+            swift: `TRubyText("お{疲|つか}れ{様|さま}です！", pron: "[오츠카레사마데스]")   // 글자 단계는 style: (기본 ts.type.jaLine)`,
             kotlin: `ProvideTextStyle(Tenseigo.type.jaLine) {
   TRubyText(text = "お{疲|つか}れ{様|さま}です！", pron = "[오츠카레사마데스]")
 }`,
@@ -125,8 +122,7 @@ TRubyText("お{疲|つか}れ{様|さま}です！", pron: "[오츠카레사마�
 </p>`,
             swift: `@Environment(\\.tenseigo) private var ts
 
-TRubyText("{私|わたし}は{中学生|ちゅうがくせい}です。…")
-  .tenseigoText(ts.type.jaLine, family: .jp)
+TRubyText("{私|わたし}は{中学生|ちゅうがくせい}です。…", style: ts.type.jaLine)
   .frame(width: 240, alignment: .leading)`,
             kotlin: `ProvideTextStyle(Tenseigo.type.jaLine) {
   TRubyText(text = "{私|わたし}は{中学生|ちゅうがくせい}です。…", modifier = Modifier.width(240.dp))

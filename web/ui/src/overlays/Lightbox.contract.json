@@ -48,7 +48,7 @@
   },
   "platform": {
     "web": "<dialog> showModal(최상위 층 · 뒤 inert · 뒤 화면 굴림 막음) + useLayer + trapTab — Dialog 와 같은 바탕(overlays/modal.ts). 넘길 때 읽어 주는 말은 앱 공용 알림 영역(announce)으로. 그림은 Image fill contain, 끌기는 Motion drag(dragDirectionLock · dragSnapToOrigin) + swipeIntent",
-    "swiftui": ".fullScreenCover { TabView(selection: $index) { ForEach(images) { AsyncImage(url).scaledToFit() } }.tabViewStyle(.page).gesture(DragGesture().onEnded { if swipeIntent(...) == .close { dismiss() } }) }",
+    "swiftui": ".tLightbox(isPresented:images: [TLightboxImage(src:alt:caption:)], index:label:onRequestClose:) — 움직임을 끈 .fullScreenCover 안에서 스스로 나타남(바탕 투명도 + 그림 0.96 → 1 gentle, 닫힘 0.97 + exit). 그림은 TImage(fill: true, fit: .contain), DragGesture 로 한 방향 잠금 끌기 → 놓으면 swipeIntent(웹과 같은 문턱)로 이전 · 다음 · 닫기, 버튼 · ←→ 키(.onKeyPress) · .accessibilityAction(.escape). 넘길 때 AccessibilityNotification.Announcement(lightboxPosition + alt). 하드웨어 ← → · Esc 는 보이지 않는 단추의 keyboardShortcut 으로 받는다(포커스와 상관없이). 열린 채 그림이 모두 빠지면 빈 화면을 두고 닫는다",
     "compose": "Dialog(properties = DialogProperties(usePlatformDefaultWidth = false)) { HorizontalPager(state) { AsyncImage(contentScale = ContentScale.Fit) }; Modifier.draggable(Vertical) { onDragStopped -> if (swipeIntent(...) == Close) dismiss() } }",
     "notes": ["밀기 판정(swipeIntent)은 순수 함수라 세 플랫폼이 같은 문턱을 쓴다"]
   }

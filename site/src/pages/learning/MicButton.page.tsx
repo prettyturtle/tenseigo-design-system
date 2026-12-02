@@ -56,7 +56,8 @@ export default function MicButtonPage() {
 const level = useMicLevel(listening); // 0–1, 마이크 입력 세기
 
 <MicButton listening={listening} onListeningChange={setListening} level={level} />`,
-            swift: `@State private var listening = false
+            swift: `// snippet: partial
+@State private var listening = false
 @State private var mic = MicLevel() // level: 0–1, 마이크 입력 세기
 
 TMicButton(listening: $listening, level: mic.level)

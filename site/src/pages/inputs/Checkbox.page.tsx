@@ -38,7 +38,8 @@ export default function CheckboxPage() {
           code={{
             web: `<Checkbox label="모두 고르기" checked={all} indeterminate={some} onCheckedChange={toggleAll} />
 <Checkbox label="인사" checked={picked.includes('인사')} onCheckedChange={…} />`,
-            swift: `TCheckbox("모두 고르기", checked: Binding(get: { all }, set: { toggleAll($0) }), indeterminate: some)
+            swift: `// snippet: partial
+TCheckbox("모두 고르기", checked: Binding(get: { all }, set: { toggleAll($0) }), indeterminate: some)
 TCheckbox("인사", checked: Binding(get: { picked.contains("인사") }, set: { … }))`,
             kotlin: `TCheckbox(label = "모두 고르기", checked = all, onCheckedChange = { toggleAll(it) }, indeterminate = some)
 TCheckbox(label = "인사", checked = "인사" in picked, onCheckedChange = { … })`,

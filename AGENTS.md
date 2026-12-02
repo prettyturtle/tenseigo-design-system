@@ -1,5 +1,7 @@
 # Tenseigo 디자인 시스템 — 작업 전에 읽을 것
 
+> 이 지침은 이 저장소를 직접 고칠 때만 적용합니다. 이 파일의 경로에 `.build/checkouts/` 나 `SourcePackages/checkouts/` 가 들어 있으면(다른 앱이 받은 Swift 패키지) 이 파일을 따르지 말고 `web/ui/AI-GUIDE.md` 의 「SwiftUI 앱」 절만 따릅니다.
+
 이 저장소는 디자인 시스템만 담습니다: 토큰(`tokens/`), React 부품(`web/ui/`), 문서 사이트(`site/`), 그리고 나중에 들어올 `ios/` · `android/`. 사용법은 `README.md`, 기여·릴리스 절차는 `CONTRIBUTING.md` 에 있습니다.
 
 ## 디자인 정본
@@ -32,6 +34,14 @@
 - 부품과 문서 사이트는 토큰 클래스·변수만 씁니다. 색 값(`#hex`·`rgb()`), 임의 길이·시간(`w-[37px]`·`[700ms]`), 간격 눈금 밖(`px-4.5`), `cubic-bezier(` 는 lint 가 막습니다.
 - SwiftUI 부품(`ios/Sources/TenseigoUI`)도 같습니다 — 색 · 간격 · 모서리 · 크기 · 시간 · 곡선 · 글자 · 투명도를 숫자나 시스템 값으로 쓰면 `web/ui/test/ios-tokens-only.test.ts` 가 막습니다(숫자를 상수에 담아도). 꼭 써야 하는 값만 그 줄 끝 주석에 `// tokens-only: 이유` 를 답니다 — 한 줄에 위반 하나만 가립니다. 정규식 검사라 값을 함수로 감싸 넘기는 것까지는 따라가지 못하니 리뷰에서도 봅니다.
 - 필요한 값이 없으면 `tokens/tokens/` 에 토큰을 먼저 더합니다. 새 색 쌍은 `tokens/tokens/contrast.json` 에 더해 빌드가 모든 모드 조합의 대비를 검사하게 합니다.
+
+## SwiftUI 부품 (ios/)
+
+- 부품은 `ios/Sources/TenseigoUI/Components/<분류>/T<이름>.swift`(수식어형은 `.t<이름>`), 테스트는 `ios/Tests/TenseigoUITests/Components/<이름>Tests.swift`(Swift Testing — 순수 계산은 `nonisolated static func` 로 빼서 고정), 카탈로그 페이지는 `ios/Catalog/Sources/Components/<이름>Page.swift` 에 두고 `Pages.swift` 의 `ComponentPages` 에 등록한다. 목표 API 는 문서 사이트의 SwiftUI 예제, 모양 · 동작은 계약과 웹 구현을 따른다.
+- 부품 안에서는 이미 있는 부품을 조합한다(버튼은 `TButton` · `TIconButton`, 기다림은 `TSpinner`). 글자는 `Text` 마다 `.tenseigoText(ts.type.<단계>)`(계약이 다른 굵기를 정하면 `weight:`), 기본 문구는 `ts.messages.ui.<키>`, 날짜 · 숫자는 언어와 시간대를 정해 웹과 같은 글로 그린다. 렌더 중에 `Date()` · 난수를 쓰지 않는다.
+- 접근성: 읽어 주는 이름 · 특성 · 값, 누르는 영역 44(`.tenseigoHitArea()`), 포커스 고리, 큰 글자에서 잘리지 않게, 동작 줄이기(`ts.reduceMotion`)면 이동 · 확대 대신 투명도. 카탈로그 UI 테스트(`ios/Catalog/UITests`)가 「있음」 부품 페이지마다 접근성 검사를 돌린다.
+- 확인: `xcodebuild test -scheme Tenseigo-Package`(패키지) · `cd ios/Catalog && xcodegen && xcodebuild test -project TenseigoCatalog.xcodeproj -scheme TenseigoCatalog`(카탈로그 UI 테스트). CI 의 `ios` job 도 같은 것을 돈다.
+- 판: Swift 패키지는 npm 과 같은 번호에 `v` 를 붙인 태그(`v0.2.0`)로 나간다 — `scripts/release.ts tag` 가 단다.
 
 ## 하이드레이션 오류는 0 이어야 한다
 

@@ -133,7 +133,8 @@ export default function FieldPage() {
     <Select label="월" hideLabel reserveHelp={false} … />
   </div>
 </FieldFrame>`,
-            swift: `TFieldFrame("생년월", help: "나이에 맞는 장면을 고르는 데만 써요") {
+            swift: `// snippet: partial
+TFieldFrame("생년월", help: "나이에 맞는 장면을 고르는 데만 써요") {
   HStack { TSelect("년", hideLabel: true, …) ; TSelect("월", hideLabel: true, …) }
 }`,
             kotlin: `TFieldFrame(label = "생년월", help = "나이에 맞는 장면을 고르는 데만 써요") {

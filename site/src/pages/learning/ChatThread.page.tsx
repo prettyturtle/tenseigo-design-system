@@ -185,7 +185,7 @@ export default function ChatThreadPage() {
   ]}
   composer={<ChatComposer lang="ko" label="메시지" onSend={send} />}
 />`,
-            swift: `TChatThread(messages: messages, plain: true, label: "지민과 대화") {
+            swift: `TChatThread(messages: messages, label: "지민과 대화", plain: true) {
   TChatComposer(text: $draft, label: "메시지", lang: .ko, onSend: send)
 }
 // 한 말: TChatMessage(id: "2", side: .me, line: "좋아", time: "오전 8:05",

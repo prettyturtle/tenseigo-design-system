@@ -160,7 +160,7 @@
   },
   "platform": {
     "web": "CSS grid 3열 + aspect-square 도장 칸, 카드 폭 기준 컨테이너 쿼리 (RadioTaisoCard 와 같은 카드)",
-    "swiftui": "Grid / HStack 3칸 + 도장 칸 .aspectRatio(1), 도장은 Stamp 뷰 (trim), 머리 도장은 SchoolStamp",
+    "swiftui": "TDailySchedule(slots: [TScheduleSlot(id:done:label:hint:)], latest:, title:, doneLabel:, stamp: .sumi, onSelect:) — 도장 카드 틀(StampRally 와 같은 TStampCardFrame) 안 HStack 3칸 + 도장 칸 .aspectRatio(1), 도장은 TStamp(latest 칸만 찍히는 움직임), 머리 도장은 .yokudekimashita. 칸 누름은 .sensoryFeedback(.selection)",
     "compose": "Row 3칸 Modifier.weight(1f) + Modifier.aspectRatio(1f), 도장은 Stamp 컴포저블 (PathMeasure), 머리 도장은 SchoolStamp"
   }
 }

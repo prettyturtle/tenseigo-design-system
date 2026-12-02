@@ -1,0 +1,298 @@
+import SwiftUI
+
+/// 대화의 말 하나. `time` · `divider`(보통 날짜)는 부르는 쪽이 시간대 · 언어를 정해 만든 글이다 — 부품은 시계를 읽지 않는다
+public struct TChatMessage: Identifiable {
+  /// 내 말의 보냄 상태 — 시각 옆에 보인다
+  public enum Status: Sendable, CaseIterable {
+    case sending, sent, read, failed
+  }
+
+  /// 답장한 말 — 말풍선 맨 위에 그 사람 이름과 글 두 줄까지
+  public struct Quote: Sendable, Equatable {
+    public let name: String
+    public let text: String
+
+    public init(name: String, text: String) {
+      self.name = name
+      self.text = text
+    }
+  }
+
+  public let id: String
+  public typealias Side = TSpeakerSide
+
+  public let side: Side
+  public let name: String?
+  public let line: String
+  public let pron: String?
+  public let meaning: String?
+  public let time: String?
+  public let avatarText: String?
+  public let avatarSrc: String?
+  /// 얼굴 색 — 없으면 상대 accent · 나 neutral
+  public let tone: TAvatarTone?
+  public let revealable: Bool?
+  public let status: Status?
+  public let onRetry: (() -> Void)?
+  public let quote: Quote?
+  public let divider: String?
+  public let footer: AnyView?
+
+  /// `line` 은 `{漢字|かんじ}` 표기(plain 대화면 글 그대로). `revealable` 은 상대 대사를 가려 둘지(기본: 일반 대화가 아니면 가림, 내 말은 늘 보임).
+  /// `avatarSrc` 는 얼굴 그림 주소. `onRetry` 는 status 가 failed 일 때 「다시 시도」. `footer` 는 말풍선 아래 줄(보통 `AnyView(TAudioButton(src:, size: .sm))` — 다시 듣기)
+  public init(id: String, side: Side, name: String? = nil, line: String, pron: String? = nil, meaning: String? = nil, time: String? = nil, avatarText: String? = nil, avatarSrc: String? = nil, tone: TAvatarTone? = nil, revealable: Bool? = nil, status: Status? = nil, onRetry: (() -> Void)? = nil, quote: Quote? = nil, divider: String? = nil, footer: AnyView? = nil) {
+    self.id = id
+    self.side = side
+    self.name = name
+    self.line = line
+    self.pron = pron
+    self.meaning = meaning
+    self.time = time
+    self.avatarText = avatarText
+    self.avatarSrc = avatarSrc
+    self.tone = tone
+    self.revealable = revealable
+    self.status = status
+    self.onRetry = onRetry
+    self.quote = quote
+    self.divider = divider
+    self.footer = footer
+  }
+}
+
+/// AI 회화 연습의 대화 — 상대와 내 말풍선(TSpeakerBubble)이 차례로 쌓인다. 맨 아래에 있으면 새 말을 따라 내려가고,
+/// 위로 올려 읽는 중이면 그대로 두고 「새 메시지 보기」 를 띄운다. 상대의 새 말은 화면 읽기가 읽어 준다(가린 대사면 「누구의 대사」 만). 입력 줄은 아래 안전 영역에 붙는다.
+public struct TChatThread<Composer: View>: View {
+  private let messages: [TChatMessage]
+  private let typing: String?
+  private let meName: String?
+  private let label: String?
+  private let plain: Bool
+  private let composer: Composer
+  @State private var atBottom = true
+  @State private var unread = false
+  @Environment(\.tenseigo) private var ts
+
+  private static var bottomID: String { "tenseigo-chat-bottom" }
+
+  /// `typing` 을 주면 그 사람이 입력 중인 점 세 개가 맨 아래에. `plain` 은 일반 채팅(대사를 풀지 않고 상대 말도 가리지 않는다). `composer` 는 아래 입력 자리
+  public init(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
+    self.messages = messages
+    self.typing = typing
+    self.meName = meName
+    self.label = label
+    self.plain = plain
+    self.composer = composer()
+  }
+
+  public var body: some View {
+    let t = ts.messages.ui
+    ScrollViewReader { proxy in
+      ScrollView {
+        LazyVStack(alignment: .leading, spacing: TenseigoSpace.s4) {
+          ForEach(messages) { m in row(m) }
+          if let typing { typingRow(typing) }
+          Color.clear.frame(height: 1).id(Self.bottomID)
+        }
+        .padding(TenseigoSpace.s4)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label ?? t.chatLog)
+      }
+      // 처음에만 맨 아래에서 시작한다 — 내용이 자랄 때의 기준점으로 쓰면 위로 올려 읽던 자리가 밀린다
+      .defaultScrollAnchor(.bottom, for: .initialOffset)
+      .onScrollGeometryChange(for: ScrollSpot.self) { g in
+        ScrollSpot(near: Self.isNearBottom(contentHeight: g.contentSize.height, offset: g.contentOffset.y, visible: g.containerSize.height), height: g.contentSize.height)
+      } action: { old, new in
+        // 맨 아래에 붙어 있을 때 말풍선이 길어지면(받아 쓰는 중) 따라 내려간다(웹 ResizeObserver)
+        if new.height > old.height, atBottom {
+          proxy.scrollTo(Self.bottomID, anchor: .bottom)
+          return
+        }
+        atBottom = new.near
+        if new.near { unread = false }
+      }
+      .onChange(of: Tail(count: messages.count, last: messages.last?.id)) { old, new in
+        let grew = new.count > old.count
+        follow(proxy, grew: grew)
+        // 지운 말 때문에 마지막이 바뀐 것은 새 말이 아니다
+        if grew, let m = messages.last, let text = Self.announcement(m, plain: plain, bubbleOf: ts.messages.learn.bubbleOf) {
+          AccessibilityNotification.Announcement(text).post()
+        }
+      }
+      .onChange(of: typing) { _, _ in follow(proxy, grew: false) }
+      .overlay(alignment: .bottom) {
+        if unread {
+          TButton(t.chatJump, variant: .secondary, size: .sm) { jump(proxy) }
+            .padding(.bottom, TenseigoSpace.s3)
+            .transition(TRiseTransition(reduceMotion: ts.reduceMotion))
+        }
+      }
+    }
+    .safeAreaInset(edge: .bottom, spacing: 0) { composer }
+  }
+
+  /// 맨 아래면 바로 따라가고(웹처럼 움직임 없이), 위에서 읽는 중이면 새 말이 늘었을 때만 「새 메시지 보기」
+  private func follow(_ proxy: ScrollViewProxy, grew: Bool) {
+    if atBottom {
+      proxy.scrollTo(Self.bottomID, anchor: .bottom)
+      unread = false
+    } else if grew {
+      unread = true
+    }
+  }
+
+  private func jump(_ proxy: ScrollViewProxy) {
+    withAnimation(ts.reduceMotion ? nil : TenseigoEase.standard(TenseigoDuration.base)) { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
+    unread = false
+  }
+
+  @ViewBuilder
+  private func row(_ m: TChatMessage) -> some View {
+    let me = m.side == .me
+    VStack(alignment: me ? .trailing : .leading, spacing: TenseigoSpace.s2) {
+      if let d = m.divider { TDivider(label: d) }
+      Group {
+        // 말풍선은 footer 자리가 비었는지를 타입으로 안다 — 없을 때는 EmptyView 를 넘겨야 빈 아래 줄이 생기지 않는다
+        if let f = m.footer { bubble(m, me: me) { f } } else { bubble(m, me: me) { EmptyView() } }
+      }
+      // 웹 max-w-[88%] — 줄 폭(안쪽 여백을 뺀)의 88%
+      .containerRelativeFrame(.horizontal, alignment: me ? .trailing : .leading) { w, _ in (w - TenseigoSpace.s4 * 2) * Self.bubbleWidth }
+      if m.status != nil || m.time != nil {
+        statusLine(m, me: me)
+          .padding(me ? .trailing : .leading, TenseigoComponent.SpeakerBubble.avatar + TenseigoSpace.s3)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: me ? .trailing : .leading)
+  }
+
+  private func bubble(_ m: TChatMessage, me: Bool, @ViewBuilder footer: () -> some View) -> some View {
+    let t = ts.messages.ui
+    return TSpeakerBubble(
+      name: m.name ?? (me ? meName ?? t.chatMe : ""), avatarText: m.avatarText, avatarSrc: m.avatarSrc, tone: Self.tone(m), side: me ? .me : .other,
+      line: m.line, pron: m.pron, meaning: m.meaning, revealable: Self.hides(m, plain: plain), plain: plain
+    ) {
+      if let q = m.quote { quote(q, me: me) }
+    } footer: {
+      footer()
+    }
+  }
+
+  private func quote(_ q: TChatMessage.Quote, me: Bool) -> some View {
+    let t = ts.messages.ui
+    return VStack(alignment: .leading, spacing: 0) {
+      Text(q.name).tenseigoText(ts.type.caption, weight: .semibold).lineLimit(1)
+      Text(q.text).tenseigoText(ts.type.caption).lineLimit(2)
+    }
+    .foregroundStyle(ts.colors.textMuted)
+    .padding(.horizontal, TenseigoSpace.s3)
+    .padding(.vertical, TenseigoSpace.s2)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(me ? ts.colors.surface : ts.colors.surface2, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
+    .padding(.bottom, TenseigoSpace.s2)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel("\(TenseigoMessages.fill(t.chatReplyTo, ["name": q.name])), \(q.text)")
+  }
+
+  @ViewBuilder
+  private func statusLine(_ m: TChatMessage, me: Bool) -> some View {
+    let t = ts.messages.ui
+    HStack(spacing: TenseigoSpace.s2) {
+      if m.status == .failed, let retry = m.onRetry {
+        TButton(t.chatRetry, variant: .ghost, size: .sm, leadingIcon: TIcon(.rotateCw), action: retry)
+      }
+      if let s = m.status {
+        let look = Self.look(s, ts.colors, t)
+        HStack(spacing: TenseigoSpace.s1) {
+          TIcon(look.icon, size: .sm)
+          Text(look.text).tenseigoText(ts.type.caption)
+        }
+        .foregroundStyle(look.color)
+      }
+      if let time = m.time { Text(time).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textSubtle) }
+    }
+  }
+
+  /// 입력 중 — 그 사람 이름이 달린 말풍선에 점 셋(웹과 같다). 폭은 내용만큼
+  private func typingRow(_ who: String) -> some View {
+    TSpeakerBubble(name: who, line: "", revealable: false) {
+    } footer: {
+      HStack(spacing: TenseigoSpace.s1) {
+        ForEach(0..<3, id: \.self) { i in
+          Circle().fill(ts.colors.textSubtle)
+            .frame(width: TenseigoSpace.s2, height: TenseigoSpace.s2)
+            .modifier(TypingDot(index: i, reduceMotion: ts.reduceMotion))
+        }
+      }
+      .frame(height: TenseigoSpace.s5)
+    }
+    .fixedSize(horizontal: true, vertical: false)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(TenseigoMessages.fill(ts.messages.ui.chatTyping, ["name": who]))
+  }
+
+  nonisolated static func look(_ s: TChatMessage.Status, _ c: TenseigoColors, _ t: TenseigoMessages.UI) -> (icon: TIcon.Name, text: String, color: Color) {
+    switch s {
+    case .sending: (.clock, t.chatSending, c.textSubtle)
+    case .sent: (.check, t.chatSent, c.textSubtle)
+    case .read: (.checkCheck, t.chatRead, c.accentStrong)
+    case .failed: (.circleAlert, t.chatFailed, c.danger)
+    }
+  }
+
+  static var bubbleWidth: CGFloat { 0.88 } // tokens-only: 웹 말풍선 최대 폭 max-w-[88%]
+
+  /// 얼굴 색 — 정하지 않으면 상대 accent · 나 neutral(웹 `msg.tone ?? (me ? 'neutral' : 'accent')`)
+  nonisolated static func tone(_ m: TChatMessage) -> TAvatarTone {
+    m.tone ?? (m.side == .me ? .neutral : .accent)
+  }
+
+  /// 상대 대사를 가려 둘지 — 내 말은 늘 보이고, 정하지 않으면 일반 대화가 아닐 때 가린다
+  nonisolated static func hides(_ m: TChatMessage, plain: Bool) -> Bool {
+    m.side == .me ? false : (m.revealable ?? !plain)
+  }
+
+  /// 상대의 새 말을 읽어 줄 글 — 가린 대사는 「누구의 대사」 만(먼저 소리로 듣게), 보이는 대사는 일본어 음성으로(plain 은 언어를 정하지 않음). 내 말은 없음
+  nonisolated static func announcement(_ m: TChatMessage, plain: Bool, bubbleOf: String) -> AttributedString? {
+    guard m.side == .other else { return nil }
+    if hides(m, plain: plain) { return AttributedString(TenseigoMessages.fill(bubbleOf, ["name": m.name ?? ""])) }
+    var text = AttributedString(plain ? m.line : Ruby.plain(m.line))
+    if !plain { text.languageIdentifier = "ja" }
+    return text
+  }
+
+  /// 맨 아래에서 space.12 안이면 붙어 있다고 본다 — 새 말이 오면 따라 내려간다(웹 `isNearBottom`)
+  nonisolated static func isNearBottom(contentHeight: CGFloat, offset: CGFloat, visible: CGFloat) -> Bool {
+    contentHeight - offset - visible <= TenseigoSpace.s12
+  }
+}
+
+/// 입력 중 점 — 차례로 숨 쉬고, 동작 줄이기면 멈춘다
+private struct TypingDot: ViewModifier {
+  let index: Int
+  let reduceMotion: Bool
+
+  func body(content: Content) -> some View {
+    if reduceMotion {
+      content
+    } else {
+      content.phaseAnimator([TypingDot.dim, 1]) { view, o in view.opacity(o) } animation: { _ in
+        TenseigoEase.standard(TenseigoDuration.deliberate).delay(TenseigoDuration.fast * Double(index))
+      }
+    }
+  }
+
+  static let dim = 0.3 // tokens-only: 웹 입력 중 점의 옅은 투명도
+}
+
+/// 스크롤 자리 — 맨 아래 근처인지와 내용 높이
+private struct ScrollSpot: Equatable {
+  let near: Bool
+  let height: CGFloat
+}
+
+/// 말 수와 마지막 말 — 새 말이 붙었는지(늘었는지) 지워졌는지를 가른다
+private struct Tail: Equatable {
+  let count: Int
+  let last: String?
+}

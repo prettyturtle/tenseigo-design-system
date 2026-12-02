@@ -94,9 +94,9 @@ export default function WheelPickerPage() {
           code={{
             web: `const [value, setValue] = useState(['15']);
 <WheelPicker label="하루 학습 목표" columns={[{ id: 'min', label: '학습 시간', options: MINUTES }]} value={value} onValueChange={setValue} />`,
-            swift: `@State private var minutes = "15"
+            swift: `@State private var goal = "15"
 
-TWheelPicker("하루 학습 목표", columns: [.init(id: "min", label: "학습 시간", options: minutes)], value: [$minutes])`,
+TWheelPicker("하루 학습 목표", columns: [.init(id: "min", label: "학습 시간", options: minutes)], value: [$goal])`,
             kotlin: `var value by remember { mutableStateOf(listOf("15")) }
 
 TWheelPicker(label = "하루 학습 목표", columns = listOf(WheelColumn("min", "학습 시간", minutes)), value = value, onValueChange = { value = it })`,
@@ -147,7 +147,8 @@ TWheelPicker(label = "하루 학습 목표", columns = listOf(WheelColumn("min",
   <Select label="월" options={months} value={m} onValueChange={(v) => set(y, v, d)} />
   <Select label="일" options={daysOf(y, m)} value={d} onValueChange={(v) => set(y, m, v)} />
 </div>`,
-            swift: `ViewThatFits(in: .horizontal) {
+            swift: `// snippet: partial
+ViewThatFits(in: .horizontal) {
   HStack { TSelect("년", options: years, value: $y); TSelect("월", options: months, value: $m); TSelect("일", options: daysOf(y, m), value: $d) }
   TWheelPicker("생년월일", columns: [years, months, daysOf(y, m)], value: $ymd)
 }

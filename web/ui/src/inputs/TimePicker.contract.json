@@ -246,7 +246,7 @@
   },
   "platform": {
     "web": "<button> + 칸 옆 DOM 에 두고 최상위 층(popover=manual)에 띄운 fixed 겹침, 안에 WheelPicker. 폼에는 숨은 칸으로 'HH:mm'",
-    "swiftui": "DatePicker(selection:displayedComponents: .hourAndMinute).datePickerStyle(.wheel) 를 popover/sheet 로. minuteStep 은 UIDatePicker.minuteInterval. 값은 DateComponents(hour:minute:) 로 주고받아 시간대 영향을 없앤다",
+    "swiftui": "TTimePicker(label, value: $hhmm, hourCycle: .h12 | .h24, minuteStep:) — 입력칸 모양 버튼 + TPopover 안에 TWheelPicker(오전·오후 · 시 · 분 열, 분은 minuteStep 간격) + 「확인」 TButton. 값은 'HH:mm' 글자라 시간대 영향이 없고, 칸 글자는 사전의 틀(time12 · am · pm)",
     "compose": "Material3 TimePicker(state = rememberTimePickerState(is24Hour = …)) 를 토큰 색으로 덮어 Dialog 로 — 바퀴 모양이 필요하면 WheelPicker 계약의 LazyColumn 바퀴를 쓴다. 값은 LocalTime"
   }
 }

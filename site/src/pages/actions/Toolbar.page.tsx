@@ -88,9 +88,9 @@ export default function ToolbarPage() {
   <ButtonGroup label="정렬" attached>…</ButtonGroup>
 </Toolbar>`,
             swift: `TToolbar(label: "글자 서식") {
-  TIconButton(label: "되돌리기", icon: TIcon.undo, variant: .ghost) { }
+  TIconButton("되돌리기", icon: TIcon.undo, variant: .ghost) { }
   TDivider(orientation: .vertical)
-  TIconButton(label: "굵게", icon: TIcon.bold, variant: .ghost, pressed: $bold)
+  TIconButton("굵게", icon: TIcon.bold, variant: .ghost, pressed: $bold)
 }`,
             kotlin: `TToolbar(label = "글자 서식") {
   TIconButton(label = "되돌리기", icon = TIcons.Undo, variant = TIconButtonVariant.Ghost, onPress = { })
@@ -119,7 +119,7 @@ export default function ToolbarPage() {
             swift: `TToolbar(label: "글자 서식", overflow: [
   TToolbarItem(value: "strike", label: "취소선", icon: TIcon.strikethrough) { strike() },
 ]) {
-  TIconButton(label: "굵게", icon: TIcon.bold, variant: .ghost) { }
+  TIconButton("굵게", icon: TIcon.bold, variant: .ghost) { }
 }`,
             kotlin: `TToolbar(
   label = "글자 서식",

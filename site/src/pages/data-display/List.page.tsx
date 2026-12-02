@@ -254,7 +254,7 @@ TListItem("한자 + 후리가나", trailing: {
             web: `<ListItem title="先輩" description="선배" chevron onPress={openWord}
   trailingAction={<IconButton icon={Volume2} label="先輩 발음 듣기" size="sm" onClick={play} />} />`,
             swift: `TListItem("先輩", description: "선배", chevron: true, trailingAction: {
-  TIconButton(TIcon.volume2, label: "先輩 발음 듣기", size: .sm) { play() }
+  TIconButton("先輩 발음 듣기", icon: .volume2, size: .sm) { play() }
 }) { openWord() }`,
             kotlin: `TListItem(
   title = "先輩",
@@ -330,11 +330,12 @@ TListItem("한자 + 후리가나", trailing: {
     ))}
   </List>
 </SwipeGroup>`,
-            swift: `TList(header: "대화") {
+            swift: `// 밀어서 동작은 시스템 List 안에서만 — 같은 TListItem 줄을 넣는다
+List {
   ForEach(chats) { c in
     TListItem(c.name,
       description: c.last,
-      leading: { TAvatar(name: c.name, src: c.face, decorative: true).tIndicator(label: "접속 중", tone: .success, placement: .bottomEnd, hidden: !c.online) },
+      leading: { TAvatar(name: c.name, src: c.face, decorative: true).tIndicator(hidden: !c.online, tone: .success, placement: .bottomEnd, label: "접속 중") },
       trailing: {
         VStack(alignment: .trailing, spacing: 4) {
           TRelativeTime(date: c.lastAt)
@@ -346,7 +347,8 @@ TListItem("한자 + 후리가나", trailing: {
       .swipeActions(edge: .leading) { Button("읽음으로 표시", systemImage: "envelope.open") { markRead(c) }.tint(ts.colors.accentStrong) }
       .contextMenu { Button("읽음으로 표시") { markRead(c) }; Button("삭제", role: .destructive) { remove(c) } }
   }
-}`,
+}
+.listStyle(.plain)`,
             kotlin: `TList(header = "대화") {
   chats.forEach { c ->
     key(c.id) {
@@ -392,7 +394,8 @@ TListItem("한자 + 후리가나", trailing: {
     ? <ListItem leading="다음 글" title={next.title} href={next.url} chevron />
     : <ListItem leading="다음 글" title="다음 글이 없어요" disabled />}
 </List>`,
-            swift: `TList {
+            swift: `// snippet: partial
+TList {
   TListItem(prev.title, leading: { Text("이전 글") }, chevron: true) { open(prev) }
   if let next {
     TListItem(next.title, leading: { Text("다음 글") }, chevron: true) { open(next) }
@@ -441,14 +444,14 @@ TListItem("한자 + 후리가나", trailing: {
 <span>결제 금액</span> <Price amount={total} />`,
             swift: `TList {
   ForEach(items) { i in
-    TListItem(title: i.name,
-      leading: { TCheckbox(isOn: binding(i), label: "\\(i.name) 선택", hideLabel: true); TImage(url: i.image, ratio: 1).frame(width: 56) },
+    TListItem(i.name,
       description: { TPrice(amount: i.price, original: i.original, size: .sm)
-        TNumberStepper("\\(i.name) 수량", value: qty(i), in: 1...10, hideLabel: true, onRemove: { remove(i) }) },
+        TNumberStepper("\\(i.name) 수량", value: qty(i), min: 1, max: 10, hideLabel: true, onRemove: { remove(i) }) },
+      leading: { TCheckbox("\\(i.name) 선택", checked: binding(i)); TImage(src: i.image, alt: "", ratio: 1).frame(width: 56) },
       trailingAction: { TIconButton("\\(i.name) 삭제", icon: .x, size: .sm) { remove(i) } })
   }
 }
-TDescriptionList(items: [.init("상품 금액", won(listPrice)), .init("할인 금액", won(discount))], density: .compact)
+TDescriptionList(density: .compact, items: [.init("상품 금액", value: won(listPrice)), .init("할인 금액", value: won(discount))])
 Divider()
 HStack { Text("결제 금액"); Spacer(); TPrice(amount: total) }`,
             kotlin: `TList {

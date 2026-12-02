@@ -61,12 +61,12 @@ struct TenseigoTextMetrics {
 
   private static let wght = 0x7767_6874 // 'wght'
 
-  init(_ style: TenseigoTextStyle, family: TenseigoFontFamily, dynamicTypeSize: DynamicTypeSize) {
+  init(_ style: TenseigoTextStyle, family: TenseigoFontFamily, dynamicTypeSize: DynamicTypeSize, weight: Font.Weight? = nil) {
     // 모든 역할을 본문 곡선 하나로 키워 일본어 대사 · 후리가나와 본문의 비율이 그대로 남게 한다
     let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
     let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: style.size, compatibleWith: traits)
     let scale = size / style.size
-    let weight = style.weight.tenseigoValue
+    let weight = (weight ?? style.weight).tenseigoValue
     self.size = size
     lineHeight = style.lineHeight * scale
     // 일본어 글은 자간 0 — 웹 .jp 와 같다
@@ -106,20 +106,22 @@ extension UIFont.Weight {
 
 extension View {
   /// 토큰 글자 스타일을 입힌다 — 크기 · 행간 · 자간 · 굵기와 큰 글자 설정까지. `.font(...)` 로는 행간 · 자간이 담기지 않는다.
-  /// 글 하나(`Text` · `TRubyText`)에 건다 — 묶음(VStack)에 걸면 위아래 여백이 묶음에 한 번만 붙어 줄 높이가 토큰보다 작아진다.
+  /// 글 하나(`Text`)에 건다 — 묶음(VStack)에 걸면 위아래 여백이 묶음에 한 번만 붙어 줄 높이가 토큰보다 작아진다. `TRubyText` 는 style: 인자로 받는다(후리가나 크기를 본문에서 계산하므로).
   /// `family` 는 글꼴 묶음: `.sans`(Pretendard, 한자는 Noto Sans JP 로 이음) · `.jp`(Noto Sans JP, 자간 0) · `.mono`(시스템 고정폭).
-  public func tenseigoText(_ style: TenseigoTextStyle, family: TenseigoFontFamily = .sans) -> some View {
-    modifier(TenseigoTextModifier(style: style, family: family))
+  /// `weight` 는 계약이 단계와 다른 굵기를 정한 자리에서만(「type.caption 600」 같은) — 크기 · 행간 · 자간은 단계 그대로다.
+  public func tenseigoText(_ style: TenseigoTextStyle, family: TenseigoFontFamily = .sans, weight: Font.Weight? = nil) -> some View {
+    modifier(TenseigoTextModifier(style: style, family: family, weight: weight))
   }
 }
 
 private struct TenseigoTextModifier: ViewModifier {
   let style: TenseigoTextStyle
   let family: TenseigoFontFamily
+  let weight: Font.Weight?
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   func body(content: Content) -> some View {
-    let m = TenseigoTextMetrics(style, family: family, dynamicTypeSize: dynamicTypeSize)
+    let m = TenseigoTextMetrics(style, family: family, dynamicTypeSize: dynamicTypeSize, weight: weight)
     content
       .font(Font(m.font as CTFont))
       .tracking(m.tracking)

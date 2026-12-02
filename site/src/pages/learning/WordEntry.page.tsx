@@ -54,7 +54,8 @@ export default function WordEntryPage() {
             web: `<List header="이번 학기">
   {words.map((w) => <WordEntry key={w.id} {...w} />)}
 </List>`,
-            swift: `TList(header: "이번 학기") {
+            swift: `// snippet: partial
+TList(header: "이번 학기") {
   ForEach(words) { TWordEntry($0) }
 }`,
             kotlin: `TList(header = "이번 학기") {

@@ -145,7 +145,7 @@ export default function PopoverPage() {
           code={{
             web: `<Popover placement="bottom" align="start" label="표시 설정" trigger={(p) => <IconButton {...p} label="표시 설정" icon={Settings2} />}>…</Popover>`,
             swift: `TPopover(placement: .bottom, align: .start, label: "표시 설정") { _ in … } trigger: { toggle in
-  TIconButton(label: "표시 설정", icon: TIcon.settings2) { toggle() }
+  TIconButton("표시 설정", icon: .settings2) { toggle() }
 }`,
             kotlin: `TPopover(placement = TPopoverPlacement.Bottom, align = TPopoverAlign.Start, label = "표시 설정",
   trigger = { toggle -> TIconButton(label = "표시 설정", icon = TIcons.Settings2, onPress = toggle) },
@@ -183,10 +183,10 @@ export default function PopoverPage() {
   )}
 </Popover>`,
             swift: `// 앱은 좁아서 Popover 대신 아래 시트 — 같은 문구 · 같은 순서
-TButton("의견 보내기", variant: .secondary, icon: "text.bubble") { open = true }
+TButton("의견 보내기", variant: .secondary, leadingIcon: .messageSquare) { open = true }
   .tSheet(isPresented: $open, title: "의견 보내기") {
-    TTextField("의견", text: $text, variant: .multiline, hideLabel: true, placeholder: "불편한 점이나 바라는 점을 적어 주세요")
-    TButton("보내기", disabled: text.isEmpty) { send(text); open = false }
+    TTextField("의견", variant: .multiline, value: $text, placeholder: "불편한 점이나 바라는 점을 적어 주세요", hideLabel: true)
+    TButton("보내기") { send(text); open = false }.disabled(text.isEmpty)
   }`,
             kotlin: `// 앱은 좁아서 Popover 대신 아래 시트 — 같은 문구 · 같은 순서
 TButton(text = "의견 보내기", variant = TButtonVariant.Secondary, onPress = { open = true })

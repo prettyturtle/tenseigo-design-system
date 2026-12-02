@@ -37,7 +37,7 @@
   },
   "platform": {
     "web": "line-clamp(--truncate-lines) + 화면이 뜬 뒤 scrollHeight 비교 · ResizeObserver",
-    "swiftui": "Text.lineLimit(expanded ? nil : n) — 넘침은 ViewThatFits 또는 같은 글을 lineLimit 없이 잰 높이(.background(GeometryReader))와 비교",
+    "swiftui": "TTruncate(_:lines:expanded:) 또는 TTruncate(lines:) { Text(…) } — .lineLimit(expanded ? nil : n), 넘침은 같은 글을 lineLimit 없이 숨겨 그린 높이(.background + onGeometryChange)와 비교. 단추는 TButton(ghost · sm)",
     "compose": "Text(maxLines = if (expanded) Int.MAX_VALUE else n, onTextLayout = { hasOverflow = it.hasVisualOverflow }) — 단추는 hasOverflow || expanded 일 때"
   }
 }

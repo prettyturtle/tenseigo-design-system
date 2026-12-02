@@ -201,7 +201,7 @@
   },
   "platform": {
     "web": "TextField(type=tel, inputMode=tel, autoComplete=tel-national, mask=krPhoneMask) — 모양 입히기 · 커서 자리는 TextField mask 와 같은 장치(editMasked). 폼에는 숨은 칸으로 숫자만",
-    "swiftui": "TextField + .keyboardType(.phonePad) + .textContentType(.telephoneNumber). 모양은 onChange 에서 같은 규칙(formatKrPhone)으로 — 커서는 TextField(selection:) 로 숫자 기준 자리에",
+    "swiftui": "TPhoneField(label, digits: $digits, status:) — TTextField 의 형식 고정(mask)에 한국 번호 규칙 + .keyboardType(.phonePad) + .textContentType(.telephoneNumber). 모양은 조합이 끝난 onChange 에서 같은 규칙(formatKrPhone)으로, 커서는 UITextInput.selectedTextRange 로 숫자 기준 자리에. 검사는 TPhoneField.isValid(digits, mobileOnly:)",
     "compose": "OutlinedTextField + KeyboardOptions(keyboardType = KeyboardType.Phone) + VisualTransformation(같은 규칙, OffsetMapping 은 숫자 개수 기준) — 값은 숫자만 들고 있는다. 자동 채우기는 ContentType.PhoneNumberNational",
     "notes": [
       "앱도 TextField 의 mask 와 같은 장치에 한국 번호 규칙(formatKrPhone · phoneDigits)을 넘겨 쓴다 — 동작은 바뀌지 않았다"

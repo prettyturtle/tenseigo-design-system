@@ -1,0 +1,275 @@
+import SwiftUI
+
+/// 한 줄씩 쌓는 목록(설정 · 단어장 · 장면 목록). inset 은 둥근 면 위에 묶고, plain 은 면 없이 가장자리까지.
+/// 스크롤하지 않는 묶음이라 화면(ScrollView) · 카드 안 어디에나 둔다. 줄 사이 선은 글자 시작점부터 긋는다.
+/// 밀어서 동작(`.swipeActions`) · 당겨서 새로고침(`.refreshable`)이 필요한 화면은 시스템 `List { TListItem(…) }.listStyle(.plain)` 에 같은 줄을 넣는다 — 줄이 시스템 선 · 바탕을 토큰으로 맞춘다.
+public struct TList<Content: View>: View {
+  /// inset = 둥근 면 위에 묶음 · plain = 면 없이 가장자리까지
+  public enum Variant: Sendable, CaseIterable {
+    case inset, plain
+  }
+
+  private let header: String?
+  private let footer: String?
+  private let variant: Variant
+  private let content: Content
+  @Environment(\.tenseigo) private var ts
+
+  public init(header: String? = nil, footer: String? = nil, variant: Variant = .inset, @ViewBuilder content: () -> Content) {
+    self.header = header
+    self.footer = footer
+    self.variant = variant
+    self.content = content()
+  }
+
+  public var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      if let header {
+        Text(header)
+          .tenseigoText(ts.type.caption, weight: .semibold)
+          .foregroundStyle(ts.colors.textSubtle)
+          .padding(.horizontal, TenseigoSpace.s4)
+          .padding(.bottom, TenseigoSpace.s2)
+          .accessibilityAddTraits(.isHeader)
+      }
+      rows
+      if let footer {
+        Text(footer)
+          .tenseigoText(ts.type.caption)
+          .foregroundStyle(ts.colors.textMuted)
+          .padding(.horizontal, TenseigoSpace.s4)
+          .padding(.top, TenseigoSpace.s2)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  @ViewBuilder private var rows: some View {
+    let stack = VStack(spacing: 0) { content }
+      .environment(\.tListDrawsSeparators, true)
+      // 줄마다 아래 선을 긋고, 마지막 줄의 선(묶음 맨 아래 1)만 잘라 낸다 — 컨테이너는 줄 수를 모른다
+      .padding(.bottom, -1)
+      .clipped()
+      .accessibilityElement(children: .contain)
+    switch variant {
+    case .inset:
+      let shape = RoundedRectangle(cornerRadius: TenseigoRadius.lg)
+      stack
+        .background(ts.colors.surface, in: shape)
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(ts.colors.border, lineWidth: 1) }
+    case .plain:
+      stack
+    }
+  }
+}
+
+extension EnvironmentValues {
+  /// TList 안이면 줄이 스스로 아래 선을 긋는다. 시스템 List 안이면 시스템 선을 쓴다(줄이 색 · 시작점만 맞춘다)
+  @Entry var tListDrawsSeparators = false
+}
+
+/// 목록 한 줄 — 앞 칸 · 제목 · 설명 · 뒤 칸 · ›. 액션을 주면 줄 전체가 버튼이 되어 눌리는 동안 바탕이 surface2(크기 그대로).
+/// 눌리는 줄 안(trailing)에는 다른 버튼을 두지 않는다 — 따로 눌리는 단추는 `trailingAction` 으로 줄 옆에 나란히 둔다.
+/// 줄 높이 48 은 최소라 큰 글자에서 늘어난다. 비활성은 `disabled: true` 또는 `.disabled(true)`.
+public struct TListItem<Leading: View, Description: View, Trailing: View, TrailingAction: View>: View {
+  private let title: String
+  private let description: Description?
+  private let leading: Leading
+  private let trailing: Trailing
+  private let trailingAction: TrailingAction
+  private let chevron: Bool
+  private let selected: Bool
+  private let destructive: Bool
+  private let disabled: Bool
+  private let action: (() -> Void)?
+  @Environment(\.tenseigo) private var ts
+  @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.tListDrawsSeparators) private var drawsSeparator
+
+  /// 보이기만 하는 줄. 설명은 글자
+  public init(
+    _ title: String,
+    description: String? = nil,
+    @ViewBuilder leading: () -> Leading = { EmptyView() },
+    @ViewBuilder trailing: () -> Trailing = { EmptyView() },
+    chevron: Bool = false,
+    @ViewBuilder trailingAction: () -> TrailingAction = { EmptyView() },
+    selected: Bool = false,
+    destructive: Bool = false,
+    disabled: Bool = false
+  ) where Description == Text {
+    self.init(title, description.map(Text.init), leading(), trailing(), trailingAction(), chevron, selected, destructive, disabled, nil)
+  }
+
+  /// 보이기만 하는 줄. 설명은 직접 그린 한 줄(「작성자 · 지난 시간」 · 가격 등)
+  public init(
+    _ title: String,
+    @ViewBuilder description: () -> Description,
+    @ViewBuilder leading: () -> Leading = { EmptyView() },
+    @ViewBuilder trailing: () -> Trailing = { EmptyView() },
+    chevron: Bool = false,
+    @ViewBuilder trailingAction: () -> TrailingAction = { EmptyView() },
+    selected: Bool = false,
+    destructive: Bool = false,
+    disabled: Bool = false
+  ) {
+    self.init(title, description(), leading(), trailing(), trailingAction(), chevron, selected, destructive, disabled, nil)
+  }
+
+  /// 줄 전체가 버튼. 설명은 글자
+  public init(
+    _ title: String,
+    description: String? = nil,
+    @ViewBuilder leading: () -> Leading = { EmptyView() },
+    @ViewBuilder trailing: () -> Trailing = { EmptyView() },
+    chevron: Bool = false,
+    @ViewBuilder trailingAction: () -> TrailingAction = { EmptyView() },
+    selected: Bool = false,
+    destructive: Bool = false,
+    disabled: Bool = false,
+    action: @escaping () -> Void
+  ) where Description == Text {
+    self.init(title, description.map(Text.init), leading(), trailing(), trailingAction(), chevron, selected, destructive, disabled, action)
+  }
+
+  /// 줄 전체가 버튼. 설명은 직접 그린 한 줄
+  public init(
+    _ title: String,
+    @ViewBuilder description: () -> Description,
+    @ViewBuilder leading: () -> Leading = { EmptyView() },
+    @ViewBuilder trailing: () -> Trailing = { EmptyView() },
+    chevron: Bool = false,
+    @ViewBuilder trailingAction: () -> TrailingAction = { EmptyView() },
+    selected: Bool = false,
+    destructive: Bool = false,
+    disabled: Bool = false,
+    action: @escaping () -> Void
+  ) {
+    self.init(title, description(), leading(), trailing(), trailingAction(), chevron, selected, destructive, disabled, action)
+  }
+
+  private init(
+    _ title: String, _ description: Description?, _ leading: Leading, _ trailing: Trailing, _ trailingAction: TrailingAction,
+    _ chevron: Bool, _ selected: Bool, _ destructive: Bool, _ disabled: Bool, _ action: (() -> Void)?
+  ) {
+    self.title = title
+    self.description = description
+    self.leading = leading
+    self.trailing = trailing
+    self.trailingAction = trailingAction
+    self.chevron = chevron
+    self.selected = selected
+    self.destructive = destructive
+    self.disabled = disabled
+    self.action = action
+  }
+
+  private var hasLeading: Bool { Leading.self != EmptyView.self }
+  private var hasTrailing: Bool { Trailing.self != EmptyView.self }
+  private var hasAction: Bool { TrailingAction.self != EmptyView.self }
+
+  public var body: some View {
+    let m = TListRules.metrics(hasLeading: hasLeading, hasTrailingAction: hasAction)
+    let off = disabled || !isEnabled
+    HStack(spacing: 0) {
+      // 흐림은 꺼진 쪽에만 — disabled 는 줄만 끄므로 옆 단추(trailingAction)는 바깥이 꺼졌을 때만 흐리게(웹과 같다, 흐린데 눌리는 일이 없게)
+      Group {
+        if let action {
+          Button(action: action) { row(m) }
+            .buttonStyle(ListRowPressStyle())
+            .disabled(disabled)
+            .tenseigoFocusRing()
+            .accessibilityAddTraits(selected ? .isSelected : [])
+        } else {
+          row(m)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+        }
+      }
+      .opacity(off ? TenseigoState.disabled : 1)
+      if hasAction {
+        trailingAction
+          .opacity(isEnabled ? 1 : TenseigoState.disabled)
+          .padding(.trailing, TenseigoSpace.s4)
+          .frame(maxHeight: .infinity)
+          .overlay(alignment: .bottom) { separator }
+      }
+    }
+    .background(selected ? ts.colors.accentSoft : .clear)
+    .fixedSize(horizontal: false, vertical: true)
+    // 시스템 List 안에 넣었을 때 — 여백은 줄이 직접 두고, 바탕 · 선 색을 토큰으로
+    .listRowInsets(EdgeInsets())
+    .listRowBackground(selected ? ts.colors.accentSoft : ts.colors.surface)
+    .listRowSeparatorTint(ts.colors.border)
+  }
+
+  private func row(_ m: TListRules.Metrics) -> some View {
+    HStack(spacing: 0) {
+      if hasLeading {
+        leading
+          .foregroundStyle(destructive ? ts.colors.danger : ts.colors.textMuted)
+          .padding(.leading, TenseigoSpace.s4)
+          .padding(.vertical, TenseigoSpace.s3)
+      }
+      HStack(spacing: TenseigoSpace.s3) {
+        VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
+          Text(title).tenseigoText(ts.type.body)
+            .foregroundStyle(destructive ? ts.colors.danger : ts.colors.text)
+          if let description {
+            description.modifier(InheritedText(style: ts.type.caption, color: ts.colors.textMuted))
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // 시스템 List 의 줄 사이 선도 글자 시작점부터
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        if hasTrailing {
+          // 큰 글자에서 자리가 모자라면 제목이 먼저 줄을 바꾼다 — 끝 칸(한 줄 태그 등)이 먼저 눌려 잘리지 않게
+          trailing.modifier(InheritedText(style: ts.type.body, color: ts.colors.textMuted))
+            .layoutPriority(1)
+        }
+        if chevron {
+          TIcon(.chevronRight, size: .md).foregroundStyle(ts.colors.textSubtle)
+        }
+      }
+      .padding(.vertical, TenseigoSpace.s3)
+      .frame(minHeight: TenseigoComponent.List.minHeight)
+      .padding(.trailing, m.trailing)
+      .overlay(alignment: .bottom) { separator }
+      .padding(.leading, m.textLeading)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .contentShape(Rectangle())
+  }
+
+  @ViewBuilder private var separator: some View {
+    if drawsSeparator {
+      Rectangle().fill(ts.colors.border).frame(height: 1)
+    }
+  }
+}
+
+/// 눌린 줄 — 크기는 그대로, 바탕만 surface2 로 바로(instant)
+private struct ListRowPressStyle: ButtonStyle {
+  @Environment(\.tenseigo) private var ts
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .background(configuration.isPressed ? ts.colors.surface2 : .clear)
+      .animation(TenseigoEase.standard(TenseigoDuration.instant), value: configuration.isPressed)
+  }
+}
+
+/// 화면과 테스트가 같이 쓰는 규칙
+enum TListRules {
+  struct Metrics: Equatable {
+    /// 글자 칸 왼쪽 — 앞 칸이 있으면 그 뒤 space.3, 없으면 줄 가장자리에서 space.4
+    let textLeading: CGFloat
+    /// 글자 칸 오른쪽 — 따로 눌리는 뒤 칸이 있으면 space.3(그 칸이 끝 여백을 가진다)
+    let trailing: CGFloat
+  }
+
+  static func metrics(hasLeading: Bool, hasTrailingAction: Bool) -> Metrics {
+    Metrics(textLeading: hasLeading ? TenseigoSpace.s3 : TenseigoSpace.s4, trailing: hasTrailingAction ? TenseigoSpace.s3 : TenseigoSpace.s4)
+  }
+}

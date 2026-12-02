@@ -89,7 +89,8 @@ const state = (i) => !graded ? (picked === i ? 'selected' : 'idle')
   <ChoiceCard key={c.text} index={i + 1} text={c.text} pron={c.pron}
     state={state(i)} onSelect={() => setPicked(i)} />
 ))}`,
-            swift: `// i 는 배열 위치(0부터), index 는 카드에 보이는 번호(1부터)
+            swift: `// snippet: partial
+// i 는 배열 위치(0부터), index 는 카드에 보이는 번호(1부터)
 func state(_ i: Int) -> TChoiceCardState {
   guard graded else { return picked == i ? .selected : .idle }
   return i == picked ? (i == answer ? .correct : .wrong) : .dim

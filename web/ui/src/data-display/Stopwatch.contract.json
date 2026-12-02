@@ -37,7 +37,7 @@
   },
   "platform": {
     "web": "performance.now() 차이를 쌓고, setTimeout 을 다음 표시 경계(1000 또는 100 - 지난 ms 나머지)에 맞춤. 서버 그림은 늘 0",
-    "swiftui": "TimelineView(.periodic(from: .now, by: format == .tenths ? 0.1 : 1)) { Text(elapsed, format) .monospacedDigit() } — 쌓인 시간은 ContinuousClock.Instant 차이",
+    "swiftui": "TStopwatch(defaultRunning:) · TStopwatch(running: $binding, format:, controls:, label:, onTick:, onReset:) — .task 가 다음 표시 경계(1000 또는 100 − 지난 ms 나머지)까지 Task.sleep, 쌓인 시간은 ContinuousClock.Instant 차이. Text(elapsed).monospacedDigit() + .updatesFrequently, 버튼은 TIconButton(.tonal · .ghost)",
     "compose": "LaunchedEffect(running) { while (running) { delay(step - elapsed % step); elapsed = base + (SystemClock.elapsedRealtime() - since) } } — Text(fontFeatureSettings = \"tnum\")"
   }
 }

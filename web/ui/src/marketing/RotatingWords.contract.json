@@ -106,7 +106,7 @@
   },
   "platform": {
     "web": "span > span.sr-only(문장) + span[aria-hidden](앞 글 · inline-grid 낱말 겹침 · 뒤 글). CSS 전환(opacity · translate)",
-    "swiftui": "HStack { Text(before); ZStack { ForEach(words) { Text($0).opacity(…) } }; Text(after) }.accessibilityElement(children: .ignore).accessibilityLabel(label)",
+    "swiftui": "TRotatingWords(before:words:after:interval:rounds:label:) — HStack(alignment: .firstTextBaseline) { Text(before); ZStack { ForEach(words) { Text($0).opacity(…).offset(y: ±TenseigoSpace.s2) } }; Text(after) }.accessibilityElement(children: .ignore).accessibilityLabel(label). 들어옴 TenseigoEase.enter · 나감 TenseigoEase.exit(TenseigoDuration.base), 바퀴 수만큼 돈 뒤 첫 낱말에서 멈춤, 동작 줄이기면 첫 낱말 정지",
     "compose": "Row(Modifier.clearAndSetSemantics { contentDescription = label }) { Text(before); AnimatedContent(word) { Text(it) }; Text(after) }",
     "notes": [
       "메인 사이트 첫 화면용"

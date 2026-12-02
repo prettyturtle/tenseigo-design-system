@@ -179,7 +179,10 @@
   },
   "platform": {
     "web": "<div role=radiogroup> 안에 별마다 <button role=radio> (44 칸). 읽기 전용은 role=img 하나에 별 그림, 반 별은 채운 별을 반 폭으로 잘라 겹침",
-    "swiftui": "HStack 의 별마다 Button + .accessibilityAddTraits(.isSelected) 를 묶고 .accessibilityRepresentation { Picker } 또는 accessibilityAdjustableAction 으로 올림·내림. 읽기 전용은 Image(systemName: star / star.leadinghalf.filled) + accessibilityLabel",
-    "compose": "Row(Modifier.selectableGroup()) 의 별마다 Modifier.selectable(role = Role.RadioButton). 읽기 전용은 Row 하나에 Modifier.semantics(mergeDescendants) { contentDescription }"
+    "swiftui": "TRating(_:value: $stars) 은 HStack 의 별마다 44 칸 Button(TPressStyle(.icon)) — 읽기 프로그램에는 별점 하나로 묶고 accessibilityAdjustableAction 으로 올림·내림. TRating(_:value: 4.3) 처럼 값만 넘기면 읽기 전용 — 별은 TIcon 과 같은 lucide star 경로(반 별은 왼쪽 반 mask), 그림 하나에 accessibilityLabel",
+    "compose": "Row(Modifier.selectableGroup()) 의 별마다 Modifier.selectable(role = Role.RadioButton). 읽기 전용은 Row 하나에 Modifier.semantics(mergeDescendants) { contentDescription }",
+    "notes": [
+      "SwiftUI 의 고르는 별점은 value 를 Binding<Int> 로만 받는다 — 웹의 비제어(defaultValue)가 필요하면 부르는 쪽이 @State 로 값을 둔다"
+    ]
   }
 }

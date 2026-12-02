@@ -159,9 +159,10 @@ export default function SegmentedControlPage() {
 <div className="sm:hidden">
   <RadioGroup label={question} variant="card" options={zeroToTen} value={score} onValueChange={setScore} />
 </div>`,
-            swift: `ViewThatFits(in: .horizontal) {
-  TSegmentedControl(question, options: zeroToTen, value: $score, block: true)
-  TRadioGroup(question, variant: .card, options: zeroToTen, value: $score)
+            swift: `let scores = (0...10).map(String.init)
+ViewThatFits(in: .horizontal) {
+  TSegmentedControl(question, options: scores.map { TSegmentOption(value: $0, label: $0) }, value: $score, block: true)
+  TRadioGroup(question, variant: .card, options: scores.map { TRadioOption(value: $0, label: $0) }, value: $score)
 }`,
             kotlin: `BoxWithConstraints {
   if (maxWidth >= TenseigoBreakpoint.sm) TSegmentedControl(label = question, options = zeroToTen, value = score, onValueChange = { score = it }, block = true)

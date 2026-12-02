@@ -77,7 +77,8 @@ export default function ElevationPage() {
         <CodeTabs
           items={[
             { id: 'web', label: '웹 (React · Tailwind)', lang: 'tsx', code: `<div className="shadow-2">…</div>` },
-            { id: 'swift', label: 'SwiftUI', lang: 'swift', code: `@Environment(\\.tenseigo) private var ts
+            { id: 'swift', label: 'SwiftUI', lang: 'swift', code: `// snippet: partial
+@Environment(\\.tenseigo) private var ts
 
 // shadow-1 · 2 · 3 = ts.elevation[0] · [1] · [2] — y · 흐림 · 투명도 그대로
 let e2 = ts.elevation[1]

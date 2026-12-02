@@ -138,7 +138,7 @@
   },
   "platform": {
     "web": "<nav> + 링크 목록. 지금 절은 IntersectionObserver, 이동은 scrollIntoView(smooth)",
-    "swiftui": "ScrollViewReader + 제목마다 .id(…) — 목차 버튼을 누르면 proxy.scrollTo(id, anchor: .top). 지금 절은 onScrollGeometryChange 로 고르고, 그 줄은 accentSoft 바탕 + accentStrong 글자 (fontWeight 는 바꾸지 않는다)",
+    "swiftui": "TTableOfContents(items: [TTableOfContents.Item(id:label:level:)], current:, variant: .sidebar | .inline, label:, onSelect:) — ScrollViewReader + 제목마다 .id(…), 누르면 proxy.scrollTo(id, anchor: .top). 지금 절은 앱이 onScrollVisibilityChange · onScrollGeometryChange 로 골라 current 로 넘기고, 그 줄은 accentSoft 바탕 + accentStrong 글자(굵기 그대로)",
     "compose": "LazyColumn + LazyListState — 목차 버튼을 누르면 animateScrollToItem(index). 지금 절은 firstVisibleItemIndex 로 고르고, 그 줄은 accentSoft 바탕 + accentStrong 글자 (fontWeight 는 바꾸지 않는다)",
     "notes": [
       "앱에서는 문법 메모 · 도움말처럼 긴 글에만 쓴다"

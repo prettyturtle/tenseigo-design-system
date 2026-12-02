@@ -109,7 +109,7 @@
   },
   "platform": {
     "web": "flex 묶음. 붙임은 이웃 모서리 rounded-none + -1px 겹침",
-    "swiftui": "HStack(spacing: 8) / VStack. 붙임은 각 버튼의 모서리를 UnevenRoundedRectangle 로, 너비 채우기는 frame(maxWidth: .infinity)",
+    "swiftui": "TButtonGroup(label:orientation:attached:block:align:) — 떨어진 묶음은 줄바꿈하는 Layout(간격 TenseigoSpace.s2), 세로는 VStack + fixedSize 로 같은 폭. 붙임은 HStack(spacing: -1) 이고 각 TButton 이 묶음 안 제 자리를 재어 맞닿은 모서리를 UnevenRoundedRectangle 로 편다. 너비 채우기는 frame(maxWidth: .infinity). 정렬 값은 TButtonGroupAlign",
     "compose": "Row(horizontalArrangement = spacedBy(8.dp)) / Column. 붙임은 RoundedCornerShape 의 모서리별 값, 채우기는 Modifier.weight(1f)"
   }
 }

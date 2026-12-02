@@ -195,7 +195,7 @@
   },
   "platform": {
     "web": "<button> 3칸 grid. 공유 요소 전환은 Motion layoutId",
-    "swiftui": "Button { HStack(alignment: .top) { date; rail; card } }. 카드 .matchedGeometryEffect(id: scene.id) → 장면 제목 화면. 고리 .phaseAnimator",
+    "swiftui": "TTimelineSlot(state: .done | .open | .locked, month:day:weekday:title:subtitle:position:label:badge: TBadge?, action:) — Button { HStack(alignment: .top) { 날짜; 선 + 마디; 카드 } } + TPressStyle. 열린 칸 고리는 .keyframeAnimator(repeating: true)(0.8 → 1.5, deliberate × 2 + 한 박자 쉼). 장면 진입 공유 전환은 부르는 쪽이 카드에 .matchedGeometryEffect",
     "compose": "Row(Modifier.clickable(enabled = state != locked)) { … }. 카드 Modifier.sharedBounds(…) (SharedTransitionLayout). 고리 rememberInfiniteTransition"
   }
 }

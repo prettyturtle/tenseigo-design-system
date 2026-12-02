@@ -139,8 +139,9 @@ TTag(text = "가을", variant = TTagVariant.Outline, icon = TIcons.Leaf)`,
     <Tag size="sm" tone={p.tone} icon={p.icon} variant={p.variant}>{p.label}</Tag>
   </>}
 />`,
-            swift: `TListItem(
-  title: "문화제 장면 대사 검수",
+            swift: `// snippet: partial
+TListItem(
+  "문화제 장면 대사 검수",
   description: { HStack(spacing: 4) { Text("마감"); TRelativeTime(date: task.due) } },
   trailing: {
     if task.due < today { TTag("마감 지남", tone: .danger, size: .sm) }

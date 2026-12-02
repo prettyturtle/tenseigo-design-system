@@ -1,0 +1,153 @@
+import SwiftUI
+
+extension View {
+  /// 아래에서 올라오는 행동 목록 — 시트 위에 메뉴와 같은 줄(아이콘 + 이름, 한 줄 설명)을 늘어놓고 맨 아래에 떨어진 「취소」를 둔다.
+  /// 고르면 `onSelect` 를 부르고 닫힌다. 되돌리기 어려운 행동(`danger`)은 빨간 글자 — 이름에도 동작을 쓴다(「이 기록 삭제」).
+  /// 시스템 확인 창(.confirmationDialog)은 아이콘 · 설명 줄을 못 그려 쓰지 않는다. `contained` 는 이 뷰 안에 띄운다(모달 아님)
+  public func tActionSheet(
+    isPresented: Binding<Bool>,
+    contained: Bool = false,
+    label: String,
+    title: String? = nil,
+    description: String? = nil,
+    actions: [TMenuEntry],
+    cancelLabel: String? = nil,
+    onClosed: (() -> Void)? = nil,
+    onSelect: @escaping (String) -> Void
+  ) -> some View {
+    modifier(ActionSheetModifier(
+      isPresented: isPresented, contained: contained, label: label, title: title, description: description,
+      actions: actions, selectedValue: nil, cancelLabel: cancelLabel, onClosed: onClosed, onSelect: onSelect
+    ))
+  }
+}
+
+struct ActionSheetModifier: ViewModifier {
+  let isPresented: Binding<Bool>
+  let contained: Bool
+  let label: String
+  let title: String?
+  let description: String?
+  let actions: [TMenuEntry]
+  /// 메뉴를 시트로 열 때(TMenu presentation) 하나 고르기 체크
+  let selectedValue: String?
+  let cancelLabel: String?
+  let onClosed: (() -> Void)?
+  let onSelect: (String) -> Void
+  @Environment(\.tenseigo) private var ts
+
+  func body(content: Content) -> some View {
+    content.tSheet(isPresented: isPresented, contained: contained, label: label, title: title, description: description, onClosed: onClosed) {
+      TButton(cancelLabel ?? ts.messages.ui.cancel, variant: .secondary, block: true) { isPresented.wrappedValue = false }
+    } content: {
+      // 줄 안쪽 여백만큼 내어 두어 이름이 제목과 같은 줄에서 시작한다
+      MenuRows(items: actions, selectedValue: selectedValue) { value in
+        onSelect(value)
+        isPresented.wrappedValue = false
+      }
+      .padding(.horizontal, -TenseigoSpace.s3)
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(label)
+    }
+  }
+}
+
+/// 메뉴 줄들 — 시트 안 메뉴(ActionSheet · 시트로 연 TMenu). 진동은 여기서 내지 않는다(ActionSheet 계약은 진동 없음, 시트로 연 TMenu 는 TMenu 가 낸다)
+struct MenuRows: View {
+  let items: [TMenuEntry]
+  let selectedValue: String?
+  let onChoose: (String) -> Void
+  /// 열리면 VoiceOver 를 첫 행동으로 — 시트 머리(제목)부터 읽히지 않게(TDialog 의 처음 포커스와 같은 방식)
+  @AccessibilityFocusState private var focused: Int?
+  @Environment(\.tenseigo) private var ts
+
+  var body: some View {
+    VStack(spacing: 0) {
+      ForEach(Array(items.enumerated()), id: \.offset) { i, entry in
+        switch entry.kind {
+        case .separator:
+          Rectangle().fill(ts.colors.border).frame(height: 1)
+            .padding(.horizontal, TenseigoSpace.s2)
+            .padding(.vertical, TenseigoSpace.s1)
+            .accessibilityHidden(true)
+        case .toggle(let isOn):
+          MenuRow(entry: entry, marked: true, on: isOn.wrappedValue) {
+            isOn.wrappedValue.toggle()
+          }
+          .accessibilityFocused($focused, equals: i)
+        case .item:
+          MenuRow(entry: entry, marked: selectedValue != nil, on: entry.value == selectedValue) {
+            onChoose(entry.value)
+          }
+          .accessibilityFocused($focused, equals: i)
+        }
+      }
+    }
+    .task {
+      // 시트가 올라온 뒤에 옮긴다 — 너무 이르면 시스템이 시트 첫 요소로 다시 가져간다
+      try? await Task.sleep(for: .seconds(TenseigoDuration.base))
+      focused = Self.firstAction(items)
+    }
+  }
+
+  /// 처음 VoiceOver 를 둘 줄 — 고를 수 있는 첫 항목(선 · 꺼진 항목은 건너뛴다)
+  nonisolated static func firstAction(_ items: [TMenuEntry]) -> Int? {
+    items.indices.first { i in
+      if case .separator = items[i].kind { return false }
+      return !items[i].disabled
+    }
+  }
+}
+
+/// 메뉴 한 줄 — 아이콘 md + 이름(label 500) + 한 줄 설명(caption · textMuted) + 체크(accentStrong). 최소 44, 누르면 surface2 바탕(확대 없음)
+struct MenuRow: View {
+  let entry: TMenuEntry
+  /// 체크 자리를 둘지(하나 고르기 · 켜고 끄기)
+  let marked: Bool
+  let on: Bool
+  let action: () -> Void
+  @Environment(\.tenseigo) private var ts
+  @Environment(\.isEnabled) private var isEnabled
+
+  var body: some View {
+    let danger = entry.isDanger
+    Button(action: action) {
+      HStack(spacing: TenseigoSpace.s3) {
+        if let icon = entry.icon {
+          icon.size(.md).foregroundStyle(danger ? ts.colors.danger : ts.colors.textMuted)
+        }
+        VStack(alignment: .leading, spacing: 0) {
+          Text(entry.labelText).tenseigoText(ts.type.label, weight: .medium)
+          if let description = entry.description {
+            Text(description).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        if marked {
+          TIcon(.check, size: .sm).foregroundStyle(ts.colors.accentStrong).opacity(on ? 1 : 0)
+        }
+      }
+      .foregroundStyle(danger ? ts.colors.danger : ts.colors.text)
+      .padding(.horizontal, TenseigoSpace.s3)
+      .padding(.vertical, TenseigoSpace.s2)
+      .frame(minHeight: TenseigoSize.touch)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(MenuRowStyle())
+    .disabled(entry.disabled)
+    .opacity(isEnabled && !entry.disabled ? 1 : TenseigoState.disabled)
+    .tenseigoFocusRing(cornerRadius: TenseigoRadius.sm)
+    .accessibilityAddTraits(marked && on ? .isSelected : [])
+  }
+}
+
+/// 누르면 surface2 바탕 — 줄은 커지면 어색해서 확대하지 않는다
+struct MenuRowStyle: ButtonStyle {
+  @Environment(\.tenseigo) private var ts
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .background(configuration.isPressed ? ts.colors.surface2 : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.sm))
+      .animation(configuration.isPressed ? TenseigoEase.standard(TenseigoDuration.instant) : TenseigoEase.standard(TenseigoDuration.fast), value: configuration.isPressed)
+  }
+}

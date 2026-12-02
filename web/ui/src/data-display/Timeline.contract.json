@@ -61,7 +61,7 @@
   },
   "platform": {
     "web": "ol > li(grid 세 칸: 48 · 28 · 나머지, 칸 사이 10, 아래 14) · 세로 줄은 점 칸 안 absolute 1px(마지막 항목 제외) · 시각은 <time dateTime>",
-    "swiftui": "VStack(alignment: .leading, spacing: 0) { ForEach(items) { HStack(alignment: .top, spacing: 10) { Text(time).frame(width: 48, alignment: .trailing); ZStack { Circle().fill(toneSoft).frame(width: 28, height: 28); Image(icon) }.overlay(alignment: .top) { Rectangle().fill(ts.colors.border).frame(width: 1).offset(y: 28) /* 마지막 제외 */ }; VStack(alignment: .leading) { title; description } }.padding(.bottom, 14) } } — 목록은 accessibilityElement(children: .contain)",
+    "swiftui": "TTimeline(label:items: [TTimelineItem(id:time:icon:iconLabel:tone:title:description:)]) — 항목마다 HStack(alignment: .top, spacing: 10) { 시각 Text(폭 48, 오른쪽 정렬 — 시각이 하나라도 있으면 모든 줄) ; 점 ZStack(지름 28, toneSoft + 아이콘) + 다음 점까지 1pt 세로 줄(마지막 제외) ; VStack { title ; description } }, 줄 사이 14. 항목 줄은 accessibilityElement(children: .combine), 목록은 .contain",
     "compose": "Column { items.forEachIndexed { i, x -> Row(Modifier.height(IntrinsicSize.Min).padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { Text(x.time, Modifier.width(48.dp), textAlign = TextAlign.End); Box(Modifier.width(28.dp).fillMaxHeight()) { if (i < last) VerticalDivider(Modifier.align(Alignment.TopCenter).padding(top = 28.dp), color = Tenseigo.colors.border); Box(Modifier.size(28.dp).background(toneSoft, CircleShape)) { Icon(x.icon) } }; Column { x.title(); x.description?.invoke() } } } }",
     "notes": ["점 지름 28 · 시각 칸 48 은 간격 눈금의 반 칸이라 웹은 spacing 배수(calc)로 적는다"]
   }

@@ -1,0 +1,15 @@
+// web/ui/scripts/ios-doc-snippets.ts 가 site/src 의 SwiftUI 예제에서 만든 파일입니다. 손으로 고치지 말고 스크립트를 다시 돌리세요.
+// swiftlint:disable all
+import SwiftUI
+import TenseigoUI
+
+// site/src/pages/learning/SpeechResult.page.tsx:72
+struct DocSnippet_Learning_SpeechResult_1: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TSpeechResult(
+      words: [.init("お{疲|つか}れ", judge: .correct), .init("{様|さま}", judge: .close), .init("です", judge: .wrong)],
+      score: 72, recordingSrc: <#myRecordingURL#>, modelSrc: <#lineURL#>
+    )
+  }
+}

@@ -168,7 +168,7 @@
   },
   "platform": {
     "web": "실루엣 = CSS mask-image(url) + bg-text-subtle (CharacterCard 와 같은 방법, mask-size contain). 격자는 컨테이너 쿼리 3 · 4 · 5열",
-    "swiftui": "LazyVGrid(.adaptive) + Image(url).renderingMode(.template).foregroundStyle(textSubtle) 실루엣 위에 원본 Image 를 overlay 해 opacity/scale 전환 (.bouncy), 연도는 NameSeal 뷰, 새 스티커 점은 Badge 부품(dot, accent)",
+    "swiftui": "TStickerBook(stickers: [TSticker(id:name:art:earned:hint:year:season:isNew:)], label:, onSelect:) — LazyVGrid(칸 폭으로 3 · 4 · 5열) + CharacterCard 와 같은 잠금 칸(실루엣 template · 원본 겹침, 0.92 → 1 bouncy, 해금 .sensoryFeedback(.success)), 연도는 TNameSeal(그 계절 색), 새 스티커 점은 TBadge.dot(accent)",
     "compose": "LazyVerticalGrid(GridCells.Adaptive) + AsyncImage(colorFilter = ColorFilter.tint(textSubtle, BlendMode.SrcIn)) 위에 원본을 겹치고 animateFloatAsState(bouncy), 연도는 NameSeal 컴포저블, 새 스티커 점은 Badge 부품(dot, accent)"
   }
 }

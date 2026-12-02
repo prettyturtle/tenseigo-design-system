@@ -91,7 +91,8 @@ Scaffold(
 >
   …
 </AppScreen>`,
-            swift: `TabView(selection: $tab) {
+            swift: `// snippet: partial
+TabView(selection: $tab) {
   NavigationStack { Home().navigationTitle("홈") }.tag("home")
   …
 }`,
@@ -136,7 +137,7 @@ Scaffold(
 >
   <Lines />
 </AppScreen>`,
-            swift: `@Environment(\.horizontalSizeClass) private var size
+            swift: `@Environment(\\.horizontalSizeClass) private var size
 
 TAppScreen(top: { TTopBar(title: "오늘 배운 말") }) {
   if size == .regular {

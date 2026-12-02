@@ -36,7 +36,7 @@
   },
   "platform": {
     "web": "flex column, min-h-dvh(page) · h-dvh + overflow-y-auto(self). 위 · 아래 칸 sticky, 휴대폰 가로면 static. scroll-padding 은 ResizeObserver 로 잰 칸 높이. aside 면 본문이 lg 에서 두 칸 grid, 옆 패널은 sticky(top = 붙은 위 막대 높이 + space.6)",
-    "swiftui": "NavigationStack 안 ScrollView + .safeAreaInset(edge: .bottom) { BottomCTA } — 안전 영역 · 키보드 피하기를 시스템이 한다. 큰 제목은 .navigationBarTitleDisplayMode(.large). aside 는 넓은 화면(horizontalSizeClass == .regular)에서 HStack 오른쪽 칸, 좁으면 본문 VStack 아래",
+    "swiftui": "TAppScreen(padded:top:bottom:) { 본문 } — ScrollView 본문(가운데 열 TenseigoComponent.Sheet.maxWidth) + .safeAreaInset(edge: .top) { TTopBar } · .safeAreaInset(edge: .bottom) { TBottomCTA · TTabBar } — 안전 영역 · 키보드 피하기를 시스템이 하고, 위 · 아래 칸이 제 바탕을 가장자리까지 칠한다. .onScrollGeometryChange 로 스크롤됨을 TTopBar 에 넘기고, top 이 있으면 시스템 막대를 숨긴다. 시스템 막대를 쓰는 화면은 NavigationStack 안 ScrollView + .navigationBarTitleDisplayMode(.large). aside 와 휴대폰 가로 놓임은 아직 없다(패드 화면을 만들 때 — 넓은 화면은 본문 HStack 오른쪽 칸, 좁으면 본문 VStack 아래로 더할 예정)",
     "compose": "Scaffold(topBar, bottomBar) + contentWindowInsets = WindowInsets.systemBars, 본문 Modifier.imePadding(). 큰 제목은 LargeTopAppBar + exitUntilCollapsedScrollBehavior. aside 는 WindowWidthSizeClass.Expanded 에서 Row 오른쪽 칸, 좁으면 본문 Column 아래"
   }
 }

@@ -55,7 +55,7 @@ export default function MultiSelectPage() {
           code={{
             web: `const [status, setStatus] = useState<string[]>(['review']);
 <MultiSelect label="상태" options={STATUS} value={status} onValueChange={setStatus} leadingIcon={Filter} />`,
-            swift: `@State private var status: Set<String> = ["review"]
+            swift: `@State private var status: [String] = ["review"]   // 고른 순서대로
 
 TMultiSelect("상태", options: statusOptions, selection: $status, leadingIcon: .filter)`,
             kotlin: `var status by remember { mutableStateOf(setOf("review")) }
@@ -111,7 +111,7 @@ TMultiSelect(label = "상태", options = statusOptions, value = status, onValueC
   options={[{ value: 'sakura', label: 'さくら', lang: 'ja' }, …]}
   tagTone="accent"
 />`,
-            swift: `TMultiSelect("말하는 사람", options: speakers, value: $picked, tagTone: .accent)`,
+            swift: `TMultiSelect("말하는 사람", options: speakers, selection: $picked, tagTone: .accent)`,
             kotlin: `TMultiSelect(label = "말하는 사람", options = speakers, value = picked, onValueChange = { picked = it }, tagTone = TTagTone.Accent)`,
           }}
         >

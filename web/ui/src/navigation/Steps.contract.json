@@ -163,7 +163,7 @@
   },
   "platform": {
     "web": "<ol> + 선은 scale transform (레이아웃 밖)",
-    "swiftui": "HStack/VStack 원 + Capsule 선 .scaleEffect(x: progress, anchor: .leading).animation(gentle), 체크는 .transition(.scale.combined(with: .opacity)) + bouncy",
+    "swiftui": "HStack/VStack 원 + Capsule 선 .scaleEffect(x: progress, anchor: .leading).animation(gentle), 체크는 .transition(.scale.combined(with: .opacity)) + bouncy. 가로는 첫 원 가운데부터 끝 원 가운데까지 한 줄 선이 지금 단계까지 한 번에 차오른다",
     "compose": "Row/Column + 선 Modifier.graphicsLayer(scaleX = animateFloatAsState(gentle), transformOrigin = TransformOrigin(0f, .5f)), 체크 AnimatedVisibility(scaleIn(bouncy))"
   }
 }

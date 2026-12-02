@@ -92,7 +92,8 @@ function StreakLine({ days }: { days: number }) {
   useAnnounce(\`연속 등교 \${days}일\`);
   return <StreakCounter days={days} />;
 }`,
-            swift: `// iOS 17+ — 시스템 알림 하나로 보낸다 (polite 에 해당)
+            swift: `// snippet: partial
+// iOS 17+ — 시스템 알림 하나로 보낸다 (polite 에 해당)
 AccessibilityNotification.Announcement("정답이에요").post()
 
 // 급한 말 — 읽던 것을 끊는다

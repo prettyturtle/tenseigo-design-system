@@ -99,7 +99,7 @@ TRating(label = "장면 평가", value = stars, onValueChange = { stars = it })`
           description="소수는 가까운 0.5 로 맞춰 반 별까지 그립니다. 읽기 프로그램은 그림 하나로 읽습니다."
           code={{
             web: `<Rating label="평균 평가" value={4.3} readOnly size="sm" />`,
-            swift: `TRating("평균 평가", value: 4.3, readOnly: true, size: .sm)`,
+            swift: `TRating("평균 평가", value: 4.3, size: .sm)   // 값만 넘기면 읽기 전용`,
             kotlin: `TRating(label = "평균 평가", value = 4.3f, readOnly = true, size = RatingSize.Sm)`,
           }}
         >
@@ -136,8 +136,9 @@ TRating(label = "장면 평가", value = stars, onValueChange = { stars = it })`
             web: `<span className="text-display">{formatNumber(avg, { locale, maximumFractionDigits: 1 })}</span>
 <Rating label="평균 별점" readOnly value={avg} size="sm" />
 <BarList label="점수별 리뷰 수" items={dist} sort={false} showRank={false} format={(n) => \`\${n}개\`} />`,
-            swift: `Text(avg, format: .number.precision(.fractionLength(0...1))).tenseigoText(ts.type.display)
-TRating("평균 별점", value: .constant(avg), readOnly: true, size: .sm)
+            swift: `// snippet: partial
+Text(avg, format: .number.precision(.fractionLength(0...1))).tenseigoText(ts.type.display)
+TRating("평균 별점", value: avg, size: .sm)
 TBarList("점수별 리뷰 수", items: dist, sort: false, showRank: false) { "\\($0)개" }`,
             kotlin: `Text(formatNumber(avg, maximumFractionDigits = 1), style = Tenseigo.type.display)
 TRating(label = "평균 별점", value = avg, readOnly = true, size = RatingSize.Sm)
@@ -154,8 +155,8 @@ TBarList(label = "점수별 리뷰 수", items = dist, sort = false, showRank = 
 <Rating label="이 리뷰의 별점" readOnly value={review.score} size="sm" />
 <Truncate lines={2}>{review.body}</Truncate>
 <Chip size="sm" icon={ThumbsUp} selected={helpful} onSelectedChange={setHelpful} count={review.helpful}>도움돼요</Chip>`,
-            swift: `HStack { TAvatar(author, size: .sm, decorative: true); Text(author).bold(); TRelativeTime(review.createdAt) }
-TRating("이 리뷰의 별점", value: .constant(review.score), readOnly: true, size: .sm)
+            swift: `HStack { TAvatar(name: author, size: .sm, decorative: true); Text(author).bold(); TRelativeTime(date: review.createdAt) }
+TRating("이 리뷰의 별점", value: Double(review.score), size: .sm)
 TTruncate(lines: 2) { Text(review.body) }
 TChip("도움돼요", icon: .thumbsUp, size: .sm, selected: $helpful, count: review.helpful)`,
             kotlin: `Row { TAvatar(name = author, size = AvatarSize.Sm, decorative = true); Text(author); TRelativeTime(review.createdAt) }

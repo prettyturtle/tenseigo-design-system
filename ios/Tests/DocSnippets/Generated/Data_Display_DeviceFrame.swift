@@ -1,0 +1,35 @@
+// web/ui/scripts/ios-doc-snippets.ts 가 site/src 의 SwiftUI 예제에서 만든 파일입니다. 손으로 고치지 말고 스크립트를 다시 돌리세요.
+// swiftlint:disable all
+import SwiftUI
+import TenseigoUI
+
+// site/src/pages/data-display/DeviceFrame.page.tsx:74
+struct DocSnippet_Data_Display_DeviceFrame_1: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TDeviceFrame {
+      <#T##SceneScreen()##EmptyView#>
+        .tenseigo(theme: <#theme#>)   // 화면 모드는 안쪽 내용에 건다
+    }
+  }
+}
+
+// site/src/pages/data-display/DeviceFrame.page.tsx:95
+struct DocSnippet_Data_Display_DeviceFrame_2: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TDeviceFrame(device: .browser, url: "tenseigo.app/pricing", size: .md, height: 320) {
+      <#T##PricingSection()##EmptyView#>
+    }
+  }
+}
+
+// site/src/pages/data-display/DeviceFrame.page.tsx:118
+struct DocSnippet_Data_Display_DeviceFrame_3: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TDeviceFrame(height: 480, scroll: .none) {
+      TAppScreen(top: { TTopBar(title: "단어장") }) { <#T##Words()##EmptyView#> }
+    }
+  }
+}

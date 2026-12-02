@@ -131,7 +131,8 @@ TEventCalendar(
   view: .week,
   today: "2026-11-27",
   scrollToHour: 9,
-  snapMinutes: 15            // 끌기 · 조절 동작이 이 눈금으로 옮긴다
+  snapMinutes: 15,           // 끌기 · 조절 동작이 이 눈금으로 옮긴다
+  editable: true             // 기본은 꺼짐 — 켜야 끌어 옮긴다
 )`,
             kotlin: `TEventCalendar(
   label = "이번 주 일정",

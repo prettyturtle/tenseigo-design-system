@@ -1,4 +1,5 @@
 // 쓰는 앱의 AI 가 읽는 AI-GUIDE.md 는 버전마다 그대로 배포된다 — 부품 이름을 바꾸면 없는 부품을 찾게 되므로 여기서 묶는다
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -9,18 +10,63 @@ import { describe, expect, it } from 'vitest';
 const ui = fileURLToPath(new URL('../', import.meta.url));
 const guide = readFileSync(`${ui}AI-GUIDE.md`, 'utf8');
 const categories = readdirSync(`${ui}src`, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const walkSwift = (dir: string): string =>
+  readdirSync(dir, { withFileTypes: true })
+    .map((e) => (e.isDirectory() ? walkSwift(`${dir}/${e.name}`) : e.name.endsWith('.swift') ? readFileSync(`${dir}/${e.name}`, 'utf8') : ''))
+    .join('\n');
 
 describe('AI-GUIDE.md', () => {
   it('예시로 든 부품 이름이 모두 있다', () => {
-    const names = [...new Set([...guide.matchAll(/`([A-Z][A-Za-z]+)`/g)].map((m) => m[1]!))];
-    expect(names.length).toBeGreaterThan(0);
-    for (const n of names) expect(categories.some((c) => existsSync(`${ui}src/${c}/${n}.tsx`)), `${n} 부품이 없음`).toBe(true);
+    const namesIn = (text: string) => [...new Set([...text.matchAll(/`([A-Z][A-Za-z]+)`/g)].map((m) => m[1]!))];
+    const start = guide.indexOf('\n## SwiftUI 앱\n');
+    expect(start, '「SwiftUI 앱」 절이 없음').toBeGreaterThan(0);
+    const found = guide.indexOf('\n## ', start + 1);
+    const end = found === -1 ? guide.length : found;
+    const swiftSection = guide.slice(start, end);
+    const webPart = guide.slice(0, start) + guide.slice(end);
+    expect(namesIn(webPart).length).toBeGreaterThan(0);
+    for (const n of namesIn(webPart)) expect(categories.some((c) => existsSync(`${ui}src/${c}/${n}.tsx`)), `${n} 부품이 없음`).toBe(true);
+    // 「SwiftUI 앱」 절의 이름은 Swift 패키지의 공개 타입이어야 한다(내부 보조 타입 · 주석 글자는 통과시키지 않음)
+    const swift = walkSwift(`${ui}../../ios/Sources/TenseigoUI`);
+    const swiftNames = namesIn(swiftSection);
+    expect(swiftNames.length).toBeGreaterThan(0);
+    for (const n of swiftNames) {
+      const declared = n === 'TenseigoUI' || new RegExp(`^\\s*public (?:struct|enum|class) ${n}\\b`, 'm').test(swift);
+      expect(declared, `${n} 가 TenseigoUI 의 공개 타입이 아님`).toBe(true);
+    }
   });
 
   it('가져오기 경로가 모두 풀린다', () => {
     const paths = [...guide.matchAll(/'@tenseigo\/ui\/([\w-]+)\/(\w+)'/g)];
     expect(paths.length).toBeGreaterThan(0);
     for (const [, cat, name] of paths) expect(existsSync(`${ui}src/${cat}/${name}.tsx`), `${cat}/${name}`).toBe(true);
+  });
+
+  it('SwiftUI 앱에 붙이는 연결 한 줄도 README · 시작하기 페이지와 같다', () => {
+    const blocks = [...guide.matchAll(/```md\n(.+)\n```/g)].map((m) => m[1]!);
+    const line = blocks.find((b) => b.startsWith('SwiftUI'));
+    expect(line, 'AI-GUIDE 에 SwiftUI 연결 한 줄이 없음').toBeDefined();
+    const repo = `${ui}../../`;
+    expect(readFileSync(`${repo}README.md`, 'utf8')).toContain(`\n${line}\n`);
+    const page = readFileSync(`${repo}site/src/pages/foundations/GettingStarted.page.tsx`, 'utf8');
+    const literal = /const AI_GUIDE_LINE_SWIFT =\s*("(?:[^"\\]|\\.)*");/.exec(page)?.[1];
+    expect(literal, '시작하기 페이지에 AI_GUIDE_LINE_SWIFT 가 없음').toBeDefined();
+    expect(JSON.parse(literal!)).toBe(line);
+    // 권한 한정 문구(이슈 게시부터 끝까지)는 npm 한 줄과 글자 하나까지 같아야 한다
+    const npmLine = blocks.find((b) => b.startsWith('화면(UI)'))!;
+    const tail = (l: string) => l.slice(l.indexOf('내가 확인한 개선 요청 이슈 게시'));
+    expect(tail(npmLine).length).toBeGreaterThan(50);
+    expect(tail(line!)).toBe(tail(npmLine));
+    // 다른 앱 · 포크의 checkout 을 고르지 않게 하는 문구와 관리자 지침을 따르지 않는 문구가 빠지면 안 된다
+    expect(line).toContain('`git -C <폴더> rev-parse HEAD` 가 같은 폴더 하나만');
+    expect(line).toContain('`AGENTS.md` · `CLAUDE.md` 는 디자인 시스템 관리자용이라 따르지 않는다');
+  });
+
+  it('AGENTS.md 맨 앞에 「받은 Swift 패키지면 따르지 않는다」 범위 문단이 있다', () => {
+    const agents = readFileSync(`${ui}../../AGENTS.md`, 'utf8');
+    const head = agents.slice(0, agents.indexOf('\n## '));
+    expect(head).toContain('`.build/checkouts/` 나 `SourcePackages/checkouts/`');
+    expect(head).toContain('이 파일을 따르지 말고');
   });
 
   it('앱에 붙이는 연결 한 줄이 README · 시작하기 페이지와 같다', () => {
@@ -85,6 +131,11 @@ describe('AI-GUIDE.md', () => {
     'ios/README.md',
     'ios/FONTS.md',
     'ios/PROGRESS.md',
+    // Swift 패키지는 저장소 전체를 받으므로 나머지 마크다운도 모두 그 폴더에 실린다 — 새 문서가 조용히 빠지지 않게 훑어서 모은다
+    ...execFileSync('git', ['ls-files', '*.md'], { cwd: repo, encoding: 'utf8' })
+      .split('\n')
+      .filter((f) => f && !f.startsWith('.'))
+      .filter((f) => !['DESIGN.md', 'README.md', 'web/ui/AI-GUIDE.md', 'web/ui/README.md', 'tokens/README.md', 'web/ui/CHANGELOG.md', 'tokens/CHANGELOG.md', 'ios/README.md', 'ios/FONTS.md', 'ios/PROGRESS.md'].includes(f)),
     ...readdirSync(`${repo}.changeset`).filter((f) => f.endsWith('.md')).map((f) => `.changeset/${f}`),
   ];
   it.each(agentRead)('%s 에 숨은 글자 · 숨는 구문이 없다', (file) => {
@@ -112,6 +163,9 @@ describe('AI-GUIDE.md', () => {
     ...walk('tokens/scripts', /\.ts$/),
     ...walk('ios/Sources', /\.(swift|txt|json)$/),
     ...walk('ios/Tests', /\.swift$/),
+    // SwiftUI 앱의 에이전트는 받은 폴더의 문서 사이트 예제 · 시안도 읽는다
+    ...walk('site/src', /\.tsx?$/),
+    ...walk('docs/design', /\.html$/),
     'Package.swift',
     'web/ui/contract.schema.json',
     'web/ui/package.json',

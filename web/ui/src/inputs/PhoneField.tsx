@@ -1,12 +1,12 @@
 'use client';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from '../icons/Icon.tsx';
-import { editMasked, groupDigits, type DigitMask } from './mask.ts';
+import { editMasked, groupDigits, toHalfWidthDigits, type DigitMask } from './mask.ts';
 import { TextField, type FieldStatus } from './TextField.tsx';
 
-/** 숫자만 — +82 는 0 으로 */
+/** 숫자만 — 전각 숫자(일본어 입력기)는 반각으로, +82 는 0 으로 */
 const allDigits = (s: string) => {
-  const t = s.trim();
+  const t = toHalfWidthDigits(s.trim());
   const d = t.replace(/\D/g, '');
   return t.startsWith('+82') ? `0${d.slice(2).replace(/^0/, '')}` : d;
 };

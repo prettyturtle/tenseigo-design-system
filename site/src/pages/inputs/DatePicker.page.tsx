@@ -104,7 +104,8 @@ TDatePicker(label = "생일", value = date, onValueChange = { date = it }, min =
           code={{
             web: `<ErrorSummary errors={[{ id: 'publish-day', message: '공개일을 선택해 주세요' }]} />
 <DatePicker id="publish-day" label="공개일" status="error" help="공개일을 선택해 주세요" />`,
-            swift: `TDatePicker("공개일", value: $day)
+            swift: `// snippet: partial
+TDatePicker("공개일", value: $day)
   .focused($focus, equals: .publishDay)`,
             kotlin: `TDatePicker(label = "공개일", value = day, onValueChange = { day = it }, modifier = Modifier.focusRequester(dayFocus))`,
           }}

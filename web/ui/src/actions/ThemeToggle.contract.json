@@ -79,7 +79,7 @@
   },
   "platform": {
     "web": "ThemeProvider.toggleTheme → <html data-theme>. 서버에서 그리는 앱은 ThemeProvider 에 cookie 를 주고 서버가 parseThemeCookie 로 읽어 initial 로 넘겨, 서버와 브라우저의 첫 그림(aria-pressed·해/달)을 같게 한다",
-    "swiftui": "앱 설정의 preferredColorScheme 를 바꾸는 Button",
+    "swiftui": "TThemeToggle(isDark: $dark, label:, variant:, size:) — 앱 설정의 밝기를 바꾸는 TIconButton(해 · 달 겹침, ts.springs.snappy · 동작 줄이기는 투명도). 앱이 그 값을 .tenseigo(theme:) 에 넘긴다. 켜짐은 .isToggle + .isSelected",
     "compose": "앱 상태의 darkTheme 를 바꾸는 IconToggleButton"
   }
 }

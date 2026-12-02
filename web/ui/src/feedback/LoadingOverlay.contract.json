@@ -39,7 +39,7 @@
   },
   "platform": {
     "web": "relative 칸 + absolute inset-0 막(누름 차단) + AnimatePresence 투명도. fullScreen 은 popover=manual 최상위 층(그때 열린 맨 위 모달이 있으면 그 안). delay 는 화면이 뜬 뒤 타이머로만",
-    "swiftui": "content.overlay { if shown { ZStack { ts.colors.scrim; HStack { ProgressView(); Text(label) }.padding().background(ts.colors.surfaceRaised, in: RoundedRectangle(cornerRadius: TenseigoRadius.lg)) }.transition(.opacity) } }.allowsHitTesting(!loading).accessibilityAddTraits(loading ? .updatesFrequently : [])",
+    "swiftui": "content.tLoadingOverlay(loading, label:, delay: Duration, fullScreen:) — .allowsHitTesting(!loading) + .overlay { if shown { ZStack { ts.colors.scrim; HStack { TSpinner; Text(label) }.padding().background(ts.colors.surfaceRaised, in: RoundedRectangle(cornerRadius: TenseigoRadius.lg)) }.transition(.opacity) } } — delay 는 .task(id: loading) 의 Task.sleep, 막이 뜨면 AccessibilityNotification.Announcement(label). fullScreen 은 .ignoresSafeArea",
     "compose": "Box { content(); if (loading) Box(Modifier.matchParentSize().pointerInput(Unit) {}.semantics { }) { AnimatedVisibility(shown, enter = fadeIn(), exit = fadeOut()) { Surface(color = Tenseigo.colors.scrim) { Row { CircularProgressIndicator(); Text(label) } } } } }",
     "notes": [
       "막 색은 Dialog · Sheet 와 같은 color.scrim",

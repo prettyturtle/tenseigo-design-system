@@ -93,7 +93,8 @@ import { WordTile, type WordTileState } from '@tenseigo/ui/learning/WordTile';" 
     <WordTile key={i} text={t} state={state(i)} onPress={() => setPicked(i)} />
   ))}
 </div>`,
-            swift: `func state(_ i: Int) -> TWordTileState {
+            swift: `// snippet: partial
+func state(_ i: Int) -> TWordTileState {
   guard let picked else { return .idle }
   return i == wrong ? .correct : i == picked ? .wrong : .idle
 }

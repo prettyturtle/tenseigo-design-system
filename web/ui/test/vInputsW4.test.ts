@@ -246,3 +246,19 @@ describe('PhotoAttach', () => {
     expect(/<button[^>]*disabled=""[^>]*>[\s\S]*?사진 추가/.test(out)).toBe(true);
   });
 });
+
+describe('mention — 긴 글에서도 한 번 훑기(iOS TMention.parse 와 같은 규칙)', () => {
+  it('닫는 괄호 없는 「@[」 가 16만 자 이어져도 빠르게 글로 남긴다', () => {
+    const evil = '@['.repeat(80_000);
+    const t0 = performance.now();
+    const { text, mentions } = parseMentions(evil);
+    expect(performance.now() - t0).toBeLessThan(200);
+    expect(text).toBe(evil);
+    expect(mentions).toEqual([]);
+  });
+  it('막은 글자 · 정상 토큰 · 끝의 「\\」 는 그대로', () => {
+    expect(parseMentions('a\\@[b](c) @[하루](u1)\\')).toEqual({ text: 'a@[b](c) @하루\\', mentions: [{ start: 9, end: 12, id: 'u1', label: '하루' }] });
+    expect(parseMentions('@[이름]( 없음')).toEqual({ text: '@[이름]( 없음', mentions: [] });
+    expect(parseMentions('@[이름\n둘](u\n2)').mentions).toEqual([{ start: 0, end: 5, id: 'u\n2', label: '이름\n둘' }]);
+  });
+});

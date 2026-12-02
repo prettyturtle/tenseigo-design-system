@@ -73,8 +73,8 @@ export default function DeviceFramePage() {
 </div>`,
             swift: `TDeviceFrame {
   SceneScreen()
-}
-.environment(\\.tenseigoTheme, theme)`,
+    .tenseigo(theme: theme)   // 화면 모드는 안쪽 내용에 건다
+}`,
             kotlin: `TenseigoTheme(theme = theme, season = Season.Spring) {
   TDeviceFrame {
     SceneScreen()

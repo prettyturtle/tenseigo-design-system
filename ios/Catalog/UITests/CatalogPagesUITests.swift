@@ -78,6 +78,16 @@ final class CatalogPagesUITests: XCTestCase {
         print("접근성 검사 무시(시스템) [\(name)] \(issue.compactDescription) — \(what)")
         return true
       }
+      // 꺼진 부품은 대비 기준(WCAG 1.4.3)이 적용되지 않는다 — 흐림이 「꺼짐」의 표시다
+      if issue.auditType == .contrast, let e = issue.element, !e.isEnabled {
+        print("접근성 검사 무시(꺼짐) [\(name)] \(issue.compactDescription) — \(what)")
+        return true
+      }
+      // 화면 가장자리에 걸린 요소는 보이는 조각만으로 대비를 재 틀린다 — 이 검사는 첫 화면만 보므로 다 보일 때 잴 수 없다
+      if issue.auditType == .contrast, let e = issue.element, !app.frame.contains(e.frame) {
+        print("접근성 검사 무시(화면 밖) [\(name)] \(issue.compactDescription) — \(what)")
+        return true
+      }
       // 잘린 글 검사가 요소를 짚지 못한 것(SwiftUI 내부 노드)은 고칠 곳을 알 수 없다 — 기록만 남기고, 요소를 짚은 것은 실패로
       if issue.auditType == .textClipped, issue.element == nil {
         print("접근성 검사 경고(요소 없음) [\(name)] \(issue.compactDescription)")

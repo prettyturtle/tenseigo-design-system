@@ -61,7 +61,8 @@ TTimePicker(label = "매일 학습 알림", value = time, onValueChange = { time
           code={{
             web: `<ErrorSummary errors={[{ id: 'remind-at', message: '알림 시간을 선택해 주세요' }]} />
 <TimePicker id="remind-at" label="알림 시간" status="error" help="알림 시간을 선택해 주세요" />`,
-            swift: `TTimePicker("알림 시간", value: $time)
+            swift: `// snippet: partial
+TTimePicker("알림 시간", value: $time)
   .focused($focus, equals: .remindAt)`,
             kotlin: `TTimePicker(label = "알림 시간", value = time, onValueChange = { time = it }, modifier = Modifier.focusRequester(timeFocus))`,
           }}

@@ -65,7 +65,7 @@ export default function AudioButtonPage() {
 <AudioButton src="/audio/otsukaresama.mp3" playing={playing} onPlayingChange={setPlaying} />`,
             swift: `@State private var playing: TAudioButtonPlaying = .stopped
 
-TAudioButton(src: URL(string: "/audio/otsukaresama.mp3"), playing: $playing)`,
+TAudioButton(src: Bundle.main.url(forResource: "otsukaresama", withExtension: "mp3"), playing: $playing)`,
             kotlin: `var playing by remember { mutableStateOf(TAudioButtonPlaying.Stopped) }
 
 TAudioButton(src = "/audio/otsukaresama.mp3", playing = playing, onPlayingChange = { playing = it })`,

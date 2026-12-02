@@ -28,9 +28,13 @@ export function moveThumb(range: readonly [number, number], which: 0 | 1, next: 
   return [range[0], Math.min(b.max, Math.max(v, range[0] + d))];
 }
 
-/** 누른 값에서 가까운 손잡이. 두 손잡이가 겹쳐 있으면 누른 쪽 방향의 손잡이 */
-export function nearestThumb(v: number, [a, b]: readonly [number, number]): 0 | 1 {
-  if (a === b) return v < a ? 0 : 1;
+/** 누른 값에서 가까운 손잡이. 두 손잡이가 겹쳐 있으면 누른 쪽 방향의 손잡이 — 단 범위 끝에서 겹치면 움직일 수 있는 쪽(최댓값은 작은 쪽, 최솟값은 큰 쪽) */
+export function nearestThumb(v: number, [a, b]: readonly [number, number], bounds?: Pick<RangeBounds, 'min' | 'max'>): 0 | 1 {
+  if (a === b) {
+    if (bounds && a >= bounds.max) return 0;
+    if (bounds && a <= bounds.min) return 1;
+    return v < a ? 0 : 1;
+  }
   return Math.abs(v - a) <= Math.abs(v - b) ? 0 : 1;
 }
 
@@ -135,7 +139,7 @@ export function RangeSlider({
     if (disabled || e.button !== 0) return;
     e.preventDefault();
     const v = valueAt(e.clientX);
-    const which = nearestThumb(v, latest.current);
+    const which = nearestThumb(v, latest.current, bounds);
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(which);
     thumbs.current[which]?.focus({ preventScroll: true });

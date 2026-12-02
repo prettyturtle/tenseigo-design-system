@@ -187,7 +187,8 @@ export default function ComboboxPage() {
   label="낱말"
   options={[{ value: 'sensei', label: '先生', lang: 'ja', keywords: ['선생님'] }, …]}
 />`,
-            swift: `TCombobox("낱말", options: words, value: $word)
+            swift: `// snippet: partial
+TCombobox("낱말", options: words, value: $word)
   .focused($focus, equals: .word)`,
             kotlin: `TCombobox(label = "낱말", options = words, value = word, onValueChange = { word = it }, modifier = Modifier.focusRequester(wordFocus))`,
           }}

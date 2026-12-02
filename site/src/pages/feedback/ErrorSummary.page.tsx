@@ -64,12 +64,12 @@ const [tries, setTries] = useState(0);
   <TextField id="name" label="이름" status={err('name') ? 'error' : 'default'} help={err('name')} … />
   <TextField id="email" label="이메일" … />
 </form>`,
-            swift: `@FocusState private var focused: Field?
-@AccessibilityFocusState private var summaryFocused: Bool
+            swift: `// snippet: partial
+@FocusState private var focused: Field?
+@State private var errors: [TErrorSummary<Field>.Item] = []
 
-TErrorSummary(errors: errors) { field in focused = field }   // 링크를 누르면 그 칸으로
-  .accessibilityFocused($summaryFocused)
-  .onChange(of: tries) { summaryFocused = !errors.isEmpty }`,
+// 나타나면(또는 focusKey 가 바뀌면) 화면 읽기 초점이 제목으로 간다
+TErrorSummary(errors: errors, focusKey: String(tries)) { field in focused = field }   // 링크를 누르면 그 칸으로`,
             kotlin: `val summary = remember { FocusRequester() }
 
 TErrorSummary(

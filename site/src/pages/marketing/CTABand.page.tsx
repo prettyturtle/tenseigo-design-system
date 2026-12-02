@@ -132,7 +132,7 @@ export default function CTABandPage() {
   }
 />`,
             swift: `TCTABand(title: "새 장면 소식 받기", description: "한 달에 한 번, 새로 열린 장면과 계절 이벤트를 메일로 보내 드려요.", tone: .surface, stamp: nil) {
-  TTextField("이메일", text: $email, hideLabel: true, placeholder: "이메일 주소", status: error ? .error : nil)
+  TTextField("이메일", value: $email, placeholder: "이메일 주소", status: error ? .error : .default, hideLabel: true)
     .keyboardType(.emailAddress).textContentType(.emailAddress)
   TButton("구독") { subscribe() }
 }`,

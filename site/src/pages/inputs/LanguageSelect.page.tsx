@@ -34,7 +34,7 @@ export default function LanguageSelectPage() {
   }}
 />`,
             swift: `// 앱은 시스템 설정의 앱별 언어를 쓴다 — 앱 안에서는 그 설정을 연다
-TIconButton(icon: .languages, label: "화면 언어: 한국어") {
+TIconButton("화면 언어: 한국어", icon: .languages) {
   UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
 }`,
             kotlin: `TLanguageSelect(
@@ -57,7 +57,8 @@ TIconButton(icon: .languages, label: "화면 언어: 한국어") {
           description="Select 칸 그대로입니다. 높이 · 테두리 · 포커스 고리가 다른 입력칸과 같습니다."
           code={{
             web: `<LanguageSelect variant="field" value={locale} onValueChange={setLocale} languages={['ko', 'ja', 'en']} />`,
-            swift: `Picker("화면 언어", selection: $locale) {
+            swift: `// snippet: partial
+Picker("화면 언어", selection: $locale) {
   ForEach(languages) { Text($0.name).tag($0.locale) }
 }`,
             kotlin: `TLanguageSelect(variant = LanguageSelectVariant.Field, value = locale, onValueChange = { locale = it })`,

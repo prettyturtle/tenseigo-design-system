@@ -51,7 +51,7 @@
   },
   "platform": {
     "web": "ul > li > article. Avatar · RelativeTime · Truncate · IconButton(pressed fillWhenPressed pop) · Menu · Button 조합, 답글은 ml(avatar.size.md + space.3)",
-    "swiftui": "LazyVStack { ForEach(comments) { CommentRow; ForEach(replies) { CommentRow(reply: true) }.padding(.leading, avatar.md + space3) } } — 좋아요는 TIconButton(isPressed:) + .sensoryFeedback(.selection), 메뉴는 Menu { Button(role: .destructive) }, 본문 TTruncate",
+    "swiftui": "TCommentThread(comments: [TCommentData], label:timeZone:onLike:onReply:onMoreReplies:onReport:onDelete:replyTo:replyComposer:composer:) — LazyVStack { ForEach(comments) { 댓글; 답글은 .padding(.leading, 얼굴 md + TenseigoSpace.s3) } } — 좋아요는 TIconButton(pressed:fillWhenPressed:pop:), 메뉴는 TMenu, 본문 TTruncate, 시각 TRelativeTime",
     "compose": "LazyColumn { items(comments) { CommentRow(); replies.forEach { CommentRow(reply = true, Modifier.padding(start = avatarMd + space3)) } } } — 좋아요는 TIconToggleButton + HapticFeedbackType.TextHandleMove, 메뉴는 DropdownMenu, 본문 TTruncate"
   }
 }

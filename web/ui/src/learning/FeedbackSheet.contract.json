@@ -286,7 +286,7 @@
   },
   "platform": {
     "web": "overlays/Sheet + Stamp + Button",
-    "swiftui": ".sheet(isPresented:) + .presentationDetents([.medium]) + .presentationDragIndicator(.visible). 내용은 VStack { HStack { badge; heading }; explanation }, 버튼은 .safeAreaInset(edge: .bottom)",
+    "swiftui": ".tFeedbackSheet(isPresented:, result: TFeedbackResult, title:, subtitle:, answer:, answerLang:, myAnswer:, explanation:, onRequestClose:, onContinue:, onReplay:) — .tSheet 위. 내용은 VStack { HStack { 도장 원(TStamp); 제목 · 바른 답 }; 설명 }, 버튼은 tSheet 의 footer. 올라오는 동안(duration.slow)은 .task(id: isPresented) 로 armed 전까지 계속 · 닫기 요청을 받지 않는다. 내 답 비교는 THighlight(ranges:, tone: .wrong · .correct). 시트가 올라오면(duration.slow 뒤) @AccessibilityFocusState 로 화면 읽기 초점을 결과 제목에",
     "compose": "ModalBottomSheet(onDismissRequest, sheetState) { … } — 버튼 줄은 Column 아래 고정. 열릴 때 LocalHapticFeedback / View.performHapticFeedback(CONFIRM | REJECT)"
   }
 }

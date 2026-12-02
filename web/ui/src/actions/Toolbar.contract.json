@@ -117,7 +117,7 @@
   },
   "platform": {
     "web": "<div role=toolbar aria-label> + 칸마다 roving tabindex (0 하나, 나머지 -1)",
-    "swiftui": "HStack { … } .accessibilityElement(children: .contain) .accessibilityLabel(label) — 키보드는 .focusSection() — overflow 는 ViewThatFits 로 들어가는 만큼 + Menu(\"더 보기\")",
+    "swiftui": "TToolbar(label:, orientation:, gap: .xs | .sm, overflow: [TToolbarItem]) { … } — .accessibilityElement(children: .contain).accessibilityLabel(label). 가로는 한 줄에 들어가면 HStack, 아니면 TFlowLayout 으로 줄바꿈. overflow 는 ViewThatFits 로 들어가는 만큼 남기고 나머지는 TMenu(「더 보기」)",
     "compose": "Row(Modifier.semantics { contentDescription = label } .focusGroup()) { … } — overflow 는 SubcomposeLayout 으로 들어가는 만큼 + DropdownMenu"
   }
 }

@@ -280,7 +280,7 @@
   },
   "platform": {
     "web": "src → HTMLAudioElement (playbackRate 로 천천히). src 없으면 표시 전용, 부모가 재생",
-    "swiftui": "AVPlayer(url: src); rate = slowRate. 상태는 @Binding playing. 파형은 Capsule × n 의 scaleEffect(y:) 를 .repeatForever(autoreverses: true) 로",
+    "swiftui": "TAudioButton(src: URL?, slowSrc:, slowRate:, playing: $playing(TAudioButtonPlaying), size:, slow:, wave:, loading:, onError:) — src 를 주면 AVPlayer(playImmediately(atRate: slowRate)) 로 재생하고 timeControlStatus 로 받는 중, AVPlayerItem.status KVO(.failed) · 끝 · 실패 알림으로 멈춤 · 「다시 듣기」. 기다림 표시는 .task(id: 기다림) 으로 fast 뒤(바뀌면 취소). 사라지면 멈춤 상태로, 재생 중 src 가 바뀌면 다시 재생. 파형은 Capsule × n 의 scaleEffect(y:) 를 phaseAnimator 로(천천히면 두 배 느리게, 동작 줄이기는 전체 투명도 숨쉬기). https · file 주소만 재생하고 그 밖은 실패로(「다시 듣기」 · onError). 소리 세션 범주는 앱 몫",
     "compose": "ExoPlayer(MediaItem.fromUri(src)); setPlaybackSpeed(slowRate). 파형은 rememberInfiniteTransition().animateFloat 로 graphicsLayer { scaleY }"
   }
 }

@@ -56,7 +56,7 @@ export default function MatchPairsPage() {
   onComplete={({ attempts, mistakes }) => save(attempts, mistakes)}
 />`,
             swift: `TMatchPairs(
-  pairs: [MatchPair(id: "neko", word: "{猫|ねこ}", pron: "네코", meaning: "고양이"), …],
+  pairs: [TMatchPair(id: "neko", word: "{猫|ねこ}", pron: "네코", meaning: "고양이"), …],
   seed: round,
   onComplete: { stats in save(stats.attempts, stats.mistakes) }
 )`,

@@ -200,7 +200,7 @@
   },
   "platform": {
     "web": "<header> + 3칸 grid (1fr · 제목 · 1fr) 로 제목을 진짜 가운데에. large: 머리를 큰 제목 높이만큼 올린 자리(sticky top 음수)에 붙이고 막대 줄은 안에서 top:0 에 다시 붙인다 — 큰 제목은 스크롤로 저절로 흐르고, 막대 제목 투명도만 스크롤 자리에서 잰다",
-    "swiftui": "NavigationStack 의 .navigationTitle + .toolbar(ToolbarItem(placement: .topBarLeading/.topBarTrailing)), 아래 선은 .toolbarBackground(.visible) 를 스크롤 위치로 전환. large: .navigationBarTitleDisplayMode(.large)",
+    "swiftui": "TTopBar(title:subtitle:scrolled:onBack:backLabel:align:safeArea:titleAs:leading:actions:) — 세 칸 Layout(가운데 정렬은 넓은 쪽 칸만큼 양쪽을 비워 진짜 가운데) + .background(surface, ignoresSafeAreaEdges: .top), 아래 선은 scrolled 로 투명도(base · standard). 뒤 클로저는 제목 대신 둘 가운데 내용(제목은 읽기 전용 머리글로 남음). TAppScreen 의 top 이면 scrolled 를 화면이 넘긴다. 시스템 막대를 쓰는 화면은 .navigationTitle + .toolbar, large 는 .navigationBarTitleDisplayMode(.large)",
     "compose": "CenterAlignedTopAppBar(scrollBehavior = pinnedScrollBehavior()) — 색은 토큰, 스크롤 시 containerColor 대신 하단 Divider alpha 를 animateFloatAsState. large: LargeTopAppBar(scrollBehavior = exitUntilCollapsedScrollBehavior())"
   }
 }

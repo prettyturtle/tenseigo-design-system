@@ -72,7 +72,8 @@ export default function SignaturePadPage() {
   status={missing ? 'error' : 'default'}
   help={missing ? '서명해 주세요. 그리기 어려우면 「이름 입력」을 눌러 주세요.' : undefined}
 />`,
-            swift: `TSignaturePad("보호자 서명", status: missing ? .error : .default, help: help) { png in signature = png }   // PencilKit`,
+            swift: `// snippet: partial
+TSignaturePad("보호자 서명", status: missing ? .error : .default, help: help) { png in signature = png }   // 손가락 획을 그려 두고 바뀔 때마다 PNG 로 넘긴다`,
             kotlin: `TSignaturePad(label = "보호자 서명", status = if (missing) FieldStatus.Error else FieldStatus.Default, help = help, onValueChange = { signature = it })`,
           }}
         >
@@ -84,7 +85,7 @@ export default function SignaturePadPage() {
           code={{
             web: `const [sign, setSign] = useState<SignatureValue>(saved)   // { mode, strokes, typed }
 <SignaturePad label="서명" value={sign} onValueChange={(png, next) => (setSign(next), setPng(png))} />`,
-            swift: `TSignaturePad("서명", value: $sign) { png in signaturePng = png }   // sign: SignatureValue`,
+            swift: `TSignaturePad("서명", value: $sign) { png in signaturePng = png }   // sign: TSignaturePad.Value — 모드 · 획 · 친 이름`,
             kotlin: `TSignaturePad(label = "서명", value = sign, onValueChange = { png, next -> sign = next; signaturePng = png })`,
           }}
         >

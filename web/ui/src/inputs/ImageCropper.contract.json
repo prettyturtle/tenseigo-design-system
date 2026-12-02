@@ -58,7 +58,7 @@
   },
   "platform": {
     "web": "div[role=group][tabindex=0] + img(transform: translate · rotate) + Pointer Events(끌기 · 두 손가락) + wheel(passive:false). 결과 파일은 canvas.toBlob",
-    "swiftui": "ZStack { Image.resizable().scaledToFill().rotationEffect.scaleEffect.offset } + DragGesture · MagnifyGesture 를 .simultaneousGesture 로, Slider(확대), 결과는 CGImage.cropping(to:) 후 회전 렌더",
+    "swiftui": "TImageCropper(image: UIImage, aspect:, shape: .rect | .round, crop: $crop) { result in … } — ZStack 틀 안 Image(크기 = 덮는 배율 × zoom, rotationEffect, position) + DragGesture · MagnifyGesture 를 simultaneously 로, TSlider(확대) · 돌리기 TIconButton · 초기화 · 적용 TButton. VoiceOver 는 조절(확대) · 스크롤 동작(옮기기), 하드웨어 화살표 · + − 키도 받는다. 결과는 CGImage.cropping(to:) 후 회전 렌더한 PNG + 원본 픽셀 칸(웹 cropRect 와 같은 셈). Rect 는 방향을 바로 세운 원본의 픽셀 단위(UIImage.size × scale). 끌기 · 확대는 한 제스처에서 시작 자리 하나를 기준으로 합친다. 「적용」 그림은 화면 밖 작업으로 원본을 한 번 그려 자른다. 서버에서 원본을 다시 자를 때는 원본의 위치 정보를 먼저 뺀다",
     "compose": "Box(Modifier.clipToBounds().pointerInput { detectTransformGestures }) 안의 Image(graphicsLayer { scale · rotation · translation }) + Slider, 결과는 Bitmap.createBitmap(원본, rect) + Matrix.postRotate",
     "notes": ["돌리기는 90° 단계만 — 자유 회전은 아직 없다", "자를 칸 · 상태는 원본 비율로 두어 화면 크기와 상관없이 같은 결과"]
   }

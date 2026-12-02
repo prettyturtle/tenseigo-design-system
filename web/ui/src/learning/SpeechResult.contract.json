@@ -42,7 +42,7 @@
   },
   "platform": {
     "web": "p flex-wrap 안에 낱말 span(rounded-sm, 칠은 WordTile 과 같은 inset 테두리 · 비슷함은 outline-dashed), 판정은 sr-only 글자. AudioButton src 로 재생",
-    "swiftui": "FlowLayout(낱말) + .background(RoundedRectangle.stroke(style: close ? dash : solid)) · .accessibilityLabel(\"\\(word), \\(judge)\"). 소리는 AudioButton(src:)",
+    "swiftui": "TSpeechResult(words: [.init(\"…\", judge: .correct | .close | .wrong)], interim:, score:, recordingSrc:, modelSrc:) — TFlowLayout(낱말 TRubyText) + .background(정답 · 오답 soft) · .overlay(RoundedRectangle.strokeBorder — 정답 · 오답 1.5, close 는 2 점선) · .accessibilityLabel(\"\\(word), \\(judge)\"). 소리는 TAudioButton(src:)",
     "compose": "FlowRow + Modifier.border(…, shape) (비슷함은 PathEffect.dashPathEffect) · semantics { contentDescription = \"$word, $judge\" }. 소리는 AudioButton(src =)"
   }
 }

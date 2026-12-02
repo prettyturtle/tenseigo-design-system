@@ -47,7 +47,7 @@
   },
   "platform": {
     "web": "popover=manual 최상위 층 + 투명 막는 칸 + box-shadow 로 뚫린 막 + placeFloating(Popover 규칙)으로 카드 자리. scroll · resize · ResizeObserver 로 다시 잰다",
-    "swiftui": "ZStack { ts.colors.scrim.mask(Rectangle().overlay(RoundedRectangle(cornerRadius: TenseigoRadius.md).frame(spot).blendMode(.destinationOut))); TourCard().position(placeFloating(...)) } — 대상 프레임은 anchorPreference 로 받는다",
+    "swiftui": "화면 뿌리의 .tTour(isPresented:step:steps: [TTourStep(target:title:body:placement:)]) { reason in } + 대상의 .tourAnchor(TTourTarget) — anchorPreference 로 대상 자리를 받아 .overlayPreferenceValue 안 GeometryReader 에서 그린다: ts.colors.scrim.mask(Rectangle().overlay(RoundedRectangle(cornerRadius: TenseigoRadius.md).frame(spot).blendMode(.destinationOut))) + 카드(자리는 tourLayout · placeFloating 을 옮긴 순수 함수). 다음 버튼에 AccessibilityFocusState, .accessibilityAction(.escape) 는 건너뛰기. 카드는 위아래도 화면 안(안전 영역 + 여백)으로 당기고, 대상이 화면과 겹치지 않으면 화면 가운데에 둔다 — 화면 밖 대상은 앱이 ScrollViewReader 로 먼저 들인다",
     "compose": "Box(Modifier.fillMaxSize().pointerInput(Unit) {}) { Canvas { drawRect(scrim); drawRoundRect(spot, blendMode = BlendMode.Clear) }; TourCard(Modifier.offset { placeFloating(...) }) } — 대상은 Modifier.onGloballyPositioned 로 잰다",
     "notes": ["카드 자리 계산(tourLayout · placeFloating)은 순수 함수라 세 플랫폼이 같은 규칙을 쓴다"]
   }

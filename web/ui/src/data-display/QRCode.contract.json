@@ -84,7 +84,7 @@
   },
   "platform": {
     "web": "svg[role=img] > rect.fill-surface + path.fill-text (가로로 이어진 칸은 막대 하나). 계산은 qrcode-generator 2.0.4, 순수 계산이라 서버·브라우저 그림이 같다",
-    "swiftui": "CIFilter.qrCodeGenerator(message: Data(value.utf8), correctionLevel: \"M\") → Image(interpolation(.none)) + padding(4칸)",
+    "swiftui": "TQRCode(value:label:level: .L | .M | .Q | .H, size:) — CIFilter(name: \"CIQRCodeGenerator\")(inputMessage = UTF-8, inputCorrectionLevel) 결과에서 칸 표를 읽어 Canvas 에 칸을 칠한다(둘레 4칸, 밝은 모드 surface 바탕 · text 칸). 담을 수 없는 길이는 그리기 전에 바이트 수로 거르고 surface2 칸에 ts.messages.ui.qrTooLong",
     "compose": "ZXing QRCodeWriter().encode(value, BarcodeFormat.QR_CODE, …, mapOf(EncodeHintType.CHARACTER_SET to \"UTF-8\", MARGIN to 4)) → Canvas 에 칸을 그린다",
     "notes": [
       "세 플랫폼 모두 둘레 4칸 · 어두운 화면에서도 밝은 바탕",

@@ -156,7 +156,7 @@
   },
   "platform": {
     "web": "popover=manual (최상위 층) + 위치 계산(placeFloating), DOM 은 트리거 옆에 남아 모달 다이얼로그 안에서도 동작",
-    "swiftui": ".popover(isPresented:attachmentAnchor:arrowEdge:) + .presentationCompactAdaptation(.popover) — 아이폰에서도 시트가 아닌 말풍선으로",
+    "swiftui": "TPopover(title:placement:align:label:isPresented:) { close in … } trigger: { toggle in … } — .popover(isPresented:attachmentAnchor:arrowEdge:) + .presentationCompactAdaptation(.popover) — 아이폰에서도 시트가 아닌 말풍선으로. 뒤집기 · 화면 안으로 당기기 · 바깥 누름 · 포커스 복귀는 시스템 몫",
     "compose": "Popup(popupPositionProvider = 같은 규칙: 아래 우선 · 뒤집기 · 12dp 안으로) + AnimatedVisibility(scaleIn(0.96, transformOrigin) + fadeIn)",
     "notes": [
       "자리 규칙(placeFloating: 아래 우선, 모자라면 위, 가장자리 12pt)은 세 플랫폼 공통"

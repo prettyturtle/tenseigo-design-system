@@ -208,7 +208,7 @@
   },
   "platform": {
     "web": "Sheet 안의 role=menu + MenuRow (Menu 와 같은 줄) — 취소는 Sheet footer 의 Button(secondary)",
-    "swiftui": ".confirmationDialog(title, isPresented:, titleVisibility:) { Button(role: .destructive) …; Button(\"취소\", role: .cancel) } — 설명이 필요한 줄은 .sheet + List 로",
+    "swiftui": ".tActionSheet(isPresented:contained:label:title:description:actions:cancelLabel:onClosed:onSelect:) — .tSheet 위에 TMenu 와 같은 줄(아이콘 · 이름 · 설명 · 체크)과 아래 「취소」. 시스템 .confirmationDialog 는 아이콘 · 설명 줄을 못 그려 쓰지 않는다",
     "compose": "ModalBottomSheet { 행동 줄(ListItem: leadingContent = 아이콘, supportingContent = 설명) … ; HorizontalDivider ; 취소 버튼 } — 위험 줄은 colors = danger",
     "notes": [
       "iOS 시스템 확인 창은 설명 줄을 못 그리므로 설명이 있으면 시트로 그린다"

@@ -268,7 +268,7 @@
   },
   "platform": {
     "web": "<button> + 안쪽 motion.span (흔들림은 transform x)",
-    "swiftui": "Button + ButtonStyle. 테두리는 .overlay(RoundedRectangle.strokeBorder) 라 크기 불변. 흔들림 .keyframeAnimator(offset x), 도장 Stamp 뷰 overlay(alignment: .trailing)",
+    "swiftui": "TChoiceCard(index:, text:, pron:, meaning:, state: TChoiceCardState, emphasis:, onSelect:) { avatar } — Button + TPressStyle, 채점된 칸은 .disabled(누를 수 없음을 화면 읽기에도). 읽어 주는 이름의 일본어 답만 languageIdentifier \"ja\". 칠은 .background(상태 soft) + .overlay(RoundedRectangle.strokeBorder 1 · 1.5) 라 크기 불변. 흔들림 .keyframeAnimator(offset x 0 −4 4 −4 4 0, slow), 도장은 TStamp(.maru · .check) overlay(alignment: .trailing) 의 늘 비워 둔 칸. 진동은 상태가 바뀌는 순간만 .sensoryFeedback(trigger: state, condition:). 껍데기(ChoiceShell)는 KanaCard · MatchPairs 와 같이 쓴다",
     "compose": "Surface(onClick, shape = RoundedCornerShape(TenseigoRadius.lg), border = BorderStroke) — 테두리는 크기를 바꾸지 않는다. 흔들림 Animatable(x).animateTo(keyframes), graphicsLayer { translationX }"
   }
 }

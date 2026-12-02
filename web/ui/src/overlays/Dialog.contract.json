@@ -310,7 +310,7 @@
   },
   "platform": {
     "web": "<dialog> showModal (최상위 층 · inert · Esc) + portal. 전역 리셋이 dialog 의 margin:auto 를 지우므로 화면 전체를 덮고 grid 로 가운데. 열림·닫힘은 Motion variants. 열린 동안 뒤 문서는 굴리지 않는다(html overflow hidden, 사라진 스크롤 막대 폭만큼 오른쪽 여백을 채워 화면이 옆으로 밀리지 않게, 겹쳐 열면 마지막 창이 닫힐 때 푼다) — overlays/modal.ts",
-    "swiftui": "앱 루트 ZStack 오버레이 + 자체 DialogCard (시스템 .alert 은 모양·버튼 순서가 달라 쓰지 않음). .transition(.scale(0.94).combined(with: .opacity)) + spring(gentle), 바깥 누름은 Color.scrim.onTapGesture, 튐은 scaleEffect keyframe. 열린 동안 뒤 화면은 굴리지도 누르지도 못한다 — 화면 전체 scrim 이 제스처를 받고 뒤 ScrollView 는 .scrollDisabled(true)",
+    "swiftui": ".tDialog(isPresented:variant:title:description:actions:art:closeOnOutside:onSubmit:onRequestClose:onClosed:) { 내용 } — 투명한 fullScreenCover(시스템 올라옴 움직임은 끄고) 안에 자체 카드 (시스템 .alert 은 모양 · 버튼 순서가 달라 쓰지 않음). 카드는 0.94배 · 8pt 아래에서 ts.springs.gentle 로 떠오르고 0.97배로 사라진다. 바깥 누름은 막 위 onTapGesture, 닫지 않는 창의 튐은 scaleEffect 1.025. 덮개가 뒤 화면의 누르기 · 굴리기 · 읽기를 모두 막고, 닫히면 시스템이 연 요소로 포커스를 돌려준다. 시스템 덮개는 한 뷰에 하나만 뜬다 — 다음 창은 앞 창의 onClosed 에서 열고(onRequestClose 에서 열면 조용히 뜨지 않는다), 시트 위에 띄울 창은 시트 내용 쪽에 .tDialog 를 붙인다. 사라지는 중(fast)에 다시 열면 덮개를 그대로 두고 카드만 되돌린다. Esc 는 보이지 않는 취소 단추의 .keyboardShortcut(.cancelAction). 입력 변형의 처음 포커스는 앱이 입력칸에 .focused + .task 로 준다",
     "compose": "Dialog(properties = DialogProperties(dismissOnClickOutside = 표, usePlatformDefaultWidth = false)) 안에 자체 카드. AnimatedVisibility(scaleIn(0.94) + fadeIn, spring(gentle)), 튐은 Animatable scale. 열린 동안 뒤 화면은 굴리지도 누르지도 못한다 — Dialog 창이 입력을 모두 받는다(따로 할 일 없음)",
     "notes": [
       "버튼 순서는 세 플랫폼 모두 취소 왼쪽 · 확인 오른쪽 — 시스템 기본(iOS 는 취소 왼쪽, Android 는 확인 오른쪽)과 상관없이 이 계약을 따른다",

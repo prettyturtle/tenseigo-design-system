@@ -469,6 +469,31 @@ export interface UiText {
   dateYmdTime: string;
   /** SkipLink — 키보드로 맨 앞에서 본문으로 */
   skipToContent: string;
+  /** PricingCard — 추천 띠 · 가격 앞뒤 · 연간 절약 안내 · 무료 안내 ({n} 은 절약 %, {amount} 는 연간 금액) */
+  pricingRecommended: string;
+  pricingPerMonth: string;
+  pricingWon: string;
+  pricingSaveYearly: string;
+  pricingBilledYearly: string;
+  pricingFreeNote: string;
+  /** PricingCard 읽어 주는 이름 ({name} 은 요금제 이름) */
+  pricingPlan: string;
+  /** FAQ — 제목 기본값 */
+  faqTitle: string;
+  /** 입력 부품 — 오류 상태를 읽어 줄 말(웹은 aria-invalid 를 브라우저가 읽고, SwiftUI 는 안내 앞에 붙인다) */
+  invalidState: string;
+  /** RadioTaisoCard — 기본 제목(일본 여름 방학 라디오 체조 카드의 원래 이름이라 두 언어 모두 일본어) */
+  radioTaisoTitle: string;
+  /** PhotoAttach — 읽지 못한 사진 수 ({n} 은 장 수) */
+  photoFailed: string;
+  /** Tree · JsonViewer — 줄을 펼치고 접는 동작 이름 */
+  treeExpand: string;
+  treeCollapse: string;
+  /** Accordion — 펼침 상태를 읽어 줄 값(웹은 aria-expanded 를 브라우저가 읽고, SwiftUI 는 이 글을 값으로 붙인다) */
+  accordionExpanded: string;
+  accordionCollapsed: string;
+  /** Checkbox — 일부만 고른 상태를 읽어 줄 값(웹은 aria-checked=mixed 를 브라우저가 읽고, SwiftUI 는 이 글을 값으로 붙인다) */
+  checkboxMixed: string;
   /** CheckboxGroup — 고른 개수가 모자랄 때 · 더 고를 수 없을 때 ({n} 은 개수) */
   checkboxGroupMin: string;
   checkboxGroupMax: string;
@@ -725,6 +750,8 @@ export interface UiText {
   calendarEventDays: string;
   calendarTimeRange: string;
   calendarChangeHint: string;
+  /** EventCalendar — 화면 읽기(VoiceOver · TalkBack)에서 일정을 옮기는 법 ({n} 은 한 번에 옮기는 분) */
+  calendarSwipeHint: string;
   calendarPicked: string;
   calendarChanged: string;
   calendarCancelled: string;
@@ -1172,6 +1199,22 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     dateYmd: '{y}년 {m}월 {d}일',
     dateYmdTime: '{y}년 {m}월 {d}일 {time}',
     skipToContent: '본문으로 건너뛰기',
+    pricingRecommended: '추천',
+    pricingPerMonth: '월',
+    pricingWon: '원',
+    pricingSaveYearly: '연간으로 바꾸면 {n}% 절약',
+    pricingBilledYearly: '연 {amount}원을 한 번에 · {n}% 절약',
+    pricingFreeNote: '카드 등록 없이 바로 시작',
+    pricingPlan: '{name} 요금제',
+    faqTitle: '자주 묻는 질문',
+    invalidState: '오류',
+    radioTaisoTitle: 'なつやすみ ラジオ体操',
+    photoFailed: '사진 {n}장을 불러오지 못했어요',
+    treeExpand: '펼치기',
+    treeCollapse: '접기',
+    accordionExpanded: '펼쳐짐',
+    accordionCollapsed: '접힘',
+    checkboxMixed: '일부 선택됨',
     checkboxGroupMin: '{n}개 이상 선택해 주세요',
     checkboxGroupMax: '최대 {n}개까지 선택할 수 있어요',
     // ── 입력(여러 개 고르기 · 태그 · 범위 · 제자리 편집) ──
@@ -1389,6 +1432,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     calendarEventAllDay: '{title}, {date}, 하루 종일',
     calendarEventDays: '{title}, {start} ~ {end}, 하루 종일',
     calendarTimeRange: '{date} {start}~{end}',
+    calendarSwipeHint: '위아래로 쓸어 {n}분씩 옮겨요',
     calendarChangeHint: 'Space 로 들고 위아래 화살표로 시각을, 좌우 화살표로 날짜를 옮겨요. Shift 와 위아래 화살표로 끝 시각을 바꾸고, 다시 Space 로 놓아요. Esc 로 취소해요.',
     calendarPicked: '{label}. 화살표로 옮겨 주세요.',
     calendarChanged: '{title} 일정을 바꿨어요: {when}',
@@ -1860,6 +1904,22 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     dateYmd: '{y}年{m}月{d}日',
     dateYmdTime: '{y}年{m}月{d}日 {time}',
     skipToContent: '本文へスキップ',
+    pricingRecommended: 'おすすめ',
+    pricingPerMonth: '月額',
+    pricingWon: 'ウォン',
+    pricingSaveYearly: '年払いにすると{n}%お得',
+    pricingBilledYearly: '年{amount}ウォンを一括払い · {n}%お得',
+    pricingFreeNote: 'カード登録なしですぐ始められます',
+    pricingPlan: '{name}プラン',
+    faqTitle: 'よくある質問',
+    invalidState: 'エラー',
+    radioTaisoTitle: 'なつやすみ ラジオ体操',
+    photoFailed: '写真{n}枚を読み込めませんでした',
+    treeExpand: '展開する',
+    treeCollapse: '折りたたむ',
+    accordionExpanded: '展開',
+    accordionCollapsed: '折りたたみ',
+    checkboxMixed: '一部選択',
     checkboxGroupMin: '{n}件以上選択してください',
     checkboxGroupMax: '最大{n}件まで選択できます',
     // ── 입력(여러 개 고르기 · 태그 · 범위 · 제자리 편집) ──
@@ -2077,6 +2137,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     calendarEventAllDay: '{title}、{date}、終日',
     calendarEventDays: '{title}、{start}〜{end}、終日',
     calendarTimeRange: '{date} {start}〜{end}',
+    calendarSwipeHint: '上下にスワイプして{n}分ずつ移動します',
     calendarChangeHint: 'Spaceで持ち上げ、上下の矢印キーで時刻を、左右の矢印キーで日付を移動します。Shiftと上下の矢印キーで終了時刻を変え、もう一度Spaceで置きます。Escで取り消します。',
     calendarPicked: '{label}。矢印キーで移動してください。',
     calendarChanged: '{title}の予定を変更しました: {when}',

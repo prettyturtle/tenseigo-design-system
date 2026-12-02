@@ -168,7 +168,7 @@
   },
   "platform": {
     "web": "Motion AnimatePresence 로 숫자 교체, 겹친 자리 칸으로 폭 고정",
-    "swiftui": "Text(days, format:).contentTransition(.numericText()) + .monospacedDigit(); 불꽃 Image(systemName 대신 공용 SVG).symbolEffect 대신 scaleEffect(.bouncy)",
+    "swiftui": "TStreakCounter(days:todayDone:variant: .badge | .card, week: [TStreakCounter.Day], weekLabels:, today:) — 숫자는 Text(days).contentTransition(.numericText(value:)) + .monospacedDigit() 에 두 자리 자리 칸, 불꽃은 TIcon(.flame) 위에 같은 경로 채움, 일수 +1 이면 0.6 → 1 ts.springs.bouncy + .sensoryFeedback(.success). 보건실 쉬는 날은 accentSoft 칸 + 반창고 + 범례",
     "compose": "AnimatedContent(days, transitionSpec = { slideInVertically { it } togetherWith slideOutVertically { -it } }) + FontFeature \"tnum\""
   }
 }

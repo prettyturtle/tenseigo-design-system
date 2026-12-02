@@ -217,7 +217,7 @@
   },
   "platform": {
     "web": "<button> + pressable 유틸리티",
-    "swiftui": "Button + ButtonStyle (configuration.isPressed 로 scaleEffect(ts.springs.pressScale), .animation(snappy)). 로딩은 라벨 opacity 0 위에 TSpinner(size: .sm, tone: .current, decorative: true) 를 overlay",
+    "swiftui": "TButton(_:variant:size:loading:leadingIcon:trailingIcon:block:action:) — 겉모양은 PrimitiveButtonStyle TButtonStyle(시스템 버튼에도 .buttonStyle(TButtonStyle(.primary))), 누름은 TPressStyle(shape:)(ts.springs.pressScale · snappy). 로딩은 라벨 글자색만 지우고(트리에 남아 VoiceOver 가 이름을 읽는다) 위에 TSpinner(size: .sm, tone: .current, decorative: true) 를 overlay, 누름은 action 에서 막되 포커스는 남기고 .accessibilityValue 로 「불러오는 중」(웹 aria-disabled + aria-busy). 끄기는 .disabled(true)",
     "compose": "Surface(onClick) + interactionSource.collectIsPressedAsState() 로 graphicsLayer scale, animateFloatAsState(snappy.spec()). 로딩은 라벨 alpha 0 위에 TSpinner(size = TSpinnerSize.Sm, tone = TSpinnerTone.Current, decorative = true) 를 Box 로 겹침",
     "notes": [
       "웹 올림 색은 장식(상태 겹 state.hover)일 뿐, iOS 에는 없다. Android 는 Material state layer 가 같은 값.",

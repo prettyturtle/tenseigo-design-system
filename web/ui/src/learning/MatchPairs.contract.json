@@ -197,7 +197,7 @@
   },
   "platform": {
     "web": "grid 2열 + 칸은 <button> 안 motion.span(흔들림 transform x). 칠은 ChoiceCard 의 choiceLook, 섞기는 순수 함수 shuffleBySeed(mulberry32)",
-    "swiftui": "HStack { VStack(낱말) ; VStack(뜻) } 의 Button + ChoiceCard 와 같은 ButtonStyle, 흔들림 keyframeAnimator, 맞힌 짝은 Set<String> @Binding",
+    "swiftui": "TMatchPairs(pairs: [TMatchPair], seed:, matched: Binding<Set<String>>?, defaultMatched:, onComplete: (TMatchStats) -> Void) — 열 우선으로 놓고 모든 칸을 가장 높은 칸에 맞추는 Layout(웹 auto-rows-fr) 안에 ChoiceCard 와 같은 껍데기(.isSelected 는 고른 칸에만 — 맞힌 짝은 선택이 아니다). 뜻 줄은 웹과 같은 mulberry32 씨앗 섞기, 짝 아님은 .task(id:) 로 slow + deliberate 뒤 돌아온다. 진동은 누를 때 부품이 한 번만",
     "compose": "Row { Column ; Column } 의 Surface(onClick) + ChoiceCard 칠, 흔들림 Animatable(x). matched 는 hoisting 한 Set<String>"
   }
 }

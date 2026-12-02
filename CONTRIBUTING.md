@@ -24,6 +24,12 @@ pnpm check    # build · typecheck · test · lint 전부 — 커밋 전에
 
 페이지 모양, 계약 필드, 품질 기준, 세 언어(웹 · SwiftUI · Compose) 예제 규칙은 [`site/README.md`](./site/README.md) 에 있습니다.
 
+문서의 SwiftUI 예제는 실제 부품 API 로 컴파일됩니다(`ios/Tests/DocSnippets`). 예제를 고치면 `pnpm --filter @tenseigo/ui ios-doc-snippets` 로 생성 파일을 다시 만듭니다.
+
+- 예제가 앱 쪽 이름(`post.title` · `$open` 같은 화면 자료)을 새로 쓰면 컴파일이 「cannot find 'x'」로 실패합니다. 그 이름을 `web/ui/scripts/ios-doc-snippets-free.json` 에 더하면 자리표시로 바뀌어 둘레의 부품 인자만 검사됩니다.
+- 앱의 형 · 열거형을 알아야만 되는 조각이나 일부만 적은 조각은 첫 줄에 `// snippet: partial` 을 달아 건너뜁니다. 건너뛴 목록은 테스트가 출력합니다.
+- 아직 Swift 로 없는 부품 이름은 같은 파일의 `pending` 에 두고, 부품이 생기면 뺍니다.
+
 ## 변경을 적는 법
 
 바뀐 것 하나마다 두 곳에 적습니다.

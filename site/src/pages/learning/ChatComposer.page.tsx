@@ -97,7 +97,7 @@ export default function ChatComposerPage() {
   mic={<IconButton label="말하기" icon={Mic} size="lg" variant="tonal" pressed={listening} onPressedChange={setListening} />}
 />`,
             swift: `TChatComposer(text: $draft, placeholder: "日本語で話してみよう", suggestions: ["楽しかった！", "まあまあかな。"], onSend: send) {
-  TIconButton(label: "말하기", icon: .mic, size: .lg, variant: .tonal, pressed: $listening)
+  TIconButton("말하기", icon: .mic, variant: .tonal, size: .lg, pressed: $listening)
 }`,
             kotlin: `TChatComposer(
   value = draft,
@@ -134,7 +134,7 @@ export default function ChatComposerPage() {
 </List>
 <ChatComposer lang="ko" label="댓글" placeholder="댓글을 입력해 주세요" sendLabel="등록" maxRows={4} onSend={addComment} />`,
             swift: `TList(header: "댓글 \\(comments.count)") {
-  ForEach(comments) { TListItem(title: $0.name, description: $0.text) }
+  ForEach(comments) { TListItem($0.name, description: $0.text) }
 }
 TChatComposer(text: $draft, label: "댓글", placeholder: "댓글을 입력해 주세요", sendLabel: "등록", lang: .ko, maxRows: 4, onSend: addComment)`,
             kotlin: `TList(header = "댓글 \${comments.size}") {

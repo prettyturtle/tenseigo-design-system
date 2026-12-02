@@ -384,6 +384,22 @@ extension TenseigoMessages {
     public let dateYmd: String
     public let dateYmdTime: String
     public let skipToContent: String
+    public let pricingRecommended: String
+    public let pricingPerMonth: String
+    public let pricingWon: String
+    public let pricingSaveYearly: String
+    public let pricingBilledYearly: String
+    public let pricingFreeNote: String
+    public let pricingPlan: String
+    public let faqTitle: String
+    public let invalidState: String
+    public let radioTaisoTitle: String
+    public let photoFailed: String
+    public let treeExpand: String
+    public let treeCollapse: String
+    public let accordionExpanded: String
+    public let accordionCollapsed: String
+    public let checkboxMixed: String
     public let checkboxGroupMin: String
     public let checkboxGroupMax: String
     public let multiSelectCount: String
@@ -588,6 +604,7 @@ extension TenseigoMessages {
     public let calendarEventAllDay: String
     public let calendarEventDays: String
     public let calendarTimeRange: String
+    public let calendarSwipeHint: String
     public let calendarChangeHint: String
     public let calendarPicked: String
     public let calendarChanged: String
@@ -1010,6 +1027,22 @@ extension TenseigoMessages {
       dateYmd = c.read(String.self, "dateYmd", or: "")
       dateYmdTime = c.read(String.self, "dateYmdTime", or: "")
       skipToContent = c.read(String.self, "skipToContent", or: "")
+      pricingRecommended = c.read(String.self, "pricingRecommended", or: "")
+      pricingPerMonth = c.read(String.self, "pricingPerMonth", or: "")
+      pricingWon = c.read(String.self, "pricingWon", or: "")
+      pricingSaveYearly = c.read(String.self, "pricingSaveYearly", or: "")
+      pricingBilledYearly = c.read(String.self, "pricingBilledYearly", or: "")
+      pricingFreeNote = c.read(String.self, "pricingFreeNote", or: "")
+      pricingPlan = c.read(String.self, "pricingPlan", or: "")
+      faqTitle = c.read(String.self, "faqTitle", or: "")
+      invalidState = c.read(String.self, "invalidState", or: "")
+      radioTaisoTitle = c.read(String.self, "radioTaisoTitle", or: "")
+      photoFailed = c.read(String.self, "photoFailed", or: "")
+      treeExpand = c.read(String.self, "treeExpand", or: "")
+      treeCollapse = c.read(String.self, "treeCollapse", or: "")
+      accordionExpanded = c.read(String.self, "accordionExpanded", or: "")
+      accordionCollapsed = c.read(String.self, "accordionCollapsed", or: "")
+      checkboxMixed = c.read(String.self, "checkboxMixed", or: "")
       checkboxGroupMin = c.read(String.self, "checkboxGroupMin", or: "")
       checkboxGroupMax = c.read(String.self, "checkboxGroupMax", or: "")
       multiSelectCount = c.read(String.self, "multiSelectCount", or: "")
@@ -1214,6 +1247,7 @@ extension TenseigoMessages {
       calendarEventAllDay = c.read(String.self, "calendarEventAllDay", or: "")
       calendarEventDays = c.read(String.self, "calendarEventDays", or: "")
       calendarTimeRange = c.read(String.self, "calendarTimeRange", or: "")
+      calendarSwipeHint = c.read(String.self, "calendarSwipeHint", or: "")
       calendarChangeHint = c.read(String.self, "calendarChangeHint", or: "")
       calendarPicked = c.read(String.self, "calendarPicked", or: "")
       calendarChanged = c.read(String.self, "calendarChanged", or: "")

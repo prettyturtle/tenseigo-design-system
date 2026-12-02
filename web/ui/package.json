@@ -143,7 +143,9 @@
     "ios-icons": "node scripts/ios-icons.ts",
     "ios-ui-text": "node scripts/ios-ui-text.ts",
     "ios-app-icon": "node scripts/ios-app-icon.ts",
-    "ios-catalog": "node scripts/ios-catalog.ts"
+    "ios-catalog": "node scripts/ios-catalog.ts",
+    "ios-stamps": "node scripts/ios-stamps.ts",
+    "ios-doc-snippets": "node scripts/ios-doc-snippets.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",

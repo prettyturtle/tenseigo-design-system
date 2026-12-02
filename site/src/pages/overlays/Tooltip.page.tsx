@@ -33,7 +33,7 @@ export default function TooltipPage() {
           code={{
             web: `<Tooltip content="천천히 듣기"
   trigger={(p) => <IconButton {...p} label="천천히 듣기" icon={Snail} />} />`,
-            swift: `TIconButton(label: "천천히 듣기", icon: TIcon.snail) { }
+            swift: `TIconButton("천천히 듣기", icon: .snail) { }
   .tTooltip("천천히 듣기")`,
             kotlin: `TTooltip(
   content = "천천히 듣기",
@@ -51,7 +51,7 @@ export default function TooltipPage() {
           description="기본은 위. 위에 자리가 없으면 아래로 뒤집히고, 좌우는 화면 가장자리 안으로 당겨집니다."
           code={{
             web: `<Tooltip placement="bottom" content="아래에 이름표" trigger={(p) => <IconButton {...p} label="아래에 이름표" icon={Snail} />} />`,
-            swift: `TIconButton(label: "아래에 이름표", icon: TIcon.snail) { }
+            swift: `TIconButton("아래에 이름표", icon: .snail) { }
   .tTooltip("아래에 이름표", placement: .bottom)`,
             kotlin: `TTooltip(placement = TTooltipPlacement.Bottom, content = "아래에 이름표",
   trigger = { TIconButton(label = "아래에 이름표", icon = TIcons.Snail, onPress = { }) })`,

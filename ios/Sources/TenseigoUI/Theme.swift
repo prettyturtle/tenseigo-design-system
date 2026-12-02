@@ -121,6 +121,7 @@ extension View {
   /// 계절은 오늘이 속한 달, 동작 줄이기 · 언어는 기기 설정, 화면 종류는 앱(`.app`).
   /// `reduceMotion` 은 사용자가 앱 안에서 직접 고른 값을 저장했을 때만 넘긴다 — `false` 로 고정하면 기기의 동작 줄이기가 꺼진다.
   /// 시트처럼 따로 뜨는 화면의 바탕까지 밝기를 맞추려면 그 내용에 `.preferredColorScheme` 을 직접 건다(창 밝기는 맨 바깥 `.tenseigo` 만 정한다).
+  /// 안쪽 시스템 부품(Toggle · ProgressView · 글 속 링크 등)의 tint 를 accentStrong 으로 바꾼다 — 앱 색을 쓰려면 그 부품 쪽(안쪽)에서 `.tint(...)` 를 건다.
   public func tenseigo(
     theme: TenseigoTheme? = nil,
     season: TenseigoSeason? = nil,
@@ -152,6 +153,8 @@ private struct TenseigoRoot: ViewModifier {
       .environment(\.tenseigo, env)
       // 밝기를 정했으면 그 아래 시스템 부품(목록 · 시트 · 입력칸)도 같은 밝기로 — 정하지 않았으면 기기 그대로
       .environment(\.colorScheme, pinned ?? scheme)
+      // 글 속 링크(Text 의 Markdown · TLink 보간)와 시스템 부품의 강조색을 웹 링크 색(accentStrong)으로 — 계절 따라 바뀐다
+      .tint(env.colors.accentStrong)
       .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in now = .now }
       // 창 단위(상태 표시줄 · 알림창) 밝기는 맨 바깥에서, 밝기를 정했을 때만 — 안쪽에서 걸면 창 전체가 뒤집히고,
       // 정하지 않았는데 nil 을 걸면 앱이 안쪽에 건 .preferredColorScheme 을 지운다(바깥 값이 안쪽 값을 대신한다)

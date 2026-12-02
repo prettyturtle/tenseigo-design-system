@@ -121,7 +121,7 @@
   },
   "platform": {
     "web": "<ul> flex-wrap + 보이지 않는 재는 줄(ResizeObserver) · 「+N」 은 Popover trigger",
-    "swiftui": "ViewThatFits 또는 Layout 프로토콜로 lines 줄까지 배치하고 나머지 개수를 Button(\"+N\") .popover { FlowLayout(rest) }",
+    "swiftui": "TTagGroup — Layout 프로토콜로 줄바꿈 배치(lines 줄까지만 높이에 넣음) + 같은 배치의 숨은 재는 줄에서 .onGeometryChange 로 태그 자리를 읽어 웹 tagGroupFit 과 같은 계산으로 남길 수를 정하고, 나머지는 Button(\"+N\").popover { 줄바꿈 배치(rest) }.presentationCompactAdaptation(.popover)",
     "compose": "FlowRow(maxLines = lines, overflow = FlowRowOverflow.expandIndicator { TTag(\"+N\", onClick = { open = true }) }) + Popup"
   }
 }

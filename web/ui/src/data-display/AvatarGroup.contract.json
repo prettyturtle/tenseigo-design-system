@@ -94,7 +94,7 @@
   },
   "platform": {
     "web": "inline-flex + 음수 margin + ring",
-    "swiftui": "HStack(spacing: -12) { Avatar().overlay(Circle().stroke(surface, lineWidth: 2)) } + .accessibilityElement(children: .ignore).accessibilityLabel(...)",
+    "swiftui": "TAvatarGroup(members: [TAvatarGroupMember], max:, size:, label:) — HStack(spacing: -TenseigoSpace.s2 · s3 · s4) { TAvatar(decorative: true).background(Circle().fill(surface).padding(-2)) } — 뒤 얼굴의 면 색 원이 앞 얼굴을 끊는다 + .accessibilityElement(children: .ignore).accessibilityLabel(peopleOf 문구)",
     "compose": "Row(horizontalArrangement = spacedBy((-12).dp)) + border(2.dp, surface, CircleShape), semantics(mergeDescendants) { contentDescription }"
   }
 }

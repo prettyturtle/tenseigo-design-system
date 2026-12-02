@@ -107,7 +107,7 @@
   },
   "platform": {
     "web": "span 낱말 상자 + 흐름 안의 읽기 줄 (네이티브 <ruby> 안 씀 — WebKit 이 ruby-align 을 무시). 계약의 문자열 입력은 웹에서 children",
-    "swiftui": "FuriganaText: 낱말마다 VStack(spacing: gap){ reading; base } 를 HStack 흐름 레이아웃(Layout 프로토콜)으로, 읽기는 base 폭에 맞춰 가운데 + overlay 로 양옆 걸침, 줄 끝 클램프",
+    "swiftui": "TRubyText(source, style: = ts.type.jaLine, pron:, showReading:, progress:, timings:, currentTime:) — 글자(후리가나 낱말은 통째로) 하나를 줄 높이 칸으로 TFlowLayout 에 흘리고, 읽기는 칸 위 overlay(가운데, fixedSize 로 양옆 걸침 · 크기 rubyScale · rubyGap 틈 · rubyWeight · color.furigana). 첫 줄 위 · 줄 사이는 읽기가 넘치는 만큼 띄운다. 노래방 강조는 말한 글자에 accentStrong. 줄 끝 클램프는 아직 없다",
     "compose": "같은 모델의 Layout 컴포저블: base 를 측정하고 reading 은 placeRelative 로 가운데 정렬, 줄 시작·끝에서 x 를 경계 안으로",
     "notes": [
       "웹은 줄 끝 클램프를 위해 레이아웃 뒤 위치를 잰다(DOM 측정). 네이티브는 Layout/TextLayoutResult 단계에서 같은 규칙으로 계산한다 — 정체성은 측정이 아니라 '낱말 가운데 · 걸침 · 안으로 밀기' 규칙이다.",

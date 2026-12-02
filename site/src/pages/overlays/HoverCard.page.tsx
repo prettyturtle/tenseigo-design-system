@@ -73,10 +73,10 @@ export default function HoverCardPage() {
   <Button size="sm" variant="secondary" href="/characters/daichi">인물 보기</Button>
 </HoverCard>`,
             swift: `// iOS 는 마우스 올림이 없다 — 누르면 같은 카드를 popover 로 (iPad 포인터는 .onHover)
-TLink("다이치 선배") { showCard = true }
+TButton("다이치 선배", variant: .ghost, size: .sm) { showCard = true }
   .popover(isPresented: $showCard) {
     TCharacterPreview(character: daichi)
-    TButton("인물 보기", size: .sm, variant: .secondary) { open(daichi) }
+    TButton("인물 보기", variant: .secondary, size: .sm) { open(daichi) }
   }`,
             kotlin: `// Android 는 누르면 같은 카드를 띄운다 (마우스는 Modifier.hoverable + 지연)
 THoverCard(label = "다이치 선배 미리보기",

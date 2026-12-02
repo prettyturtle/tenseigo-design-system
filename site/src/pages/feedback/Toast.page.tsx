@@ -73,7 +73,8 @@ export default function ToastPage() {
             web: `toast('저장했어요');
 toast.success('오늘 학습을 마쳤어요');
 toast.error('연결이 끊겼어요. 다시 시도해 주세요');`,
-            swift: `@Environment(\\.toast) private var toast
+            swift: `// snippet: partial
+@Environment(\\.toast) private var toast
 
 toast.show("저장했어요")
 toast.show("오늘 학습을 마쳤어요", tone: .success)
@@ -105,7 +106,8 @@ toast.show(message = "연결이 끊겼어요. 다시 시도해 주세요", tone 
   icon: Trash2,
   action: { label: '실행 취소', onClick: () => setWords(before) },
 });`,
-            swift: `@Environment(\\.toast) private var toast
+            swift: `// snippet: partial
+@Environment(\\.toast) private var toast
 
 toast.show(
   "「先輩」를 단어장에서 뺐어요",
@@ -132,7 +134,8 @@ toast.show(
   <App />
   <Toaster />            {/* 하단 탭바가 있으면 <Toaster offset={72} /> */}
 </ThemeProvider>`,
-            swift: `// App.swift — 앱 루트에 한 번
+            swift: `// snippet: partial
+// App.swift — 앱 루트에 한 번
 WindowGroup {
   ContentView()
     .tToaster()          // 하단 탭바가 있으면 .tToaster(offset: 72)
@@ -168,7 +171,8 @@ setContent {
   duration: Infinity,
   action: { label: '새로고침', onClick: () => location.reload() },
 });`,
-            swift: `// 앱은 스토어 업데이트 — 「업데이트」로 스토어를 연다
+            swift: `// snippet: partial
+// 앱은 스토어 업데이트 — 「업데이트」로 스토어를 연다
 toast.show("새 버전이 나왔어요", icon: TIcon.refreshCw, duration: .infinity, id: "update",
   action: TToastAction(label: "업데이트") { openURL(appStoreURL) })`,
             kotlin: `// 앱은 Play 인앱 업데이트 — 「업데이트」

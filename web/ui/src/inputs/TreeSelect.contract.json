@@ -263,7 +263,7 @@
   },
   "platform": {
     "web": "FieldTrigger + useFieldPopover 겹침(popover=manual) 안에 TextField search + data-display Tree",
-    "swiftui": "Button(입력칸 모양) + .popover/.sheet 안에 List(children:) 또는 OutlineGroup — 여럿이면 줄마다 TCheckbox(세 갈래). 찾기는 .searchable",
+    "swiftui": "TTreeSelect(label, nodes: [TTreeNode], value: $id) · TTreeSelect(label, nodes:, multiple: true, value: $ids) — 입력칸 모양 버튼 + .tSheet 안에 펼침 줄(펼치기 TIconButton · 깊이만큼 들여쓰기), 여럿이면 줄마다 체크 상자(세 갈래 — 일부는 checkboxMixed). 찾기는 시트 위 찾기 칸(맞는 길을 펼친다). 보이는 줄 · 체크 상태는 TTree 와 같은 규칙(TTreeRules)을 쓰고, 부모 상태를 셀 잎은 한 번에 미리 센다. 여럿 고르기 시트 아래에 「선택 해제」 · 「닫기」. 펼치기 단추 이름은 「<마디> 펼치기 · 접기」",
     "compose": "입력칸 모양 Surface(onClick) + DropdownMenu/ModalBottomSheet 안에 LazyColumn 으로 펼친 나무(들여쓰기 TenseigoSpace.s6) — 여럿이면 TriStateCheckbox. 찾기는 상단 TextField"
   }
 }

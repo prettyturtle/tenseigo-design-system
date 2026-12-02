@@ -45,7 +45,7 @@
   },
   "platform": {
     "web": "Toolbar(vertical) 안에 button 글자. 끌기는 pointer capture + 막대 높이 비율(indexBarPick), touch-action:none",
-    "swiftui": "List 의 .sectionIndexTitles (iOS 26) 또는 VStack 글자 + DragGesture(minimumDistance: 0) 로 ScrollViewReader.scrollTo(key). 각 글자 .accessibilityAddTraits(.isButton), 끄는 동안 SensoryFeedback.selection",
+    "swiftui": "TIndexBar(keys:disabledKeys:current:label:onSelect:) — 목록 .overlay(alignment: .trailing) 에 두고 onSelect 에서 ScrollViewReader.scrollTo(key). 글자 VStack 전체에 DragGesture(minimumDistance: 0) 로 막대 높이 비율 → 글자(웹 indexBarPick 과 같은 규칙), 끄는 동안 말풍선, 바뀔 때 .sensoryFeedback(.selection). 화면 읽기는 글자마다 .isButton + accessibilityAction",
     "compose": "Column 글자 + Modifier.pointerInput(detectVerticalDragGestures) 로 LazyListState.scrollToItem(구역 첫 줄). 글자마다 Modifier.semantics { role = Role.Button }, 바뀔 때 HapticFeedbackType.SegmentTick"
   }
 }

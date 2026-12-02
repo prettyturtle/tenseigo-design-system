@@ -176,9 +176,10 @@ useEffect(() => setCanShare(typeof navigator.share === 'function'), []);
 {canShare && <Button leadingIcon={Share2} onClick={() => navigator.share({ title, url }).catch(() => {})}>공유</Button>}
 <CopyButton appearance="button" text={url} label="링크 복사" />
 <Link href={\`https://x.com/intent/post?url=\${encodeURIComponent(url)}\`} variant="standalone" external>X에 공유</Link>`,
-            swift: `HStack {
+            swift: `// snippet: partial
+HStack {
   ShareLink(item: url, subject: Text(title)) { Label("공유", systemImage: "square.and.arrow.up") }
-    .buttonStyle(.tenseigo(.primary))
+    .buttonStyle(TButtonStyle(.primary))
   TCopyButton(text: url.absoluteString, label: "링크 복사", appearance: .button)
 }`,
             kotlin: `Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -47,7 +47,7 @@ export default function IndicatorPage() {
             web: `<Indicator label={\`읽지 않은 알림 \${n}개\`} count={n} tone="danger" shape="square">
   <IconButton label={\`알림, 읽지 않음 \${n}개\`} icon={Bell} />
 </Indicator>`,
-            swift: `TIconButton(label: "알림, 읽지 않음 \\(n)개", icon: TIcon.bell) { }
+            swift: `TIconButton("알림, 읽지 않음 \\(n)개", icon: TIcon.bell) { }
   .tIndicator(count: n, tone: .danger, shape: .square, label: "읽지 않은 알림 \\(n)개")`,
             kotlin: `TIndicator(count = n, tone = TBadgeTone.Danger, shape = TIndicatorShape.Square, label = "읽지 않은 알림 \${n}개") {
   TIconButton(label = "알림, 읽지 않음 \${n}개", icon = TIcons.Bell, onPress = { })

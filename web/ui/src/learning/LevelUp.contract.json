@@ -165,7 +165,7 @@
   },
   "platform": {
     "web": "Stamp + motion.span 조각 + RollingNumber (조각이 흩날릴 때 값을 이전 → 새 레벨로 바꿈)",
-    "swiftui": "Stamp 뷰 + Canvas(TimelineView) 조각 한 번 + RollingNumber 와 같은 Text(level).monospacedDigit().contentTransition(.numericText(value:)) — 조각이 흩날릴 때 withAnimation(.timingCurve(standard, duration: deliberate)) 로 값을 바꾼다",
+    "swiftui": "TLevelUp(level:from:title:ja:subtitle:action: { }, replay:) — TStamp(하나마루 꽃잎 획만) + 조각 14개 .keyframeAnimator(한 번) + Text(level).monospacedDigit().contentTransition(.numericText(value:)) — 조각이 흩날릴 때(base + slow 뒤) withAnimation(TenseigoEase.standard(TenseigoDuration.deliberate)) 로 값을 바꾸고 .sensoryFeedback(.success). 알림은 AccessibilityNotification.Announcement(levelReached)",
     "compose": "Stamp 컴포저블 + Canvas 조각 (Animatable 진행률) + RollingNumber 와 같은 자리마다 AnimatedContent(slideInVertically + slideOutVertically, tween(deliberate, standard)) — 조각이 흩날릴 때 값을 바꾼다"
   }
 }

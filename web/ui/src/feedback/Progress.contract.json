@@ -194,7 +194,7 @@
   },
   "platform": {
     "web": "막대: 꽉 찬 채움을 x 로 밀어 둔다(폭을 바꾸지 않아 레이아웃이 그대로) + Motion 스프링 · 고리: SVG circle pathLength · 값 글자는 가장 넓은 값의 자리를 잡아 둔다 · 기준 눈금: 막대는 바깥 칸에 겹친 2px 선(border + ring surface), 고리는 SVG 선 두 겹(surface 4 · textSubtle 2)",
-    "swiftui": "자체 Capsule 두 겹 + .animation(.spring(gentle), value:) · 고리는 Circle().trim(from: 0, to: p).rotation(-90°). ProgressView 는 모양이 달라 쓰지 않음 · 기준 눈금: 막대 위 overlay 로 Capsule 2pt(textSubtle) + 1pt surface 테, 고리는 Path 로 반지름 방향 짧은 선(바깥으로 굵기/3)",
+    "swiftui": "TProgress(variant: .bar | .ring, size:, label:, value:, max:, indeterminate:, thresholds:, valueText:, showLabel:) { 고리 가운데 } — 막대는 surface2 Capsule 위에 꽉 찬 Capsule 을 (비율 − 1) × 폭만큼 민 Shape, 고리는 Circle().trim(from: 0, to: p).rotationEffect(-90°). 따라가기는 ts.springs.gentle(동작 줄이기는 TenseigoEase.standard(TenseigoDuration.fast)). 모름: 막대 40% 조각 repeatForever · 고리 30% 호 keyframeAnimator 회전, 동작 줄이기는 phaseAnimator 투명도. ProgressView 는 모양이 달라 쓰지 않음 · 기준 눈금: 막대 위 overlay 로 Capsule 2pt(textSubtle) + 1pt surface 테, 고리는 Path 로 반지름 방향 짧은 선(바깥으로 굵기/3) · 읽기는 accessibilityLabel + accessibilityValue(「3 / 8」)",
     "compose": "자체 Canvas (drawRoundRect · drawArc(startAngle = -90f)) + animateFloatAsState(spring(gentle)) — LinearProgressIndicator 는 끝 모양이 달라 쓰지 않음 · 기준 눈금: 같은 Canvas 에 drawLine 두 번(surface 4dp → textSubtle 2dp), 막대는 위아래 4dp 넘치게",
     "notes": []
   }

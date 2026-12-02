@@ -101,3 +101,18 @@ import UIKit
     #expect(abs(big.lineHeight / big.size - body.lineHeight / body.size) < 0.0001)
   }
 }
+
+@Suite struct FontWeightOverride {
+  /// weight 는 굵기(wght)만 바꾼다 — 크기 · 행간 · 자간은 단계 그대로
+  @Test(arguments: [TenseigoFontFamily.sans, .jp])
+  func weightChangesOnlyTheWghtAxis(_ family: TenseigoFontFamily) {
+    let wght = 0x7767_6874
+    let caption = TenseigoTypeScale.resolve(.app).caption
+    let plain = TenseigoTextMetrics(caption, family: family, dynamicTypeSize: .large)
+    let bold = TenseigoTextMetrics(caption, family: family, dynamicTypeSize: .large, weight: .semibold)
+    #expect(bold.size == plain.size && bold.lineHeight == plain.lineHeight && bold.tracking == plain.tracking)
+    #expect((CTFontCopyVariation(bold.font as CTFont) as? [Int: Double])?[wght] == 600)
+    // 굵기를 덮지 않으면 단계 굵기(400) — 글꼴 기본 축 값과 같으면 변형 목록에서 빠진다
+    #expect(((CTFontCopyVariation(plain.font as CTFont) as? [Int: Double])?[wght] ?? 400) == Double(caption.weight.tenseigoValue))
+  }
+}

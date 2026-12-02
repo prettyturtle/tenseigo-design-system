@@ -99,12 +99,12 @@ export default function FeedbackSheetPage() {
   onContinue={retry}
   onRequestClose={retry}
 />`,
-            swift: `TFeedbackSheet(
-  open: open,
-  onRequestClose: { _ in retry() },
+            swift: `.tFeedbackSheet(
+  isPresented: $open,
   result: .wrong,
   answer: "お{疲|つか}れ{様|さま}です！",
   explanation: "「ご苦労様です」는 윗사람이 아랫사람을 격려할 때 쓰는 말이라…",
+  onRequestClose: { _ in retry() },
   onContinue: { retry() },
   onReplay: { replayLine() }
 )`,
@@ -135,12 +135,12 @@ export default function FeedbackSheetPage() {
   onContinue={next}
   onRequestClose={next}
 />`,
-            swift: `TFeedbackSheet(
-  open: open,
-  onRequestClose: { _ in next() },
+            swift: `.tFeedbackSheet(
+  isPresented: $open,
   result: .partial,
   answer: "お{疲|つか}れ{様|さま}です！",
   myAnswer: "おつかれさまです！",
+  onRequestClose: { _ in next() },
   onContinue: { next() }
 )`,
             kotlin: `TFeedbackSheet(

@@ -100,7 +100,7 @@
   },
   "platform": {
     "web": "줄 높이 h-lh + Motion opacity 반복",
-    "swiftui": "RoundedRectangle(fill: surface2) — 글 줄은 .redacted(reason: .placeholder) 와 같은 줄 높이, opacity 반복은 .phaseAnimator",
+    "swiftui": "TSkeleton(shape:lines:type:width:height:fill:) — RoundedRectangle().fill(ts.colors.surface2). 글 줄 높이는 그 글자 토큰의 줄 높이(큰 글자 설정 반영), opacity 반복은 .phaseAnimator([1, 0.55]) + TenseigoEase.standard(TenseigoDuration.deliberate)",
     "compose": "Box(Modifier.background(surface2, shape)) + rememberInfiniteTransition alpha, 글 줄 높이는 LocalTextStyle.lineHeight",
     "notes": [
       "fill: SwiftUI 는 .frame(maxWidth: .infinity, maxHeight: .infinity), Compose 는 Modifier.fillMaxSize()"

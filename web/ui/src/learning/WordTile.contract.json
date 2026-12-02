@@ -210,7 +210,7 @@
   },
   "platform": {
     "web": "Motion layoutId (FLIP) · 빈 칸은 같은 글자를 visibility:hidden 으로 그려 크기 일치",
-    "swiftui": "조각 .matchedGeometryEffect(id: tile.id, in: namespace). 빈 칸은 같은 Text 를 .hidden() 으로 그린 뒤 .background(surface2) — 크기를 재지 않고 맞춘다",
+    "swiftui": "TWordTile(text:, label:, pron:, empty:, state: TWordTileState) { onPress } — 두께는 뒤에 깐 같은 모양을 offset(y: depth), 누르면 ButtonStyle 의 isPressed 로 offset(y: depth) 내려앉음(동작 줄이기는 제자리 + 투명도 pressOpacityReduced). 채점된 조각은 .disabled. 빈 칸은 같은 내용을 .hidden() 으로 그린 뒤 .background(surface2) — 크기를 재지 않고 맞춘다. 날아가기는 부르는 쪽이 .matchedGeometryEffect(id:in:)",
     "compose": "SharedTransitionLayout { Modifier.sharedElement(rememberSharedContentState(tile.id)) }. 빈 칸은 같은 Text 를 Modifier.alpha(0f) 로 그려 크기 일치"
   }
 }

@@ -201,7 +201,7 @@ TAvatar(name = "깨진 그림", src = "data:,")`,
 </span>`,
             swift: `HStack(spacing: 8) {
   TAvatar(name: author.name, size: .sm, src: author.face, decorative: true)
-  TLink(author.name, variant: .subtle) { openProfile(author) }.fontWeight(.semibold)
+  TButton(author.name, variant: .ghost, size: .sm) { openProfile(author) }
   Text("·").accessibilityHidden(true)
   TRelativeTime(date: post.createdAt)
 }

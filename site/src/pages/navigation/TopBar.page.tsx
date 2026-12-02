@@ -104,8 +104,8 @@ TTopBar(
   scrolled: scrolled,
   onBack: { goBack() },
   actions: {
-    TIconButton(label: "장면 저장", icon: TIcon.bookmark, pressed: $saved, fillWhenPressed: true, pop: true)
-    TIconButton(label: "더 보기", icon: TIcon.moreHorizontal) { openMenu() }
+    TIconButton("장면 저장", icon: .bookmark, pressed: $saved, fillWhenPressed: true, pop: true)
+    TIconButton("더 보기", icon: .moreHorizontal) { openMenu() }
   }
 )
 ScrollView { … }

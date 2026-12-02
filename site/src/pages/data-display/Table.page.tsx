@@ -174,7 +174,8 @@ export default function TablePage() {
     ))}
   </TableBody>
 </Table>`,
-            swift: `TTable(caption: "이야기 게시판", density: .compact, columns: [
+            swift: `// snippet: partial
+TTable(caption: "이야기 게시판", density: .compact, columns: [
   TTableColumn("번호"), TTableColumn("제목"), TTableColumn("글쓴이"),
   TTableColumn("날짜", numeric: true), TTableColumn("조회", numeric: true),
 ]) {
@@ -278,7 +279,8 @@ const cell = { 0: '', 1: 'bg-surface-2', 2: 'bg-accent-soft', 3: 'bg-accent-stro
     ))}
   </TableBody>
 </Table>`,
-            swift: `TTable(caption: "주별 재방문율", density: .compact, columns: [
+            swift: `// snippet: partial
+TTable(caption: "주별 재방문율", density: .compact, columns: [
   TTableColumn("가입 주"), TTableColumn("가입자", numeric: true),
   TTableColumn("1주 뒤", numeric: true), TTableColumn("2주 뒤", numeric: true), TTableColumn("3주 뒤", numeric: true),
 ]) {
@@ -355,7 +357,8 @@ maskName('홍길동', { locale: 'ko-KR' });          // 홍*동
 maskEmail('gildong.hong@example.com');            // gi***@…
 maskEmail('gildong.hong@example.com', { domain: true }); // gi***@example.com
 maskPhone('010-1234-5678');                       // 010-****-5678`,
-            swift: `TFormat.maskName("홍길동", locale: "ko-KR")        // 홍*동
+            swift: `// snippet: partial
+TFormat.maskName("홍길동", locale: "ko-KR")        // 홍*동
 TFormat.maskEmail("gildong.hong@example.com")      // gi***@…
 TFormat.maskPhone("010-1234-5678")                 // 010-****-5678`,
             kotlin: `TFormat.maskName("홍길동", locale = "ko-KR")       // 홍*동

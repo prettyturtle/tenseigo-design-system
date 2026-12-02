@@ -194,7 +194,7 @@
   },
   "platform": {
     "web": "Motion LayoutGroup + layoutId, 빈 칸은 WordTile empty",
-    "swiftui": "@Namespace + 두 FlowLayout(Layout 프로토콜). 보관함은 tiles 순서대로 각 자리에 조각 또는 빈 칸을 그린다 → 원래 자리 복귀가 데이터만으로 결정. withAnimation(.snappy)",
+    "swiftui": "TAnswerLine(tiles: [TAnswerTile], value: $ids, result: TAnswerResult?, placeholder:, disabled:) — @Namespace + 두 TFlowLayout. 보관함은 tiles 순서대로 각 자리에 조각 또는 빈 칸을 그린다 → 원래 자리 복귀가 데이터만으로 결정. withAnimation(ts.springs.snappy) + matchedGeometryEffect, 동작 줄이기는 .transition(.opacity). 답 줄 흔들림 keyframeAnimator, 도장 TStamp(.maru · .sankaku · .check). 바뀐 답은 AccessibilityNotification.Announcement 로 읽는다(문장은 languageIdentifier \"ja\")",
     "compose": "SharedTransitionLayout + 두 FlowRow. 보관함은 tiles.forEach { if (it.id in value) EmptySlot(it) else Tile(it) }. AnimatedContent 없이 sharedElement 로 이동"
   }
 }

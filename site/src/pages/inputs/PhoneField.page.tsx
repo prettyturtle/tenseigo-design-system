@@ -45,10 +45,10 @@ const bad = phone.length > 0 && !isValidKrPhone(phone, { mobileOnly: true });
 <PhoneField label="휴대폰 번호" value={phone} onValueChange={(digits) => setPhone(digits)} status={bad ? 'error' : 'default'} />`,
             swift: `@State private var phone = ""
 
-TPhoneField("휴대폰 번호", digits: $phone, status: isValidKrPhone(phone, mobileOnly: true) ? .default : .error)`,
+TPhoneField("휴대폰 번호", digits: $phone, status: phone.isEmpty || TPhoneField.isValid(phone, mobileOnly: true) ? .default : .error)`,
             kotlin: `var phone by remember { mutableStateOf("") }
 
-TPhoneField(label = "휴대폰 번호", digits = phone, onDigitsChange = { phone = it }, status = if (isValidKrPhone(phone, mobileOnly = true)) FieldStatus.Default else FieldStatus.Error)`,
+TPhoneField(label = "휴대폰 번호", digits = phone, onDigitsChange = { phone = it }, status = if (phone.isEmpty() || isValidKrPhone(phone, mobileOnly = true)) FieldStatus.Default else FieldStatus.Error)`,
           }}
         >
           <SignupDemo />

@@ -47,7 +47,7 @@
   },
   "platform": {
     "web": "div sticky|fixed bottom-0 bg-bg + 안쪽 max-w(sheet.maxWidth) px space.5 pt space.3 pb max(space.5, env(safe-area-inset-bottom)) + Button lg block. 가로는 flex-wrap-reverse 로 좁으면 주요가 위",
-    "swiftui": ".safeAreaInset(edge: .bottom) { VStack(spacing: TenseigoSpace.s2) { helper; ViewThatFits { HStack { secondary; primary }; VStack { primary; secondary } } }.padding(.horizontal, TenseigoSpace.s5).background(ts.colors.bg) }",
+    "swiftui": ".safeAreaInset(edge: .bottom) { TBottomCTA(layout:position:size:helper:helperPlacement:aboveTabs:fade:primary:secondary:) } — 버튼은 TBottomCTA.Action(_:variant:loading:disabled:action:). 안쪽은 VStack(spacing: TenseigoSpace.s2) { helper; ViewThatFits { HStack { secondary; primary }; VStack { primary; secondary } } }.padding(.horizontal, TenseigoSpace.s5), 바탕 ts.colors.bg 는 아래 안전 영역까지, 아래 여백은 안전 영역과 합쳐 TenseigoSpace.s5",
     "compose": "Scaffold(bottomBar = { Column(Modifier.background(Tenseigo.colors.bg).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = TenseigoSpace.s5)) { helper; FlowRow { secondary; primary } } })",
     "notes": ["그러데이션은 바탕색 → 투명 한 겹이라 세 플랫폼이 같게 그린다"]
   }

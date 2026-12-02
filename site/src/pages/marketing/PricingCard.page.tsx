@@ -117,9 +117,10 @@ export default function PricingCardPage() {
 {PLANS.map((p) => (
   <PricingCard key={p.id} plan={p} billing={billing} action={<Button size="lg" block>시작하기</Button>} />
 ))}`,
-            swift: `@State private var billing: TPricingCardBilling = .monthly
+            swift: `// snippet: partial
+@State private var billing: TPricingCardBilling = .monthly
 
-TSegmentedControl(label: "결제 주기", options: [
+TSegmentedControl("결제 주기", options: [
   TSegmentOption(value: TPricingCardBilling.monthly, label: "월간"),
   TSegmentOption(value: TPricingCardBilling.yearly, label: "연간 · 최대 36% 할인"),
 ], value: $billing)

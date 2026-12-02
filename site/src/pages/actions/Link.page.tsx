@@ -20,7 +20,7 @@ export default function LinkPage() {
             web: `<p>처음이라면 <Link href="#guide">학습 안내</Link>를 먼저 읽어 보세요.</p>
 <Link variant="standalone" href="#all">단어장 전체 보기</Link>
 <Link variant="standalone" external href="https://www.nhk.or.jp/">NHK 뉴스 웹 이지</Link>`,
-            swift: `Text("처음이라면 \\(TLink("학습 안내", href: "#guide"))를 먼저 읽어 보세요.")
+            swift: `Text("처음이라면 \\(TLink("학습 안내", href: "#guide"))를 먼저 읽어 보세요.") // 링크 색은 .tenseigo() 아래면 저절로 accentStrong
 TLink("단어장 전체 보기", href: "#all", variant: .standalone)
 TLink("NHK 뉴스 웹 이지", href: "https://www.nhk.or.jp/", variant: .standalone, external: true)`,
             kotlin: `Text(buildAnnotatedString {
@@ -107,7 +107,7 @@ TLink(text = "NHK 뉴스 웹 이지", href = "https://www.nhk.or.jp/", variant =
 
 const href = safeHref(post.url);
 {href ? <Link external rel="nofollow" href={href}>{post.url}</Link> : <span>{post.url}</span>}`,
-            swift: `if let url = TURL.safe(post.url) { TLink(post.url, href: url, external: true) } else { Text(post.url) }`,
+            swift: `if let url = TLink.safeURL(post.url) { TLink(post.url, href: url, external: true) } else { Text(post.url) }`,
             kotlin: `val href = TUrl.safe(post.url)
 if (href != null) TLink(text = post.url, href = href, external = true) else Text(post.url)`,
           }}

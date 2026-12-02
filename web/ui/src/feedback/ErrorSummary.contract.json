@@ -111,7 +111,7 @@
   },
   "platform": {
     "web": "InlineAlert(danger) 안의 h2 + 링크 목록. 링크를 누르면 getElementById(id).focus() 후 라벨로 scrollIntoView",
-    "swiftui": "폼 위 TInlineAlert(.danger) + Button 목록 — 누르면 @FocusState 를 그 칸으로, ScrollViewReader 로 칸까지. 나타날 때 AccessibilityFocusState 로 제목에",
+    "swiftui": "TErrorSummary(errors: [TErrorSummary<Field>.Item], title:focusKey:onSelect:) — 폼 위 TInlineAlert(.danger) + 링크 모양 Button 목록. 누르면 onSelect(field) 로 앱이 @FocusState 를 그 칸으로(ScrollView 가 칸까지 굴린다). 나타날 때(또는 focusKey 가 바뀔 때) AccessibilityFocusState 로 제목에",
     "compose": "폼 위 TInlineAlert(Danger) + 글자 버튼 목록 — 누르면 FocusRequester 로 그 칸에, BringIntoViewRequester 로 칸까지. 나타날 때 제목에 포커스"
   }
 }

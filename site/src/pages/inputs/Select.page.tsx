@@ -279,7 +279,7 @@ TSelect(label = "화면 언어", options = languages, value = language, onValueC
 ];
 <Select label="말 거는 사람" options={people} />
 <Select label="말 거는 사람" options={people} presentation="auto" />   // 휴대폰에서는 아래 시트`,
-            swift: `TSelect("말 거는 사람", options: people, value: $who)                       // 칸: .option(avatar:, description:)
+            swift: `TSelect("말 거는 사람", options: people, value: $who)                       // 칸: TSelectOption(avatar:, description:)
 TSelect("말 거는 사람", options: people, value: $who, presentation: .auto)   // 휴대폰은 .sheet + List`,
             kotlin: `TSelect(label = "말 거는 사람", options = people, value = who, onValueChange = { who = it })
 TSelect(label = "말 거는 사람", options = people, value = who, onValueChange = { who = it }, presentation = TPresentation.Auto)`,
@@ -295,7 +295,8 @@ TSelect(label = "말 거는 사람", options = people, value = who, onValueChang
             web: `<ErrorSummary errors={[{ id: 'stage', message: '학년 단계를 선택해 주세요' }]} />
 <Select id="stage" label="학년 단계" options={stages} status="error" help="학년 단계를 선택해 주세요" />
 <Select label="화면 언어" options={[{ value: 'ko', label: '한국어' }, { value: 'ja', label: '日本語', lang: 'ja' }]} />`,
-            swift: `TSelect("학년 단계", options: stages, value: $stage)
+            swift: `// snippet: partial
+TSelect("학년 단계", options: stages, value: $stage)
   .focused($focus, equals: .stage)   // 오류 요약의 링크는 @FocusState 로 옮긴다
 TSelectOption(value: "ja", label: "日本語", lang: "ja")`,
             kotlin: `TSelect(label = "학년 단계", options = stages, value = stage, onValueChange = { stage = it }, modifier = Modifier.focusRequester(stageFocus))
@@ -319,9 +320,10 @@ TSelectOption(value = "ja", label = "日本語", lang = "ja")`,
     <span>{won(r.price * r.qty)}</span>
   </div>
 ))}`,
-            swift: `TSelect("사이즈", options: sizes, value: .constant(""), placeholder: "사이즈를 선택해 주세요") { addRow($0) }
+            swift: `// snippet: partial
+TSelect("사이즈", options: sizes, value: .constant(""), placeholder: "사이즈를 선택해 주세요") { addRow($0) }
 ForEach($rows) { $r in
-  HStack { Text(r.name); Spacer(); TNumberStepper("\\(r.name) 수량", hideLabel: true, value: $r.qty, min: 1, onRemove: { removeRow(r) }); Text(won(r.price * r.qty)) }
+  HStack { Text(r.name); Spacer(); TNumberStepper("\\(r.name) 수량", value: $r.qty, min: 1, hideLabel: true, onRemove: { removeRow(r) }); Text(won(r.price * r.qty)) }
     .padding(TenseigoSpace.s3).background(ts.colors.surface2, in: .rect(cornerRadius: TenseigoRadius.md))
 }`,
             kotlin: `TSelect(label = "사이즈", options = sizes, value = "", onValueChange = ::addRow, placeholder = "사이즈를 선택해 주세요")

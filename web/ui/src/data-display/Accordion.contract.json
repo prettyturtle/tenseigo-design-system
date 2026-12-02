@@ -177,7 +177,7 @@
   },
   "platform": {
     "web": "grid-template-rows 0fr → 1fr 전환 (측정 없이 높이 애니메이션). 펼침 칸은 Collapsible(open, contentClassName) 로 따로 쓸 수 있다 — 닫히면 inert 라 Tab · 읽기에서 빠진다",
-    "swiftui": "DisclosureGroup(isExpanded:) 또는 VStack + if isExpanded { content.transition(.opacity) } + .animation(gentle) — 화살표 .rotationEffect(snappy). Collapsible 만 쓸 때는 if open { content.transition(.opacity) } + .animation(gentle) — 같은 움직임",
+    "swiftui": "TAccordion(items: [TAccordionItem(id:title:disabled:) { 내용 }], value: $open 또는 defaultValue:, type:, variant:, headingLevel:) — VStack + 제목 Button(.isHeader · .accessibilityHeading) + if open { 내용.transition(.opacity) }, 여닫기는 withAnimation(ts.springs.gentle)(동작 줄이기면 높이는 바로, 투명도만), 화살표 .rotationEffect(snappy). 펼침 상태는 .accessibilityValue(accordionExpanded · accordionCollapsed 문구). Collapsible 만 쓸 때는 if open { content.transition(.opacity) } + withAnimation(gentle) — 같은 움직임",
     "compose": "Column + AnimatedVisibility(expandVertically(spring(gentle)) + fadeIn) 또는 Modifier.animateContentSize(gentle), 화살표 graphicsLayer(rotationZ = animateFloatAsState(snappy)). Collapsible 만 쓸 때는 AnimatedVisibility(open, expandVertically(spring(gentle)) + fadeIn) — 같은 움직임"
   }
 }

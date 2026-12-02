@@ -41,7 +41,7 @@
   },
   "platform": {
     "web": "formatMoney(locale, currency, display suffix) · <s> + sr-only 「정가」 · 보이는 「23%」는 aria-hidden, 읽는 글은 sr-only 「23% 할인」",
-    "swiftui": "HStack(alignment: .firstTextBaseline) { Text(\"23%\"); Text(sale); Text(original).strikethrough() } — .accessibilityElement(children: .combine) + accessibilityLabel(\"23% 할인, 판매가 9,900원, 정가 12,900원\"). 값은 FormatStyle.Currency(code:).locale(locale)",
+    "swiftui": "TPrice(amount:original:currency:locale:showDiscount:from:unit:size:) — Text(\"23%\") · Text(sale) · Text(original).strikethrough() 를 한 줄에 들어가면 첫 줄 바탕선 맞춰 나란히, 안 들어가면 같은 글 뷰를 세로로(Layout 하나 — ViewThatFits 처럼 두 벌을 갈아 끼우면 큰 글자 검사가 「일부만 지원」으로 본다) + .accessibilityElement(children: .ignore).accessibilityLabel(\"23% 할인, 판매가 9,900원, 정가 12,900원\"). 값은 ko · ja 면 .number.locale(locale) + 사전 단위(ts.messages.ui.moneySuffix), 그 밖은 FormatStyle.Currency(code:).locale(locale) — .5 는 0 에서 먼 쪽으로(웹 Intl)",
     "compose": "Row(verticalAlignment = Alignment.Bottom) { Text(\"23%\"); Text(sale); Text(original, textDecoration = TextDecoration.LineThrough) } — Modifier.semantics(mergeDescendants = true) { contentDescription = \"23% 할인, 판매가 9,900원, 정가 12,900원\" }. 값은 NumberFormat.getCurrencyInstance(locale)"
   }
 }
