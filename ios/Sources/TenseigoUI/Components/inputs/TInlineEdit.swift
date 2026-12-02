@@ -127,6 +127,7 @@ public struct TInlineEdit: View {
     }
     .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
     .modifier(FieldBox(status: fieldStatus, focused: focused))
+    .tenseigoKeepsKeyboard()
     .onAppear { focused = true }
     .onChange(of: focused) { _, now in if !now { save() } }
   }

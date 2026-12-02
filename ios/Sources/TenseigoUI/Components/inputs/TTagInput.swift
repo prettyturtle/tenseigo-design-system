@@ -97,8 +97,10 @@ public struct TTagInput: View {
         .modifier(FieldBox(status: status, focused: focused, autoHeight: true))
         .contentShape(Rectangle())
         .onTapGesture { if isEnabled { focused = true } }
+        // 칩 지우기 · 추천을 눌러도 키보드가 그대로
+        .tenseigoKeepsKeyboard()
         if focused, !atMax, !matches.isEmpty {
-          suggestionList(matches)
+          suggestionList(matches).tenseigoKeepsKeyboard()
         }
       }
     )

@@ -88,6 +88,8 @@ public struct TMultiSelect: View {
 
   private func panel(atLimit: Bool) -> some View {
     SelectPanel(options: options, selected: Set(selection.wrappedValue), searchable: searchable, emptyText: emptyText, limitReached: atLimit, choose: toggle)
+      // 찾는 중에 목록을 골라도 키보드가 그대로 — 이어서 찾는다
+      .tenseigoKeepsKeyboard()
   }
 
   /// 칸 — 앞 아이콘 · 태그(또는 「N개 선택됨」 · 안내 글자) · 꺾쇠. 칸 전체가 목록을 여는 버튼이고 태그의 × 만 따로 누른다

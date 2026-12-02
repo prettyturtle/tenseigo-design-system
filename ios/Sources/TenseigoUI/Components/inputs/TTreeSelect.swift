@@ -125,6 +125,8 @@ public struct TTreeSelect: View {
         .padding(.top, TenseigoSpace.s2)
       }
     }
+    // 찾는 중에 펼치기 꺾쇠 · 줄을 눌러도 키보드가 그대로
+    .tenseigoKeepsKeyboard()
   }
 
   private func row(_ node: TTreeNode, level: Int, isOpen: Bool, index: [String: [TTreeNode]]) -> some View {

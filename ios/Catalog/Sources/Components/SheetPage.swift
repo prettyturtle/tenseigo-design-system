@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// 시트 — 기본 · 멈춤 높이 · 닫지 않는 시트(부모 틀 안)
+/// 시트 — 기본 · 멈춤 높이 · 닫지 않는 시트(부모 틀 안) · 입력칸이 있는 시트(카탈로그 전용 — 바깥 누름 키보드 내림 확인)
 struct SheetPage: View {
   @Environment(\.tenseigo) private var ts
   @State private var settings = false
@@ -9,6 +9,8 @@ struct SheetPage: View {
   @State private var snap = 0
   @State private var result = false
   @State private var speed = 1.0
+  @State private var opinionSheet = false
+  @State private var opinion = ""
 
   var body: some View {
     CatalogScroll {
@@ -17,6 +19,9 @@ struct SheetPage: View {
       }
       CatalogSection(title: "멈춤 높이", note: "절반 · 가득 두 높이에만 멈춥니다. 높이가 둘 이상이면 닫기 단추가 생깁니다.") {
         TButton("오늘 배운 어휘", variant: .secondary) { vocab = true }
+      }
+      CatalogSection(title: "입력칸이 있는 시트", note: "입력 중 시트의 빈 곳을 누르면 키보드가 내려갑니다.") {
+        TButton("의견 남기기", variant: .secondary) { opinionSheet = true }
       }
       CatalogSection(title: "부모 틀 안 · 닫지 않는 시트", note: "휴대폰 틀 미리보기처럼 이 칸 안에 띄웁니다. 손잡이가 없고, 바깥을 누르면 위로 살짝 튑니다. 아래 버튼으로만 닫힙니다.") {
         ZStack {
@@ -35,6 +40,11 @@ struct SheetPage: View {
       TButton("저장", size: .lg, block: true) { settings = false }
     }) {
       TSlider("재생 속도", value: $speed, min: 0.6, max: 1.4, step: 0.1)
+    }
+    .tSheet(isPresented: $opinionSheet, title: "의견", description: "이 장면에서 어려웠던 점을 남겨 주세요.", showClose: true, footer: {
+      TButton("저장", size: .lg, block: true) { opinionSheet = false }
+    }) {
+      TTextField("의견", value: $opinion, placeholder: "어려웠던 대사나 표현")
     }
     .tSheet(isPresented: $vocab, title: "오늘 배운 어휘", snapPoints: [.half, .full], snapIndex: $snap) {
       VStack(alignment: .leading, spacing: TenseigoSpace.s3) {

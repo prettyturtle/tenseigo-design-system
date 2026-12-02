@@ -444,6 +444,8 @@ private struct TextInput: View {
     .contentShape(Rectangle())
     // 상자 어디를 눌러도 글자 칸으로
     .onTapGesture { if isEnabled { focused = true } }
+    // 보기 · 지우기 · 마이크 같은 칸 안 단추를 눌러도 키보드가 그대로 — 꺼진 · 읽기 전용 칸은 아니다
+    .tenseigoKeepsKeyboard(!field.readOnly)
     .modifier(FieldShake(kind: shakeKind ?? .inputError, trigger: shakes))
     #if os(iOS)
     .background {
@@ -939,6 +941,7 @@ private struct CodeField: View {
         .accessibilityHint(TTextField.hint(status: field.status, help: field.help, ui: ts.messages.ui))
     }
     .modifier(FieldShake(kind: .inputError, trigger: shakes))
+    .tenseigoKeepsKeyboard(!field.readOnly)
   }
 
   private func typed(_ raw: String) {

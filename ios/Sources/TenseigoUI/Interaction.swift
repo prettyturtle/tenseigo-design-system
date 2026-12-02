@@ -131,9 +131,12 @@ extension TenseigoHaptic {
 /// 누르는 영역 — 그린 칸이 size.touch 보다 작으면 가운데를 기준으로 넓힌다
 struct HitAreaShape: Shape {
   func path(in rect: CGRect) -> Path {
-    let dx = min(0, (rect.width - TenseigoSize.touch) / 2)
-    let dy = min(0, (rect.height - TenseigoSize.touch) / 2)
-    return Path(rect.insetBy(dx: dx, dy: dy))
+    Path(Self.touchRect(rect))
+  }
+
+  /// 가로 · 세로가 size.touch 보다 작으면 모자란 만큼 양쪽으로 넓힌 칸 — 키보드 유지 구역도 같은 규칙
+  nonisolated static func touchRect(_ rect: CGRect) -> CGRect {
+    rect.insetBy(dx: min(0, (rect.width - TenseigoSize.touch) / 2), dy: min(0, (rect.height - TenseigoSize.touch) / 2))
   }
 }
 

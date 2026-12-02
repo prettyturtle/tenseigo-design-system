@@ -234,9 +234,11 @@ public struct TMentionInput: View {
           .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
           .padding(.vertical, TenseigoSpace.s3)
           .modifier(FieldBox(status: status, focused: focused, autoHeight: true))
+          .tenseigoKeepsKeyboard()
           .accessibilityHint(help ?? "")
         if let query {
-          list(found, query: query)
+          // 사람을 골라 넣은 뒤에도 계속 친다
+          list(found, query: query).tenseigoKeepsKeyboard()
         }
       }
     )

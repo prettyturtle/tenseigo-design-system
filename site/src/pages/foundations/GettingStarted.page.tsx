@@ -281,6 +281,14 @@ struct ContentView: View {
   }
 }`} />
         </div>
+        <p className="mt-4 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">입력 중 입력칸 밖을 누르면 키보드가 내려가요(iOS 앱 관례, 기본으로 켜짐). 앱 전체에서 끄려면 맨 바깥 .tenseigo 에 false 를 줘요. 안쪽 .tenseigo 에 false 를 주면 그 영역만 눌러도 키보드가 그대로예요. 눌러도 키보드를 남길 단추에는 .tenseigoKeepsKeyboard() 를 달아요.</p>
+        <div className="mt-4">
+          <CodeBlock lang="swift" code={`ContentView().tenseigo(dismissesKeyboardOnTapOutside: false)
+
+// 누른 뒤에도 계속 치는 단추 — 키보드를 내리지 않는다
+TIconButton("붙여넣기", icon: .clipboard) { paste() }
+  .tenseigoKeepsKeyboard()`} />
+        </div>
         <p className="mt-4 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">앱의 AI 에이전트에게는 웹 앱과 같은 규칙의 한 줄을 붙여요. 경로만 Swift 패키지를 받은 폴더예요.</p>
         <CodeBlock lang="md" code={AI_GUIDE_LINE_SWIFT} />
       </Section>

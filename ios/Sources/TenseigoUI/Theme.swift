@@ -113,6 +113,8 @@ extension EnvironmentValues {
   @Entry public var tenseigo = TenseigoEnvironment()
   /// nil 이면 바깥에 `.tenseigo(...)` 가 없다 — 맨 바깥만 창(상태 표시줄 · 알림창)의 밝기를 정한다
   @Entry var tenseigoPins: TenseigoPins? = nil
+  /// 바깥 `.tenseigo` 가 정한 바깥 누름 키보드 내림 — 안쪽은 인자를 안 주면 이 값을 따른다
+  @Entry var tenseigoDismissesKeyboard: Bool? = nil
 }
 
 extension View {
@@ -122,20 +124,25 @@ extension View {
   /// `reduceMotion` 은 사용자가 앱 안에서 직접 고른 값을 저장했을 때만 넘긴다 — `false` 로 고정하면 기기의 동작 줄이기가 꺼진다.
   /// 시트처럼 따로 뜨는 화면의 바탕까지 밝기를 맞추려면 그 내용에 `.preferredColorScheme` 을 직접 건다(창 밝기는 맨 바깥 `.tenseigo` 만 정한다).
   /// 안쪽 시스템 부품(Toggle · ProgressView · 글 속 링크 등)의 tint 를 accentStrong 으로 바꾼다 — 앱 색을 쓰려면 그 부품 쪽(안쪽)에서 `.tint(...)` 를 건다.
+  /// `dismissesKeyboardOnTapOutside` — 입력 중 입력칸 밖을 누르면 초점을 빼고 키보드를 내린다(iOS, 기본 켜짐). 맨 바깥 `.tenseigo` 가 창 전체를 정하고, 안쪽은 값을 주지 않으면 바깥 값을 따르며 `false` 를 주면 그 영역만 눌러도 키보드가 그대로다.
+  /// 눌러도 키보드를 남길 영역은 `.tenseigoKeepsKeyboard()` 로 표시한다(부품의 보기 단추 · 지우기 · 제안 목록은 이미 표시되어 있다)
   public func tenseigo(
     theme: TenseigoTheme? = nil,
     season: TenseigoSeason? = nil,
     density: TenseigoDensity? = nil,
     reduceMotion: Bool? = nil,
-    language: TenseigoLanguage? = nil
+    language: TenseigoLanguage? = nil,
+    dismissesKeyboardOnTapOutside: Bool? = nil
   ) -> some View {
-    modifier(TenseigoRoot(pins: TenseigoPins(theme: theme, season: season, density: density, reduceMotion: reduceMotion, language: language)))
+    modifier(TenseigoRoot(pins: TenseigoPins(theme: theme, season: season, density: density, reduceMotion: reduceMotion, language: language), dismissesKeyboard: dismissesKeyboardOnTapOutside))
   }
 }
 
 private struct TenseigoRoot: ViewModifier {
   let pins: TenseigoPins
+  let dismissesKeyboard: Bool?
   @Environment(\.tenseigoPins) private var outer
+  @Environment(\.tenseigoDismissesKeyboard) private var outerDismissesKeyboard
   @Environment(\.colorScheme) private var scheme
   @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
   @Environment(\.locale) private var locale
@@ -148,8 +155,12 @@ private struct TenseigoRoot: ViewModifier {
     let env = TenseigoEnvironment.resolve(merged, scheme: scheme, month: TenseigoEnvironment.gregorianMonth(now, in: timeZone), systemReduceMotion: systemReduceMotion, locale: locale)
     let pinned: ColorScheme? = merged.theme.map { $0 == .dark ? .dark : .light }
     let isOutermost = outer == nil
+    let dismiss = KeyboardDismissRules.resolved(own: dismissesKeyboard, outer: outerDismissesKeyboard)
     return content
+      // 인식기는 창에 하나라 안쪽에서 끄면 그 영역을 유지 구역으로 — 그 안을 눌러도 키보드가 그대로
+      .tenseigoKeepsKeyboard(!isOutermost && !dismiss)
       .environment(\.tenseigoPins, merged)
+      .environment(\.tenseigoDismissesKeyboard, dismiss)
       .environment(\.tenseigo, env)
       // 밝기를 정했으면 그 아래 시스템 부품(목록 · 시트 · 입력칸)도 같은 밝기로 — 정하지 않았으면 기기 그대로
       .environment(\.colorScheme, pinned ?? scheme)
@@ -161,5 +172,9 @@ private struct TenseigoRoot: ViewModifier {
       .transformPreference(PreferredColorSchemeKey.self) { value in
         if isOutermost, let pinned { value = pinned }
       }
+      #if os(iOS)
+      // 바깥 누르면 키보드 내림 — 창에 하나, 맨 바깥에서만
+      .background { if isOutermost { KeyboardDismissInstaller(enabled: dismiss).accessibilityHidden(true) } }
+      #endif
   }
 }

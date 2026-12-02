@@ -80,6 +80,8 @@ public struct TChatComposer<Mic: View>: View {
     }
     .padding(TenseigoSpace.s3)
     .background(ts.colors.bg)
+    // 보내기 · 제안 칩 · 마이크를 눌러도 키보드가 그대로 — 이어서 친다
+    .tenseigoKeepsKeyboard(!disabled)
   }
 
   /// fill 은 고름을 칸 글에서 끌어낸다(칸 글이 그 예시와 같을 때만 고른 모양) · send 는 고름 없는 행동 칩

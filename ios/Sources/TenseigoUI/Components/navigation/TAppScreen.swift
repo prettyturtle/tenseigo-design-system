@@ -33,6 +33,8 @@ public struct TAppScreen<Top: View, Bottom: View, Content: View>: View {
         .frame(maxWidth: TenseigoComponent.Sheet.maxWidth, alignment: .leading)
         .frame(maxWidth: .infinity)
     }
+    // 본문을 끌어내리면 키보드도 따라 내려간다(iOS 관례)
+    .scrollDismissesKeyboard(.interactively)
     .onScrollGeometryChange(for: Bool.self) { TAppScreenRules.isScrolled(offset: $0.contentOffset.y, topInset: $0.contentInsets.top) } action: { _, now in
       scrolled = now
     }

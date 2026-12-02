@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 모바일 화면 아래에 붙는 큰 주요 버튼 칸 — 화면의 `.safeAreaInset(edge: .bottom) { TBottomCTA(...) }` 에 둔다.
 /// 버튼은 폭을 꽉 채우고(lg), 버튼 하나 또는 주요 + 보조 둘을 나란히 · 위아래로 놓는다. 순서는 대화 상자와 같다 — 가로는 보조 왼쪽 · 주요 오른쪽, 폭이 모자라거나 세로면 주요가 위.
+/// 입력 중에 단추를 누르면 키보드가 내려간다(`.tenseigo` 의 바깥 누름). 다음 칸으로 초점을 넘기는 「다음」 단추처럼 키보드를 남길 칸이면 `TBottomCTA(...).tenseigoKeepsKeyboard()`.
 public struct TBottomCTA: View {
   /// 버튼 하나 — 글과 TButton 의 종류 · 로딩 · 꺼짐. 크기와 폭은 TBottomCTA 가 정한다
   public struct Action {
@@ -49,8 +50,10 @@ public struct TBottomCTA: View {
   private let primary: Action
   private let secondary: Action?
   @Environment(\.tenseigo) private var ts
-  /// 칸 아래 안전 영역(홈 표시줄) — 웹 max(space.5, 안전 영역) 을 맞추려고 잰다
+  /// 칸 아래 안전 영역 — 키보드가 뜨면 키보드 높이까지 든다. 웹 max(space.5, 안전 영역) 을 맞추려고 잰다
   @State private var safeBottom: CGFloat = 0
+  /// 키보드를 뺀 아래 안전 영역(홈 표시줄) — 위의 값보다 크게 차이 나면 키보드가 떠 있다
+  @State private var homeBottom: CGFloat = 0
 
   /// `aboveTabs` 는 아래 탭 막대 바로 위에 둘 때 — 아래 여백을 space.3 으로 줄인다
   public init(
@@ -75,13 +78,22 @@ public struct TBottomCTA: View {
     self.secondary = secondary
   }
 
-  /// 칸 아래 여백 — 탭 위면 space.3, 아니면 안전 영역과 합쳐 space.5 가 되게(안전 영역이 더 크면 더하지 않는다)
-  nonisolated static func bottomPadding(safeBottom: CGFloat, aboveTabs: Bool) -> CGFloat {
-    aboveTabs ? TenseigoSpace.s3 : max(0, TenseigoSpace.s5 - safeBottom)
+  /// 칸 아래 여백 — 탭 위 · 키보드 위면 space.3, 아니면 안전 영역과 합쳐 space.5 가 되게(안전 영역이 더 크면 더하지 않는다).
+  /// 키보드가 뜨면 안전 영역이 키보드 높이라 0 이 되어 단추가 키보드에 붙으므로, 홈 표시줄 영역(homeBottom)과 견줘 키보드를 가린다
+  /// `homeBottom` 을 비우면 키보드가 없는 것으로 본다
+  nonisolated static func bottomPadding(safeBottom: CGFloat, homeBottom: CGFloat? = nil, aboveTabs: Bool) -> CGFloat {
+    if aboveTabs || keyboardUp(safeBottom: safeBottom, homeBottom: homeBottom ?? safeBottom) { return TenseigoSpace.s3 }
+    return max(0, TenseigoSpace.s5 - safeBottom)
+  }
+
+  /// 안전 영역이 홈 표시줄보다 확연히(1pt 넘게) 크면 키보드가 떠 있다
+  nonisolated static func keyboardUp(safeBottom: CGFloat, homeBottom: CGFloat) -> Bool {
+    safeBottom > homeBottom + 1
   }
 
   public var body: some View {
     let backed = position != .static
+    let keyboardUp = Self.keyboardUp(safeBottom: safeBottom, homeBottom: homeBottom)
     VStack(spacing: TenseigoSpace.s2) {
       if helperPlacement == .above { note }
       buttons
@@ -89,7 +101,9 @@ public struct TBottomCTA: View {
     }
     .padding(.horizontal, TenseigoSpace.s5)
     .padding(.top, TenseigoSpace.s3)
-    .padding(.bottom, backed ? Self.bottomPadding(safeBottom: safeBottom, aboveTabs: aboveTabs) : 0)
+    .padding(.bottom, backed ? Self.bottomPadding(safeBottom: safeBottom, homeBottom: homeBottom, aboveTabs: aboveTabs) : 0)
+    // 키보드가 오르내리며 여백이 바뀔 때 — 동작 줄이기면 바로
+    .animation(ts.reduceMotion ? nil : TenseigoEase.standard(TenseigoDuration.base), value: keyboardUp)
     .frame(maxWidth: TenseigoComponent.Sheet.maxWidth)
     .frame(maxWidth: .infinity)
     .background {
@@ -108,6 +122,13 @@ public struct TBottomCTA: View {
       }
     }
     .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { safeBottom = $0 }
+    // 키보드 영역을 무시한 빈 뷰의 안전 영역은 홈 표시줄만 — 시트 안에서도 그 시트의 아래 안전 영역
+    .background {
+      Color.clear
+        .ignoresSafeArea(.keyboard)
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { homeBottom = $0 }
+        .accessibilityHidden(true)
+    }
   }
 
   @ViewBuilder private var note: some View {

@@ -15,3 +15,6 @@ SwiftUI 입력 부품의 키보드 · 포커스 동작을 iOS 앱 관례에 맞�
 - 새 기본 문구 `keyboardDone`(완료 · 完了)
 - 자리표시를 주지 않은 입력칸(`TTextField` · 코드 칸 · `TMentionInput` · `TTagInput` · `TChatComposer`)에 칸 이름이 회색 자리표시로 그려지던 것을 고쳤습니다 — 웹처럼 비어 있고, 화면 읽기는 칸 이름을 그대로 읽습니다
 - `TTextField` 코드 칸이 넓은 화면(아이패드)에서 칸마다 화면 폭을 나눠 가지며 길게 늘어나던 것을 고쳤습니다 — 웹처럼 칸은 `otp.cellWidth`(48)까지만, 남는 폭은 오른쪽에 둡니다
+- 입력 중 입력칸 밖을 누르면 초점을 빼고 키보드를 내립니다(기본 켜짐). 끄려면 맨 바깥에 `.tenseigo(dismissesKeyboardOnTapOutside: false)`, 안쪽 `.tenseigo` 에 주면 그 영역만 꺼집니다. 눌러도 키보드를 남길 영역은 새 수식어 `.tenseigoKeepsKeyboard()` 로 표시합니다(꺼진 · 읽기 전용이면 `false` 를 넘김) — `TTextField`(보기 · 지우기 · 마이크 · 코드 칸) · `TTagInput` · `TMentionInput` · `TCombobox` · `TInlineEdit` · `TChatComposer` 와 `TMultiSelect` · `TTreeSelect` · `TCascader` 의 찾기 목록은 이미 표시되어 있습니다
+- `TAppScreen` 본문을 끌어내리면 키보드도 따라 내려갑니다
+- `TBottomCTA` 가 키보드 위로 올라오면 아래 여백이 space.3 이라 버튼이 키보드에 붙지 않습니다(`TWizard` 아래 버튼도 같습니다)

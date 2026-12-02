@@ -36,6 +36,8 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI 앱에서 입력 중 입력칸 밖을 누르면 키보드가 내려갑니다(기본 켜짐, .tenseigo(dismissesKeyboardOnTapOutside: false) 로 끔). 눌러도 키보드를 남길 단추에는 .tenseigoKeepsKeyboard() 를 답니다 — 입력 부품의 보기 · 지우기 단추와 제안 목록은 이미 달려 있습니다. AppScreen 본문을 끌어내리면 키보드도 내려갑니다', page: '/foundations/getting-started' },
+      { type: 'fixed', text: 'SwiftUI BottomCTA 가 키보드 위로 올라왔을 때 버튼이 키보드에 붙던 것을 고쳤습니다 — 키보드 위에서는 아래 여백이 space.3 입니다(Wizard 의 아래 버튼도 같습니다)', page: '/actions/bottom-cta' },
       { type: 'fixed', text: 'SwiftUI TextField 코드 칸이 아이패드처럼 넓은 화면에서 칸마다 길게 늘어나던 것을 고쳤습니다 — 웹처럼 한 칸 48 까지만 넓어집니다', page: '/inputs/text-field' },
       { type: 'fixed', text: 'SwiftUI 입력칸에 자리표시를 주지 않으면 칸 이름이 자리표시로 그려지던 것(인증 번호 첫 칸 위에 「인증 번호」가 겹침)을 고쳤습니다 — 웹처럼 비어 있습니다', page: '/inputs/text-field' },
       { type: 'fixed', text: 'SwiftUI 입력칸의 키보드 동작을 iOS 앱처럼 고쳤습니다 — 비밀번호 보기를 눌러도 키보드가 내려가지 않고, 숫자판 · 여러 줄 칸에 「완료」 막대, TextField submitLabel:(문서에 「다음 칸으로」 예제), 편집 중이 아닐 때 눈 단추는 보기만 바꿈, TagInput 화면 키보드로 태그 지우기, Slider 가 세로 스크롤을 가로채지 않음, 목록 줄 누름은 회색 바탕', page: '/inputs/text-field' },

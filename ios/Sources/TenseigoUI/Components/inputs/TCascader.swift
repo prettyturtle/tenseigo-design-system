@@ -91,6 +91,8 @@ public struct TCascader: View {
         level
       }
     }
+    // 찾는 중에 결과 · 꺾쇠 · 뒤로 줄을 눌러도 키보드가 그대로
+    .tenseigoKeepsKeyboard()
   }
 
   @ViewBuilder

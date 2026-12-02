@@ -80,7 +80,7 @@ public struct TCombobox: View {
               Color.clear.frame(maxWidth: .infinity).frame(height: 0)
                 .overlay(alignment: .top) {
                   if Self.showsList(open: open, freeText: freeText, matches: shown.count) {
-                    dropdown(shown)
+                    dropdown(shown).tenseigoKeepsKeyboard()
                       .fixedSize(horizontal: false, vertical: true)
                       .offset(y: TenseigoSpace.s1)
                       .transition(ts.reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -TenseigoSpace.s1)))
@@ -152,6 +152,8 @@ public struct TCombobox: View {
     .padding(.trailing, TenseigoSpace.s1)
     .frame(maxWidth: .infinity, alignment: .leading)
     .modifier(FieldBox(status: status, focused: focused))
+    // 꺾쇠로 목록을 여닫아도 키보드가 그대로
+    .tenseigoKeepsKeyboard()
   }
 
   /// 칸 아래 떠 있는 목록 — surfaceRaised · elevation.3 · radius.md, 칸 폭 그대로
