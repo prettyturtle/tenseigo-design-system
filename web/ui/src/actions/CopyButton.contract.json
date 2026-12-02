@@ -38,7 +38,7 @@
   "motion": [
     { "trigger": "복사함", "pattern": "아이콘이 체크로 바로 바뀌고 deliberate × 2(1.4초) 뒤 돌아온다 — 1.5초 안팎의 토큰이 없어 Spinner 숨쉬기 한 번과 같은 길이", "tokens": ["motion.duration.deliberate"], "reduced": "같음 (움직임 없이 바뀐다)" }
   ],
-  "haptics": [{ "trigger": "복사함 (앱)", "token": "haptic.success" }],
+  "haptics": [{ "trigger": "복사함 (앱)", "token": "haptic.selection" }],
   "a11y": {
     "role": "button",
     "label": "label (기본 '복사') — 복사한 뒤에도 이름은 그대로, 결과는 앱 공용 알림 영역(announce, polite)이 읽는다",

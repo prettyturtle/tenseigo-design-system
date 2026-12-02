@@ -5,6 +5,7 @@ import TenseigoUI
 struct PhotoAttachPage: View {
   @State private var photos: [TPhotoAttach.Item] = []
   @State private var few: [TPhotoAttach.Item] = []
+  @State private var receipts: [TPhotoAttach.Item] = []
 
   var body: some View {
     CatalogScroll {
@@ -15,7 +16,7 @@ struct PhotoAttachPage: View {
         TPhotoAttach("프로필 사진", value: $few, max: 2, cover: false, help: "얼굴이 잘 보이는 사진이면 좋아요")
       }
       CatalogSection(title: "오류 · 비활성", note: "꼭 올려야 하면 도움말이 오류 색이 됩니다. 꺼지면 사진을 고르거나 뺄 수 없습니다.") {
-        TPhotoAttach("영수증 사진", value: .constant([]), max: 3, help: "영수증 사진을 한 장 이상 올려 주세요", status: .error)
+        TPhotoAttach("영수증 사진", value: $receipts, max: 3, help: receipts.isEmpty ? "영수증 사진을 한 장 이상 올려 주세요" : nil, status: receipts.isEmpty ? .error : .default)
         TPhotoAttach("영수증 사진", value: .constant([]), max: 3).disabled(true)
       }
     }

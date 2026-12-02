@@ -22,7 +22,7 @@ struct ErrorSummaryPage: View {
           var next: [TErrorSummary<Field>.Item] = []
           if name.isEmpty { next.append(.init(id: .name, message: "이름을 입력해 주세요")) }
           if !email.contains("@") { next.append(.init(id: .email, message: "이메일 주소를 확인해 주세요")) }
-          withAnimation(ts.springs.snappy) { errors = next }
+          errors = next
           tries += 1
         }
       }

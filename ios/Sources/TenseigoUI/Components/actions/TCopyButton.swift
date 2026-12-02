@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// 누르면 글을 클립보드에 넣고 잠깐(1.4초) 체크 + 「복사됨」으로 바뀌는 버튼. 결과는 화면 읽기 프로그램에 알리고, 성공 진동이 한 번 울린다.
+/// 누르면 글을 클립보드에 넣고 잠깐(1.4초) 체크 + 「복사됨」으로 바뀌는 버튼. 결과는 화면 읽기 프로그램에 알리고, 짧은 진동(selection)이 한 번 울린다.
 /// 기본은 아이콘 버튼(TIconButton) 모양, `appearance: .button` 이면 글자 버튼(TButton) 모양. 이름은 복사한 뒤에도 그대로다.
 public struct TCopyButton: View {
   /// 글자 버튼 모양 — 아이콘 모양이 기본이라 이것만 고른다
@@ -70,7 +70,7 @@ public struct TCopyButton: View {
     let name = label ?? ts.messages.ui.copyLabel
     let done = copiedLabel ?? ts.messages.ui.copyDone
     content(name: name, done: done)
-      .tenseigoHaptic(.success, trigger: copies) { _, new in new > 0 }
+      .tenseigoHaptic(.selection, trigger: copies) { _, new in new > 0 }
       .task(id: copies) {
         guard copies > 0 else { return }
         try? await Task.sleep(for: .seconds(Self.resetDelay))

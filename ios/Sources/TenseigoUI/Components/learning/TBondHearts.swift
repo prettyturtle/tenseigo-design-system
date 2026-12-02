@@ -46,14 +46,8 @@ public struct TBondHearts: View {
             .animation(ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.bouncy, value: on)
           HeartShape().stroke(on ? ts.colors.accent : ts.colors.textSubtle, style: StrokeStyle(lineWidth: side * TBondHeartsStyle.stroke / 24, lineJoin: .round))
           if popped.contains(i), !ts.reduceMotion {
-            Circle().strokeBorder(ts.colors.accent, lineWidth: TBondHeartsStyle.ring)
-              .padding(-TenseigoSpace.s2)
-              .keyframeAnimator(initialValue: RingPose(), repeating: false) { view, pose in
-                view.scaleEffect(pose.scale).opacity(pose.opacity)
-              } keyframes: { _ in
-                KeyframeTrack(\.scale) { CubicKeyframe(TBondHeartsStyle.ringTo, duration: TenseigoDuration.slow * 1.5) }
-                KeyframeTrack(\.opacity) { CubicKeyframe(0, duration: TenseigoDuration.slow * 1.5) }
-              }
+            // keyframeAnimator(repeating: false) 는 키프레임을 돌리지 않고 처음 값에 멈춰 있다 — 나타나는 순간 한 번 퍼지게 상태로 움직인다
+            PopRing()
               // 고리 뷰의 수명에 묶는다 — 뷰가 사라지면 같이 취소되어 다시 찬 하트의 새 고리를 지우지 않는다
               .task {
                 try? await Task.sleep(for: .seconds(TenseigoDuration.slow * 1.5))
@@ -76,9 +70,18 @@ public struct TBondHearts: View {
   }
 }
 
-private struct RingPose {
-  var scale: CGFloat = TBondHeartsStyle.ringFrom
-  var opacity: Double = 1
+/// 새로 찬 하트의 고리 — ringFrom 에서 ringTo 로 커지며 사라진다(웹 ease.enter · slow × 1.5)
+private struct PopRing: View {
+  @State private var out = false
+  @Environment(\.tenseigo) private var ts
+
+  var body: some View {
+    Circle().strokeBorder(ts.colors.accent, lineWidth: TBondHeartsStyle.ring)
+      .padding(-TenseigoSpace.s2)
+      .scaleEffect(out ? TBondHeartsStyle.ringTo : TBondHeartsStyle.ringFrom)
+      .opacity(out ? 0 : 1)
+      .onAppear { withAnimation(TenseigoEase.enter(TenseigoDuration.slow * 1.5)) { out = true } }
+  }
 }
 
 /// 하트 원본 경로(24 × 24, 웹 HEART_PATH 의 호를 곡선으로 옮김) — 세 플랫폼 공용 모양

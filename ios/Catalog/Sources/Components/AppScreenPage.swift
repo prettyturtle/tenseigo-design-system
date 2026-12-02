@@ -23,7 +23,7 @@ struct AppScreenPage: View {
     .fullScreenCover(item: $screen) { demo in
       switch demo {
       case .cta:
-        TAppScreen(top: { TTopBar(title: "오늘 배운 말", onBack: { screen = nil }) }, bottom: {
+        TAppScreen(top: { TTopBar(title: "오늘 배운 말", onClose: { screen = nil }) }, bottom: {
           TBottomCTA(primary: .init("복습 시작") { screen = nil })
         }) {
           VStack(alignment: .leading, spacing: TenseigoSpace.s4) {
@@ -33,10 +33,22 @@ struct AppScreenPage: View {
           }
         }
       case .plain:
-        TAppScreen(padded: false, top: { TTopBar(title: "단어장", onBack: { screen = nil }) }) {
-          TList(variant: .plain) {
-            ForEach(1...30, id: \.self) { i in TListItem("단어 \(i)", description: "뜻", chevron: true) {} }
-          }
+        WordListScreen { screen = nil }.tToaster()
+      }
+    }
+  }
+}
+
+/// 여백 없는 본문 — 줄을 누르면 갈 곳을 토스트로 알린다(토스트는 이 화면 안에서 뜬다)
+private struct WordListScreen: View {
+  let close: () -> Void
+  @Environment(\.toast) private var toast
+
+  var body: some View {
+    TAppScreen(padded: false, top: { TTopBar(title: "단어장", onClose: close) }) {
+      TList(variant: .plain) {
+        ForEach(1...30, id: \.self) { i in
+          TListItem("단어 \(i)", description: "뜻", chevron: true) { toast.show("단어 \(i) 뜻을 열어요", id: "appscreen-word") }
         }
       }
     }

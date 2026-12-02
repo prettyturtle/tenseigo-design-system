@@ -68,6 +68,7 @@ public struct TStrokeTrace: View {
         canvas(scale: g.size.width / box)
           .contentShape(Rectangle())
           .gesture(draw(scale: g.size.width / box))
+          .swipeBackYield()
       }
       .aspectRatio(1, contentMode: .fit)
       .background(ts.colors.surface, in: RoundedRectangle(cornerRadius: TenseigoRadius.xl))

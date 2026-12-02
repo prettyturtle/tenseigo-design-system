@@ -41,6 +41,7 @@ public struct TWizard: View {
   private let guardChange: (@MainActor (_ from: Int, _ to: Int) async -> Bool)?
   private let onCurrentChange: ((Int) -> Void)?
   private let onFinish: @MainActor () async -> Void
+  /// 화면에 보이는 단계 — 제어형이면 앱 값을 따라간다(움직임은 이 값에만)
   @State private var own: Int
   @State private var busy = false
   @AccessibilityFocusState private var headingFocused: Bool
@@ -101,7 +102,7 @@ public struct TWizard: View {
     _own = State(initialValue: defaultCurrent)
   }
 
-  private var index: Int { Self.clamped(binding?.wrappedValue ?? own, count: steps.count) }
+  private var index: Int { Self.clamped(own, count: steps.count) }
 
   public var body: some View {
     if steps.isEmpty {
@@ -160,11 +161,24 @@ public struct TWizard: View {
       headingFocused = true
       AccessibilityNotification.Announcement(Self.progressText(index: now, steps: steps, template: ui.wizardProgress)).post()
     }
+    // 바깥에서 바꾼 단계도 버튼으로 옮길 때와 같은 움직임으로
+    .onChange(of: binding?.wrappedValue) { _, next in
+      guard let next, next != own else { return }
+      withAnimation(motion) { own = next }
+    }
   }
 
+  private var motion: Animation? { ts.reduceMotion ? nil : ts.springs.gentle }
+
   private func set(_ to: Int) {
-    withAnimation(ts.reduceMotion ? nil : ts.springs.gentle) {
-      if let binding { binding.wrappedValue = to } else { own = to }
+    if let binding {
+      // 앱 바인딩은 움직임 없이 쓴다 — 그 값을 읽는 앱의 다른 뷰까지 함께 움직이지 않게. 화면은 앱이 받아들인 값을 따른다
+      var plain = Transaction()
+      plain.disablesAnimations = true
+      withTransaction(plain) { binding.wrappedValue = to }
+      withAnimation(motion) { own = binding.wrappedValue }
+    } else {
+      withAnimation(motion) { own = to }
     }
     onCurrentChange?(to)
   }

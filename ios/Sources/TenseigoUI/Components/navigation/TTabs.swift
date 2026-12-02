@@ -45,8 +45,11 @@ public struct TTabs: View {
   private let fill: Bool
   private let swipeable: Bool
   private let onChange: ((String) -> Void)?
+  /// 화면에 보이는 탭 — 제어형이면 앱 값을 따라간다(움직임은 이 값에만)
   @State private var own: String
   @State private var tick = 0
+  /// 탭 줄이 넘쳐 굴리는 중인가 — 안 넘치면 포커스 고리가 양옆으로도 삐져나와도 되게 자르지 않는다
+  @State private var overflows = false
   @Namespace private var mark
   @Environment(\.tenseigo) private var ts
 
@@ -75,7 +78,7 @@ public struct TTabs: View {
   }
 
   /// 고른 탭 — 없는 id · 꺼진 탭 · 빈 값이면 첫 켜진 탭(웹 resolveTabValue)
-  private var current: String { TTabsRules.resolved(binding?.wrappedValue ?? own, items) ?? "" }
+  private var current: String { TTabsRules.resolved(own, items) ?? "" }
 
   public var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -83,14 +86,27 @@ public struct TTabs: View {
       if items.contains(where: { $0.content != nil }) { panels }
     }
     .tenseigoHaptic(.selection, trigger: tick)
+    // 바깥에서 바꾼 탭도 누를 때와 같은 움직임으로
+    .onChange(of: binding?.wrappedValue) { _, next in
+      guard let next, next != own else { return }
+      withAnimation(motion) { own = next }
+    }
   }
+
+  private var motion: Animation { ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.snappy }
 
   private func select(_ id: String) {
     // 꺼진 탭으로는 가지 않는다 — 밀어 넘기기가 꺼진 패널에 닿아도
     guard id != current, items.contains(where: { $0.id == id && !$0.disabled }) else { return }
     tick += 1
-    withAnimation(ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.snappy) {
-      if let binding { binding.wrappedValue = id } else { own = id }
+    if let binding {
+      // 앱 바인딩은 움직임 없이 쓴다 — 그 값을 읽는 앱 화면까지 함께 움직이지 않게. 화면은 앱이 받아들인 값을 따른다
+      var plain = Transaction()
+      plain.disablesAnimations = true
+      withTransaction(plain) { binding.wrappedValue = id }
+      withAnimation(motion) { own = binding.wrappedValue }
+    } else {
+      withAnimation(motion) { own = id }
     }
     onChange?(id)
   }
@@ -103,14 +119,19 @@ public struct TTabs: View {
       if fill {
         row
       } else {
-        // 다 들어가면 그대로, 넘치면 가로로 굴린다
-        ViewThatFits(in: .horizontal) {
-          row.fixedSize(horizontal: true, vertical: false).frame(maxWidth: .infinity, alignment: .leading)
-          ScrollView(.horizontal, showsIndicators: false) { row }
-        }
+        // 넘치면 가로로 굴리고, 다 들어가면 굴리지 않는다. ViewThatFits 로 두 벌을 두면 밑줄(matchedGeometryEffect)이 두 벌이 되어 튄다
+        ScrollView(.horizontal, showsIndicators: false) { row }
+          .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+          // 굴림 칸이 위아래로 삐져나오는 포커스 고리(바깥 3pt + 굵기 절반)를 자르지 않게 — 넘친 탭이 양옆으로 보이지 않도록 가로는 그대로 자른다
+          .scrollClipDisabled()
+          .onScrollGeometryChange(for: Bool.self) { TTabsRules.overflows(content: $0.contentSize.width, container: $0.containerSize.width) } action: { _, now in overflows = now }
+          // 넘치면 가로는 자른다(넘친 탭이 양옆으로 보이지 않게), 다 들어가면 첫 · 끝 탭 고리까지 보이게 가로도 넓힌다
+          .mask { Rectangle().padding(.vertical, -TenseigoSpace.s1).padding(.horizontal, overflows ? 0 : -TenseigoSpace.s1) }
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
-    .overlay(alignment: .bottom) {
+    // 바닥 선은 밑줄 뒤에 — 위에 그리면 고른 탭 밑줄을 1pt 덮어 가늘고 흐리게 보인다(웹은 밑줄이 선 위)
+    .background(alignment: .bottom) {
       if variant == .underline { Rectangle().fill(ts.colors.border).frame(height: 1) }
     }
     .accessibilityElement(children: .contain)
@@ -198,6 +219,11 @@ public struct TTabs: View {
 
 /// 화면과 테스트가 같이 쓰는 규칙
 enum TTabsRules {
+  /// 탭 줄이 칸보다 넓은가 — 반올림 오차(0.5pt)는 넘침으로 보지 않는다
+  static func overflows(content: CGFloat, container: CGFloat) -> Bool {
+    content > container + 0.5
+  }
+
   /// 글자색 — underline 은 고르면 text, soft 는 accentStrong, 아니면 textMuted. 굵기는 바꾸지 않아 탭 폭이 그대로
   static func foreground(variant: TTabs.Variant, selected: Bool, colors c: TenseigoColors) -> Color {
     guard selected else { return c.textMuted }

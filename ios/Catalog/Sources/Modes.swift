@@ -155,8 +155,12 @@ struct ModeBar: View {
   }
 
   private func pill<C: ModeChoice>(_ name: String, _ value: Binding<C>) -> some View {
-    Menu {
-      Picker(name, selection: value) {
+    // 모드는 움직임 없이 바꾼다 — 메뉴가 닫히는 움직임에 실려 페이지 전체(색 · 글자 크기 · 배치)가 함께 움직이지 않게
+    var plain = Transaction()
+    plain.disablesAnimations = true
+    let selection = value.transaction(plain)
+    return Menu {
+      Picker(name, selection: selection) {
         ForEach(C.allCases, id: \.self) { Text($0.title).tag($0) }
       }
     } label: {

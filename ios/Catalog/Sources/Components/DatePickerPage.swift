@@ -9,6 +9,7 @@ struct DatePickerPage: View {
   @State private var year = ""
   @State private var day = ""
   @State private var time = "19:30"
+  @State private var publish = ""
 
   var body: some View {
     CatalogScroll {
@@ -27,7 +28,7 @@ struct DatePickerPage: View {
         }
       }
       CatalogSection(title: "상태", note: "오류 · 비활성입니다.") {
-        TDatePicker("공개일", value: $day, help: "공개일을 골라 주세요", status: .error)
+        TDatePicker("공개일", value: $publish, help: publish.isEmpty ? "공개일을 골라 주세요" : nil, status: publish.isEmpty ? .error : .default)
         TDatePicker("마감일", defaultValue: "2026-11-30").disabled(true)
       }
     }

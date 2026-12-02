@@ -4,7 +4,8 @@ import TenseigoUI
 /// 태그 — 여섯 색 × soft · outline, sm · md, 앞 아이콘, 지우기 단추, 큰 글자
 struct TagPage: View {
   @Environment(\.tenseigo) private var ts
-  @State private var filters = ["존댓말", "배구부", "듣기"]
+  private static let start = ["존댓말", "배구부", "듣기"]
+  @State private var filters = TagPage.start
 
   var body: some View {
     CatalogScroll {
@@ -28,7 +29,7 @@ struct TagPage: View {
       }
       CatalogSection(title: "지우기", note: "onRemove 를 주면 뒤에 × 단추가 붙습니다. 누르는 영역은 44 이고, 읽어 주는 이름은 「이름 지우기」입니다.") {
         if filters.isEmpty {
-          Text("모두 지웠습니다. 페이지를 다시 열면 돌아옵니다.").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+          TButton("모두 지웠어요 · 다시 채우기", variant: .ghost, size: .sm, leadingIcon: TIcon(.rotateCcw)) { filters = Self.start }
         } else {
           TFlowLayout(spacing: TenseigoSpace.s3) {
             ForEach(filters, id: \.self) { t in

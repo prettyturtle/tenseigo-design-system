@@ -4,6 +4,7 @@ import TenseigoUI
 /// 도장(공용 렌더러) — 기본 세 도장, 색, 크기, 기울기, 움직임 없이
 struct StampPage: View {
   @Environment(\.tenseigo) private var ts
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var round = 0
 
   private let basics: [(TStampDefinition, String)] = [(.maru, "○ 정답"), (.check, "✓ 오답"), (.hanamaru, "💮 하나마루")]
@@ -23,7 +24,8 @@ struct StampPage: View {
         TButton("다시 찍기", variant: .secondary, size: .sm, leadingIcon: TIcon(.rotateCcw)) { round += 1 }
       }
       CatalogSection(title: "색", note: "정답 · 틀림 · 강조 · 글자색과 계절 넷입니다. 정하지 않으면 도장 정의의 색을 씁니다.") {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: TenseigoSpace.s3), count: 4), spacing: TenseigoSpace.s4) {
+        // 아주 큰 글자에서는 두 줄로 — 좁은 칸에서 이름이 잘리지 않게
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: TenseigoSpace.s3), count: dynamicTypeSize.isAccessibilitySize ? 2 : 4), spacing: TenseigoSpace.s4) {
           ForEach(TStampTone.allCases, id: \.self) { tone in
             VStack(spacing: TenseigoSpace.s1) {
               TStamp(stamp: .maru, size: TenseigoSpace.s12, tone: tone, animate: false)

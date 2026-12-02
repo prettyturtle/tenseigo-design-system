@@ -10,6 +10,7 @@ struct CheckboxGroupPage: View {
   @State private var themes: [String] = []
   @State private var required: [String] = []
   @State private var hidden: [String] = []
+  @State private var products: [String] = []
 
   private let skillOptions = [
     TCheckboxOption(value: "listen", label: "듣기", description: "대사를 듣고 고르기"),
@@ -64,9 +65,9 @@ struct CheckboxGroupPage: View {
             TCheckboxOption(value: "wrap", label: "선물 포장", trailing: Text("2,000원")),
             TCheckboxOption(value: "card", label: "손 편지", description: "지금은 고를 수 없어요", disabled: true, trailing: Text("1,000원")),
           ],
-          value: .constant([]),
-          invalid: true,
-          help: "하나 이상 선택해 주세요"
+          value: $products,
+          invalid: products.isEmpty,
+          help: products.isEmpty ? "하나 이상 선택해 주세요" : nil
         )
       }
       CatalogSection(title: "이름 숨기기", note: "화면에 이미 제목이 있으면 묶음 이름을 숨깁니다. 읽기 프로그램은 숨긴 이름도 읽습니다.") {

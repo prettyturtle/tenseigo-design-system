@@ -50,6 +50,8 @@ public struct TImageCropper: View {
   private let onApply: ((Result) -> Void)?
   /// 끌기 · 확대를 시작할 때의 자리 — 두 손가락이 같이 움직여도 둘 다 이것을 기준으로 셈해 서로 덮어쓰지 않는다
   @State private var gestureFrom: Crop?
+  /// 그리는 자리 — 초기화 · 돌리기의 움직임은 이것에만 건다(바깥 crop 은 움직임 없이 쓴다)
+  @State private var shown: Crop
   /// 돌린 각을 쌓아 둔다 — 270 → 0 으로 갈 때 거꾸로 한 바퀴 돌지 않게
   @State private var turns = 0
   @State private var failed = false
@@ -64,6 +66,7 @@ public struct TImageCropper: View {
     self.aspect = aspect > 0 ? aspect : 1
     self.shape = shape
     _crop = crop
+    _shown = State(initialValue: crop.wrappedValue)
     self.minZoom = minZoom
     self.maxZoom = Swift.max(minZoom, maxZoom)
     self.label = label
@@ -76,7 +79,7 @@ public struct TImageCropper: View {
     VStack(alignment: .leading, spacing: TenseigoSpace.s3) {
       frame
       HStack(spacing: TenseigoSpace.s2) {
-        TSlider(t.cropZoom, value: Binding(get: { crop.zoom }, set: { setCrop(Crop(x: crop.x, y: crop.y, zoom: $0, rotation: crop.rotation), animated: false) }), min: minZoom, max: maxZoom, step: 0.1, format: { String(format: "%.1f×", $0) }, hideLabel: true)
+        TSlider(t.cropZoom, value: Binding(get: { shown.zoom }, set: { setCrop(Crop(x: crop.x, y: crop.y, zoom: $0, rotation: crop.rotation), animated: false) }), min: minZoom, max: maxZoom, step: 0.1, format: { String(format: "%.1f×", $0) }, hideLabel: true)
         TIconButton(t.cropRotateLeft, icon: .rotateCcw, variant: .ghost) { rotate(-90) }
         TIconButton(t.cropRotateRight, icon: .rotateCw, variant: .ghost) { rotate(90) }
       }
@@ -97,6 +100,8 @@ public struct TImageCropper: View {
     // 돌린 각(turns)은 화면 움직임용으로 쌓아 둔다 — 앱이 crop.rotation 을 바꾸면 움직임 없이 맞춘다
     .onAppear { syncTurns() }
     .onChange(of: crop.rotation) { _, _ in syncTurns() }
+    // 앱이 crop 을 바꾸면 그림도 따라간다(앱이 건 움직임 그대로)
+    .onChange(of: crop) { _, now in if shown != now { shown = now } }
   }
 
   private func syncTurns() {
@@ -116,8 +121,8 @@ public struct TImageCropper: View {
     return GeometryReader { geo in
       let box = Self.Size2(width: geo.size.width, height: geo.size.height)
       let src = Self.sourceSize(image)
-      let d = Self.scale(src, box, zoom: crop.zoom, rotation: crop.rotation)
-      let c = Self.toRotated(crop.x, crop.y, crop.rotation)
+      let d = Self.scale(src, box, zoom: shown.zoom, rotation: shown.rotation)
+      let c = Self.toRotated(shown.x, shown.y, shown.rotation)
       Image(uiImage: image)
         .resizable()
         .frame(width: src.width * d.scale, height: src.height * d.scale)
@@ -128,22 +133,23 @@ public struct TImageCropper: View {
             .onChanged { g in
               let from = gestureFrom ?? crop
               gestureFrom = from
-              crop = Self.gestured(from, translation: g.first?.translation ?? .zero, magnification: Double(g.second?.magnification ?? 1), image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
+              put(Self.gestured(from, translation: g.first?.translation ?? .zero, magnification: Double(g.second?.magnification ?? 1), image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom))
             }
             .onEnded { _ in gestureFrom = nil }
         )
+        .swipeBackYield()
         // 키보드 포커스는 화살표 키를 받는 그림에 — 바깥 틀에 걸면 키가 이 손잡이까지 오지 않는다
         .focusable(isEnabled)
         .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, "+", "=", "-"]) { press in
           // 화살표는 틀을 그 쪽으로 8 씩(그림은 반대로), + · − 는 0.1 씩 — 웹과 같다
           let step = TenseigoSpace.s2
           switch press.key {
-          case .leftArrow: crop = Self.pan(crop, dx: step, dy: 0, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
-          case .rightArrow: crop = Self.pan(crop, dx: -step, dy: 0, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
-          case .upArrow: crop = Self.pan(crop, dx: 0, dy: step, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
-          case .downArrow: crop = Self.pan(crop, dx: 0, dy: -step, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
-          case "-": crop = Self.clamp(Crop(x: crop.x, y: crop.y, zoom: crop.zoom - 0.1, rotation: crop.rotation), image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
-          default: crop = Self.clamp(Crop(x: crop.x, y: crop.y, zoom: crop.zoom + 0.1, rotation: crop.rotation), image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
+          case .leftArrow: put(Self.pan(crop, dx: step, dy: 0, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom))
+          case .rightArrow: put(Self.pan(crop, dx: -step, dy: 0, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom))
+          case .upArrow: put(Self.pan(crop, dx: 0, dy: step, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom))
+          case .downArrow: put(Self.pan(crop, dx: 0, dy: -step, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom))
+          case "-": put(Self.clamp(Crop(x: crop.x, y: crop.y, zoom: crop.zoom - 0.1, rotation: crop.rotation), image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom))
+          default: put(Self.clamp(Crop(x: crop.x, y: crop.y, zoom: crop.zoom + 0.1, rotation: crop.rotation), image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom))
           }
           return .handled
         }
@@ -151,10 +157,12 @@ public struct TImageCropper: View {
         .accessibilityLabel(label ?? t.cropArea)
         .accessibilityValue(String(format: "%.1f×", crop.zoom))
         .accessibilityAdjustableAction { direction in
+          guard isEnabled else { return }
           let z = crop.zoom + (direction == .increment ? 0.1 : -0.1)
-          crop = Self.clamp(Crop(x: crop.x, y: crop.y, zoom: z, rotation: crop.rotation), image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
+          put(Self.clamp(Crop(x: crop.x, y: crop.y, zoom: z, rotation: crop.rotation), image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom))
         }
         .accessibilityScrollAction { edge in
+          guard isEnabled else { return }
           let step = TenseigoSpace.s8
           let (dx, dy): (CGFloat, CGFloat) =
             switch edge {
@@ -163,7 +171,7 @@ public struct TImageCropper: View {
             case .top: (0, step)
             case .bottom: (0, -step)
             }
-          crop = Self.pan(crop, dx: dx, dy: dy, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
+          put(Self.pan(crop, dx: dx, dy: dy, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom))
         }
     }
     .aspectRatio(aspect, contentMode: .fit)
@@ -176,10 +184,21 @@ public struct TImageCropper: View {
     let src = Self.sourceSize(image)
     let box = Self.Size2(width: aspect, height: 1)
     let clamped = Self.clamp(next, image: src, frame: box, minZoom: minZoom, maxZoom: maxZoom)
-    if animated && !ts.reduceMotion {
-      withAnimation(TenseigoEase.standard(TenseigoDuration.base)) { crop = clamped }
-    } else {
-      crop = clamped
+    put(clamped, animation: animated && !ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : nil)
+  }
+
+  /// 바깥 crop 은 움직임 없이 쓰고 그림(shown)만 움직인다 — 앱 쪽에서 crop 을 읽는 글까지 같이 움직이지 않게
+  private func put(_ next: Crop, animation: Animation? = nil) {
+    withAnimation(animation) { shown = next }
+    var t = Transaction()
+    t.disablesAnimations = true
+    withTransaction(t) {
+      crop = next
+      // 바인딩이 받아들이지 않은 값이면(상수 바인딩 등) 그림 · 돌린 각도 그대로 둔다
+      if crop != next {
+        shown = crop
+        syncTurns()
+      }
     }
   }
 

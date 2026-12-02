@@ -307,18 +307,7 @@ struct MotionPage: View {
     CatalogScroll {
       Text(ts.reduceMotion ? "동작 줄이기가 켜져 있어 공이 움직임 없이 바로 자리를 옮깁니다. 부품은 이때 이동 · 확대 대신 투명도만 바꿉니다." : "누르면 같은 거리를 각 토큰으로 움직입니다. 관리 화면의 스프링은 튕김이 없습니다.")
         .tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
-      // hako-debt: 버튼 부품(TButton, D2) 전이라 누름 스타일로 직접 그린다 — D2 가 끝나면 TButton 으로
-      Button { moved.toggle() } label: {
-        Text(moved ? "되돌리기" : "움직이기")
-          .tenseigoText(ts.type.label)
-          .foregroundStyle(ts.colors.onPrimary)
-          .padding(.horizontal, TenseigoSpace.s4)
-          .padding(.vertical, TenseigoSpace.s2)
-          .background(ts.colors.primary, in: Capsule())
-      }
-      .buttonStyle(TPressStyle(shape: Capsule()))
-      .tenseigoFocusRing(cornerRadius: TenseigoRadius.full)
-      .tenseigoHitArea()
+      TButton(moved ? "되돌리기" : "움직이기", size: .sm) { moved.toggle() }
       CatalogSection(title: "스프링", note: "감정의 순간(도장 · 정답)에만 튕김을 씁니다.") {
         ForEach(springs, id: \.0) { name, animation in ball(name, animation) }
       }

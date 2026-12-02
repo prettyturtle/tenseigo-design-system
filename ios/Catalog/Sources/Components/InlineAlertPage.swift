@@ -3,7 +3,14 @@ import TenseigoUI
 
 /// InlineAlert — 종류 넷 · 설명만 · 닫기 + 버튼 · 다시 알리기(pulseKey) · 아이콘 숨김
 struct InlineAlertPage: View {
+  var body: some View {
+    InlineAlertDemo().tToaster()
+  }
+}
+
+private struct InlineAlertDemo: View {
   @Environment(\.tenseigo) private var ts
+  @Environment(\.toast) private var toast
   @State private var open = true
   @State private var failed = false
   @State private var tries = 0
@@ -25,17 +32,17 @@ struct InlineAlertPage: View {
         TInlineAlert(open: failed, pulseKey: String(tries), tone: .danger, title: "배포할 수 없어요", body: "정답 위치가 한쪽에 몰려 있어요.")
         HStack(spacing: TenseigoSpace.s2) {
           TButton("검사", variant: .secondary, size: .sm) {
-            withAnimation(ts.springs.snappy) { failed = true }
+            failed = true
             tries += 1
           }
-          TButton("고침", variant: .ghost, size: .sm) { withAnimation(ts.springs.snappy) { failed = false } }
+          TButton("고침", variant: .ghost, size: .sm) { failed = false }
         }
       }
       CatalogSection(title: "닫기 · 버튼", note: "onDismiss 를 주면 닫기 버튼이 생깁니다. 닫으면 접히며 사라집니다.") {
-        TInlineAlert(open: open, tone: .warning, title: "음성이 아직 없어요", body: "대사 2줄의 음성이 만들어지지 않았어요.", onDismiss: { withAnimation(ts.springs.snappy) { open = false } }) {
-          TButton("다시 생성", variant: .secondary, size: .sm) {}
+        TInlineAlert(open: open, tone: .warning, title: "음성이 아직 없어요", body: "대사 2줄의 음성이 만들어지지 않았어요.", onDismiss: { open = false }) {
+          TButton("다시 생성", variant: .secondary, size: .sm) { toast.show("음성을 다시 만들어요", id: "inline-alert-regen") }
         }
-        if !open { TButton("다시 열기", variant: .ghost, size: .sm) { withAnimation(ts.springs.snappy) { open = true } } }
+        if !open { TButton("다시 열기", variant: .ghost, size: .sm) { open = true } }
       }
     }
   }

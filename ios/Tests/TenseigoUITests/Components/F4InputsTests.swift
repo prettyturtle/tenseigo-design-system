@@ -90,6 +90,17 @@ import Testing
     #expect(TTreeSelect.toggle(u1, ["s3"]) == ["s3", "s1"])
   }
 
+  /// 다시 열 때 — 고른 마디까지 펼치고, 지난번에 찾았으면 찾느라 펼친 것은 처음 펼침으로(웹 TreeSelect 열기)
+  @Test func reopenExpandsToTheChoice() {
+    #expect(TTreeSelect.path(tree, to: "s3") == ["n5", "u2"])
+    #expect(TTreeSelect.path(tree, to: "없음") == nil)
+    #expect(TTreeSelect.reopened(["u1"], defaultExpanded: [], searched: false, chosen: ["s3"], nodes: tree) == ["u1", "n5", "u2"])
+    #expect(TTreeSelect.reopened(["n5", "u1", "u2"], defaultExpanded: ["n5"], searched: true, chosen: ["s1"], nodes: tree) == ["n5", "u1"])
+    #expect(TTreeSelect.reopened(["n5", "u1", "u2"], defaultExpanded: ["n5"], searched: true, chosen: [], nodes: tree) == ["n5"])
+    // 고른 것도 찾은 것도 없으면 그대로
+    #expect(TTreeSelect.reopened(["u1"], defaultExpanded: ["n5"], searched: false, chosen: [], nodes: tree) == ["u1"])
+  }
+
   @Test func summaryLikeTheWeb() {
     let t = TenseigoMessages.builtin(.ko).ui.treeSelectSummary
     #expect(TTreeSelect.summary(["a"], t) == "a" && TTreeSelect.summary(["a", "b", "c"], t) == "a 외 2개")
@@ -165,6 +176,35 @@ import Testing
     #expect(TTagInput.afterBackspace(draft: "가", tags: ["봄"]) == nil)
     #expect(TTagInput.afterBackspace(draft: "", tags: []) == nil)
   }
+
+  #if os(iOS)
+  /// 화면 키보드 — 태그가 있으면 칸 맨 앞에 표식을 두고, 표식만 있던 칸이 비면 빈 칸 지우기로 본다
+  @Test func softKeyboardBackspaceUsesTheMark() {
+    #expect(TTagInput.fieldText("", hasTags: true) == TTagInput.mark)
+    #expect(TTagInput.fieldText("가", hasTags: false) == "가")
+    #expect(TTagInput.typed(TTagInput.mark + "여름") == "여름")
+    #expect(TTagInput.deletedOnEmpty(old: TTagInput.mark, now: ""))
+    #expect(!TTagInput.deletedOnEmpty(old: TTagInput.mark + "가", now: TTagInput.mark))
+    #expect(!TTagInput.deletedOnEmpty(old: "", now: ""))
+    let field = TTagInput.mark
+    #expect(TTagInput.caretPastMark(field, TextSelection(insertionPoint: field.startIndex)) == TextSelection(insertionPoint: field.endIndex))
+    #expect(TTagInput.caretPastMark(field, TextSelection(insertionPoint: field.endIndex)) == nil)
+  }
+
+  /// 표식이 사라지면 되살린다 — 맨 앞에 끼워 친 「x」를 다 지운 칸(""), 전체 선택 지우기(""), 표식 뒤로 밀린 칸
+  @Test func markComesBackAfterItWasErased() {
+    let m = TTagInput.mark
+    // 맨 앞 「x」 + 표식 + 「a」 → 끝에서부터 지워 표식까지 사라진 칸
+    #expect(TTagInput.restoredMark(now: "", hasTags: true) == m)
+    // 「x」 하나 남은 칸은 친 글자가 있으니 그대로
+    #expect(TTagInput.restoredMark(now: "x", hasTags: true) == nil)
+    // 표식이 둘이 된 칸
+    #expect(TTagInput.restoredMark(now: m + m, hasTags: true) == m)
+    // 이미 표식 하나 · 태그 없음이면 손대지 않는다
+    #expect(TTagInput.restoredMark(now: m, hasTags: true) == nil)
+    #expect(TTagInput.restoredMark(now: "", hasTags: false) == nil)
+  }
+  #endif
 
   /// 같은 태그가 두 번 들어오면 처음 것만 — 대소문자 · 전각반각도 같은 태그
   @Test func duplicatesAreFilteredOnTheWayIn() {

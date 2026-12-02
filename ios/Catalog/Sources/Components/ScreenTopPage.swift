@@ -3,6 +3,13 @@ import TenseigoUI
 
 /// 화면 맨 위 큰 제목 칸 — 위 부제 · 큰 제목 · 아래 부제 · 오른쪽 그림 · 아래 버튼, 가장자리 여백 끄기
 struct ScreenTopPage: View {
+  var body: some View {
+    ScreenTopDemo().tToaster()
+  }
+}
+
+private struct ScreenTopDemo: View {
+  @Environment(\.toast) private var toast
   @Environment(\.tenseigo) private var ts
 
   var body: some View {
@@ -15,7 +22,7 @@ struct ScreenTopPage: View {
           headingLevel: .h2,
           inset: false,
           art: { TAvatar(name: "桜", size: .lg, decorative: true) },
-          bottom: { TButton("일과 목표 바꾸기", variant: .secondary, size: .sm) {} }
+          bottom: { TButton("일과 목표 바꾸기", variant: .secondary, size: .sm) { toast.show("일과 목표를 바꿔요", id: "screentop-goal") } }
         )
       }
       CatalogSection(title: "제목만", note: "부제 · 그림 · 버튼은 모두 고를 수 있습니다.") {

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 화면 맨 위에 걸리는 띠 알림 — 앱 전체의 지속되는 상태(오프라인 · 점검 예정 · 계절 이벤트)를 말한다. 스스로 사라지지 않고, 닫기는 부모가 정한다.
-/// 화면 맨 위 VStack 의 첫 줄(또는 `.safeAreaInset(edge: .top)`)에 둔다. 아래 내용까지 함께 밀리게 하려면 `open` 을 `withAnimation` 안에서 바꾼다.
+/// 화면 맨 위 VStack 의 첫 줄(또는 `.safeAreaInset(edge: .top)`)에 둔다. `open` 을 바꾸면 띠가 제 곡선으로 여닫히고 아래 내용도 함께 밀린다 — `withAnimation` 으로 감싸지 않아도 된다.
 /// 잠깐 알리고 사라질 일은 Toast, 카드 · 폼 안의 지역 알림은 TInlineAlert.
 public struct TBanner: View {
   /// accent 는 계절 이벤트 같은 반가운 소식
@@ -27,6 +27,8 @@ public struct TBanner: View {
   private let text: String?
   private let onDismiss: (() -> Void)?
   private let action: AnyView?
+  // 화면에 그리는 열림 — open 을 따라가되 움직임은 이 값에만 건다(open 을 읽는 앱의 다른 뷰까지 움직이지 않게)
+  @State private var shown: Bool
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -58,18 +60,20 @@ public struct TBanner: View {
     self.text = text
     self.onDismiss = onDismiss
     self.action = action
+    _shown = State(initialValue: open)
   }
 
   public var body: some View {
     let reduce = ts.reduceMotion
     VStack(spacing: 0) {
-      if open {
+      if shown {
         band.transition(reduce ? .opacity : .opacity.combined(with: .move(edge: .top)))
       }
     }
     .clipped()
-    .animation(reduce ? TenseigoEase.standard(TenseigoDuration.base) : TenseigoEase.emphasized(TenseigoDuration.base), value: open)
     .onChange(of: open) { was, now in
+      // 앱이 withAnimation 으로 감싸도 띠와 아래 내용은 띠의 곡선으로
+      withAnimation(reduce ? TenseigoEase.standard(TenseigoDuration.base) : TenseigoEase.emphasized(TenseigoDuration.base)) { shown = now }
       guard now, !was else { return }
       var spoken = AttributedString([title, text].compactMap(\.self).joined(separator: " "))
       spoken.accessibilitySpeechAnnouncementPriority = tone == .danger ? .high : .low

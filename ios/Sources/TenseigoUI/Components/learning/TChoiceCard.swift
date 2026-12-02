@@ -201,13 +201,14 @@ struct ChoiceShell<Content: View>: View {
     let border = ChoiceLook.border(state, ts.colors)
     let e = ts.elevation[0]
     let shadow: Color = state == .idle ? .black.opacity(e.opacity) : .clear
+    let fade = TenseigoEase.standard(TenseigoDuration.base)
+    // 상태 움직임은 바탕 · 테두리 · 흐림에만(웹 transition-[background-color,box-shadow,opacity]) — 내용 글자 · 배치와 도장은 따라 움직이지 않는다
     return facePadding(content())
       // 그림자는 바탕에만 — 내용 글자에 번지지 않게
-      .background { shape.fill(ChoiceLook.fill(state, ts.colors)).shadow(color: shadow, radius: e.blur / 2, y: e.y) }
-      .overlay { shape.strokeBorder(border.color, lineWidth: border.width) }
+      .background { shape.fill(ChoiceLook.fill(state, ts.colors)).shadow(color: shadow, radius: e.blur / 2, y: e.y).animation(fade, value: state) }
+      .overlay { shape.strokeBorder(border.color, lineWidth: border.width).animation(fade, value: state) }
       .overlay(alignment: markAlignment) { mark }
-      .opacity(state == .dim ? TenseigoComponent.Choice.dimOpacity : 1)
-      .animation(TenseigoEase.standard(TenseigoDuration.base), value: state)
+      .animation(fade) { $0.opacity(state == .dim ? TenseigoComponent.Choice.dimOpacity : 1) }
       .modifier(FieldShake(kind: .wrong, trigger: shakes))
       .onChange(of: state) { _, now in shake(now) }
   }

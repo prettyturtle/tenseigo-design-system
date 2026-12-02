@@ -3,6 +3,13 @@ import Testing
 @testable import TenseigoUI
 
 @Suite struct TabsTests {
+  /// 넘침 — 칸보다 넓을 때만(0.5pt 반올림 오차는 넘침이 아니다). 안 넘치면 고리가 양옆으로 보이게 자르지 않는다
+  @Test func overflowIgnoresRoundingError() {
+    #expect(TTabsRules.overflows(content: 400, container: 390))
+    #expect(!TTabsRules.overflows(content: 390.4, container: 390))
+    #expect(!TTabsRules.overflows(content: 300, container: 390))
+  }
+
   @Test func selectedColorPerVariant() {
     let c = TenseigoColors.resolve(.light, .autumn, .app)
     #expect(TTabsRules.foreground(variant: .underline, selected: true, colors: c) == c.text)

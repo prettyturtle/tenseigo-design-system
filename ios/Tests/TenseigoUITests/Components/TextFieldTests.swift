@@ -117,6 +117,18 @@ import Testing
     #expect(!TTextField.disablesAutocorrection(variant: .multiline, masked: false, contentType: .fullStreetAddress))
   }
 
+  #if os(iOS)
+  /// 키보드 위 「완료」 막대 — 반환 키가 없는 키보드와 여러 줄에만
+  @Test func doneBarOnlyWithoutAReturnKey() {
+    #expect(TTextField.needsDoneBar(keyboard: .numberPad, multiline: false))
+    #expect(TTextField.needsDoneBar(keyboard: .phonePad, multiline: false))
+    #expect(TTextField.needsDoneBar(keyboard: .decimalPad, multiline: false))
+    #expect(TTextField.needsDoneBar(keyboard: .default, multiline: true))
+    #expect(!TTextField.needsDoneBar(keyboard: .default, multiline: false))
+    #expect(!TTextField.needsDoneBar(keyboard: .emailAddress, multiline: false))
+  }
+  #endif
+
   /// 오류 상태면 「오류」를 도움말 앞에 읽는다
   @Test func errorHintComesFirst() {
     let ui = TenseigoMessages.builtin(.ko).ui

@@ -7,6 +7,8 @@ struct MultiSelectPage: View {
   @State private var speakers: [String] = []
   @State private var cast: [String] = ["me", "dai", "sakura"]
   @State private var words: [String] = ["先輩", "後輩", "部活", "挨拶"]
+  @State private var missing: [String] = []
+  @State private var saved: [String] = ["published"]
 
   private let statusOptions = [
     TSelectOption(value: "draft", label: "초안"),
@@ -41,8 +43,8 @@ struct MultiSelectPage: View {
         TMultiSelect("사용 어휘", options: wordOptions, selection: $words, searchable: true, max: 20, wrapTags: true)
       }
       CatalogSection(title: "오류 · 성공", note: "도움말 줄과 칸 테두리가 상태 색이 됩니다.") {
-        TMultiSelect("상태", options: statusOptions, selection: .constant([]), help: "하나 이상 골라 주세요", status: .error)
-        TMultiSelect("상태", options: statusOptions, selection: .constant(["published"]), help: "저장했어요", status: .success)
+        TMultiSelect("상태", options: statusOptions, selection: $missing, help: missing.isEmpty ? "하나 이상 골라 주세요" : nil, status: missing.isEmpty ? .error : .default)
+        TMultiSelect("상태", options: statusOptions, selection: $saved, help: "저장했어요", status: .success)
       }
       CatalogSection(title: "비활성", note: "태그는 보이고 × 만 없습니다.") {
         TMultiSelect("상태", options: statusOptions, selection: .constant(["draft", "review"]), wrapTags: true).disabled(true)

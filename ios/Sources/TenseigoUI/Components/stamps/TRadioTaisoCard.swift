@@ -87,17 +87,17 @@ public struct TRadioTaisoCard: View {
 
   private func cell(_ day: TRadioTaisoDay, index: Int, inset: CGFloat) -> some View {
     let learn = ts.messages.learn
-    return RoundedRectangle(cornerRadius: TenseigoRadius.md)
-      .fill(ts.colors.bg)
-      .aspectRatio(1, contentMode: .fit)
-      .overlay(alignment: .topLeading) {
-        Text(day.label)
-          .tenseigoText(ts.type.caption)
-          .monospacedDigit()
-          .foregroundStyle(day.weekend ? ts.colors.accentStrong : ts.colors.textSubtle)
-          .padding(.top, TenseigoSpace.s1)
-          .padding(.leading, inset)
-      }
+    // 칸은 정사각형이 기본이고, 큰 글자에서 날짜가 칸보다 커지면 칸이 아래로 늘어난다(계약 largeText — 고정 높이 없음)
+    return ZStack(alignment: .topLeading) {
+      Color.clear.aspectRatio(1, contentMode: .fit)
+      Text(day.label)
+        .tenseigoText(ts.type.caption)
+        .monospacedDigit()
+        .foregroundStyle(day.weekend ? ts.colors.accentStrong : ts.colors.textSubtle)
+        .padding(.top, TenseigoSpace.s1)
+        .padding(.leading, inset)
+    }
+      .background(ts.colors.bg, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
       .overlay {
         GeometryReader { g in
           if day.stamped {

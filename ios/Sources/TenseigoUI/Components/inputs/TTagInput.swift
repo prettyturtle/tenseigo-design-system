@@ -25,7 +25,9 @@ public struct TTagInput: View {
   private let status: TFieldStatus
   private let leadingIcon: TIcon?
   private let hideLabel: Bool
+  /// 칸 글자 — 태그가 있으면 맨 앞에 보이지 않는 표식(TTagInput.mark)이 있다. 친 글자는 `typed`
   @State private var draft = ""
+  @State private var selection: TextSelection?
   @State private var adds = 0
   @FocusState private var focused: Bool
   @Environment(\.tenseigo) private var ts
@@ -48,26 +50,37 @@ public struct TTagInput: View {
   public var body: some View {
     let t = ts.messages.ui
     let atMax = max.map { tags.count >= $0 } ?? false
-    let matches = Self.matches(suggestions ?? [], taken: tags, query: draft)
+    let matches = Self.matches(suggestions ?? [], taken: tags, query: typed)
     let helpText = help ?? (atMax ? max.map { TenseigoMessages.fill(t.tagInputMax, ["n": $0]) } : nil)
     TFieldFrame(label, hideLabel: hideLabel, status: status, result: nil, help: helpText, aside: nil, reserveHelp: reserveHelp, disabled: !isEnabled, describesItself: false, content:
       VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
         HStack(alignment: .center, spacing: TenseigoSpace.s1) {
           if let leadingIcon {
-            leadingIcon.size(.md).foregroundStyle(focused ? ts.colors.accentStrong : ts.colors.textSubtle).accessibilityHidden(true)
+            leadingIcon.size(.md).foregroundStyle(focused ? ts.colors.accentStrong : ts.colors.textSubtle)
+              // 색만 옮겨 간다(웹 transition-colors) — 상자 움직임은 FieldBox 가 칠에만 건다
+              .animation(TenseigoEase.standard(TenseigoDuration.fast), value: focused)
+              .accessibilityHidden(true)
           }
           TFlowLayout(spacing: TenseigoSpace.s1) {
             ForEach(Array(tags.enumerated()), id: \.element) { i, tag in
               TTag(tag, size: .sm, onRemove: isEnabled ? { remove(i) } : nil)
             }
-            TextField(label, text: $draft, prompt: tags.isEmpty ? Text(placeholder ?? t.tagInputPlaceholder).foregroundStyle(ts.colors.textSubtle) : nil)
+            TextField(label, text: $draft, selection: $selection, prompt: tags.isEmpty ? Text(placeholder ?? t.tagInputPlaceholder).foregroundStyle(ts.colors.textSubtle) : nil)
               .tenseigoText(ts.type.body)
               .focused($focused)
+              // 읽어 주는 값은 친 글자만 — 표식은 읽지 않게
+              .accessibilityValue(typed)
               .submitLabel(.done)
-              .onSubmit { commit([draft]) }
-              // 빈 칸에서 지우기(하드웨어 Backspace)는 마지막 태그를 지운다
+              .onSubmit {
+                // 빈 칸에서 완료를 누르면 다 친 것이다 — 칸을 놓아 키보드를 내린다
+                let any = !typed.trimmingCharacters(in: .whitespaces).isEmpty
+                commit([typed])
+                // 넣은 뒤에는 시스템이 놓은 칸을 다시 잡아 이어서 친다
+                if any { focused = true }
+              }
+              // 빈 칸에서 지우기는 마지막 태그를 지운다 — 하드웨어 Backspace 는 여기서, 화면 키보드는 표식이 지워지는 것으로(onChange(of: draft))
               .onKeyPress(.delete) {
-                guard let next = Self.afterBackspace(draft: draft, tags: tags) else { return .ignored }
+                guard let next = Self.afterBackspace(draft: typed, tags: tags) else { return .ignored }
                 tags = next
                 return .handled
               }
@@ -88,18 +101,36 @@ public struct TTagInput: View {
         }
       }
     )
-    .onChange(of: draft) { _, now in
+    .onChange(of: draft) { old, now in
+      // 화면 키보드의 지우기는 빈 칸에서 SwiftUI 에 아무것도 알리지 않는다 — 표식만 있던 칸이 비면 그게 빈 칸 지우기다
+      if Self.deletedOnEmpty(old: old, now: now), !tags.isEmpty {
+        tags.removeLast()
+        draft = Self.fieldText("", hasTags: !tags.isEmpty)
+        return
+      }
+      // 맨 앞에 끼워 친 뒤 다 지우기 · 전체 선택 지우기로 표식이 사라졌으면 되살린다 — 그래야 다음 지우기가 태그에 닿는다
+      if let fixed = Self.restoredMark(now: now, hasTags: !tags.isEmpty) {
+        draft = fixed
+        return
+      }
       // 쉼표 · 읽점 · 줄바꿈이 들어오면 그 앞까지 넣고 뒤는 계속 친다
       if now.contains(where: Self.isSeparator) {
-        let parts = now.split(omittingEmptySubsequences: false, whereSeparator: Self.isSeparator).map(String.init)
+        let parts = Self.typed(now).split(omittingEmptySubsequences: false, whereSeparator: Self.isSeparator).map(String.init)
         commit(Array(parts.dropLast()), rest: parts.last ?? "")
       }
+    }
+    // 커서가 표식 앞에 서면 지우기가 먹지 않는다 — 친 글자가 없으면 끝으로 옮긴다
+    .onChange(of: selection) { _, now in
+      if let fixed = Self.caretPastMark(draft, now) { selection = fixed }
     }
     .tenseigoHaptic(.selection, trigger: adds)
     // 바깥에서 같은 태그가 두 번 들어오면 하나로 — 목록 id 가 겹치지 않게
     .onChange(of: tags, initial: true) { _, now in
       let unique = Self.add([], now, max: nil)
       if unique.count != now.count { tags = unique }
+      // 표식은 태그가 있을 때만 — 태그가 없으면 안내 글자(prompt)가 보이게
+      let field = Self.fieldText(typed, hasTags: !now.isEmpty)
+      if field != draft { draft = field }
     }
   }
 
@@ -112,7 +143,8 @@ public struct TTagInput: View {
             .padding(.horizontal, TenseigoSpace.s3)
             .contentShape(Rectangle())
         }
-        .buttonStyle(TPressStyle(shape: Rectangle()))
+        // 목록 줄은 줄어들지 않고 바탕이 옅게 깔린다(TActionSheet · TSelect 줄과 같다)
+        .buttonStyle(MenuRowStyle())
       }
     }
     .background(ts.colors.surfaceRaised, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
@@ -125,13 +157,55 @@ public struct TTagInput: View {
       adds += 1
       tags = next
     }
-    draft = rest
+    draft = Self.fieldText(rest, hasTags: !tags.isEmpty)
   }
+
+  /// 칸에 친 글자(표식을 뺀 것)
+  private var typed: String { Self.typed(draft) }
 
   private func remove(_ i: Int) {
     guard tags.indices.contains(i) else { return }
     tags.remove(at: i)
     focused = true
+  }
+
+  // MARK: 화면 키보드의 빈 칸 지우기
+
+  /// 폭 없는 공백 — 태그가 있을 때 칸 맨 앞에 두어, 화면 키보드의 지우기가 이것을 지우면 빈 칸 지우기로 안다
+  nonisolated static let mark = "\u{200B}"
+
+  /// 표식을 쓰나 — 화면 키보드가 있는 iOS 만. 맥은 하드웨어 delete 가 .onKeyPress 로 오므로 칸 글자를 건드리지 않는다
+  #if os(iOS)
+  nonisolated static let usesMark = true
+  #else
+  nonisolated static let usesMark = false
+  #endif
+
+  /// 칸에 넣을 글자 — 태그가 있으면(iOS) 표식 + 친 글자
+  nonisolated static func fieldText(_ typed: String, hasTags: Bool) -> String {
+    hasTags && usesMark ? mark + typed : typed
+  }
+
+  /// 칸 글자에서 표식을 뺀 친 글자
+  nonisolated static func typed(_ field: String) -> String {
+    field.replacingOccurrences(of: mark, with: "")
+  }
+
+  /// 표식만 있던 칸이 비었다 — 빈 칸에서 지우기를 눌렀다
+  nonisolated static func deletedOnEmpty(old: String, now: String) -> Bool {
+    old == mark && now.isEmpty
+  }
+
+  /// 표식이 사라진 칸이면 되살린 칸 글자 — 태그가 있고 친 글자가 없는데 칸이 표식 하나가 아니면 표식만 남긴다(iOS)
+  nonisolated static func restoredMark(now: String, hasTags: Bool) -> String? {
+    guard usesMark, hasTags, typed(now).isEmpty, now != mark else { return nil }
+    return mark
+  }
+
+  /// 친 글자 없이 커서가 표식 앞(맨 앞)에 섰으면 표식 뒤로 옮길 자리
+  nonisolated static func caretPastMark(_ field: String, _ selection: TextSelection?) -> TextSelection? {
+    guard field == mark, case .selection(let r)? = selection?.indices, r.isEmpty, r.lowerBound == field.startIndex else { return nil }
+    return TextSelection(insertionPoint: field.endIndex)
   }
 
   // MARK: 규칙 — 웹 TagInput 과 같다

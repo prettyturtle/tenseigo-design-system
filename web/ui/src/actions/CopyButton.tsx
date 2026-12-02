@@ -62,7 +62,7 @@ export function CopyButton({ text, label, copiedLabel, failedLabel, onCopy, onCo
     setResult(ok ? 'copied' : 'failed');
     announce(ok ? done : (failedLabel ?? t.copyFailed));
     if (ok) {
-      haptic('success');
+      haptic('selection');
       onCopy?.(value);
     }
     else onCopyError?.();

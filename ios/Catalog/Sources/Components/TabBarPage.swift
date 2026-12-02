@@ -3,9 +3,15 @@ import TenseigoUI
 
 /// 아래 탭 막대 — 고름 · 알약 미끄러짐 · 아이콘 톡, 다시 누름, 점 · 숫자 배지
 struct TabBarPage: View {
+  var body: some View {
+    TabBarDemo().tToaster()
+  }
+}
+
+private struct TabBarDemo: View {
   @Environment(\.tenseigo) private var ts
+  @Environment(\.toast) private var toast
   @State private var tab = "home"
-  @State private var reselected = 0
   @State private var unread = 3
 
   private var items: [TTabBarItem] {
@@ -20,8 +26,8 @@ struct TabBarPage: View {
   var body: some View {
     CatalogScroll {
       CatalogSection(title: "탭 막대", note: "고른 탭의 아이콘 뒤 알약이 미끄러지고 아이콘이 톡 튑니다. 동작 줄이기면 알약은 제자리에서 투명도로 바뀝니다. 탭을 바꾸거나 다시 누르면 선택 진동이 울립니다.") {
-        TTabBar(items: items, value: $tab, safeArea: false, onReselect: { reselected += 1 })
-        Text("지금 탭: \(tab) · 다시 누름 \(reselected)번").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+        TTabBar(items: items, value: $tab, safeArea: false, onReselect: { toast.show("맨 위로", id: "reselect") })
+        Text("지금 탭: \(tab)").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
       }
       CatalogSection(title: "배지", note: "새 소식은 점, 개수는 숫자 배지입니다(99 넘으면 99+). 탭 이름 뒤에 「새 소식 N개」를 함께 읽어 줍니다.") {
         StepperRow(value: $unread)

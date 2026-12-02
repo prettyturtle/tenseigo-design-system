@@ -8,7 +8,7 @@ struct CopyButtonPage: View {
 
   var body: some View {
     CatalogScroll {
-      Text(last.map { "클립보드에 넣은 글: \($0)" } ?? "누르면 글을 클립보드에 넣고 1.4초 동안 체크 + 「복사됨」으로 바뀝니다. 결과는 화면 읽기 프로그램이 읽고, 성공 진동이 한 번 울립니다.")
+      Text(last.map { "클립보드에 넣은 글: \($0)" } ?? "누르면 글을 클립보드에 넣고 1.4초 동안 체크 + 「복사됨」으로 바뀝니다. 결과는 화면 읽기 프로그램이 읽고, 짧은 진동이 한 번 울립니다.")
         .tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
       CatalogSection(title: "아이콘 모양", note: "기본입니다. 투명 · 테두리에서는 체크가 초록으로 바뀌고, 채운 바탕에서는 글자색 그대로입니다.") {
         HStack(spacing: TenseigoSpace.s2) {

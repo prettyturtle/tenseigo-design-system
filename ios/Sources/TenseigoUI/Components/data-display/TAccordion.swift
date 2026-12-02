@@ -35,6 +35,7 @@ public struct TAccordion: View {
   private let variant: Variant
   private let headingLevel: AccessibilityHeadingLevel
   private let onValueChange: (([String]) -> Void)?
+  // 화면에 그리는 열린 항목 — 제어형이면 바깥 값을 따라간다. 움직임은 이 값에만 건다
   @State private var own: [String]
   @Environment(\.tenseigo) private var ts
 
@@ -46,7 +47,7 @@ public struct TAccordion: View {
     self.variant = variant
     self.headingLevel = headingLevel
     onValueChange = nil
-    _own = State(initialValue: [])
+    _own = State(initialValue: value.wrappedValue)
   }
 
   /// 열린 항목을 묶음이 스스로 기억한다 — 처음 열린 것은 `defaultValue`, 바뀔 때 `onValueChange`
@@ -61,24 +62,36 @@ public struct TAccordion: View {
   }
 
   public var body: some View {
-    let open = binding?.wrappedValue ?? own
     VStack(spacing: variant == .card ? TenseigoSpace.s2 : 0) {
       ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
-        row(item, open: open.contains(item.id), last: i == items.count - 1)
+        row(item, open: own.contains(item.id), last: i == items.count - 1)
       }
     }
     .overlay(alignment: .top) {
       if variant == .divided { Rectangle().fill(ts.colors.border).frame(height: 1) }
     }
+    // 바깥에서 바꾼 값도 누를 때와 같은 움직임으로
+    .onChange(of: binding?.wrappedValue) { _, next in
+      guard let next, next != own else { return }
+      withAnimation(motion) { own = next }
+    }
   }
+
+  // 동작 줄이기면 높이는 바로 — 내용의 투명도만 전환에 붙은 움직임으로
+  private var motion: Animation? { ts.reduceMotion ? nil : ts.springs.gentle }
 
   private func toggle(_ id: String) {
     let next = Self.toggled(binding?.wrappedValue ?? own, id: id, type: type)
-    // 동작 줄이기면 높이는 바로 — 내용의 투명도만 전환에 붙은 움직임으로
-    withAnimation(ts.reduceMotion ? nil : ts.springs.gentle) {
-      if let binding { binding.wrappedValue = next } else { own = next }
+    guard let binding else {
+      withAnimation(motion) { own = next }
+      onValueChange?(next)
+      return
     }
-    onValueChange?(next)
+    // 앱 바인딩은 움직임 없이 쓴다 — 그 값을 읽는 앱의 다른 뷰까지 함께 움직이지 않게. 화면은 앱이 받아들인 값을 따른다
+    var plain = Transaction()
+    plain.disablesAnimations = true
+    withTransaction(plain) { binding.wrappedValue = next }
+    withAnimation(motion) { own = binding.wrappedValue }
   }
 
   private func row(_ item: TAccordionItem, open: Bool, last: Bool) -> some View {

@@ -75,11 +75,13 @@ struct ChoicePress<S: Shape>: ViewModifier {
       case .snappy: ts.springs.snappy
       case .fade: TenseigoEase.standard(TenseigoDuration.fast)
       }
-    content
-      .overlay { shape.fill(.foreground).opacity(e.overlay).allowsHitTesting(false) }
-      .scaleEffect(e.scale)
-      .opacity(e.opacity)
-      .animation(animation, value: pressed)
+    // 움직임은 누름 효과에만 — 뗄 때 같이 바뀐 상자 채움 · 테두리 색까지 누름 곡선을 타지 않게(TPressStyle 과 같다)
+    content.animation(animation) { box in
+      box
+        .overlay { shape.fill(.foreground).opacity(e.overlay).allowsHitTesting(false) }
+        .scaleEffect(e.scale)
+        .opacity(e.opacity)
+    }
   }
 }
 
@@ -182,12 +184,16 @@ struct ChoiceRow<Indicator: View>: View {
     }
     .padding(TenseigoSpace.s4)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(selected ? ts.colors.accentSoft : ts.colors.surface, in: shape)
+    // 움직임은 바탕 · 고리에만(웹 transition-[background-color,box-shadow]) — 카드 안 글자 · 그림 · 끝 칸(앱이 넘긴 뷰)까지 같이 움직이지 않게
+    .background {
+      shape.fill(selected ? ts.colors.accentSoft : ts.colors.surface)
+        .animation(TenseigoEase.standard(TenseigoDuration.fast), value: selected)
+    }
     .overlay {
       shape.strokeBorder(selected ? ts.colors.accentStrong : invalid ? ts.colors.danger : ts.colors.border, lineWidth: selected ? ChoiceGeometry.ring : 1)
+        .animation(TenseigoEase.standard(TenseigoDuration.fast), value: selected)
     }
     .contentShape(shape)
-    .animation(TenseigoEase.standard(TenseigoDuration.fast), value: selected)
   }
 }
 

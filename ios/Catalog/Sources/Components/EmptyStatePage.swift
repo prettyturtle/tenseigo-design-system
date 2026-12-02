@@ -4,13 +4,20 @@ import TenseigoUI
 /// EmptyState — 버튼, 네 색, 작은 크기, 그림
 struct EmptyStatePage: View {
   var body: some View {
+    EmptyStateDemo().tToaster()
+  }
+}
+
+private struct EmptyStateDemo: View {
+  @Environment(\.toast) private var toast
+  var body: some View {
     CatalogScroll {
       CatalogSection(title: "기본", note: "무엇이 비었는지와 다음 할 일을 함께 말합니다.") {
         TEmptyState(
           icon: TIcon.bookOpen,
           title: "아직 모은 단어가 없어요",
           description: "대사에서 모르는 단어를 누르면 여기에 모여요.",
-          action: { TButton("오늘 장면 보러 가기") {} }
+          action: { TButton("오늘 장면 보러 가기") { toast.show("오늘 장면으로 가요", id: "empty-go") } }
         )
       }
       CatalogSection(title: "색", note: "동그라미 바탕과 아이콘 색만 바뀝니다. 제목 단계를 주면 제목으로 읽습니다.") {

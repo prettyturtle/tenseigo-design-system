@@ -58,6 +58,8 @@ public struct TMicButton: View {
       .animation(TenseigoEase.standard(TenseigoDuration.fast), value: listening)
       .contentShape(Circle())
       .gesture(press)
+      // 누른 채 옆으로 움직여도 화면이 닫히지 않게
+      .swipeBackYield()
       .padding(TenseigoComponent.MicButton.ringRoom)
       .accessibilityElement()
       .accessibilityLabel(label ?? l.micLabel)

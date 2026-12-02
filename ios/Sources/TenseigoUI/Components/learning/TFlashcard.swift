@@ -99,6 +99,7 @@ public struct TFlashcard<Audio: View>: View {
     .offset(x: drag)
     .rotationEffect(.degrees(TFlashcardRules.tilt(drag)))
     .simultaneousGesture(swipe ? swipeGesture : nil)
+    .swipeBackYield(swipe)
     // 답할 곳이 없으면 동작 메뉴에도 두지 않는다
     .accessibilityActions {
       if onAnswer != nil {

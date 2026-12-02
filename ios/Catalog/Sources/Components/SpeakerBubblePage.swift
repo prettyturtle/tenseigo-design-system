@@ -5,17 +5,19 @@ import TenseigoUI
 struct SpeakerBubblePage: View {
   @Environment(\.tenseigo) private var ts
   @State private var revealed = false
+  @State private var speech = CatalogSpeech()
+  private let line = "では、{教科書|きょうかしょ}の{十|じゅっ}ページを{開|ひら}いてください。"
 
   var body: some View {
     CatalogScroll {
       CatalogSection(title: "글자로 보기", note: "기본은 글자를 가리고 「글자로 보기」 로 엽니다. 열고 닫아도 말풍선 높이가 그대로입니다.") {
         TSpeakerBubble(
           name: "다나카 선생님", role: "담임", avatarText: "田", tone: .neutral,
-          line: "では、{教科書|きょうかしょ}の{十|じゅっ}ページを{開|ひら}いてください。",
+          line: line,
           pron: "[데와, 쿄-카쇼노 줏페-지오 히라이테 쿠다사이]",
           meaning: "그럼, 교과서 10쪽을 펴 주세요.",
           revealed: $revealed,
-          footer: { TAudioButton(size: .sm, slow: false) }
+          footer: { TAudioButton(playing: speech.binding(line), size: .sm, slow: false) }
         )
       }
       CatalogSection(title: "내 말", note: "좌우가 바뀌고 바탕이 옅은 계절색입니다.") {
@@ -31,5 +33,6 @@ struct SpeakerBubblePage: View {
         })
       }
     }
+    .onDisappear { speech.stop() }
   }
 }

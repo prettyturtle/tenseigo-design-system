@@ -86,6 +86,7 @@ public struct TCombobox: View {
                       .transition(ts.reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -TenseigoSpace.s1)))
                   }
                 }
+                .animation(openMotion, value: open)
             }
         }
       }
@@ -93,7 +94,6 @@ public struct TCombobox: View {
     }
     // 아래로 떨어지는 목록이 다음 칸들 위에 그려지게
     .zIndex(open ? 1 : 0)
-    .animation(open ? TenseigoEase.enter(TenseigoDuration.fast) : TenseigoEase.exit(TenseigoDuration.fast), value: open)
     .onAppear { syncText() }
     // 앱이 값을 바꾸면 칸 글자를 맞춘다 — freeText 는 칸에 초점이 있어도(앱이 비우면 글자가 남지 않게), 고르기는 초점이 없을 때만
     .onChange(of: value.wrappedValue) { _, now in if Self.syncsText(freeText: freeText, focused: focused, value: now, text: text) { syncText() } }
@@ -102,6 +102,11 @@ public struct TCombobox: View {
   }
 
   // MARK: 칸에 붙는 목록
+
+  /// 열고 닫는 움직임 — 목록과 꺾쇠에만 건다. 칸 전체에 걸면 같은 순간 바뀐 도움말 · 라벨(앱이 넘긴 값)까지 따라 움직이고 바깥 이웃은 바로 옮겨 들썩인다
+  private var openMotion: Animation {
+    open ? TenseigoEase.enter(TenseigoDuration.fast) : TenseigoEase.exit(TenseigoDuration.fast)
+  }
 
   private var inputField: some View {
     HStack(spacing: TenseigoSpace.s2) {
@@ -140,6 +145,7 @@ public struct TCombobox: View {
         if open { focused = true }
       }
       .rotationEffect(.degrees(open ? 180 : 0)) // tokens-only: 계약의 「꺾쇠 180° 돎」(각도 토큰 없음)
+      .animation(openMotion, value: open)
       .accessibilityHidden(true)
     }
     .padding(.leading, TenseigoComponent.TextField.paddingX(ts.density))

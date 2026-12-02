@@ -4,8 +4,11 @@ import TenseigoUI
 /// SignaturePad — 그리기 · 이름 입력 · 오류 · 비활성
 struct SignaturePadPage: View {
   @State private var png: Data?
-  @State private var sign = TSignaturePad.Value()
+  @State private var sign = TSignaturePad.Value(strokes: [SignaturePadPage.saved])
   @State private var tried = false
+
+  /// 저장해 둔 서명 한 획 — 칸 폭 · 높이에 대한 비율 점(웹 예제의 SAVED_STROKES 와 같다)
+  static let saved = [(0.14, 0.6), (0.22, 0.36), (0.3, 0.62), (0.38, 0.4), (0.48, 0.6), (0.58, 0.42), (0.7, 0.58), (0.84, 0.46)].map { TSignaturePad.Point(x: $0.0, y: $0.1) }
 
   var body: some View {
     CatalogScroll {

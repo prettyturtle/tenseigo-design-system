@@ -76,6 +76,10 @@ private struct LightboxSurface: View {
   @State private var shown = false
   @State private var closing = false
   @State private var drag: CGSize = .zero
+  /// 넘기는 중이면 그 넘김이 닿을 그림 — 끝나기 전 다시 넘기면 아직 안 바뀐 index 로 계산해 넘김이 사라지고 drag 가 튄다
+  @State private var landing: Int?
+  /// 넘기는 중에 들어온 마지막 넘기기(목표 · 방향) — 지금 그림이 빠져나가면 중간 그림 없이 이 그림이 들어온다
+  @State private var pending: (to: Int, forward: Bool)?
   @State private var stage: CGSize = .zero
   @Environment(\.tenseigo) private var ts
 
@@ -160,27 +164,65 @@ private struct LightboxSurface: View {
     DragGesture()
       .onChanged { v in
         // 한 방향으로 잠근다 — 세로가 크면 아래로만(닫기), 가로면 여러 장일 때만(넘기기)
+        guard landing == nil, !closing else { return }
         drag = TLightboxRules.follow(translation: v.translation, many: many)
       }
       .onEnded { v in
+        guard landing == nil, !closing else { return }
         let intent = TLightboxRules.swipeIntent(
           dx: v.translation.width, dy: v.translation.height,
           vx: v.velocity.width, vy: v.velocity.height,
           width: stage.width, height: stage.height
         )
-        withAnimation(ts.springs.snappy) { drag = .zero }
         switch intent {
-        case .close: dismiss(.swipe)
-        case .next where many: go(current + 1)
-        case .prev where many: go(current - 1)
-        default: break
+        case .close:
+          // 놓은 자리에서 아래로 마저 내려가며 사라진다 — 가운데로 되돌아왔다가 닫히면 끌던 손과 반대로 움직인다
+          // 닫기 문턱(closeRatio)만큼 더 내려가며 사라진다
+          withAnimation(TenseigoEase.exit(TenseigoDuration.fast)) { drag = CGSize(width: 0, height: drag.height + stage.height * TLightboxRules.closeRatio) }
+          dismiss(.swipe)
+        case .next where many: slide(to: current + 1, forward: true)
+        case .prev where many: slide(to: current - 1, forward: false)
+        default: withAnimation(ts.springs.snappy) { drag = .zero }
         }
       }
   }
 
   private func go(_ to: Int) {
     guard images.count > 1 else { return }
-    index = TLightboxRules.wrapped(to, count: images.count)
+    // 넘기는 중이면 그 넘김이 닿을 그림에서 센다 — 빠르게 두 번 누르면 두 장
+    let base = pending?.to ?? landing ?? current
+    slide(to: base + (to - current), forward: to > current)
+  }
+
+  /// 넘기기 — 지금 그림이 미는 쪽으로 빠져나가고, 다음 그림이 반대쪽에서 들어온다(웹 Lightbox 처럼). 동작 줄이기면 바로 바꾼다
+  private func slide(to: Int, forward: Bool) {
+    let next = TLightboxRules.wrapped(to, count: images.count)
+    guard !ts.reduceMotion, stage.width > 0 else {
+      drag = .zero
+      index = next
+      return
+    }
+    // 넘기는 중이면 버리지 않고 마지막 목표만 담아 둔다
+    guard landing == nil else {
+      pending = (next, forward)
+      return
+    }
+    landing = next
+    let out = forward ? -stage.width : stage.width
+    withAnimation(TenseigoEase.exit(TenseigoDuration.fast)) { drag = CGSize(width: out, height: 0) } completion: {
+      let land = pending ?? (to: next, forward: forward)
+      landing = nil
+      pending = nil
+      // 닫히는 중이면 그림을 바꾸지 않는다 — 사라지는 그림이 다른 장으로 바뀌어 보이지 않게
+      guard !closing else { return }
+      var still = Transaction()
+      still.disablesAnimations = true
+      withTransaction(still) {
+        index = land.to
+        drag = CGSize(width: land.forward ? stage.width : -stage.width, height: 0)
+      }
+      withAnimation(ts.springs.snappy) { drag = .zero }
+    }
   }
 
   private func dismiss(_ reason: TLightboxCloseReason) {

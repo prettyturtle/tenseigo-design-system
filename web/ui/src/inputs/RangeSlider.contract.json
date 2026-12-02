@@ -52,7 +52,7 @@
   },
   "platform": {
     "web": "<div role=group> 안 <div role=slider> 둘 — 끌기는 길에 pointer capture, 길·손잡이는 Slider 토큰",
-    "swiftui": "TRangeSlider(_ label:value: Binding<ClosedRange<Double>>, min:max:step:minDistance:bigStep:format:hideLabel:hideValue:) — 맞춤 범위 Slider (GeometryReader + 손잡이 둘, 길 전체 DragGesture 는 누른 자리에서 가까운 손잡이 — 범위 끝에서 겹치면 움직일 수 있는 쪽). 각 손잡이에 .accessibilityValue · .accessibilityAdjustableAction 을 .position 앞에 건다(뒤에 걸면 읽기 영역이 길 전체)",
+    "swiftui": "TRangeSlider(_ label:value: Binding<ClosedRange<Double>>, min:max:step:minDistance:bigStep:format:hideLabel:hideValue:) — 맞춤 범위 Slider (GeometryReader + 손잡이 둘, 길 전체 가로 끌기(UIPanGestureRecognizer — 세로 끌기는 바깥 스크롤로) · 누름은 누른 자리에서 가까운 손잡이 — 범위 끝에서 겹치면 움직일 수 있는 쪽). 각 손잡이에 .accessibilityValue · .accessibilityAdjustableAction 을 .position 앞에 건다(뒤에 걸면 읽기 영역이 길 전체)",
     "compose": "RangeSlider + SliderDefaults.colors(토큰) · thumb/track 슬롯으로 6 · 24 크기",
     "notes": [
       "SwiftUI 는 value 를 Binding 으로만 받는다 — 웹의 비제어(defaultValue)가 필요하면 부르는 쪽이 @State 로 값을 둔다"

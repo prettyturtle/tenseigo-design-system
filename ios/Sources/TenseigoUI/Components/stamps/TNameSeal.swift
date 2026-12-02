@@ -48,16 +48,15 @@ public struct TNameSeal: View {
     let k = size / 100
     ZStack(alignment: .topLeading) {
       TStamp(stamp: frame, size: size, tone: tone, animate: animate, delay: delay, tilt: rotate, decorative: true, onComplete: chars.isEmpty ? onComplete : nil)
-      ZStack(alignment: .topLeading) {
-        ForEach(Array(chars.enumerated()), id: \.offset) { _, c in
-          Text(c.character)
-            .font(Font(TenseigoTextMetrics.font(family: .jp, size: c.size * k, weight: Font.Weight.bold.tenseigoValue) as CTFont))
-            .fixedSize()
-            .position(x: c.x * k, y: c.y * k)
+      // 인감 글자는 그림의 일부라 글 요소가 아니라 그림으로 그린다 — 큰 글자 설정에 커지지 않고(인감 칸이 고정), 이름은 인감 하나가 읽는다
+      let ink = TStampRules.color(tone, colors: ts.colors)
+      Canvas { context, _ in
+        for c in chars {
+          let glyph = Text(c.character).font(Font(TenseigoTextMetrics.font(family: .jp, size: c.size * k, weight: Font.Weight.bold.tenseigoValue) as CTFont)).foregroundStyle(ink)
+          context.draw(glyph, at: CGPoint(x: c.x * k, y: c.y * k))
         }
       }
       .frame(width: size, height: size)
-      .foregroundStyle(TStampRules.color(tone, colors: ts.colors))
       .scaleEffect(look.scale)
       .animation(still || reduce ? nil : ts.springs.bouncy.delay(start), value: stamped)
       .opacity(look.opacity)

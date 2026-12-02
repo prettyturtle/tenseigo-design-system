@@ -203,3 +203,25 @@ public struct TRiseTransition: Transition {
     AppearState.at(shown: phase.isIdentity, reduceMotion: reduceMotion)
   }
 }
+
+extension View {
+  /// 밀어서 뒤로(TTopBar 가 켜는 한가운데 밀기)가 이 위의 끌기에 양보하게 이름표를 단다 — SwiftUI DragGesture 를 쓰는 부품에 붙인다.
+  /// 터치를 막지 않고 다른 몸짓과 함께 인식되며 아무 일도 하지 않는다. `active` 가 false 면(끌기가 꺼진 상태) 이름표도 뗀다. iOS 밖에서는 그대로
+  func swipeBackYield(_ active: Bool = true) -> some View {
+    modifier(SwipeBackYield(active: active))
+  }
+}
+
+/// 꺼진 부품(.disabled)은 SwiftUI 끌기가 멈추는데 UIKit 인식기는 .disabled 가 끈다는 보장이 없다 — 꺼짐을 직접 읽어 이름표도 뗀다
+private struct SwipeBackYield: ViewModifier {
+  let active: Bool
+  @Environment(\.isEnabled) private var isEnabled
+
+  func body(content: Content) -> some View {
+    #if os(iOS)
+    content.gesture(TouchDown(enabled: active && isEnabled) { _, _ in })
+    #else
+    content
+    #endif
+  }
+}

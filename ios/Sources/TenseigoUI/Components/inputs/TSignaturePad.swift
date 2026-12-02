@@ -125,6 +125,7 @@ public struct TSignaturePad: View {
     .modifier(FieldBox(status: status, autoHeight: true))
     .contentShape(Rectangle())
     .gesture(value.mode == .draw && isEnabled ? draw : nil)
+    .swipeBackYield(value.mode == .draw && isEnabled)
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isImage)
     .accessibilityLabel(TenseigoMessages.fill(t.signatureCanvas, ["label": label]))

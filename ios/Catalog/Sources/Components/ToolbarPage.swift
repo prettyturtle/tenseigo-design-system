@@ -26,6 +26,8 @@ struct ToolbarPage: View {
           TIconButton("굵게", icon: TIcon.bold, variant: .ghost, pressed: $bold)
           TIconButton("기울임", icon: TIcon(.italic), variant: .ghost, pressed: $italic)
         }
+        // 「되돌리기」를 눌렀을 때 결과가 이 칸에서도 보이게
+        TokenLabel(name: "마지막 동작", value: last)
       }
       CatalogSection(title: "넘침", note: "자리가 모자라면 뒤에서부터 「더 보기」 메뉴로 옮깁니다. 화면을 돌려 폭을 바꿔 보세요.") {
         TToolbar(label: "글자 서식", overflow: overflow) {

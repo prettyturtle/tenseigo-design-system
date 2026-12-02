@@ -19,6 +19,7 @@ public struct TTreeSelect: View {
   private let reserveHelp: Bool
   private let status: TFieldStatus
   private let hideLabel: Bool
+  private let defaultExpanded: [String]
   @State private var open = false
   @State private var query = ""
   @State private var expanded: Set<String>
@@ -48,6 +49,7 @@ public struct TTreeSelect: View {
     self.reserveHelp = reserveHelp
     self.status = status
     self.hideLabel = hideLabel
+    self.defaultExpanded = defaultExpanded
     _expanded = State(initialValue: Set(defaultExpanded))
   }
 
@@ -58,7 +60,24 @@ public struct TTreeSelect: View {
     )
     .tSheet(isPresented: $open, title: label) { panel }
     .tenseigoHaptic(.selection, trigger: picks)
-    .onChange(of: open) { _, now in if !now { query = "" } }
+    // 열 때 고른 마디까지 펼친다. 지난번에 찾았으면 찾느라 펼친 마디는 처음 펼침으로 되돌린다(웹 TreeSelect 와 같다)
+    .onChange(of: open) { _, now in
+      guard now else { return }
+      let searched = !query.trimmingCharacters(in: .whitespaces).isEmpty
+      query = ""
+      expanded = Self.reopened(expanded, defaultExpanded: defaultExpanded, searched: searched, chosen: chosen, nodes: nodes)
+    }
+    // 찾는 말이 바뀌면 맞는 길을 다 펼친다 — 그 뒤 펼치기 · 접기는 그대로 듣는다(웹 TreeSelect 와 같다)
+    .onChange(of: query) { _, now in
+      if !now.trimmingCharacters(in: .whitespaces).isEmpty { expanded = Set(Self.branchIds(Self.filter(nodes, now))) }
+    }
+  }
+
+  private var chosen: [String] {
+    switch selection {
+    case .single(let b, _): b.wrappedValue.isEmpty ? [] : [b.wrappedValue]
+    case .multiple(let b): b.wrappedValue
+    }
   }
 
   private func shown(_ t: TenseigoMessages.UI) -> String? {
@@ -75,7 +94,7 @@ public struct TTreeSelect: View {
   private var panel: some View {
     let t = ts.messages.ui
     let shownNodes = Self.filter(nodes, query)
-    let open = query.trimmingCharacters(in: .whitespaces).isEmpty ? expanded : Set(Self.branchIds(shownNodes))
+    let open = expanded
     // 부모 체크 상태를 셀 잎을 한 번에 — 원래 나무로 센다(좁힌 나무는 일부 잎만 있다)
     let index = TTreeRules.countedLeafIndex(nodes)
     VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
@@ -139,7 +158,8 @@ public struct TTreeSelect: View {
           .background(picked ? ts.colors.accentSoft : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
           .contentShape(Rectangle())
         }
-        .buttonStyle(TPressStyle(shape: RoundedRectangle(cornerRadius: TenseigoRadius.md)))
+        // 목록 줄은 줄어들지 않고 바탕이 옅게 깔린다(TActionSheet · TSelect 줄과 같다)
+        .buttonStyle(MenuRowStyle())
         .disabled(node.disabled)
         .accessibilityAddTraits(picked ? .isSelected : [])
       case .multiple(let b):
@@ -181,6 +201,22 @@ public struct TTreeSelect: View {
       let sub = filter(n.children, query)
       return sub.isEmpty ? nil : TTreeNode(id: n.id, label: n.label, children: sub, disabled: n.disabled, trailing: n.trailing, language: n.language)
     }
+  }
+
+  /// 마디까지 가는 길(조상 id, 위에서부터) — 없으면 nil
+  nonisolated static func path(_ nodes: [TTreeNode], to id: String, trail: [String] = []) -> [String]? {
+    for n in nodes {
+      if n.id == id { return trail }
+      if let hit = path(n.children, to: id, trail: trail + [n.id]) { return hit }
+    }
+    return nil
+  }
+
+  /// 다시 열 때 펼칠 마디 — 찾았었으면 처음 펼침, 아니면 지금 펼침에 고른 마디까지의 길을 더한다
+  nonisolated static func reopened(_ expanded: Set<String>, defaultExpanded: [String], searched: Bool, chosen: [String], nodes: [TTreeNode]) -> Set<String> {
+    let opened = chosen.flatMap { path(nodes, to: $0) ?? [] }
+    guard !opened.isEmpty || searched else { return expanded }
+    return (searched ? Set(defaultExpanded) : expanded).union(opened)
   }
 
   /// 자식이 있는 마디 id 전부 — 찾는 중에는 좁힌 나무를 다 펼친다

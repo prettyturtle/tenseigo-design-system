@@ -27,4 +27,13 @@ import Testing
     #expect(TTabBar.resolved("", items) == "home")
     #expect(TTabBar.resolved("x", []) == nil)
   }
+
+  @MainActor @Test func badgeSitsInsideTheIconBoxLikeWeb() {
+    // 웹 left-1/2 ml-2 · top-0 — 알약 칸(56) 가운데에서 8 오른쪽, 위끝은 칸 위끝
+    #expect(TTabBar.badgeLeading == 36)
+    #expect(TTabBar.mark(.none) == nil)
+    #expect(TTabBar.mark(.count(0)) == nil)
+    #expect(TTabBar.mark(.count(3)) != nil)
+    #expect(TTabBar.mark(.dot) != nil)
+  }
 }

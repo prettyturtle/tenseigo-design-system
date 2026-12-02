@@ -32,6 +32,7 @@ public struct TTabBar: View {
   private let safeArea: Bool
   private let onChange: ((String) -> Void)?
   private let onReselect: (() -> Void)?
+  /// 화면에 보이는 탭 — 제어형이면 앱 값을 따라간다(움직임은 이 값에만)
   @State private var own: String
   /// 사용자가 누를 때만 늘린다 — 앱이 탭을 바꿀 때는 울리지 않게
   @State private var tick = 0
@@ -61,7 +62,7 @@ public struct TTabBar: View {
   }
 
   public var body: some View {
-    let current = Self.resolved(binding?.wrappedValue ?? own, items) ?? ""
+    let current = Self.resolved(own, items) ?? ""
     HStack(spacing: 0) {
       ForEach(items) { item in
         TabBarButton(item: item, selected: item.id == current, pill: pill) { press(item.id, current: current) }
@@ -74,7 +75,14 @@ public struct TTabBar: View {
     .tenseigoHaptic(.selection, trigger: tick)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(label ?? ts.messages.ui.tabBar)
+    // 바깥에서 바꾼 탭도 누를 때와 같은 움직임으로
+    .onChange(of: binding?.wrappedValue) { _, next in
+      guard let next, next != own else { return }
+      withAnimation(motion) { own = next }
+    }
   }
+
+  private var motion: Animation? { ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.snappy }
 
   private func press(_ id: String, current: String) {
     tick += 1
@@ -82,9 +90,14 @@ public struct TTabBar: View {
       onReselect?()
       return
     }
-    let animation: Animation? = ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.snappy
-    withAnimation(animation) {
-      if let binding { binding.wrappedValue = id } else { own = id }
+    if let binding {
+      // 앱 바인딩은 움직임 없이 쓴다 — 그 값을 읽는 앱 화면(탭 내용 · 「지금 탭」 글)까지 함께 움직이지 않게. 화면은 앱이 받아들인 값을 따른다
+      var plain = Transaction()
+      plain.disablesAnimations = true
+      withTransaction(plain) { binding.wrappedValue = id }
+      withAnimation(motion) { own = binding.wrappedValue }
+    } else {
+      withAnimation(motion) { own = id }
     }
     onChange?(id)
   }
@@ -132,12 +145,12 @@ private struct TabBarButton: View {
         ZStack {
           indicator
           item.icon.size(.lg)
-            .tIndicator(count: count, tone: .danger, shape: .square, dotSize: TenseigoComponent.TabBar.dot, countSide: TenseigoComponent.TabBar.badge, label: "")
             .accessibilityHidden(true)
             .tenseigoPop(from: TTabBar.selectFrom, trigger: picked)
             .modifier(ReselectPop(trigger: reselect))
         }
         .frame(width: TenseigoComponent.TabBar.indicatorWidth, height: TenseigoComponent.TabBar.indicatorHeight)
+        .overlay(alignment: .topLeading) { badge }
         Text(item.label)
           .tenseigoText(ts.type.caption, weight: .semibold)
           .lineLimit(1)
@@ -154,12 +167,15 @@ private struct TabBarButton: View {
     .onChange(of: selected) { _, now in if now { picked += 1 } }
   }
 
-  /// 점이면 nil(TIndicator 가 점을 그린다), 숫자면 그 수. 배지가 없으면 그리지 않게 0
-  private var count: Int? {
-    switch item.badge {
-    case .dot: nil
-    case .count(let n): n
-    case .none: 0
+  /// 배지 — 웹(top-0 left-1/2 ml-2)처럼 알약 칸(56×32) 위끝에, 왼쪽 끝은 칸 가운데에서 space.2 오른쪽 — 아이콘 오른쪽 위에 걸친다.
+  /// alignmentGuide 로 옮기면 겹친 칸이 무시해 아이콘을 덮었다 — 제 크기(fixedSize)로 두고 offset 으로 옮긴다
+  @ViewBuilder private var badge: some View {
+    if let mark = TTabBar.mark(item.badge) {
+      mark
+        .background { Capsule().fill(ts.colors.surface).padding(-TIndicator.ringWidth) }
+        .fixedSize()
+        .offset(x: TTabBar.badgeLeading)
+        .allowsHitTesting(false)
     }
   }
 
@@ -187,6 +203,27 @@ private struct ReselectPop: ViewModifier {
         .opacity(kick && reduceMotion ? TTabBar.reselectReducedFrom : 1)
     } animation: { phase in
       phase == .kick ? TenseigoEase.standard(0) : (reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.snappy)
+    }
+  }
+}
+
+extension TTabBar {
+  /// 아이콘 앞 끝에서 배지 앞 끝까지(웹 left-1/2 ml-2) — 오른쪽에서 왼쪽으로 쓰는 말에서는 SwiftUI offset 이 스스로 뒤집는다
+  nonisolated static var badgeLeading: CGFloat { TenseigoComponent.TabBar.indicatorWidth / 2 + TenseigoSpace.s2 }
+
+  /// 점 · 숫자 배지, 없거나 0 이면 nil
+  static func mark(_ badge: TTabBarItem.Badge) -> TBadge? {
+    switch badge {
+    case .dot:
+      var b = TBadge.dot(tone: .danger, label: "")
+      b.side = TenseigoComponent.TabBar.dot
+      return b
+    case .count(let n) where n > 0:
+      var b = TBadge(count: n, tone: .danger, label: "")
+      b.side = TenseigoComponent.TabBar.badge
+      return b
+    default:
+      return nil
     }
   }
 }

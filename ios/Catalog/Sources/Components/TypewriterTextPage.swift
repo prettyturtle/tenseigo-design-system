@@ -6,6 +6,7 @@ struct TypewriterTextPage: View {
   @State private var line = 0
   @State private var skip = false
   @State private var done = false
+  @State private var narration = 0
   private let lines = ["{今日|きょう}から{高校生|こうこうせい}だね。", "{一緒|いっしょ}に{頑張|がんば}ろう！"]
 
   var body: some View {
@@ -23,8 +24,10 @@ struct TypewriterTextPage: View {
           }
         }
       }
-      CatalogSection(title: "한국어 해설", note: "한국어는 본문 글자로, 더 빠르게 나타납니다.") {
+      CatalogSection(title: "한국어 해설", note: "한국어는 본문 글자로, 더 빠르게 나타납니다. 「다시 쓰기」 를 누르면 처음부터 다시 나타납니다.") {
         TTypewriterText("다음 날 아침, 교문 앞.", lang: .ko, speed: 20)
+          .id(narration)
+        TButton("다시 쓰기", variant: .secondary, size: .sm) { narration += 1 }
       }
     }
   }

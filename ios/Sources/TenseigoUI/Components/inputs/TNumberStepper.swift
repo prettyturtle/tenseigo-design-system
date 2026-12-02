@@ -87,7 +87,8 @@ public struct TNumberStepper: View {
           }
         }
         .accessibilityActions {
-          if let onRemove { Button(removeLabel ?? t.delete, action: onRemove) }
+          // 잠긴 동안(꺼짐 · 저장 중)은 화면의 삭제 단추처럼 읽기 동작도 없앤다
+          if let onRemove, !locked { Button(removeLabel ?? t.delete, action: onRemove) }
         }
         TIconButton(TenseigoMessages.fill(t.increase, ["label": label]), icon: .plus, variant: .ghost, size: .sm) { set(current + step) }
           .disabled(locked || current >= max)

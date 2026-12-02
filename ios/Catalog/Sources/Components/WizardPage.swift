@@ -43,7 +43,7 @@ struct WizardPage: View {
           )
         }
       }
-      CatalogSection(title: "아래 버튼(bottom)", note: "앱 화면에서는 이전 · 다음을 화면 아래 칸(TBottomCTA)에 붙입니다. 마법사를 화면 몸체에 두면 내용은 위에서부터, 버튼은 아래에 붙습니다.") {
+      CatalogSection(title: "아래 버튼(bottom)", note: "앱 화면에서는 이전 · 다음을 화면 아래 칸(TBottomCTA)에 붙입니다. 마법사를 화면 몸체에 두면 내용은 위에서부터, 버튼은 아래에 붙습니다. 완료를 누르면 화면을 닫고 돌아옵니다.") {
         NavigationLink {
           BottomWizardScreen()
         } label: {
@@ -58,6 +58,7 @@ struct WizardPage: View {
 /// actions: .bottom — 화면 몸체 전체를 마법사가 쓴다
 private struct BottomWizardScreen: View {
   @Environment(\.tenseigo) private var ts
+  @Environment(\.dismiss) private var dismiss
   @State private var current = 0
   @State private var name = ""
 
@@ -73,7 +74,7 @@ private struct BottomWizardScreen: View {
       ],
       current: $current,
       actions: .bottom,
-      onFinish: { current = 0 }
+      onFinish: { dismiss() }
     )
     .padding(.horizontal, TenseigoSpace.s5)
     .padding(.top, TenseigoSpace.s4)

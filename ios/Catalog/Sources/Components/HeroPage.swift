@@ -4,6 +4,7 @@ import TenseigoUI
 /// Hero — 알약 · 큰 제목(강조 말) · 설명 · 버튼 · 믿음 줄 · 그림. 좁으면 위아래, 넓으면 두 칸
 struct HeroPage: View {
   @Environment(\.tenseigo) private var ts
+  @State private var round = 0
 
   var body: some View {
     ScrollView {
@@ -26,6 +27,9 @@ struct HeroPage: View {
               .frame(height: TenseigoSpace.s16 * 2)
           }
         )
+        .id(round)
+        TButton("다시 보기", variant: .secondary, size: .sm) { round += 1 }
+          .padding(.horizontal, TenseigoSpace.s4)
       }
       .padding(.vertical, TenseigoSpace.s4)
     }

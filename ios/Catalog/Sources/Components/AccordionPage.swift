@@ -57,6 +57,8 @@ struct AccordionPage: View {
           TButton(more ? "접기" : "보기", variant: .ghost, size: .sm) {
             withAnimation(ts.reduceMotion ? nil : ts.springs.gentle) { more.toggle() }
           }
+          // 단추 이름은 바로 바꾼다 — 펼침 움직임이 단추 글자 · 폭까지 번지지 않게
+          .transaction(value: more) { $0.animation = nil }
           if more {
             Text("이용약관 전문은 설정의 「약관」에서도 볼 수 있습니다.")
               .tenseigoText(ts.type.body)

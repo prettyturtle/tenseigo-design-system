@@ -154,15 +154,17 @@ public struct TSteps: View {
     .overlay {
       if status == .current { Circle().strokeBorder(ts.colors.accentStrong, lineWidth: TenseigoComponent.Steps.line) }
     }
-    if status == .complete, let onStepPress {
-      Button { onStepPress(i) } label: { face }
-        .buttonStyle(TPressStyle(shape: Circle()))
-        .tenseigoHitArea()
-        .tenseigoFocusRing(cornerRadius: TenseigoRadius.full)
-        .accessibilityLabel(TenseigoMessages.fill(ts.messages.ui.stepBack, ["n": i + 1, "label": step.label]))
-    } else {
-      face.accessibilityHidden(true)
-    }
+    let pressable = status == .complete && onStepPress != nil
+    // 누를 수 있든 없든 같은 버튼 안에 둔다 — 갈래로 나누면 끝냄이 되는 순간 원이 새로 끼워져 체크가 튀지 않는다
+    Button { onStepPress?(i) } label: { face }
+      .buttonStyle(TPressStyle(shape: Circle()))
+      .disabled(!pressable)
+      .tenseigoHitArea()
+      // 누를 수 없을 때는 넓힌 누름 영역이 옆 「?」 도움말의 누름을 가로채지 않게
+      .allowsHitTesting(pressable)
+      .tenseigoFocusRing(cornerRadius: TenseigoRadius.full)
+      .accessibilityLabel(TenseigoMessages.fill(ts.messages.ui.stepBack, ["n": i + 1, "label": step.label]))
+      .accessibilityHidden(!pressable)
   }
 
   private func text(_ i: Int, _ step: TStep, alignment: HorizontalAlignment) -> some View {

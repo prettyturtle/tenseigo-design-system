@@ -3,6 +3,13 @@ import TenseigoUI
 
 /// Badge — 색 여섯 · 크기 sm · md · 아이콘 · 숫자(99+) · 점 · 숫자 바뀜
 struct BadgePage: View {
+  var body: some View {
+    BadgeDemo().tToaster()
+  }
+}
+
+private struct BadgeDemo: View {
+  @Environment(\.toast) private var toast
   @Environment(\.tenseigo) private var ts
   @State private var unread = 3
 
@@ -10,7 +17,7 @@ struct BadgePage: View {
     CatalogScroll {
       CatalogSection(title: "숫자 바뀜", note: "숫자가 바뀌면 1.25배에서 톡 튀어 내려앉습니다. 확대는 레이아웃 밖이라 옆이 움직이지 않습니다. 숫자는 아이콘 버튼의 읽어 주는 이름에도 넣습니다.") {
         HStack(spacing: TenseigoSpace.s4) {
-          TIconButton("알림, 읽지 않음 \(unread)개", icon: .bell, variant: .outline, size: .lg) {}
+          TIconButton("알림, 읽지 않음 \(unread)개", icon: .bell, variant: .outline, size: .lg) { toast.show("알림 목록을 열어요", id: "bell") }
             .overlay(alignment: .topTrailing) {
               if unread > 0 { TBadge(count: unread, tone: .danger).allowsHitTesting(false) }
             }

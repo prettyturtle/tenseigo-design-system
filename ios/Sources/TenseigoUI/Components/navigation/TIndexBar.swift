@@ -63,6 +63,7 @@ public struct TIndexBar: View {
             last = nil
           }
       )
+      .swipeBackYield()
       .overlay(alignment: .topLeading) {
         if let i = dragging { bubble(keys[i], centerY: (CGFloat(i) + 0.5) / CGFloat(keys.count) * geo.size.height) }
       }
@@ -79,18 +80,23 @@ public struct TIndexBar: View {
   private func keyCell(_ key: String, index: Int) -> some View {
     let off = disabledKeys.contains(key)
     let isCurrent = key == current
-    return Text(key)
-      .tenseigoText(ts.type.caption, weight: .semibold)
-      .minimumScaleFactor(TIndexBarMotion.minScale)
-      .lineLimit(1)
-      .foregroundStyle(isCurrent ? ts.colors.accentStrong : ts.colors.textMuted)
+    // 칸 전체(폭 44)를 읽기 요소로 — Text 에 frame 만 걸면 읽기 상자가 글자 크기에 머문다
+    return ZStack {
+      Color.clear
+      Text(key)
+        .tenseigoText(ts.type.caption, weight: .semibold)
+        .minimumScaleFactor(TIndexBarMotion.minScale)
+        .lineLimit(1)
+        .foregroundStyle(isCurrent ? ts.colors.accentStrong : ts.colors.textMuted)
+    }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .opacity(off ? TenseigoState.disabled : 1)
-      // 손가락은 막대 전체가 받는다 — 화면 읽기에는 글자마다 버튼
+      // 손가락은 막대 전체가 받는다 — 화면 읽기에는 글자마다 버튼, 빈 구역은 꺼진 버튼(웹 disabled)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(key)
-      .accessibilityAddTraits(off ? [] : .isButton)
+      .accessibilityAddTraits(.isButton)
       .accessibilityAddTraits(isCurrent ? .isSelected : [])
+      .disabled(off)
       .accessibilityAction {
         guard !off else { return }
         last = nil

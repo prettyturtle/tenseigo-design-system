@@ -56,6 +56,41 @@ import Testing
     #expect(SliderMath.plain(50) == "50" && SliderMath.plain(0.7) == "0.7" && SliderMath.plain(12345) == "12345")
   }
 
+  /// 진동 — 칸이 20개 이하면 칸마다, 더 촘촘하거나 칸이 없으면 양 끝에서만
+  @Test func hapticsOnlyWhereTheyMeanSomething() {
+    #expect(SliderMath.ticks(at: 1.0, speed))
+    #expect(SliderMath.ticks(at: 50, SliderMath.Bounds(min: 0, max: 100, step: 5)))
+    #expect(!SliderMath.ticks(at: 50, percent))
+    #expect(SliderMath.ticks(at: 0, percent) && SliderMath.ticks(at: 100, percent))
+    #expect(!SliderMath.ticks(at: 0.5, SliderMath.Bounds(min: 0, max: 1, step: 0)))
+    #expect(SliderMath.ticks(at: 1, SliderMath.Bounds(min: 0, max: 1, step: 0)))
+  }
+
+  #if os(iOS)
+  /// 끌기 — 가로가 더 움직였을 때만 잡고, 세로 · 대각선 반반은 스크롤에 넘긴다
+  @Test func dragStartsOnlyHorizontally() {
+    #expect(HorizontalDrag.isHorizontal(CGPoint(x: 12, y: 3)))
+    #expect(HorizontalDrag.isHorizontal(CGPoint(x: -12, y: 3)))
+    #expect(!HorizontalDrag.isHorizontal(CGPoint(x: 3, y: 12)))
+    #expect(!HorizontalDrag.isHorizontal(CGPoint(x: 8, y: -8)))
+  }
+
+  /// 누름 — 닿는 순간 커지고, 떼기 · 스크롤에 빼앗김 · 실패에서 돌아온다
+  @Test func pressShowsFromTouchDownToLift() {
+    #expect(TouchDown.isDown(.began) == true)
+    #expect(TouchDown.isDown(.ended) == false && TouchDown.isDown(.cancelled) == false && TouchDown.isDown(.failed) == false)
+    #expect(TouchDown.isDown(.changed) == nil && TouchDown.isDown(.possible) == nil)
+  }
+
+  /// 바깥 스크롤이 끌기를 시작하면 누름을 푼다 — 스크롤하는 동안 손잡이가 커진 채로 남지 않게
+  @Test func pressEndsWhenTheScrollTakesOver() {
+    #expect(TouchDown.scrollTookOver([.possible, .began]))
+    #expect(TouchDown.scrollTookOver([.changed]))
+    #expect(!TouchDown.scrollTookOver([.possible, .failed]))
+    #expect(!TouchDown.scrollTookOver([]))
+  }
+  #endif
+
   @Test func thumbGrowsWhilePressedUnlessReducedMotion() {
     #expect(SliderThumb.scale(pressed: false, reduceMotion: false) == 1)
     #expect(SliderThumb.scale(pressed: true, reduceMotion: false) == CGFloat(TenseigoComponent.Slider.thumbPressedScale))

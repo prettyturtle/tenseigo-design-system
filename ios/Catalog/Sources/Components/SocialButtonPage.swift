@@ -4,7 +4,8 @@ import TenseigoUI
 /// SocialButton — 카카오 · 구글, 크기 md · lg, 로딩 · 꺼짐
 struct SocialButtonPage: View {
   @Environment(\.tenseigo) private var ts
-  @State private var loading = false
+  /// 로딩 중인 버튼 이름 — 누른 버튼만 돈다(Button 페이지와 같은 1.6초)
+  @State private var loading: Set<String> = []
 
   var body: some View {
     CatalogScroll {
@@ -18,12 +19,20 @@ struct SocialButtonPage: View {
           TSocialButton("Google 계정으로 로그인", provider: .google, size: .md) {}
         }
       }
-      CatalogSection(title: "로딩 · 꺼짐", note: "버튼과 같습니다. 로딩 중에는 글이 자리만 지키고 스피너가 겹칩니다.") {
-        TSocialButton("카카오 로그인", provider: .kakao, loading: loading, block: true) {}
-        TSocialButton("Google 계정으로 계속", provider: .google, loading: loading, block: true) {}
-        TButton(loading ? "로딩 멈추기" : "로딩 보기", variant: .ghost, size: .sm) { loading.toggle() }
+      CatalogSection(title: "로딩 · 꺼짐", note: "눌러 보세요. 버튼과 같습니다. 로딩 중에는 글이 자리만 지키고 스피너가 겹치며, 눌러도 아무 일도 하지 않습니다.") {
+        TSocialButton("카카오 로그인", provider: .kakao, loading: loading.contains("kakao"), block: true) { run("kakao") }
+        TSocialButton("Google 계정으로 계속", provider: .google, loading: loading.contains("google"), block: true) { run("google") }
         TSocialButton("카카오 로그인", provider: .kakao, block: true) {}.disabled(true)
       }
+    }
+  }
+
+  /// 누르면 그 버튼만 잠시 로딩 — 로그인하는 척 기다렸다가 멈춘다
+  private func run(_ id: String) {
+    loading.insert(id)
+    Task {
+      try? await Task.sleep(for: .milliseconds(1600)) // tokens-only: 예제의 가짜 작업 시간(Button 페이지와 같은 1.6초)
+      loading.remove(id)
     }
   }
 }

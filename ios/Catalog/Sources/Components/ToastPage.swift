@@ -43,7 +43,9 @@ private struct ToastDemo: View {
       CatalogSection(title: "오래 머묾", note: "duration 을 .infinity 로 두면 사람이 닫을 때까지 남습니다. 같은 id 로 여러 번 불러도 한 장만 보입니다.") {
         HStack(spacing: TenseigoSpace.s2) {
           TButton("새 버전 안내", variant: .secondary) {
-            toast.show("새 버전이 나왔어요", icon: .refreshCw, duration: .infinity, id: "update", action: TToastAction(label: "업데이트") {})
+            toast.show("새 버전이 나왔어요", icon: .refreshCw, duration: .infinity, id: "update", action: TToastAction(label: "업데이트") {
+              toast.show("예제라 업데이트하지 않았어요", id: "update-done")
+            })
           }
           TButton("모두 닫기", variant: .ghost) { toast.dismiss() }
         }

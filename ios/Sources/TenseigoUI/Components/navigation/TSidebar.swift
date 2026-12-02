@@ -49,6 +49,7 @@ public struct TSidebarSection: Identifiable, Sendable {
 
 /// 사이트 · 백오피스(iPad)의 옆 메뉴. 고른 항목은 옅은 강조 바탕 + 강조 글자 — 굵기를 바꾸지 않아 글자 폭이 그대로다.
 /// `collapsed` 면 아이콘만 보이는 64 폭 막대가 되고, 이름은 읽기용으로만 남는다.
+/// 접고 펼치는 움직임은 막대 안에만 걸린다 — 옆 본문 · 바깥 테두리도 같이 움직이려면 `withAnimation(TenseigoEase.emphasized(TenseigoDuration.slow))` 안에서 `collapsed` 를 바꾼다.
 public struct TSidebar: View {
   private let sections: [TSidebarSection]
   private let value: Binding<String?>?

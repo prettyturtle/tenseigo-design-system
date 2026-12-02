@@ -176,7 +176,8 @@ struct RubyLine: View {
                 .offset(y: m.halfLeading - gap - rubyFont.lineHeight)
             }
           }
-          .opacity(hidden ? 0 : 1)
+          // 아직 안 보일 칸은 자리만 잡고 그리지 않는다 — 투명한 글이 화면 글로 남지 않게(접근성 검사가 대비 1:1 로 읽음)
+          .modifier(Unrevealed(hidden: hidden))
       }
     }
     .padding(.top, hasReading ? overflow : 0)
@@ -192,5 +193,14 @@ struct RubyLine: View {
       a += piece
     }
     return Text(a)
+  }
+}
+
+/// 자리는 그대로 두고 그리지 않는다
+private struct Unrevealed: ViewModifier {
+  let hidden: Bool
+
+  func body(content: Content) -> some View {
+    if hidden { content.hidden() } else { content }
   }
 }

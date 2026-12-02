@@ -182,12 +182,40 @@ Scaffold(
             actions={<IconButton label="설정" icon={Settings} onClick={say('설정을 열어요')} />}
           />
         </Example>
+
+        <Example
+          title="나가기 전에 묻는 화면 — 밀어서 뒤로 끄기"
+          description="iOS 에서 onBack 이 있으면 화면 가장자리(iOS 26 부터는 한가운데도)를 밀어 뒤로 갈 수 있습니다. 밀어서 뒤로는 시스템이 화면을 바로 닫으므로 onBack 을 거치지 않습니다. 편집 중이나 시험 중처럼 나가기 전에 확인을 물어야 하는 화면은 SwiftUI 에서 swipeBack: false 로 밀기를 끄고 뒤로 버튼으로만 나가게 합니다."
+          code={{
+            web: `<TopBar title="장면 편집" onBack={() => (dirty ? askLeave() : goBack())} />`,
+            swift: `TTopBar(title: "장면 편집", onBack: { if dirty { askLeave() } else { goBack() } }, swipeBack: false)`,
+            kotlin: `BackHandler(enabled = dirty) { askLeave() }
+TTopBar(title = "장면 편집", onBack = { if (dirty) askLeave() else goBack() })`,
+          }}
+        >
+          <TopBar className={frame} title="장면 편집" titleAs="span" safeArea={false} onBack={say('저장하지 않고 나갈지 물어요')} />
+        </Example>
+
+        <Example
+          title="아래에서 올라온 화면 — 닫기(X)"
+          description="밀어 들어온 화면은 왼쪽 꺾쇠(onBack)로 뒤로 가고, 아래에서 올라온 화면(시트 · 전체 화면 덮개)은 onClose 로 X 를 둬 닫습니다. 화면이 들어온 방향과 나가는 방향을 맞춰야 어디로 돌아가는지 헷갈리지 않습니다. 둘 다 주면 onBack 이 이깁니다."
+          code={{
+            web: `<TopBar title="오늘 배운 말" onClose={close} />`,
+            swift: `TTopBar(title: "오늘 배운 말", onClose: { close() })`,
+            kotlin: `TTopBar(title = "오늘 배운 말", onClose = { close() })`,
+          }}
+        >
+          <TopBar className={frame} title="오늘 배운 말" titleAs="span" safeArea={false} onClose={say('화면을 닫아요')} />
+        </Example>
       </Section>
 
       <Section title="변형과 상태" description="제목은 양옆 칸이 달라도 진짜 가운데에 있고, 길면 양옆과 겹치지 않고 줄임표가 됩니다 (전체 제목은 읽힙니다).">
         <VariantGrid columns={2}>
           <Variant label="뒤로 + 제목" note="onBack">
             <TopBar className={frame} title="단어장" titleAs="span" safeArea={false} onBack={say('뒤로 가요')} />
+          </Variant>
+          <Variant label="닫기 + 제목" note="onClose — 아래에서 올라온 화면">
+            <TopBar className={frame} title="오늘 배운 말" titleAs="span" safeArea={false} onClose={say('화면을 닫아요')} />
           </Variant>
           <Variant label="홈 — 왼쪽 정렬 + 아바타" note="align='start' · leading">
             <TopBar

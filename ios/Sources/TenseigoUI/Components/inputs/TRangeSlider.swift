@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 범위 고르기 — 손잡이 둘로 작은 값 ~ 큰 값을 고른다. 길 · 손잡이 모양은 TSlider 와 같고, 손잡이는 서로 넘어가지 않는다.
-/// 길 아무 곳이나 누르면 가까운 손잡이가 그리로 간다. 손잡이마다 「<라벨> 최소 · 최대」로 읽고 위아래로 쓸어 바꾼다. 비활성은 `.disabled(true)`.
+/// 길 아무 곳이나 누르면 가까운 손잡이가 그리로 간다. 가로 끌기만 잡고 세로 끌기는 바깥 스크롤로. 손잡이마다 「<라벨> 최소 · 최대」로 읽고 위아래로 쓸어 바꾼다. 비활성은 `.disabled(true)`.
 public struct TRangeSlider: View {
   private let label: String
   private let value: Binding<ClosedRange<Double>>
@@ -11,8 +11,8 @@ public struct TRangeSlider: View {
   private let format: (Double) -> String
   private let hideLabel: Bool
   private let hideValue: Bool
-  /// 끄는 손잡이(0 작은 쪽 · 1 큰 쪽) — 손을 떼거나 끌기가 끊기면 저절로 비워진다
-  @GestureState private var dragging: Int?
+  /// 끄는 손잡이(0 작은 쪽 · 1 큰 쪽) — 손을 떼거나 끌기가 끊기면 비운다
+  @State private var dragging: Int?
   @State private var tick = 0
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
@@ -69,18 +69,35 @@ public struct TRangeSlider: View {
           }
         }
         .contentShape(Rectangle())
-        // hako-debt: 길 위에서 시작한 세로 끌기도 값을 바꾼다(웹은 touch-pan-y 로 세로 끌기를 스크롤에 넘긴다). 세로 목록 안에서 스크롤이 걸리면 가로 끌기만 잡는 UIGestureRecognizerRepresentable 로
+        #if os(iOS)
+        // 누르는 순간 가까운 손잡이를 키운다(끌기는 조금 움직인 뒤에 시작하므로 따로) — 세로 스크롤을 막지 않고, 스크롤이 시작되면 원래 크기로
+        .gesture(TouchDown { down, at in dragging = down && isEnabled ? nearest(at.x, width: g.size.width) : nil })
+        // 세로 끌기는 바깥 스크롤에 넘긴다(웹 touch-action: pan-y) — 손잡이는 끌기를 시작한 자리에서 가까운 쪽
+        .gesture(HorizontalDrag { start, at in
+          // UIKit 끌기는 .disabled 가 막는지 장담할 수 없어 직접 본다
+          guard isEnabled else { return }
+          let which = dragging ?? nearest(start.x, width: g.size.width)
+          dragging = which
+          move(which, to: SliderMath.value(atX: at.x, width: g.size.width, thumb: thumb, bounds))
+        } onEnd: {
+          dragging = nil
+        })
+        .gesture(SpatialTapGesture().onEnded { e in
+          guard isEnabled else { return }
+          move(nearest(e.location.x, width: g.size.width), to: SliderMath.value(atX: e.location.x, width: g.size.width, thumb: thumb, bounds))
+        })
+        #else
+        // 맥은 손가락 스크롤과 겹치지 않는다 — 누르는 순간부터 가까운 손잡이를 끈다
         .gesture(
           DragGesture(minimumDistance: 0)
-            .updating($dragging) { d, state, _ in
-              if state == nil { state = nearest(d.startLocation.x, width: g.size.width) }
-            }
             .onChanged { d in
-              // 처음 한 번은 손잡이가 정해지기 전일 수 있다 — 같은 규칙으로 고른다
               let which = dragging ?? nearest(d.startLocation.x, width: g.size.width)
+              dragging = which
               move(which, to: SliderMath.value(atX: d.location.x, width: g.size.width, thumb: thumb, bounds))
             }
+            .onEnded { _ in dragging = nil }
         )
+        #endif
       }
       .frame(height: TenseigoSize.touch)
     }
@@ -97,13 +114,13 @@ public struct TRangeSlider: View {
     return Self.nearestThumb(SliderMath.value(atX: x, width: width, thumb: TenseigoComponent.Slider.thumb, bounds), lower: r.lowerBound, upper: r.upperBound, bounds)
   }
 
-  /// 손잡이 하나를 옮기고, 값이 바뀌었을 때만 진동한다
+  /// 손잡이 하나를 옮기고, 값이 바뀌었을 때 진동한다(촘촘한 칸은 양 끝에서만)
   private func move(_ which: Int, to target: Double) {
     let r = value.wrappedValue
     let next = Self.moveThumb(lower: r.lowerBound, upper: r.upperBound, which: which, to: target, bounds, minDistance: minDistance)
     guard next != r else { return }
     value.wrappedValue = next
-    tick += 1
+    if SliderMath.ticks(at: which == 0 ? next.lowerBound : next.upperBound, bounds) { tick += 1 }
   }
 
   /// 손잡이 하나를 옮긴다 — 칸에 맞추고, 다른 손잡이를 넘지 않고 minDistance 만큼 떨어져 있다(웹 moveThumb 과 같다)

@@ -87,17 +87,24 @@ public struct TSpeechResult: View {
   private func word(_ w: Word) -> some View {
     let l = ts.messages.learn
     let shape = RoundedRectangle(cornerRadius: TenseigoRadius.sm)
+    let fade = TenseigoEase.standard(TenseigoDuration.base)
+    // 판정 움직임은 바탕 · 테두리에만(웹 transition-[background-color,box-shadow]) — 낱말 글자 · 폭은 따라 움직이지 않는다
     return TRubyText(w.text)
       .foregroundStyle(ts.colors.text)
       .padding(.horizontal, TenseigoSpace.s1)
-      .background { if let j = w.judge { shape.fill(j == .wrong ? ts.colors.wrongSoft : ts.colors.correctSoft) } }
-      .overlay {
-        if let j = w.judge {
-          // 정답 · 오답은 채점 칸과 같은 1.5, 비슷함은 2 점선(웹 choiceLook · outline-2 dashed)
-          shape.strokeBorder(j == .wrong ? ts.colors.wrong : ts.colors.correct, style: StrokeStyle(lineWidth: j == .close ? ChoiceGeometry.ring : ChoiceLook.graded, dash: j == .close ? [TenseigoSpace.s1] : []))
-        }
+      .background {
+        ZStack { if let j = w.judge { shape.fill(j == .wrong ? ts.colors.wrongSoft : ts.colors.correctSoft) } }
+          .animation(fade, value: w.judge)
       }
-      .animation(TenseigoEase.standard(TenseigoDuration.base), value: w.judge)
+      .overlay {
+        ZStack {
+          if let j = w.judge {
+            // 정답 · 오답은 채점 칸과 같은 1.5, 비슷함은 2 점선(웹 choiceLook · outline-2 dashed)
+            shape.strokeBorder(j == .wrong ? ts.colors.wrong : ts.colors.correct, style: StrokeStyle(lineWidth: j == .close ? ChoiceGeometry.ring : ChoiceLook.graded, dash: j == .close ? [TenseigoSpace.s1] : []))
+          }
+        }
+        .animation(fade, value: w.judge)
+      }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(TRubyText.japanese(Ruby.plain(w.text))) + Text(w.judge.map { ", " + Self.judgeText($0, l) } ?? ""))
   }

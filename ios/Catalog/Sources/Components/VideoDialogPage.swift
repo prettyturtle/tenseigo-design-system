@@ -21,7 +21,7 @@ struct VideoDialogPage: View {
       CatalogSection(title: "그 자리에서 재생", note: "inline 이면 창을 열지 않고 미리보기 자리가 영상으로 바뀌어 재생합니다(누른 뒤에만).") {
         TVideoDialog(title: "사쿠라의 한마디", src: video, poster: poster, inline: true)
       }
-      CatalogSection(title: "자막", note: "자막을 여러 개 넘기면 기본(isDefault) 자막을 영상 아래에 보입니다. 자막 파일은 영상을 열 때 받아 옵니다.") {
+      CatalogSection(title: "자막", note: "자막을 여러 개 넘기면 기본(isDefault) 자막을 영상 아래쪽에 겹쳐 보입니다. 자막 파일은 영상을 열 때 받아 옵니다.") {
         TVideoDialog(title: "사쿠라의 한마디", src: video, poster: poster, captions: captions)
       }
     }

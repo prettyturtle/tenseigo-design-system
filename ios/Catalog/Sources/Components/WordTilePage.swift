@@ -19,10 +19,13 @@ struct WordTilePage: View {
       CatalogSection(title: "틀린 곳 찾기", note: "조각 하나를 누르면 채점합니다. 틀린 곳은 정답 칠, 잘못 고른 조각은 오답 칠로 바닥에 붙습니다.") {
         TFlowLayout(spacing: TenseigoSpace.s2) {
           ForEach(tiles.indices, id: \.self) { i in
+            // 채점한 뒤에는 남은 조각도 누를 수 없다(웹과 같다) — 「다시」 로 처음부터
             TWordTile(text: tiles[i], state: state(i)) { picked = i }
+              .disabled(picked != nil && state(i) == .idle)
           }
         }
         TButton("다시", variant: .ghost, size: .sm) { picked = nil }
+          .disabled(picked == nil)
       }
     }
   }

@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/inputs/TextField.page.tsx:356
+// site/src/pages/inputs/TextField.page.tsx:367
 struct DocSnippet_Inputs_TextField_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -20,7 +20,7 @@ struct DocSnippet_Inputs_TextField_2: View {
   }
 }
 
-// site/src/pages/inputs/TextField.page.tsx:390
+// site/src/pages/inputs/TextField.page.tsx:401
 struct DocSnippet_Inputs_TextField_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -29,7 +29,7 @@ struct DocSnippet_Inputs_TextField_3: View {
   }
 }
 
-// site/src/pages/inputs/TextField.page.tsx:413
+// site/src/pages/inputs/TextField.page.tsx:424
 struct DocSnippet_Inputs_TextField_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -37,8 +37,22 @@ struct DocSnippet_Inputs_TextField_4: View {
   }
 }
 
-// site/src/pages/inputs/TextField.page.tsx:523
+// site/src/pages/inputs/TextField.page.tsx:439
+enum LoginField { case account, password }
 struct DocSnippet_Inputs_TextField_5: View {
+  @Environment(\.tenseigo) private var ts
+  @FocusState private var loginFocus: LoginField?
+  var body: some View {
+
+    TTextField("이메일", value: <#$email#>, keyboard: .emailAddress, contentType: .emailAddress, submitLabel: .next, onSubmit: { _ in loginFocus = .password })
+      .focused($loginFocus, equals: .account)
+    TTextField("비밀번호", variant: .password, value: <#$pw#>, submitLabel: .go, onSubmit: { _ in <#signIn()#> })
+      .focused($loginFocus, equals: .password)
+  }
+}
+
+// site/src/pages/inputs/TextField.page.tsx:571
+struct DocSnippet_Inputs_TextField_6: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TTextField("이름", reserveHelp: false)
@@ -46,24 +60,24 @@ struct DocSnippet_Inputs_TextField_5: View {
   }
 }
 
-// site/src/pages/inputs/TextField.page.tsx:553
-struct DocSnippet_Inputs_TextField_6: View {
+// site/src/pages/inputs/TextField.page.tsx:601
+struct DocSnippet_Inputs_TextField_7: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TTextField("사업자 번호", value: <#$biz#>, mask: .groups([3, 2, 5]))   // 값은 숫자만
   }
 }
 
-// site/src/pages/inputs/TextField.page.tsx:567
-struct DocSnippet_Inputs_TextField_7: View {
+// site/src/pages/inputs/TextField.page.tsx:615
+struct DocSnippet_Inputs_TextField_8: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TTextField("보낼 금액", value: <#$amount#>, mask: .thousands, unit: "원")
   }
 }
 
-// site/src/pages/inputs/TextField.page.tsx:581
-struct DocSnippet_Inputs_TextField_8: View {
+// site/src/pages/inputs/TextField.page.tsx:629
+struct DocSnippet_Inputs_TextField_9: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TTextField("비밀번호", variant: .password, value: <#$pw#>, help: "8자 이상", capsLockHint: true)

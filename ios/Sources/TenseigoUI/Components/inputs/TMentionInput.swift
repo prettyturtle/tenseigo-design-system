@@ -228,6 +228,8 @@ public struct TMentionInput: View {
           .lineLimit(rows...maxRows)
           .tenseigoText(ts.type.body)
           .focused($focused)
+          // 여러 줄이라 반환 키가 줄바꿈 — 키보드를 닫을 길을 키보드 위에 둔다
+          .modifier(KeyboardBar(shown: focused) { focused = false })
           .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
           .padding(.vertical, TenseigoSpace.s3)
           .modifier(FieldBox(status: status, focused: focused, autoHeight: true))
@@ -261,7 +263,8 @@ public struct TMentionInput: View {
           .padding(.horizontal, TenseigoSpace.s3)
           .contentShape(Rectangle())
         }
-        .buttonStyle(TPressStyle(shape: Rectangle()))
+        // 목록 줄은 줄어들지 않고 바탕이 옅게 깔린다(TActionSheet · TSelect 줄과 같다)
+        .buttonStyle(MenuRowStyle())
         .disabled(o.disabled)
         .opacity(o.disabled ? TenseigoState.disabled : 1)
       }

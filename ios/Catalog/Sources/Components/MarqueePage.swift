@@ -4,11 +4,13 @@ import TenseigoUI
 /// Marquee — 낱말 띠 · 후기 띠(느리게 · 뒤쪽으로), 멈춤 버튼, 동작 줄이기면 정지
 struct MarqueePage: View {
   @Environment(\.tenseigo) private var ts
+  // 띠는 화면 읽기(VoiceOver)가 켜져 있어도 멈춘다 — 설명이 실제 모습과 같게
+  @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
   private let words = ["おはよう", "こんにちは", "ありがとう", "すみません", "よろしく", "おつかれさま"]
 
   var body: some View {
     CatalogScroll {
-      Text(ts.reduceMotion ? "동작 줄이기가 켜져 있어 흐르지 않고 한 벌만 놓입니다. 옆으로 굴려 봅니다." : "끝없이 흐르고, 멈춤 버튼으로 멈춥니다. 이음매를 메우는 복사본은 읽지 않습니다.")
+      Text(ts.reduceMotion || voiceOver ? "동작 줄이기나 화면 읽기가 켜져 있어 흐르지 않고 한 벌만 놓입니다. 옆으로 굴려 봅니다." : "끝없이 흐르고, 멈춤 버튼으로 멈춥니다. 이음매를 메우는 복사본은 읽지 않습니다.")
         .tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
       CatalogSection(title: "낱말 띠", note: "초당 40pt 로 흐릅니다.") {
         TMarquee(label: "오늘 배울 인사") {

@@ -6,6 +6,7 @@ struct TimePickerPage: View {
   @State private var remind = "19:30"
   @State private var check = "09:00"
   @State private var empty = ""
+  @State private var start = ""
 
   var body: some View {
     CatalogScroll {
@@ -20,7 +21,7 @@ struct TimePickerPage: View {
         TTimePicker("알림 시간", value: $empty)
       }
       CatalogSection(title: "상태", note: "오류 · 비활성입니다.") {
-        TTimePicker("시작 시각", value: $empty, help: "시작 시각을 골라 주세요", status: .error)
+        TTimePicker("시작 시각", value: $start, help: start.isEmpty ? "시작 시각을 골라 주세요" : nil, status: start.isEmpty ? .error : .default)
         TTimePicker("종료 시각", defaultValue: "18:00").disabled(true)
       }
     }

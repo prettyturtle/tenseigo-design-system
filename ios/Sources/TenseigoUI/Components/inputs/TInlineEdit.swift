@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 제자리 편집 — 평소에는 글자로 보이고, 누르면 같은 자리 같은 크기의 입력칸이 된다.
-/// 완료(Return) · 칸 밖으로 나가면 저장, Esc(하드웨어 키보드)는 취소. 저장이 끝날 때까지 「저장 중」, 실패하면 원래 값으로 돌아가고 오류 문구와 오류 진동.
+/// 완료(Return · 키보드 위 「완료」) · 칸 밖으로 나가면 저장, Esc(하드웨어 키보드) · 키보드 위 「취소」는 취소. 저장이 끝날 때까지 「저장 중」, 실패하면 원래 값으로 돌아가고 오류 문구와 오류 진동.
 public struct TInlineEdit: View {
   /// 읽기 → 편집 → (저장 중) → 읽기. 저장 중에는 글자 · 취소 · 다시 시작을 받지 않는다(웹 `inlineEditReducer`)
   struct Machine: Equatable {
@@ -110,6 +110,8 @@ public struct TInlineEdit: View {
         .focused($focused)
         .submitLabel(.done)
         .onSubmit(save)
+        // 화면 키보드에는 Esc 가 없어 키보드 위에 「취소 · 완료」를 둔다
+        .modifier(KeyboardBar(shown: focused && machine.mode == .edit, onCancel: { machine = machine.reduce(.cancel) }, onDone: save))
         .disabled(pending)
         .onKeyPress(.escape) {
           guard machine.mode == .edit else { return .ignored }

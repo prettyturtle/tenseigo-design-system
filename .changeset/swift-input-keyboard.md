@@ -1,0 +1,15 @@
+---
+'@tenseigo/ui': minor
+'@tenseigo/design-tokens': minor
+---
+
+SwiftUI 입력 부품의 키보드 · 포커스 동작을 iOS 앱 관례에 맞췄습니다. 모양은 그대로입니다.
+
+- `TTextField` 비밀번호 보기 단추를 눌러도 키보드가 내려갔다 올라오지 않고, 커서 자리와 친 글이 이어집니다
+- `TTextField` 에 `submitLabel:` 을 더했습니다(없으면 지금처럼 칸 종류로 정함). 반환 키가 없는 숫자판 · 전화 · 여러 줄 · 코드 칸은 포커스가 있을 때 키보드 위에 「완료」 막대가 붙습니다 — `TPhoneField` · `TMentionInput` 도 같습니다
+- `TInlineEdit` 은 편집 중 키보드 위에 「취소 · 완료」 막대가 붙습니다
+- `TTagInput` 은 빈 칸에서 화면 키보드의 지우기로 마지막 태그를 지웁니다
+- `TSlider` · `TRangeSlider` 는 가로로 끌 때만 값을 잡고 세로 끌기는 화면 스크롤로 넘깁니다. 누른 자리로 바로 가고, 진동은 칸이 20개 이하일 때 칸마다, 더 촘촘하면 양 끝에서만 울립니다
+- `TCascader` · `TTreeSelect` · `TTagInput` 추천 · `TMentionInput` 목록 줄은 누를 때 줄어들지 않고 회색 바탕으로 칠해집니다
+- 고르기 시트 목록을 굴리면 키보드가 내려갑니다
+- 새 기본 문구 `keyboardDone`(완료 · 完了)

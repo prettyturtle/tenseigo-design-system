@@ -9,6 +9,7 @@ struct RadioPage: View {
   @State private var mode = "system"
   @State private var tried = false
   @State private var tone = "polite"
+  @State private var payment = ""
 
   var body: some View {
     CatalogScroll {
@@ -66,9 +67,9 @@ struct RadioPage: View {
             TRadioOption(value: "card", label: "신용카드", trailing: Text("즉시")),
             TRadioOption(value: "bank", label: "계좌 이체", description: "지금은 쓸 수 없어요", disabled: true, trailing: Text("1일")),
           ],
-          value: .constant(""),
-          invalid: true,
-          help: "결제 수단을 선택해 주세요"
+          value: $payment,
+          invalid: payment.isEmpty,
+          help: payment.isEmpty ? "결제 수단을 선택해 주세요" : nil
         )
       }
       CatalogSection(title: "이름 숨기기", note: "화면에 이미 제목이 있으면 묶음 이름을 숨깁니다. 읽기 프로그램은 숨긴 이름도 읽습니다.") {

@@ -45,6 +45,17 @@ function MoneyDemo() {
   return <TextField label="보낼 금액" mask="thousands" unit="원" value={amount} onValueChange={setAmount} placeholder="0" help={amount ? `값: ${amount}` : '숫자만 쳐요'} />;
 }
 
+/** 이메일에서 Enter 를 누르면 비밀번호 칸으로 — 앱의 submitLabel(.next) 예제와 같은 흐름 */
+function NextFieldDemo() {
+  const password = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  return (
+    <div className="flex flex-col gap-2">
+      <TextField label="이메일" type="email" autoComplete="email" onSubmit={() => password.current?.focus()} />
+      <TextField ref={password} variant="password" label="비밀번호" autoComplete="current-password" />
+    </div>
+  );
+}
+
 function BasicDemo() {
   const f = useFieldState('학교에서 불릴 이름이에요. 2–10자');
   return (
@@ -416,6 +427,43 @@ TTextField(label = "답", variant = TTextFieldVariant.Ja, value = value, onValue
         >
           <div className="w-full max-w-md self-center">
             <RomajiRawDemo />
+          </div>
+        </Example>
+        <Example
+          align="stretch"
+          title="반환 키 이름 · 다음 칸으로 (submitLabel)"
+          description="앱의 화면 키보드는 반환 키 이름을 칸마다 바꿀 수 있습니다. 이메일 칸은 「다음」으로 비밀번호 칸에 초점을 옮기고, 비밀번호 칸은 「이동」으로 로그인합니다. 주지 않으면 칸 종류로 정합니다(검색 칸 검색 · 일본어 답 완료 · 그 밖 Return). 숫자판 · 전화 · 여러 줄처럼 반환 키가 없는 키보드에는 포커스가 있을 때 키보드 위에 「완료」 막대가 붙습니다. 웹 TextField 는 일본어 답 칸에 「완료」, 검색 칸에 「검색」 반환 키 이름(enterKeyHint)을 정하고, 그 밖의 칸은 브라우저가 정합니다."
+          code={{
+            web: `<TextField label="이메일" type="email" autoComplete="email" onSubmit={() => password.current?.focus()} />
+<TextField ref={password} variant="password" label="비밀번호" autoComplete="current-password" onSubmit={signIn} />`,
+            swift: `enum LoginField { case account, password }
+@FocusState private var loginFocus: LoginField?
+
+TTextField("이메일", value: $email, keyboard: .emailAddress, contentType: .emailAddress, submitLabel: .next, onSubmit: { _ in loginFocus = .password })
+  .focused($loginFocus, equals: .account)
+TTextField("비밀번호", variant: .password, value: $pw, submitLabel: .go, onSubmit: { _ in signIn() })
+  .focused($loginFocus, equals: .password)`,
+            kotlin: `TTextField(
+  label = "이메일",
+  value = email,
+  onValueChange = { email = it },
+  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+  onSubmit = { password.requestFocus() },
+  modifier = Modifier.focusRequester(emailFocus),
+)
+TTextField(
+  label = "비밀번호",
+  variant = TextFieldVariant.Password,
+  value = pw,
+  onValueChange = { pw = it },
+  keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+  onSubmit = { signIn() },
+  modifier = Modifier.focusRequester(password),
+)`,
+          }}
+        >
+          <div className="w-full max-w-md self-center">
+            <NextFieldDemo />
           </div>
         </Example>
       </Section>

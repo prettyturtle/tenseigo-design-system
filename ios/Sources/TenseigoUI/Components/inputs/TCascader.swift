@@ -132,7 +132,8 @@ public struct TCascader: View {
         .background(onPath ? ts.colors.accentSoft : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
         .contentShape(Rectangle())
       }
-      .buttonStyle(TPressStyle(shape: RoundedRectangle(cornerRadius: TenseigoRadius.md)))
+      // 목록 줄은 줄어들지 않고 바탕이 옅게 깔린다(TActionSheet · TSelect 줄과 같다)
+      .buttonStyle(MenuRowStyle())
       .disabled(o.disabled)
       .opacity(o.disabled ? TenseigoState.disabled : 1)
       .accessibilityAddTraits(onPath ? .isSelected : [])
@@ -159,7 +160,7 @@ public struct TCascader: View {
             .padding(.horizontal, TenseigoSpace.s2)
             .contentShape(Rectangle())
         }
-        .buttonStyle(TPressStyle(shape: RoundedRectangle(cornerRadius: TenseigoRadius.md)))
+        .buttonStyle(MenuRowStyle())
       }
     }
   }

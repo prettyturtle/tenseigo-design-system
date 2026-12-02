@@ -72,6 +72,8 @@ jobs:
           ')"
           test -n "$id" || { echo "::error::쓸 수 있는 iPhone 시뮬레이터가 없습니다"; exit 1; }
           echo "id=$id" >> "$GITHUB_OUTPUT"
+          # 키보드 UI 테스트는 화면 키보드가 떠야 한다 — 부팅 전에 하드웨어 키보드 연결을 끈다(켜져 있으면 그 테스트는 건너뜀으로 끝난다)
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
       - name: Swift 패키지 빌드 · 테스트
         env:
           SIM: ${{ steps.sim.outputs.id }}
@@ -87,6 +89,8 @@ jobs:
       - name: 카탈로그 빌드 · UI 테스트
         env:
           SIM: ${{ steps.sim.outputs.id }}
+          # xcodebuild 는 TEST_RUNNER_ 를 떼고 UI 테스트에 넘긴다 — 화면 키보드가 안 뜨면 건너뛰지 않고 실패하게
+          TEST_RUNNER_CI: "true"
         working-directory: ios/Catalog
         run: |
           "$RUNNER_TEMP/xcodegen/bin/xcodegen"

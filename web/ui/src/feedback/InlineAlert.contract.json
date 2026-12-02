@@ -173,7 +173,7 @@
     "swiftui": "TInlineAlert(open:defaultOpen:pulseKey:tone:title:body:icon:showsIcon:onDismiss:action:) — HStack(alignment: .top) + RoundedRectangle 바탕, 버튼이 없으면 accessibilityElement(children: .combine). 설명만 있으면 아이콘을 type.caption 줄 높이의 frame 가운데에. 나타남은 if open { … } 의 transition(투명도 + 0.94 → 1 bouncy), 아이콘 주의는 .keyframeAnimator(trigger:), 진동은 .sensoryFeedback, 나타날 때 AccessibilityNotification.Announcement",
     "compose": "Row + Surface(shape = RoundedCornerShape(TenseigoRadius.lg)), semantics { liveRegion = Polite|Assertive }. 설명만 있으면 아이콘을 type.caption 줄 높이의 Box(contentAlignment = Center) 가운데에",
     "notes": [
-      "펼침·접힘: SwiftUI 는 if open { … }.transition(.opacity) 를 withAnimation(snappy) 안에서 바꾸고 상자에 .scaleEffect 0.94→1(bouncy), 아이콘 주의는 .keyframeAnimator(trigger: pulse). Compose 는 AnimatedVisibility(enter = expandVertically(snappy) + fadeIn(), exit = shrinkVertically() + fadeOut()) + 상자 Animatable scale(bouncy) + 아이콘 keyframes. 웹은 Motion AnimatePresence 의 height auto."
+      "펼침·접힘: SwiftUI 는 open 이 바뀌면 부품이 안쪽 표시 상태를 withAnimation(snappy) 로 바꿔 if 표시 { … }.transition(.opacity) 와 둘레 내용을 함께 움직이고(앱은 withAnimation 으로 감싸지 않는다) 상자에 .scaleEffect 0.94→1(bouncy), 아이콘 주의는 .keyframeAnimator(trigger: pulse). Compose 는 AnimatedVisibility(enter = expandVertically(snappy) + fadeIn(), exit = shrinkVertically() + fadeOut()) + 상자 Animatable scale(bouncy) + 아이콘 keyframes. 웹은 Motion AnimatePresence 의 height auto."
     ]
   }
 }

@@ -33,7 +33,8 @@ struct RollingNumberPage: View {
             .foregroundStyle(ts.colors.text)
           TIconButton("다시 보기", icon: .rotateCcw, variant: .ghost) {
             earned = 0
-            withAnimation(rolling) { earned = 120 }
+            // 같은 순간에 0 → 120 을 쓰면 한 번의 갱신으로 합쳐져 값이 그대로(120)라 구르지 않는다 — 0 을 그린 다음 차례에 올린다
+            DispatchQueue.main.async { withAnimation(rolling) { earned = 120 } }
           }
         }
         .onAppear { withAnimation(rolling) { earned = 120 } }

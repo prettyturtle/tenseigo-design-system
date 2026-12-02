@@ -45,3 +45,19 @@ struct DocSnippet_Navigation_TopBar_3: View {
     } actions: { TIconButton("설정", icon: .settings) { } }
   }
 }
+
+// site/src/pages/navigation/TopBar.page.tsx:191
+struct DocSnippet_Navigation_TopBar_4: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TTopBar(title: "장면 편집", onBack: { if <#dirty#> { <#askLeave()#> } else { <#goBack()#> } }, swipeBack: false)
+  }
+}
+
+// site/src/pages/navigation/TopBar.page.tsx:204
+struct DocSnippet_Navigation_TopBar_5: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TTopBar(title: "오늘 배운 말", onClose: { <#close()#> })
+  }
+}

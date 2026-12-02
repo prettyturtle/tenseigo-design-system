@@ -3,6 +3,13 @@ import TenseigoUI
 
 /// Indicator — 둥근 · 네모, 위 끝 · 아래 끝, 0 보이기, 숨기기, 수 바뀜
 struct IndicatorPage: View {
+  var body: some View {
+    IndicatorDemo().tToaster()
+  }
+}
+
+private struct IndicatorDemo: View {
+  @Environment(\.toast) private var toast
   @Environment(\.tenseigo) private var ts
   @State private var count = 3
   @State private var hidden = false
@@ -11,7 +18,7 @@ struct IndicatorPage: View {
     CatalogScroll {
       CatalogSection(title: "네모 · 수 바뀜", note: "아이콘 버튼 모서리에 숫자를 얹습니다. 수가 바뀌면 배지가 톡 튑니다. 버튼 이름에도 수를 넣습니다.") {
         HStack(spacing: TenseigoSpace.s6) {
-          TIconButton("알림, 읽지 않음 \(count)개", icon: .bell, variant: .outline) {}
+          TIconButton("알림, 읽지 않음 \(count)개", icon: .bell, variant: .outline) { toast.show("알림 목록을 열어요", id: "bell") }
             .tIndicator(count: count, tone: .danger, shape: .square, label: "읽지 않은 알림 \(count)개")
           TButton("+1", variant: .secondary, size: .sm) { count += 1 }
           TButton("0 으로", variant: .ghost, size: .sm) { count = 0 }

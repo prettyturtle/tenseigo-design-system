@@ -83,7 +83,9 @@ public struct TStampRally: View {
               if slot.collected {
                 TStamp(stamp: slot.stamp, size: g.size.width * TStampCardRules.rallyStampRatio, animate: index == latest, decorative: true)
               } else {
+                // 번호는 도장 칸(동그라미) 크기에 묶인다 — 칸을 넘지 않게 큰 글자 상한(TCalendar 날짜 칸과 같은 값)
                 Text(String(index + 1)).tenseigoText(ts.type.label).monospacedDigit().foregroundStyle(ts.colors.textSubtle)
+                  .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
               }
             }
             .frame(width: g.size.width, height: g.size.height)

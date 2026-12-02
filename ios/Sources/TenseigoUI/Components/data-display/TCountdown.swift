@@ -37,6 +37,8 @@ public struct TCountdown: View {
         .accessibilityLabel(label.map { "\($0) \(spoken)" } ?? spoken)
         .accessibilityAddTraits(.updatesFrequently)
     }
+    // 끝나는 때가 바뀌면 째깍임 일정을 새로 — 앞 일정은 앞 끝에서 멈춰 다시 시작한 시간이 00:00 에 멈춰 있을 수 있다
+    .id(target)
     .task(id: target) {
       // .task 는 다시 나타날 때마다 새로 돈다 — 이미 알린 끝이면 건너뛴다
       guard Self.shouldComplete(target: target, completedFor: completedFor) else { return }

@@ -102,7 +102,9 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
         VStack(alignment: .leading, spacing: TenseigoSpace.s3) {
           ZStack(alignment: .topLeading) {
             if revealable {
+              // 투명도 바로 위에 건다 — 막대 안쪽에 걸면 투명도가 움직이지 않아 글자와 막대가 겹쳐 보인다
               placeholder.opacity(shown ? 0 : 1)
+                .animation(TenseigoEase.standard(TenseigoDuration.base), value: shown)
             }
             content
               .opacity(shown ? 1 : 0)
@@ -153,7 +155,6 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
     // 막대 셋(16 · 12 · 12)과 사이 틈 둘(12) — 가린 줄의 높이
     .frame(height: TenseigoSpace.s16)
     .padding(.top, TenseigoSpace.s3)
-    .animation(TenseigoEase.standard(TenseigoDuration.base), value: shown)
     .accessibilityHidden(true)
   }
 

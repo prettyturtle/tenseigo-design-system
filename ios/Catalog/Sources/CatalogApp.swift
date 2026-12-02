@@ -1,8 +1,14 @@
+import AVFoundation
 import SwiftUI
 import TenseigoUI
 
 @main
 struct CatalogApp: App {
+  /// 소리 부품(AudioButton · 음성 합성) 예제가 무음 스위치를 켜도 들리게 — 소리 세션 범주는 부품이 아니라 앱이 정한다
+  init() {
+    try? AVAudioSession.sharedInstance().setCategory(.playback)
+  }
+
   var body: some Scene {
     WindowGroup {
       ModeRoot { CatalogShell() }
@@ -10,11 +16,12 @@ struct CatalogApp: App {
   }
 }
 
-/// 카탈로그 안 이동 — 기초 페이지 · 분류 · 부품
+/// 카탈로그 안 이동 — 기초 페이지 · 분류 · 부품, 그리고 목록에 없는 실험 화면(개발 빌드의 `-route lab:<이름>` 으로만)
 enum Route: Hashable {
   case foundation(FoundationTopic)
   case category(String)
   case component(String)
+  case lab(String)
 }
 
 struct CatalogShell: View {
@@ -26,14 +33,20 @@ struct CatalogShell: View {
       HomeView()
         .catalogPage()
         .navigationDestination(for: Route.self) { route in
-          Group {
-            switch route {
-            case .foundation(let f): FoundationPage(foundation: f)
-            case .category(let id): CategoryView(id: id)
-            case .component(let name): ComponentPage(name: name)
+          // 실험 화면은 앱 화면 그대로 — 카탈로그 공통 막대 · 바탕을 씌우지 않는다
+          if case .lab(let name) = route {
+            LabScreen(name: name)
+          } else {
+            Group {
+              switch route {
+              case .foundation(let f): FoundationPage(foundation: f)
+              case .category(let id): CategoryView(id: id)
+              case .component(let name): ComponentPage(name: name)
+              case .lab: EmptyView()
+              }
             }
+            .catalogPage()
           }
-          .catalogPage()
         }
     }
     .tint(ts.colors.primary)
@@ -42,7 +55,7 @@ struct CatalogShell: View {
 }
 
 extension Route {
-  /// 개발 빌드에서 실행 인자 `-route foundation:color` · `category:actions` · `component:Badge` 로 그 페이지부터 연다 — 화면 사진 · UI 테스트용
+  /// 개발 빌드에서 실행 인자 `-route foundation:color` · `category:actions` · `component:Badge` · `lab:swipeBack` 으로 그 페이지부터 연다 — 화면 사진 · UI 테스트용
   static var launchArgument: Route? {
     #if DEBUG
       guard let value = UserDefaults.standard.string(forKey: "route") else { return nil }
@@ -53,6 +66,7 @@ extension Route {
         case "foundation" where parts.count == 2: FoundationTopic(rawValue: parts[1]).map(Route.foundation)
         case "category" where parts.count == 2: CatalogIndex.shared.category(parts[1]) == nil ? nil : .category(parts[1])
         case "component" where parts.count == 2: CatalogIndex.shared.component(parts[1]) == nil ? nil : .component(parts[1])
+        case "lab" where parts.count == 2: LabScreen.names.contains(parts[1]) ? .lab(parts[1]) : nil
         default: nil
         }
       if route == nil { assertionFailure("알 수 없는 -route \(value)") }

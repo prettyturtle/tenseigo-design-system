@@ -140,6 +140,17 @@ final class CatalogPagesUITests: XCTestCase {
     let built = all.filter { $0.status == "있음" }
     let placeholder = all.first { $0.status == "아직" }
     XCTAssertFalse(built.isEmpty && placeholder == nil, "검사할 부품 페이지가 없습니다")
-    for c in built + [placeholder].compactMap(\.self) { check("component:\(c.name)") }
+    var pages = built + [placeholder].compactMap(\.self)
+    if let only = Self.only {
+      XCTAssertTrue(only.isSubset(of: Set(all.map(\.name))), "CATALOG_ONLY 에 모르는 부품 \(only.subtracting(all.map(\.name)))")
+      pages = pages.filter { only.contains($0.name) }
+    }
+    for c in pages { check("component:\(c.name)") }
+  }
+
+  /// 고치는 동안 몇 페이지만 — `TEST_RUNNER_CATALOG_ONLY=Stamp,NameSeal xcodebuild test …`(xcodebuild 가 TEST_RUNNER_ 를 떼고 넘긴다). CI 는 정하지 않아 전부
+  private static let only: Set<String>? = ProcessInfo.processInfo.environment["CATALOG_ONLY"].flatMap { v in
+    let names = Set(v.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+    return names.isEmpty ? nil : names
   }
 }

@@ -170,26 +170,40 @@ struct FieldBox: ViewModifier {
     let look = FieldBoxLook.resolve(status: status, result: result, disabled: !isEnabled, readOnly: readOnly, focused: focused, round: round)
     let radius = round ? TenseigoRadius.full : ts.density == .admin ? TenseigoRadius.sm : TenseigoRadius.md
     let shape = RoundedRectangle(cornerRadius: radius)
+    let fade = TenseigoEase.standard(TenseigoDuration.fast)
+    // 움직임은 상자 칠(바탕 · 테두리 · 고리 · 윤곽)에만(웹 transition-[box-shadow,background-color]) — 칸 전체에 걸면 같은 순간 바뀐 내용(고른 값 · 태그 · 숫자)과 높이까지 움직여 바깥 이웃과 어긋나 들썩인다.
+    // 있다 없다 하는 칠은 ZStack 에 담아 나타남 · 사라짐도 같은 움직임을 탄다
     content
       .frame(minHeight: autoHeight ? nil : TenseigoComponent.TextField.height(ts.density))
-      .background(look.background == .surface ? ts.colors.surface : ts.colors.surface2, in: shape)
+      .background {
+        shape.fill(look.background == .surface ? ts.colors.surface : ts.colors.surface2)
+          .animation(fade, value: look)
+      }
       .overlay {
-        if let c = border(look.border) { shape.strokeBorder(c, lineWidth: 1) }
+        ZStack {
+          if let c = border(look.border) { shape.strokeBorder(c, lineWidth: 1) }
+        }
+        .animation(fade, value: look)
       }
       .background {
-        if let r = ring(look.ring) {
-          RoundedRectangle(cornerRadius: radius + r.width).fill(r.color).padding(-r.width)
+        ZStack {
+          if let r = ring(look.ring) {
+            RoundedRectangle(cornerRadius: radius + r.width).fill(r.color).padding(-r.width)
+          }
         }
+        .animation(fade, value: look)
       }
       .overlay {
-        if look.focusOutline {
-          RoundedRectangle(cornerRadius: FocusRingGeometry.cornerRadius(for: radius))
-            .stroke(ts.colors.focus, lineWidth: FocusRingGeometry.width)
-            .padding(-FocusRingGeometry.outset)
+        ZStack {
+          if look.focusOutline {
+            RoundedRectangle(cornerRadius: FocusRingGeometry.cornerRadius(for: radius))
+              .stroke(ts.colors.focus, lineWidth: FocusRingGeometry.width)
+              .padding(-FocusRingGeometry.outset)
+          }
         }
+        .animation(fade, value: look)
       }
       .foregroundStyle(isEnabled ? ts.colors.text : ts.colors.textSubtle)
-      .animation(TenseigoEase.standard(TenseigoDuration.fast), value: look)
   }
 
   private func border(_ b: FieldBoxLook.Border) -> Color? {

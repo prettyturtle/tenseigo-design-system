@@ -75,6 +75,7 @@ struct CheckboxControl: View {
   /// 꺼진 까닭처럼 라벨 뒤에 덧붙여 읽어 줄 말
   var hint: String?
   @Environment(\.tenseigo) private var ts
+  @Environment(\.isEnabled) private var isEnabled
   /// VoiceOver 로 켜고 끈 횟수 — 화면 누름과 같은 선택 진동을 울린다
   @State private var spokenTaps = 0
 
@@ -84,6 +85,7 @@ struct CheckboxControl: View {
     let spoken = Binding(
       get: { checked.wrappedValue },
       set: { _ in
+        guard isEnabled else { return }
         checked.wrappedValue = TCheckbox.next(checked: checked.wrappedValue, indeterminate: indeterminate)
         spokenTaps += 1
       }
@@ -109,14 +111,16 @@ struct CheckboxControl: View {
 
   /// 읽기용 토글. 라벨은 글자 뷰가 아니라 이름으로 준다 — 글자 뷰를 넣으면 줄 크기에 맞춰 잘린 글로 검사된다.
   /// 카드의 끝 칸(가격 등)은 글이 아닌 뷰라 그때만 뷰째 넣는다
+  /// 꺼짐은 토글에 다시 건다 — 바깥 .disabled 가 대신 세운 토글까지 내려오지 않으면 켜져 있는 칸으로 읽히고 눌린다(TSwitch 와 같다)
   @ViewBuilder private func spokenToggle(_ isOn: Binding<Bool>) -> some View {
     if let trailing = card?.trailing {
       Toggle(isOn: isOn) {
         label
         trailing
       }
+      .disabled(!isEnabled)
     } else {
-      Toggle(isOn: isOn) { EmptyView() }.accessibilityLabel(label)
+      Toggle(isOn: isOn) { EmptyView() }.accessibilityLabel(label).disabled(!isEnabled)
     }
   }
 }

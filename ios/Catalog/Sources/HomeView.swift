@@ -32,6 +32,9 @@ struct HomeView: View {
         } header: { SectionTitle("부품") }
       } else {
         let found = index.categories.flatMap(\.components).filter { $0.name.localizedCaseInsensitiveContains(query) || $0.summary.localizedCaseInsensitiveContains(query) }
+        if found.isEmpty {
+          Text("‘\(query)’ 에 맞는 부품이 없습니다. 영문 이름이나 다른 말로 찾아 보세요.").tenseigoText(ts.type.body).foregroundStyle(ts.colors.textMuted)
+        }
         ForEach(found) { c in ComponentLink(component: c) }
       }
     }

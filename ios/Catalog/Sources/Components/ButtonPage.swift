@@ -4,7 +4,8 @@ import TenseigoUI
 /// Button — 종류 넷 · 크기 셋 · 아이콘 · 로딩 · 꺼짐 · 너비 채우기 · 시스템 버튼에 입히는 TButtonStyle
 struct ButtonPage: View {
   @Environment(\.tenseigo) private var ts
-  @State private var loading = false
+  /// 로딩 중인 버튼 이름 — 누른 버튼만 돈다(웹 예제처럼 1.6초 뒤 멈춤)
+  @State private var loading: Set<String> = []
   @State private var following = false
 
   var body: some View {
@@ -22,13 +23,12 @@ struct ButtonPage: View {
           TButton("크게", size: .lg, trailingIcon: .arrowRight) {}
         }
       }
-      CatalogSection(title: "로딩", note: "라벨은 자리만 지키고 스피너가 겹쳐 너비가 변하지 않습니다. 로딩 중에는 눌러도 아무 일도 하지 않습니다.") {
+      CatalogSection(title: "로딩", note: "눌러 보세요. 라벨은 자리만 지키고 스피너가 겹쳐 너비가 변하지 않습니다. 로딩 중에는 눌러도 아무 일도 하지 않습니다.") {
         TFlowLayout {
-          TButton("수업 시작", loading: loading, leadingIcon: .play) {}
-          TButton("저장", variant: .secondary, loading: loading) {}
-          TButton("지우기", variant: .danger, size: .sm, loading: loading) {}
+          TButton("수업 시작", loading: loading.contains("start"), leadingIcon: .play) { run("start") }
+          TButton("저장", variant: .secondary, loading: loading.contains("save")) { run("save") }
+          TButton("지우기", variant: .danger, size: .sm, loading: loading.contains("delete")) { run("delete") }
         }
-        TButton(loading ? "로딩 멈추기" : "로딩 보기", variant: .ghost, size: .sm) { loading.toggle() }
       }
       CatalogSection(title: "꺼짐", note: "투명도 0.38 로 흐리게 하고 누를 수 없습니다.") {
         TFlowLayout {
@@ -56,6 +56,15 @@ struct ButtonPage: View {
         }
         .buttonStyle(TButtonStyle(.secondary))
       }
+    }
+  }
+
+  /// 누르면 그 버튼만 잠시 로딩 — 일을 하는 척 기다렸다가 멈춘다
+  private func run(_ id: String) {
+    loading.insert(id)
+    Task {
+      try? await Task.sleep(for: .milliseconds(1600)) // tokens-only: 예제의 가짜 작업 시간(웹 예제와 같은 1.6초)
+      loading.remove(id)
     }
   }
 }

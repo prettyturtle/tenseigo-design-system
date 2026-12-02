@@ -29,6 +29,8 @@ export interface UiText {
   darkMode: string;
   showPassword: string;
   hidePassword: string;
+  /** 앱(SwiftUI · Compose) 키보드 위 막대 — 반환 키가 없는 키보드(숫자판 · 전화 · 여러 줄)에서 입력을 마치고 키보드를 닫는다 */
+  keyboardDone: string;
   menu: string;
   /** AdminShell — 좁은 화면에서 옆 메뉴 서랍을 여는 ☰ 단추 */
   openMenu: string;
@@ -823,6 +825,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     darkMode: '다크 모드',
     showPassword: '비밀번호 보기',
     hidePassword: '비밀번호 숨기기',
+    keyboardDone: '완료',
     menu: '메뉴',
     openMenu: '메뉴 열기',
     palette: '빠른 실행',
@@ -1528,6 +1531,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     darkMode: 'ダークモード',
     showPassword: 'パスワードを表示',
     hidePassword: 'パスワードを非表示',
+    keyboardDone: '完了',
     menu: 'メニュー',
     openMenu: 'メニューを開く',
     palette: 'クイック実行',

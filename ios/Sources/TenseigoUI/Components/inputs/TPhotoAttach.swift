@@ -116,7 +116,7 @@ public struct TPhotoAttach: View {
       }
       .draggable(item.id)
       .dropDestination(for: String.self) { ids, _ in
-        guard let id = ids.first else { return false }
+        guard isEnabled, let id = ids.first else { return false }
         items = Self.move(items, id: id, to: i)
         return true
       }

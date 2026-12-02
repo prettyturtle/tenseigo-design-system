@@ -274,16 +274,18 @@ private struct IndeterminateBarView: View {
   }
 }
 
-/// 흐르는 조각 — 진행 상태를 이 뷰에만 둔다. 동작 줄이기를 껐다 켜면 새로 만들어져 0 부터 다시 흐른다(바깥에 두면 1 에 머물러 멈춘다)
+/// 흐르는 조각 — 0 → 1 을 흐르고 0 으로 바로 돌아가기를 되풀이한다. 동작 줄이기를 껐다 켜면 새로 만들어져 0 부터 다시 흐른다
+/// onAppear 의 repeatForever 는 그 순간 아직 자리 잡는 중인 폭 · 위치까지 영원히 되풀이해 막대와 이웃이 흔들린다 — 단계 움직임은 조각 모양에만 걸린다
 private struct FlowingBar: View {
   let color: Color
-  @State private var phase: CGFloat = 0
 
   var body: some View {
-    IndeterminateBar(reduceMotion: false, phase: phase).fill(color)
-      .onAppear {
-        withAnimation(TenseigoEase.standard(TenseigoDuration.deliberate * 2).repeatForever(autoreverses: false)) { phase = 1 }
-      }
+    Color.clear.phaseAnimator([CGFloat(0), 1]) { _, phase in
+      IndeterminateBar(reduceMotion: false, phase: phase).fill(color)
+    } animation: { phase in
+      // 처음 자리로는 바로 — nil 은 다음 단계로 넘어가지 않을 수 있어 길이 0 의 곡선으로(tenseigoPop 과 같다)
+      phase == 1 ? TenseigoEase.standard(TenseigoDuration.deliberate * 2) : TenseigoEase.standard(0)
+    }
   }
 }
 

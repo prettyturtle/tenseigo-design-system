@@ -4,17 +4,19 @@ import TenseigoUI
 /// 채점 표시(선생님 빨간 펜) — 여덟 표시, 물결 밑줄, 다시 찍기
 struct TeacherMarksPage: View {
   @Environment(\.tenseigo) private var ts
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var round = 0
 
   private let marks: [(TStampDefinition, String)] = [
     (.nijuumaru, "◎ 아주 잘함"), (.sankaku, "△ 부분 정답"), (.hoshi, "☆ 별"), (.oohanamaru, "큰 하나마루 — 만점"),
-    (.kurukuru, "くるくる — 잘한 줄"), (.yajirushi, "화살표 — 다시 보기"), (.kagikakko, "「」 강조"),
+    (.kurukuru, "くるくる — 잘한 줄"), (.namisen, "물결 밑줄"), (.yajirushi, "화살표 — 다시 보기"), (.kagikakko, "「」 강조"),
   ]
 
   var body: some View {
     CatalogScroll {
       CatalogSection(title: "여덟 표시", note: "기본 ○ ✓ 💮 와 같은 굵기 · 색의 펜 자국입니다. 테두리 없이 펜 한두 획이 0.9초 안에 그어집니다. 동작 줄이기면 다 그려진 모양이 투명도로만 나타납니다.") {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: TenseigoSpace.s3), count: 4), spacing: TenseigoSpace.s4) {
+        // 아주 큰 글자에서는 두 줄로 — 좁은 칸에서 이름이 잘리지 않게
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: TenseigoSpace.s3), count: dynamicTypeSize.isAccessibilitySize ? 2 : 4), spacing: TenseigoSpace.s4) {
           ForEach(Array(marks.enumerated()), id: \.offset) { i, m in
             VStack(spacing: TenseigoSpace.s1) {
               TStamp(stamp: m.0, size: TenseigoSpace.s16, delay: Double(i) * TenseigoDuration.base * 1000)

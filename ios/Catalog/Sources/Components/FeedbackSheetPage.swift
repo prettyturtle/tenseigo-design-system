@@ -5,6 +5,7 @@ import TenseigoUI
 struct FeedbackSheetPage: View {
   @State private var result: TFeedbackResult = .correct
   @State private var open = false
+  @State private var speech = CatalogSpeech()
 
   var body: some View {
     CatalogScroll {
@@ -24,9 +25,13 @@ struct FeedbackSheetPage: View {
       answer: "お{疲|つか}れ{様|さま}です！",
       myAnswer: result == .partial ? "おつかれさまでした" : nil,
       explanation: result == .wrong ? "「ご苦労様です」는 윗사람이 아랫사람을 격려할 때 쓰는 말이라, 선배에게는 「お疲れ様です」가 맞아요." : nil,
-      onContinue: { open = false },
-      onReplay: result == .correct ? {} : nil
+      onContinue: {
+        speech.stop()
+        open = false
+      },
+      onReplay: { speech.play("お{疲|つか}れ{様|さま}です！") }
     )
+    .onDisappear { speech.stop() }
   }
 
   private func name(_ r: TFeedbackResult) -> String {

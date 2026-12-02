@@ -148,6 +148,7 @@ private struct RowView: View {
       .gesture(onGradeChange == nil ? nil : DragGesture(minimumDistance: 0).onChanged { v in
         set(TReportCard.grade(at: v.location.x / max(1, g.size.width)))
       })
+      .swipeBackYield(onGradeChange != nil)
     }
     .frame(height: TenseigoSize.touch)
     // 바꿀 수 있으면 키보드로도 — 포커스를 받고 ← → 로 한 단계씩(웹과 같다)

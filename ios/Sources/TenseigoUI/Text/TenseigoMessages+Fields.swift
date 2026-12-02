@@ -22,6 +22,7 @@ extension TenseigoMessages {
     public let darkMode: String
     public let showPassword: String
     public let hidePassword: String
+    public let keyboardDone: String
     public let menu: String
     public let openMenu: String
     public let palette: String
@@ -665,6 +666,7 @@ extension TenseigoMessages {
       darkMode = c.read(String.self, "darkMode", or: "")
       showPassword = c.read(String.self, "showPassword", or: "")
       hidePassword = c.read(String.self, "hidePassword", or: "")
+      keyboardDone = c.read(String.self, "keyboardDone", or: "")
       menu = c.read(String.self, "menu", or: "")
       openMenu = c.read(String.self, "openMenu", or: "")
       palette = c.read(String.self, "palette", or: "")

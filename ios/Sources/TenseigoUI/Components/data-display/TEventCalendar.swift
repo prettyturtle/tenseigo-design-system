@@ -820,6 +820,7 @@ private struct TimeBlockView: View {
             let r = TEventCalendar.resize(start: TEventCalendar.fromMinutes(placed.start), end: TEventCalendar.fromMinutes(placed.end), minutes: m, minDuration: step)
             cal.change(event.id, to: r)
           })
+          .swipeBackYield()
           .accessibilityHidden(true)
       }
     }
@@ -840,6 +841,7 @@ private struct TimeBlockView: View {
       let days = weekView ? Int((v.translation.width / columnWidth).rounded()) : 0
       cal.change(event.id, to: TEventCalendar.move(start: TEventCalendar.fromMinutes(placed.start), end: TEventCalendar.fromMinutes(placed.end), days: days, minutes: m))
     }, including: editable ? .all : .subviews)
+    .swipeBackYield(editable)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(TEventCalendar.eventLabel(event.title, placed, t))
     .accessibilityAddTraits(cal.selectable ? .isButton : [])

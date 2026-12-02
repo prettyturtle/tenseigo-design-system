@@ -37,12 +37,15 @@ public struct TAnswerLine: View {
   @Namespace private var fly
   @State private var shakes = 0
   @State private var moves = 0
+  /// 그리는 데 쓰는 답 줄 — 바깥 value 를 애니메이션으로 따라간다. value 를 직접 애니메이션으로 쓰면 그 값을 읽는 앱의 다른 뷰까지 같이 움직인다
+  @State private var shown: [String]
   @Environment(\.tenseigo) private var ts
 
   /// `tiles` 의 순서가 각 조각의 원래 자리다. `value` 는 답 줄에 놓인 조각 id(놓은 순서). `disabled` 는 채점 뒤처럼 더 고칠 수 없을 때
   public init(tiles: [TAnswerTile], value: Binding<[String]>, result: TAnswerResult? = nil, placeholder: String? = nil, disabled: Bool = false) {
     self.tiles = tiles
     _value = value
+    _shown = State(initialValue: value.wrappedValue)
     self.result = result
     self.placeholder = placeholder
     self.disabled = disabled
@@ -54,12 +57,18 @@ public struct TAnswerLine: View {
       bank
     }
     .disabled(disabled)
-    .animation(TenseigoEase.standard(TenseigoDuration.base), value: result)
     .tenseigoHaptic(.selection, trigger: moves)
     .tenseigoHaptic(.success, trigger: result, when: Self.becamePass)
     .tenseigoHaptic(.error, trigger: result, when: Self.becameWrong)
     .onChange(of: result) { _, now in graded(now) }
+    // 앱이 바꾼 답 줄(「다시」 등)도 누를 때와 같은 움직임으로
+    .onChange(of: value) { _, now in
+      guard now != shown else { return }
+      withAnimation(flight) { shown = now }
+    }
   }
+
+  private var flight: Animation { ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.fast) : ts.springs.snappy }
 
   private func graded(_ now: TAnswerResult?) {
     if now == .wrong && !ts.reduceMotion { shakes += 1 }
@@ -71,7 +80,7 @@ public struct TAnswerLine: View {
 
   private var answerRow: some View {
     let l = ts.messages.learn
-    let line = Self.line(tiles: tiles, value: value)
+    let line = Self.line(tiles: tiles, value: shown)
     return TFlowLayout(spacing: TenseigoSpace.s2, lineSpacing: TenseigoSpace.s2) {
       if line.isEmpty {
         Text(placeholder ?? l.tilePlaceholder).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textSubtle)
@@ -85,7 +94,8 @@ public struct TAnswerLine: View {
     .padding(.bottom, TenseigoSpace.s3)
     .padding(.trailing, TenseigoSpace.s16)
     .frame(maxWidth: .infinity, minHeight: TenseigoComponent.AnswerLine.minHeight, alignment: .topLeading)
-    .overlay(alignment: .bottom) { Rectangle().fill(underline).frame(height: ChoiceLook.graded) }
+    // 채점 색 바뀜은 밑줄에만 — 웹 transition-shadow 와 같다(도장은 스스로 찍힌다)
+    .overlay(alignment: .bottom) { Rectangle().fill(underline).frame(height: ChoiceLook.graded).animation(TenseigoEase.standard(TenseigoDuration.base), value: result) }
     .overlay(alignment: .topTrailing) { stamp.offset(y: -TenseigoSpace.s2) }
     .modifier(FieldShake(kind: .wrong, trigger: shakes))
     .accessibilityElement(children: .contain)
@@ -93,7 +103,7 @@ public struct TAnswerLine: View {
   }
 
   private var bank: some View {
-    let placed = Set(value)
+    let placed = Set(shown)
     return TFlowLayout(spacing: TenseigoSpace.s2, lineSpacing: TenseigoSpace.s2) {
       ForEach(tiles) { t in
         if placed.contains(t.id) {
@@ -145,7 +155,12 @@ public struct TAnswerLine: View {
     guard !disabled else { return }
     moves += 1
     let next = Self.moved(value, id: id, toLine: toLine)
-    withAnimation(ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.fast) : ts.springs.snappy) { value = next }
+    // 날아가는 움직임은 부품 안 shown 에만 — 앱의 value 는 애니메이션 없이 쓴다
+    var still = Transaction()
+    still.disablesAnimations = true
+    withTransaction(still) { value = next }
+    // 쓴 뒤의 value 를 따른다 — 앱이 쓰기를 거절해도 그림이 실제 값과 어긋나지 않게
+    withAnimation(flight) { shown = value }
     AccessibilityNotification.Announcement(Self.spokenText(result: nil, sentence: Self.sentence(tiles: tiles, value: next), ts.messages.learn)).post()
   }
 

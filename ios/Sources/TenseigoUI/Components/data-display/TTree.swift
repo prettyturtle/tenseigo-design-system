@@ -29,6 +29,7 @@ public struct TTree: View {
   private let expandedBinding: Binding<Set<String>>?
   private let selectionBinding: Binding<String?>?
   private let checkedBinding: Binding<Set<String>>?
+  // 화면에 그리는 펼친 줄 — 제어형이면 바깥 값을 따라간다. 움직임은 이 값에만 건다
   @State private var ownExpanded: Set<String>
   @State private var ownSelection: String?
   @State private var checkTick = 0
@@ -52,7 +53,7 @@ public struct TTree: View {
     _ownSelection = State(initialValue: nil)
   }
 
-  private var expanded: Set<String> { expandedBinding?.wrappedValue ?? ownExpanded }
+  private var expanded: Set<String> { ownExpanded }
   private var selected: String? { selectionBinding?.wrappedValue ?? ownSelection }
 
   public var body: some View {
@@ -66,14 +67,27 @@ public struct TTree: View {
     .tenseigoHaptic(.selection, trigger: checkTick)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(label)
+    // 바깥에서 바꾼 펼침도 누를 때와 같은 움직임으로
+    .onChange(of: expandedBinding?.wrappedValue) { _, next in
+      guard let next, next != ownExpanded else { return }
+      withAnimation(motion) { ownExpanded = next }
+    }
   }
 
+  private var motion: Animation? { ts.reduceMotion ? nil : ts.springs.gentle }
+
   private func toggleExpand(_ id: String) {
-    var next = expanded
+    var next = expandedBinding?.wrappedValue ?? ownExpanded
     if next.contains(id) { next.remove(id) } else { next.insert(id) }
-    withAnimation(ts.reduceMotion ? nil : ts.springs.gentle) {
-      if let expandedBinding { expandedBinding.wrappedValue = next } else { ownExpanded = next }
+    guard let expandedBinding else {
+      withAnimation(motion) { ownExpanded = next }
+      return
     }
+    // 앱 바인딩은 움직임 없이 쓴다 — 그 값을 읽는 앱의 다른 뷰까지 함께 움직이지 않게. 화면은 앱이 받아들인 값을 따른다
+    var plain = Transaction()
+    plain.disablesAnimations = true
+    withTransaction(plain) { expandedBinding.wrappedValue = next }
+    withAnimation(motion) { ownExpanded = expandedBinding.wrappedValue }
   }
 
   private func select(_ node: TTreeNode) {

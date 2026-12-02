@@ -112,12 +112,16 @@ public struct TMultiSelect: View {
           Text(TenseigoMessages.fill(ui.multiSelectCount, ["n": picked.count])).tenseigoText(ts.type.body).lineLimit(1).allowsHitTesting(false)
             .accessibilityHidden(true)
         case .tags:
-          if wrapTags {
-            TFlowLayout(spacing: TenseigoSpace.s1) { tags(picked) }
-              .padding(.vertical, TenseigoSpace.s2)
-          } else {
-            HStack(spacing: TenseigoSpace.s1) { tags(picked) }.lineLimit(1)
+          Group {
+            if wrapTags {
+              TFlowLayout(spacing: TenseigoSpace.s1) { tags(picked) }
+                .padding(.vertical, TenseigoSpace.s2)
+            } else {
+              HStack(spacing: TenseigoSpace.s1) { tags(picked) }.lineLimit(1)
+            }
           }
+          // 태그 바탕이 아래 칸 단추의 누름을 가린다 — 태그 위를 눌러도 목록이 열리게(× 는 안쪽 단추가 먼저 받는다)
+          .onTapGesture { if isEnabled { show() } }
         }
         Spacer(minLength: 0)
         TIcon(.chevronDown, size: .md).foregroundStyle(ts.colors.textMuted)
@@ -244,6 +248,8 @@ struct SelectPanel: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
+        // 찾은 뒤 목록을 굴리면 키보드를 내려 가린 줄을 보이게(iOS 찾기 목록 관례)
+        .scrollDismissesKeyboard(.immediately)
         .frame(minHeight: 0, idealHeight: listHeight, maxHeight: listHeight)
         .padding(.horizontal, -TenseigoSpace.s3)
       }

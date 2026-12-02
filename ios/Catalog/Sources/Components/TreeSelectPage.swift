@@ -5,6 +5,7 @@ import TenseigoUI
 struct TreeSelectPage: View {
   @State private var scene = ""
   @State private var ids: [String] = ["s1"]
+  @State private var missing = ""
 
   static let course = [
     TTreeNode(id: "n5", label: "N5", children: [
@@ -24,7 +25,7 @@ struct TreeSelectPage: View {
         TokenLabel(name: "value", value: ids.joined(separator: ", "))
       }
       CatalogSection(title: "오류 · 비활성", note: "꼭 골라야 하면 테두리와 도움말이 오류 색이 됩니다. 꺼진 칸은 흐리게 두고 열리지 않습니다.") {
-        TTreeSelect("장면", nodes: Self.course, value: .constant(""), placeholder: "장면을 선택해 주세요", help: "장면을 하나 골라 주세요", status: .error)
+        TTreeSelect("장면", nodes: Self.course, value: $missing, placeholder: "장면을 선택해 주세요", help: missing.isEmpty ? "장면을 하나 골라 주세요" : nil, status: missing.isEmpty ? .error : .default)
         TTreeSelect("장면", nodes: Self.course, value: .constant("s1")).disabled(true)
       }
     }

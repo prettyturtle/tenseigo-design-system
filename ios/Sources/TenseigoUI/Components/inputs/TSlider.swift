@@ -1,7 +1,10 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// 범위 고르기(재생 속도 등). 채운 길은 accentStrong, 남은 길은 borderInput, 손잡이는 누르는 동안 1.15배.
-/// 길 아무 곳이나 누르면 그 값으로 가고, 끌면 한 칸씩 진동한다. 읽기 프로그램에서는 위아래로 쓸어 한 칸씩 바꾼다. 비활성은 `.disabled(true)`.
+/// 길 아무 곳이나 누르면 그 값으로 가고, 가로로 끌면 따라간다(세로 끌기는 바깥 스크롤로). 칸이 20개 이하면 한 칸마다, 더 촘촘하면 양 끝에서만 진동한다. 읽기 프로그램에서는 위아래로 쓸어 한 칸씩 바꾼다. 비활성은 `.disabled(true)`.
 public struct TSlider: View {
   private let label: String
   private let value: Binding<Double>
@@ -9,7 +12,7 @@ public struct TSlider: View {
   private let format: (Double) -> String
   private let hideLabel: Bool
   private let hideValue: Bool
-  @GestureState private var dragging = false
+  @State private var dragging = false
   @State private var tick = 0
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
@@ -45,12 +48,33 @@ public struct TSlider: View {
             .position(x: x, y: g.size.height / 2)
         }
         .contentShape(Rectangle())
-        // hako-debt: 길 위에서 시작한 세로 끌기도 값을 바꾼다(웹은 touch-pan-y 로 세로 끌기를 스크롤에 넘긴다). 세로 목록 안에서 스크롤이 걸리면 가로 끌기만 잡는 UIGestureRecognizerRepresentable 로
+        #if os(iOS)
+        // 누르는 순간 손잡이를 키운다(끌기는 조금 움직인 뒤에 시작하므로 따로) — 세로 스크롤을 막지 않고, 스크롤이 시작되면 원래 크기로
+        .gesture(TouchDown { down, _ in dragging = down && isEnabled })
+        // 세로 끌기는 바깥 스크롤에 넘긴다(웹 touch-action: pan-y) — 누름은 따로 받아 그 자리 값으로
+        .gesture(HorizontalDrag { _, at in
+          // UIKit 끌기는 .disabled 가 막는지 장담할 수 없어 직접 본다
+          guard isEnabled else { return }
+          dragging = true
+          set(SliderMath.value(atX: at.x, width: g.size.width, thumb: thumb, bounds))
+        } onEnd: {
+          dragging = false
+        })
+        .gesture(SpatialTapGesture().onEnded { e in
+          guard isEnabled else { return }
+          set(SliderMath.value(atX: e.location.x, width: g.size.width, thumb: thumb, bounds))
+        })
+        #else
+        // 맥은 손가락 스크롤과 겹치지 않는다 — 누르는 순간부터 끈다
         .gesture(
           DragGesture(minimumDistance: 0)
-            .updating($dragging) { _, state, _ in state = true }
-            .onChanged { d in set(SliderMath.value(atX: d.location.x, width: g.size.width, thumb: thumb, bounds)) }
+            .onChanged { d in
+              dragging = true
+              set(SliderMath.value(atX: d.location.x, width: g.size.width, thumb: thumb, bounds))
+            }
+            .onEnded { _ in dragging = false }
         )
+        #endif
       }
       .frame(height: TenseigoSize.touch)
     }
@@ -72,12 +96,12 @@ public struct TSlider: View {
     }
   }
 
-  /// 칸에 맞춰 넣고, 한 칸 넘어갔을 때만 진동한다
+  /// 칸에 맞춰 넣고, 한 칸 넘어갔을 때 진동한다(촘촘한 칸은 양 끝에서만)
   private func set(_ raw: Double) {
     let next = SliderMath.snap(raw, bounds)
     guard next != value.wrappedValue else { return }
     value.wrappedValue = next
-    tick += 1
+    if SliderMath.ticks(at: next, bounds) { tick += 1 }
   }
 }
 
@@ -134,6 +158,16 @@ enum SliderMath {
   static func bigStep(_ b: Bounds) -> Double {
     guard b.step > 0 else { return (b.max - b.min) / 10 }
     return Swift.max(b.step, ((b.max - b.min) / 10 / b.step).rounded() * b.step)
+  }
+
+  /// 칸이 이보다 많으면 칸마다 울리지 않는다 — 끄는 내내 진동이 이어지지 않게
+  static let hapticStepLimit = 20 // tokens-only: 진동 문턱(칸 수) — 디자인 토큰이 아닌 촉각 규칙
+
+  /// 이 값에서 진동할까 — 양 끝은 늘, 그 사이는 칸이 hapticStepLimit 이하일 때만(칸 없는 연속 값은 양 끝만)
+  static func ticks(at v: Double, _ b: Bounds) -> Bool {
+    if v <= b.min || v >= b.max { return true }
+    guard b.step > 0 else { return false }
+    return ((b.max - b.min) / b.step).rounded() <= Double(hapticStepLimit)
   }
 
   /// 숫자 그대로 — 끝의 0 · 자리 구분 없이, 언어 설정과 상관없이 같은 모양(웹 String(n) 처럼 50 · 0.7)
@@ -230,3 +264,118 @@ struct SliderThumb: View {
     pressed && !reduceMotion ? TenseigoComponent.Slider.thumbPressedScale : 1
   }
 }
+
+#if os(iOS)
+/// 가로 끌기만 잡는다 — 세로로 먼저 움직이면 시작하지 않아 바깥 세로 스크롤이 가져간다(웹 touch-action: pan-y).
+/// 끌기는 조금 움직인 뒤에 시작하므로, 누르자마자 값을 옮기는 일은 따로 거는 누름(SpatialTapGesture)이 한다
+struct HorizontalDrag: UIGestureRecognizerRepresentable {
+  /// 끌기를 시작한 자리 · 지금 자리(뷰 안 좌표)
+  let onChange: (_ start: CGPoint, _ location: CGPoint) -> Void
+  let onEnd: () -> Void
+
+  func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+  func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+    let pan = UIPanGestureRecognizer()
+    pan.delegate = context.coordinator
+    return pan
+  }
+
+  func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+    switch recognizer.state {
+    case .began, .changed:
+      let at = context.converter.localLocation
+      let moved = context.converter.localTranslation ?? .zero
+      onChange(CGPoint(x: at.x - moved.x, y: at.y - moved.y), at)
+    case .ended, .cancelled, .failed:
+      onEnd()
+    default:
+      break
+    }
+  }
+
+  @MainActor
+  final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+    func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+      guard let pan = g as? UIPanGestureRecognizer else { return true }
+      return HorizontalDrag.isHorizontal(pan.translation(in: pan.view))
+    }
+  }
+
+  /// 가로가 세로보다 더 움직였나 — 같으면 스크롤에 넘긴다
+  nonisolated static func isHorizontal(_ t: CGPoint) -> Bool {
+    abs(t.x) > abs(t.y)
+  }
+}
+
+/// 끌기 부품의 누름 추적기 — 이름표 구실을 한다. 밀어서 뒤로(SwipeBackGate)가 이 위에서는 끌기처럼 양보한다.
+/// SwiftUI DragGesture 는 UIKit 에서 pan 이 아닌 SwiftUI 전용 인식기로 보여 판정자가 끌기인지 알 수 없다 — 그래서 이름표를 따로 단다(`swipeBackYield()`)
+final class TouchDownRecognizer: UILongPressGestureRecognizer {}
+
+/// 누름만 알린다 — 손이 닿는 순간 true, 뗄 때 false. 다른 몸짓(바깥 스크롤 · 끌기 · 누름)과 함께 인식되고 터치를 막지 않는다.
+/// 함께 인식되므로 바깥 스크롤이 시작해도 저절로 풀리지 않는다 — 손가락이 움직일 때 조상 스크롤의 끌기가 시작됐으면 스스로 취소해 false 를 알린다
+struct TouchDown: UIGestureRecognizerRepresentable {
+  /// 꺼 두면 누름을 알리지 않고 이름표 구실도 하지 않는다(끌기가 꺼진 부품)
+  var enabled = true
+  /// 눌렸나 · 누른 자리(뷰 안 좌표)
+  let onChange: (_ down: Bool, _ location: CGPoint) -> Void
+
+  func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+  func makeUIGestureRecognizer(context: Context) -> TouchDownRecognizer {
+    let press = TouchDownRecognizer()
+    press.minimumPressDuration = 0
+    press.cancelsTouchesInView = false
+    press.delaysTouchesBegan = false
+    press.delegate = context.coordinator
+    press.isEnabled = enabled
+    return press
+  }
+
+  func updateUIGestureRecognizer(_ recognizer: TouchDownRecognizer, context: Context) {
+    if recognizer.isEnabled != enabled { recognizer.isEnabled = enabled }
+  }
+
+  func handleUIGestureRecognizerAction(_ recognizer: TouchDownRecognizer, context: Context) {
+    if recognizer.state == .changed, Self.scrollTookOver(Self.ancestorScrollStates(of: recognizer.view)) {
+      // 끄고 켜서 이번 누름을 끝낸다(.cancelled 로 한 번 더 false 가 올 수 있다 — 같은 값이라 무해)
+      onChange(false, context.converter.localLocation)
+      recognizer.isEnabled = false
+      recognizer.isEnabled = true
+      return
+    }
+    guard let down = Self.isDown(recognizer.state) else { return }
+    onChange(down, context.converter.localLocation)
+  }
+
+  /// 조상 스크롤 뷰들의 끌기 인식 상태(가까운 것부터)
+  private static func ancestorScrollStates(of view: UIView?) -> [UIGestureRecognizer.State] {
+    var states: [UIGestureRecognizer.State] = []
+    var v = view?.superview
+    while let current = v {
+      if let scroll = current as? UIScrollView { states.append(scroll.panGestureRecognizer.state) }
+      v = current.superview
+    }
+    return states
+  }
+
+  /// 바깥 스크롤이 손가락을 가져갔나 — 조상 스크롤 중 하나라도 끌기를 시작했거나 끄는 중이면
+  nonisolated static func scrollTookOver(_ scrollStates: [UIGestureRecognizer.State]) -> Bool {
+    scrollStates.contains { $0 == .began || $0 == .changed }
+  }
+
+  /// 인식 상태 → 눌림(시작 true · 끝 · 취소 · 실패 false, 그 밖은 알리지 않음)
+  nonisolated static func isDown(_ state: UIGestureRecognizer.State) -> Bool? {
+    switch state {
+    case .began: true
+    case .ended, .cancelled, .failed: false
+    default: nil
+    }
+  }
+
+  @MainActor
+  final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+  }
+}
+#endif

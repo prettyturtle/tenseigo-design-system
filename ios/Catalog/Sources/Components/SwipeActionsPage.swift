@@ -36,7 +36,11 @@ struct SwipeActionsPage: View {
           Text("줄을 왼쪽으로 밀면 삭제 · 보관, 오른쪽으로 밀면 고정이 드러납니다. 끝까지 밀면 삭제합니다. 같은 동작을 길게 눌러 여는 메뉴와 VoiceOver 동작에도 둡니다.")
           Text("보관한 단어 \(archived)개")
           if words.count < Self.all.count {
-            TButton("단어 되돌리기", variant: .ghost, size: .sm, leadingIcon: TIcon(.rotateCcw)) { words = Self.all }
+            TButton("단어 되돌리기", variant: .ghost, size: .sm, leadingIcon: TIcon(.rotateCcw)) {
+              words = Self.all
+              // 보관한 단어도 목록으로 돌아오므로 보관 수를 비운다
+              archived = 0
+            }
           }
         }
         .tenseigoText(ts.type.caption)

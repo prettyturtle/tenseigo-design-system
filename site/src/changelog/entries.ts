@@ -36,6 +36,13 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'fixed', text: 'SwiftUI 입력칸의 키보드 동작을 iOS 앱처럼 고쳤습니다 — 비밀번호 보기를 눌러도 키보드가 내려가지 않고, 숫자판 · 여러 줄 칸에 「완료」 막대, TextField submitLabel:(문서에 「다음 칸으로」 예제), 편집 중이 아닐 때 눈 단추는 보기만 바꿈, TagInput 화면 키보드로 태그 지우기, Slider 가 세로 스크롤을 가로채지 않음, 목록 줄 누름은 회색 바탕', page: '/inputs/text-field' },
+      { type: 'fixed', text: 'SwiftUI Popover · HelpTip 패널에 붙던 시스템 꼭지를 없애고 웹과 같은 둥근 패널로 엽니다', page: '/overlays/popover' },
+      { type: 'fixed', text: 'SwiftUI 부품의 애니메이션이 앱의 다른 뷰로 새거나 겹치던 것을 고쳤습니다 — Accordion · Tree · Tabs · TabBar · Wizard · Banner · InlineAlert · 학습 카드 등. Banner · InlineAlert 는 이제 withAnimation 없이도 스스로 접히고 펼쳐집니다', page: '/data-display/accordion' },
+      { type: 'added', text: 'TopBar 에 닫기(X) 버튼 onClose 를 더했습니다 — 아래에서 올라온 화면은 뒤로 꺾쇠 대신 X 로 닫습니다.', page: '/navigation/top-bar' },
+      { type: 'fixed', text: 'SwiftUI 부품의 동작 결함을 실기기 점검으로 고쳤습니다 — TextField 비밀번호 보기, TabBar 배지 잘림, Lightbox 넘기기 · 밀어 닫기, Steps 체크 튀어나옴, BondHearts 고리, TagInput 이어 치기, MultiSelect · TreeSelect 누름, 꺼진 부품의 화면 읽기 동작', page: '/inputs/text-field' },
+      { type: 'changed', text: 'CopyButton 이 복사했을 때의 진동을 짧은 한 번(selection)으로 낮췄습니다 — 자주 누르는 작은 동작에 성공 진동(두 번)은 셌습니다', page: '/actions/copy-button' },
+      { type: 'fixed', text: 'SwiftUI TopBar 에 뒤로 버튼이 있으면 밀어서 뒤로 갈 수 있습니다(가장자리, iOS 26 부터는 화면 한가운데도) — 시스템 막대를 숨긴 화면에서 iOS 가 이 몸짓을 끄던 것을 막대가 다시 켭니다. 나가기 전에 확인을 묻는 화면은 swipeBack: false 로 끕니다', page: '/navigation/top-bar' },
       { type: 'fixed', text: 'SwiftUI 부품을 카탈로그 접근성 검사로 다시 봤습니다 — 스위치 · 체크 상자가 이름과 꺼짐을 읽고, 카운트다운 · 스톱워치는 시간을 말로 읽고, 고리 진행 숫자는 큰 글자에서도 들어맞고, 캐러셀 칸 설명이 잘리지 않습니다', page: '/inputs/switch' },
       { type: 'fixed', text: 'MentionInput 이 아주 긴 글(수십만 자)에서 언급을 찾느라 입력이 몇 초씩 멈추던 일이 없어졌습니다 — 결과는 같습니다', page: '/inputs/mention-input' },
       { type: 'added', text: '문서의 SwiftUI 예제를 실제 부품 API 로 컴파일해 검사합니다 — 실제 API 와 어긋나 있던 예제 약 25곳을 고쳤습니다', page: '/foundations/getting-started' },
@@ -75,6 +82,7 @@ export const releases: Release[] = [
       { type: 'fixed', text: 'DESIGN.md 「컴포넌트 목록」에 제 항목이 없던 부품 60개(Select · Tabs · Menu · Checkbox · Card · Tooltip · 도장 · 관리 화면의 FilterBar · CommandPalette 등)의 항목을 더하고, 「Toggle」 · 「Chart」 처럼 없는 이름으로 적혀 있던 것을 실제 이름(Switch · LineChart · BarChart · DonutChart)으로 고쳤습니다. 쓰는 앱의 AI 가 목록에서 못 찾아 부품을 다시 만드는 일을 막습니다' },
     ],
     upgrade: [
+      'SwiftUI TTopBar 에 뒤로 버튼(onBack)이 있으면 밀어서 뒤로가 켜집니다. 이 몸짓은 onBack 을 거치지 않고 시스템이 바로 이전 화면으로 돌아가므로, 나가기 전에 확인을 묻는 화면(편집 중 · 시험 중)에는 TTopBar(..., onBack: ..., swipeBack: false) 를 줍니다',
       'Compose 에서 Tokens.kt 의 TenseigoTextStyle 을 쓰던 코드는 Compose TextStyle 로 바꿉니다 — 칸 이름이 size → fontSize, weight → fontWeight 로 바뀌었고 lineHeight · letterSpacing 은 그대로입니다. Text(style = …) 에는 이제 그대로 넘깁니다.',
     ],
   },

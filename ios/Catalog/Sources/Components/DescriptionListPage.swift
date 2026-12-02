@@ -4,7 +4,6 @@ import TenseigoUI
 /// 상세 정보 목록 — 가로 · 위아래, 1~3칸, 빈 값, 값 옆 동작, 촘촘함
 struct DescriptionListPage: View {
   @Environment(\.tenseigo) private var ts
-  @State private var copied = false
 
   var body: some View {
     CatalogScroll {
@@ -12,7 +11,7 @@ struct DescriptionListPage: View {
         TDescriptionList(items: [
           TDescriptionItem("제목", value: "첫 등교"),
           TDescriptionItem("학기", value: "중1 1학기"),
-          TDescriptionItem("장면 ID", value: "scene-0312") { TIconButton("장면 ID 복사", icon: TIcon(copied ? .check : .copy), size: .sm) { copied = true } },
+          TDescriptionItem("장면 ID", value: "scene-0312") { TCopyButton(text: "scene-0312", label: "장면 ID 복사", size: .sm) },
           TDescriptionItem("메모", value: nil),
         ])
       }

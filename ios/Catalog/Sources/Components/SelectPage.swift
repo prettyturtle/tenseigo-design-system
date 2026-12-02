@@ -7,6 +7,8 @@ struct SelectPage: View {
   @State private var speaker = "me"
   @State private var who = ""
   @State private var language = "ko"
+  @State private var missing = ""
+  @State private var saved = "m2"
 
   private let stages = [
     TSelectOption(value: "m1", label: "중학 1학년", prefix: "中1"),
@@ -35,8 +37,8 @@ struct SelectPage: View {
         TSelect("화면 언어", options: [TSelectOption(value: "ko", label: "한국어", lang: "ko"), TSelectOption(value: "ja", label: "日本語", lang: "ja")], value: $language)
       }
       CatalogSection(title: "상태", note: "오류 · 성공 · 비활성입니다.") {
-        TSelect("학년 단계", options: stages, value: .constant(""), help: "학년 단계를 골라 주세요.", status: .error)
-        TSelect("학년 단계", options: stages, value: .constant("m2"), help: "저장했어요.", status: .success)
+        TSelect("학년 단계", options: stages, value: $missing, help: missing.isEmpty ? "학년 단계를 골라 주세요." : nil, status: missing.isEmpty ? .error : .default)
+        TSelect("학년 단계", options: stages, value: $saved, help: "저장했어요.", status: .success)
         TSelect("학년 단계", options: stages, value: .constant("m1")).disabled(true)
       }
     }

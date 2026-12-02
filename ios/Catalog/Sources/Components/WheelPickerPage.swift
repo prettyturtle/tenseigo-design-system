@@ -6,6 +6,7 @@ struct WheelPickerPage: View {
   @State private var minutes = "15"
   @State private var day = "mon"
   @State private var count = "10"
+  @State private var compact = "10"
 
   private var minuteOptions: [TWheelPicker.Option] {
     [5, 10, 15, 20, 30, 45, 60].map { .init(value: String($0), label: "\($0)분") }
@@ -29,7 +30,7 @@ struct WheelPickerPage: View {
         TWheelPicker("복습 일정", columns: [.init(id: "day", label: "요일", options: days), .init(id: "count", label: "단어 수", options: counts)], value: [$day, $count])
       }
       CatalogSection(title: "3줄", note: "자리가 좁으면 보이는 줄을 셋으로 줄입니다.") {
-        TWheelPicker("단어 수", columns: [.init(id: "count", label: "단어 수", options: counts)], value: [$count], rows: 3)
+        TWheelPicker("단어 수", columns: [.init(id: "count", label: "단어 수", options: counts)], value: [$compact], rows: 3)
       }
     }
   }

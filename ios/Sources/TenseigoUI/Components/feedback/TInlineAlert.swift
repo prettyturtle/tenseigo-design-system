@@ -27,7 +27,7 @@ enum AlertPalette: Sendable, CaseIterable {
 
 /// 지역 알림 — 카드 · 시트 · 폼 안에서 그 자리 내용에 대해 말한다. 스스로 사라지지 않고, 닫기는 부모가 정한다.
 /// 닫혀 있다가 열리거나 열린 채 `pulseKey` 가 바뀌면 아이콘이 성격대로 한 번 주의를 끌고(위험은 흔들림 · 경고는 기울임 · 성공 · 정보는 튀어오름) 진동한다.
-/// 둘레 내용까지 부드럽게 밀리게 하려면 `open` 을 바꾸는 쪽에서 `withAnimation(ts.springs.snappy)` 로 바꾼다.
+/// `open` 을 바꾸면 상자가 제 곡선(snappy)으로 여닫히고 둘레 내용도 함께 밀린다 — `withAnimation` 으로 감싸지 않아도 된다.
 public struct TInlineAlert: View {
   public enum Tone: Sendable, CaseIterable {
     case info, success, warning, danger
@@ -55,6 +55,8 @@ public struct TInlineAlert: View {
   private let onDismiss: (() -> Void)?
   private let action: AnyView?
   @State private var inner: Bool
+  // 화면에 그리는 열림 — 열림을 따라가되 움직임은 이 값에만 건다(open 을 읽는 앱의 다른 뷰까지 움직이지 않게)
+  @State private var shown: Bool
   /// 주의 움직임 차례 — 바뀔 때마다 아이콘이 한 번 움직이고 진동한다
   @State private var cue = 0
   @Environment(\.tenseigo) private var ts
@@ -110,6 +112,7 @@ public struct TInlineAlert: View {
     self.onDismiss = onDismiss
     self.action = action
     _inner = State(initialValue: defaultOpen)
+    _shown = State(initialValue: open ?? defaultOpen)
   }
 
   /// 주의 움직임을 할지 — 닫혀 있다가 열렸거나, 열린 채 pulseKey 가 바뀌었을 때. 처음부터 열려 있던 알림은 조용히
@@ -122,7 +125,7 @@ public struct TInlineAlert: View {
   public var body: some View {
     let reduce = ts.reduceMotion
     VStack(spacing: 0) {
-      if isOpen {
+      if shown {
         box
           .transition(
             reduce
@@ -134,8 +137,12 @@ public struct TInlineAlert: View {
           )
       }
     }
-    .animation(reduce ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.snappy, value: isOpen)
-    .onChange(of: CueInput(open: isOpen, pulse: pulseKey)) { old, new in
+    .onChange(of: isOpen) { _, now in
+      // 앱이 withAnimation 으로 감싸도 상자와 둘레 내용은 상자의 곡선으로
+      withAnimation(reduce ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.snappy) { shown = now }
+    }
+    // 그려진 열림을 본다 — 상자가 끼워진 뒤에 차례를 올려야 아이콘 키프레임이 바뀐 trigger 를 받는다
+    .onChange(of: CueInput(open: shown, pulse: pulseKey)) { old, new in
       guard Self.shouldCue(wasOpen: old.open, isOpen: new.open, oldPulse: old.pulse, newPulse: new.pulse) else { return }
       cue += 1
       guard !readable.isEmpty else { return }

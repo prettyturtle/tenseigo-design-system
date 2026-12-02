@@ -146,8 +146,9 @@ struct MenuRowStyle: ButtonStyle {
   @Environment(\.tenseigo) private var ts
 
   func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .background(configuration.isPressed ? ts.colors.surface2 : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.sm))
-      .animation(configuration.isPressed ? TenseigoEase.standard(TenseigoDuration.instant) : TenseigoEase.standard(TenseigoDuration.fast), value: configuration.isPressed)
+    // 움직임은 누름 바탕에만 — 뗄 때 action 이 바꾼 줄 내용(켜고 끄는 체크)까지 따라 움직이지 않게
+    configuration.label.animation(configuration.isPressed ? TenseigoEase.standard(TenseigoDuration.instant) : TenseigoEase.standard(TenseigoDuration.fast)) { label in
+      label.background(configuration.isPressed ? ts.colors.surface2 : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.sm))
+    }
   }
 }
