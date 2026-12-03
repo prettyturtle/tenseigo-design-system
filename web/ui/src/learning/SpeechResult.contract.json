@@ -7,7 +7,7 @@
     { "name": "score", "description": "점수 — 이름 + 「87점」 (선택)" },
     { "name": "sentence", "description": "낱말 줄 — 낱말마다 RubyText + 판정 칠" },
     { "name": "interim", "description": "받아 적는 중인 뒷부분 — 옅은 글자" },
-    { "name": "modelAudio", "description": "대사 듣기 — AudioButton md + ゆっくり (선택)" },
+    { "name": "modelAudio", "description": "대사 듣기 — AudioButton md + 천천히 (선택)" },
     { "name": "myRecording", "description": "내 녹음 듣기 — AudioButton md (선택)" }
   ],
   "props": [

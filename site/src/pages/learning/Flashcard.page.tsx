@@ -24,7 +24,7 @@ function Say({ text }: { text: string }) {
   return <AudioButton size="sm" slow={false} wave={false} label="낱말 듣기" playing={playing} onPlayingChange={setPlaying} />;
 }
 
-function Deck() {
+function Deck({ swipeHint }: { swipeHint?: boolean }) {
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [log, setLog] = useState<FlashcardAnswer[]>([]);
@@ -41,6 +41,7 @@ function Deck() {
           setI(i + 1);
         }}
         audio={<Say text={card.word} />}
+        swipeHint={swipeHint}
       />
       <p aria-live="polite" className="min-h-5 text-center text-caption text-text-muted tabular-nums">
         알아요 {log.filter((a) => a === 'known').length} · 다시 {log.filter((a) => a === 'again').length}
@@ -82,6 +83,17 @@ export default function FlashcardPage() {
           }}
         >
           <Deck />
+        </Example>
+        <Example
+          title="밀기 방향 안내"
+          description="swipeHint 를 켜면 카드 아래에 어느 쪽으로 밀면 「다시」이고 어느 쪽이 「알아요」인지 늘 보입니다. 처음 쓰는 사람이 밀어 보기 전에 알 수 있습니다. 장식이라 읽지 않고(같은 일은 아래 버튼이 알립니다), 동작 줄이기에서는 밀기가 없으므로 안내도 없습니다."
+          code={{
+            web: `<Flashcard {...card} flipped={flipped} onFlippedChange={setFlipped} onAnswer={next} swipeHint />`,
+            swift: `TFlashcard(word: card.word, meaning: card.meaning, flipped: $flipped, onAnswer: { next($0) }, swipeHint: true)`,
+            kotlin: `TFlashcard(word = card.word, meaning = card.meaning, flipped = flipped, onFlippedChange = { flipped = it }, onAnswer = { next(it) }, swipeHint = true)`,
+          }}
+        >
+          <Deck swipeHint />
         </Example>
       </Section>
 

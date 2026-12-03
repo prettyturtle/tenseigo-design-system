@@ -4,11 +4,13 @@ import { motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../actions/Button.tsx';
 import { Divider } from '../data-display/Divider.tsx';
+import { addedCount, LoadMore, type LoadMoreStatus } from '../data-display/LoadMore.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { useMotionTokens } from '../lib/motion.ts';
 import { fill } from '../lib/uiText.ts';
-import { useUiText } from '../theme/UiTextProvider.tsx';
+import { useLearnText, useUiText } from '../theme/UiTextProvider.tsx';
+import { RubyText } from './RubyText.tsx';
 import { SpeakerBubble, type SpeakerTone } from './SpeakerBubble.tsx';
 
 export interface ChatMessage {
@@ -38,6 +40,8 @@ export interface ChatMessage {
   quote?: { name: string; text: string };
   /** 이 말 앞에 그리는 구분선 글 — 보통 날짜(부르는 쪽이 시간대 · 언어를 정해 만든다) */
   divider?: string;
+  /** 바로 앞 말과 같은 사람이 이어 말함 — 얼굴 · 이름 줄을 다시 그리지 않고(얼굴 자리는 비워 줄을 맞춘다) 간격을 좁힌다 */
+  continued?: boolean;
 }
 
 export type ChatMessageStatus = 'sending' | 'sent' | 'read' | 'failed';
@@ -54,6 +58,16 @@ export interface ChatThreadProps {
   composer?: ReactNode;
   /** 일반 채팅 — 대사를 `{漢字|かんじ}` 로 풀지 않고 글 그대로 그리며, 상대 말도 가리지 않는다(revealable 기본 false) */
   plain?: boolean;
+  /** 상대 말 모양 — bubble 말풍선 · 얼굴 · 이름(기본) · text 말풍선 · 얼굴 · 이름 없이 글 문단(늘 보임). 상대가 한 명뿐인 AI 튜터처럼 이름이 위 막대에 있을 때 */
+  otherStyle?: 'bubble' | 'text';
+  /** false 면 내 말풍선의 이름 · 얼굴을 그리지 않는다 (기본 true) */
+  showMeIdentity?: boolean;
+  /** true 면 내 말풍선 폭을 글 길이만큼 (최대 폭은 그대로 88%) */
+  fitMine?: boolean;
+  /** 위 끝 근처까지 올리면 앞쪽 묶음을 부른다. 받은 말은 messages 앞에 붙인다 — 보던 자리를 지키고 「새 메시지 보기」를 띄우지 않는다. 더 없으면 빼지 말고 olderStatus="end" */
+  onLoadOlder?: () => void;
+  /** 앞쪽 묶음 상태 — idle 기다림(기본) · loading 불러오는 중 · error 실패(다시 시도) · end 더 없음. LoadMore 와 같다 */
+  olderStatus?: LoadMoreStatus;
   className?: string;
 }
 
@@ -63,6 +77,31 @@ const STICK = 48;
 /** 맨 아래 근처인가 — 그렇다면 새 메시지가 오면 따라 내려간다 */
 export function isNearBottom(el: { scrollTop: number; scrollHeight: number; clientHeight: number }, threshold = STICK): boolean {
   return el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
+}
+
+/** 위 끝에서 칸 한 장 높이 안인가 — 그렇다면 앞쪽 묶음을 미리 부른다 */
+export function isNearTop(el: { scrollTop: number; clientHeight: number }): boolean {
+  return el.scrollTop <= el.clientHeight;
+}
+
+/** 말 목록이 어떻게 바뀌었나 — 앞에 붙인 말(prepended)은 새 말이 아니다. 새 말(appended)은 늘어났고 마지막 말이 바뀐 것 */
+export function listChange(prev: { first?: string; last?: string; length: number }, next: readonly { id: string }[]): { prepended: boolean; appended: boolean } {
+  return {
+    prepended: prev.first !== undefined && next.findIndex((x) => x.id === prev.first) > 0,
+    appended: next.length > prev.length && next.at(-1)?.id !== prev.last,
+  };
+}
+
+/** log 가 어디서 시작하나 — 그 말이 그대로 있으면 유지, 지워졌으면 지난 log 말 중 남은 첫 말, 하나도 없으면(목록을 통째로 바꿈) 맨 앞 */
+export function nextLiveFrom(liveFrom: string | undefined, prevLogIds: readonly string[], messages: readonly { id: string }[]): string | undefined {
+  if (messages.some((x) => x.id === liveFrom)) return liveFrom;
+  const was = new Set(prevLogIds);
+  return messages.find((x) => was.has(x.id))?.id ?? messages[0]?.id;
+}
+
+/** 앞쪽 묶음을 지금 불러도 되나 — 이번 차례에 아직 안 불렀거나, 실패한 뒤의 「다시 시도」(앱이 loading 으로 안 바꿔도 다시 먹게) */
+export function canAskOlder(asked: boolean, status: LoadMoreStatus | undefined): boolean {
+  return !asked || status === 'error';
 }
 
 function TypingDots() {
@@ -99,7 +138,7 @@ function Quote({ quote, me }: { quote: NonNullable<ChatMessage['quote']>; me: bo
   );
 }
 
-function StatusLine({ msg, me }: { msg: ChatMessage; me: boolean }) {
+function StatusLine({ msg, me, aside }: { msg: ChatMessage; me: boolean; aside: boolean }) {
   const t = useUiText();
   const s = msg.status!;
   const look = {
@@ -109,7 +148,7 @@ function StatusLine({ msg, me }: { msg: ChatMessage; me: boolean }) {
     failed: { icon: CircleAlert, text: t.chatFailed, tone: 'text-danger' },
   }[s];
   return (
-    <div className={cn('flex flex-wrap items-center gap-x-2 text-caption', beside(me), me && 'justify-end')}>
+    <div className={cn('flex flex-wrap items-center gap-x-2 text-caption', aside && beside(me), me && 'justify-end')}>
       {s === 'failed' && msg.onRetry && (
         <Button size="sm" variant="ghost" leadingIcon={RotateCw} onClick={msg.onRetry}>
           {t.chatRetry}
@@ -124,20 +163,83 @@ function StatusLine({ msg, me }: { msg: ChatMessage; me: boolean }) {
   );
 }
 
+/** 상대 말을 글 문단으로 — 말풍선 · 얼굴 · 이름 없이 늘 보인다 (otherStyle="text") */
+function TextLine({ msg, plain }: { msg: ChatMessage; plain: boolean }) {
+  const L = useLearnText();
+  return (
+    <div role={msg.name ? 'group' : undefined} aria-label={msg.name ? fill(L.bubbleOf, { name: msg.name }) : undefined} className="w-full min-w-0">
+      {msg.quote && <Quote quote={msg.quote} me={false} />}
+      {plain ? (
+        <span className="block text-body whitespace-pre-wrap wrap-break-word">{msg.line}</span>
+      ) : (
+        <span className="block text-ja-line">
+          <RubyText>{msg.line}</RubyText>
+        </span>
+      )}
+      {msg.pron && <span className="pron block">{msg.pron}</span>}
+      {msg.meaning && <span className="mt-1 block text-caption text-text-muted">{msg.meaning}</span>}
+      {msg.footer && <div className="mt-3 flex min-w-0 flex-wrap items-center gap-2">{msg.footer}</div>}
+    </div>
+  );
+}
+
 /**
  * AI 회화 연습의 대화 — 상대와 내 말풍선(SpeakerBubble)이 차례로 쌓인다. 맨 아래에 있으면 새 메시지를 따라 내려가고,
  * 위로 올려 읽는 중이면 그대로 두고 「새 메시지 보기」를 띄운다. 대화는 role="log" 라 새 말을 화면 읽기가 읽어 준다.
+ * onLoadOlder 를 주면 위 끝 근처에서 앞쪽 묶음을 부르고, 앞에 붙인 말은 보던 자리를 지킨 채 log 밖에 둔다(옛 말을 줄줄이 읽지 않게).
  */
-export function ChatThread({ messages, typing, meName, label, composer, plain = false, className }: ChatThreadProps) {
+export function ChatThread({
+  messages,
+  typing,
+  meName,
+  label,
+  composer,
+  plain = false,
+  otherStyle = 'bubble',
+  showMeIdentity = true,
+  fitMine = false,
+  onLoadOlder,
+  olderStatus,
+  className,
+}: ChatThreadProps) {
   const t = useUiText();
   const m = useMotionTokens();
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   // 부품이 굴리는 중 — 부드럽게 내려가는 동안의 스크롤을 사용자가 올린 것으로 읽지 않는다
   const following = useRef(false);
-  const count = useRef(0);
+  const seen = useRef<{ first?: string; last?: string; length: number }>({ length: 0 });
+  // 맨 아래에서 지금 보는 자리까지의 거리 — 앞에 말이 붙어도 이 거리를 지키면 보던 말이 제자리에 있다
+  const fromBottom = useRef(0);
   const [unread, setUnread] = useState(false);
+  const first = messages[0]?.id;
   const last = messages.at(-1)?.id;
+  const textOther = otherStyle === 'text';
+
+  // onLoadOlder 를 한 번 받으면 구조를 고정한다 — 넣었다 빼도 log 가 새로 만들어지지 않게(끝나면 빼지 말고 olderStatus="end")
+  const [withOlder, setWithOlder] = useState(onLoadOlder !== undefined);
+  if (!withOlder && onLoadOlder) setWithOlder(true);
+  // 처음 그린 첫 말부터가 log — 나중에 앞에 붙인 말은 log 밖에 둔다
+  const [liveFrom, setLiveFrom] = useState(first);
+  // 지난 그림의 log 말들 — liveFrom 말이 지워졌을 때 이어 받을 말을 고른다
+  const logIds = useRef<string[]>([]);
+  const live = nextLiveFrom(liveFrom, logIds.current, messages);
+  if (live !== liveFrom) setLiveFrom(live);
+  const split = withOlder ? Math.max(0, messages.findIndex((x) => x.id === live)) : 0;
+  useLayoutEffect(() => {
+    logIds.current = messages.slice(split).map((x) => x.id);
+  });
+
+  const remember = () => {
+    const el = scroller.current;
+    if (el) fromBottom.current = el.scrollHeight - el.scrollTop;
+  };
+  // 보이는 영역보다 완전히 위에서 높이가 바뀌었으면(앞쪽 말 그림이 늦게 뜸 · 「불러오는 중」 줄) 보던 말을 제자리로 되돌리고, 아니면 지금 자리를 다시 잰다
+  const keepOrRemember = (aboveOnly: boolean) => {
+    const el = scroller.current;
+    if (el && aboveOnly) el.scrollTop = el.scrollHeight - fromBottom.current;
+    remember();
+  };
 
   const toBottom = (smooth: boolean) => {
     const el = scroller.current;
@@ -149,25 +251,71 @@ export function ChatThread({ messages, typing, meName, label, composer, plain = 
   };
 
   useLayoutEffect(() => {
-    const grew = messages.length > count.current;
-    count.current = messages.length;
+    const change = listChange(seen.current, messages);
+    seen.current = { first, last, length: messages.length };
+    const el = scroller.current;
     if (stick.current) toBottom(false);
-    else if (grew) setUnread(true);
-  }, [messages.length, last, typing]);
+    else {
+      if (change.prepended && el) el.scrollTop = el.scrollHeight - fromBottom.current;
+      if (change.appended) setUnread(true);
+    }
+    remember();
+  }, [messages.length, first, last, typing]);
 
-  // 같은 말풍선이 받아 쓰는 중에 길어져도(스트리밍) 맨 아래에 붙어 있으면 따라 내려간다
+  // 같은 말풍선이 받아 쓰는 중에 길어지거나(스트리밍) 굴림 칸이 줄어도(아래 입력 줄이 자람) 맨 아래에 붙어 있으면 따라 내려간다
   const log = useRef<HTMLDivElement>(null);
+  const olderList = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = log.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => stick.current && toBottom(false));
+    const box = scroller.current;
+    if (!el || !box) return;
+    const ro = new ResizeObserver((entries) => {
+      if (stick.current) return toBottom(false);
+      const ol = olderList.current;
+      // 앞쪽 말 칸만 바뀌었고 그 칸이 통째로 보이는 영역 위에 있을 때만 되돌린다 — 아래도 같이 바뀌었으면 거리 기준이 틀어진다
+      keepOrRemember(!!ol && entries.every((e) => e.target === ol) && ol.getBoundingClientRect().bottom <= box.getBoundingClientRect().top);
+    });
     ro.observe(el);
+    ro.observe(box);
+    if (olderList.current) ro.observe(olderList.current);
     return () => ro.disconnect();
-  }, []);
+  }, [withOlder]);
+
+  const older = withOlder ? (onLoadOlder ? (olderStatus ?? 'idle') : 'end') : undefined;
+  // 맨 위 「불러오는 중」 줄이 생기거나 없어질 때 — 그 줄이 보이는 영역 위면 보던 자리를 지키고, 보이면(맨 위를 보는 중) 지금 자리를 기준으로
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    const ol = olderList.current;
+    if (!el || !ol || stick.current) return remember();
+    // 굴림 칸이 relative 라 offsetTop 은 칸 안 위치 — 앞쪽 말 칸 위(=「불러오는 중」 줄)가 다 굴러 올라가 있는가
+    keepOrRemember(ol.offsetTop <= el.scrollTop);
+  }, [older]);
+  // end 면 LoadMore 를 그리지 않으니, 마지막 묶음과 end 가 함께 와도 늘어난 수는 여기서 읽어 준다
+  const [olderAdded, setOlderAdded] = useState(0);
+  const prevSplit = useRef(split);
+  useEffect(() => {
+    const n = addedCount(prevSplit.current, split);
+    prevSplit.current = split;
+    if (n > 0) setOlderAdded(n);
+  }, [split]);
+  useEffect(() => {
+    if (older === 'loading') setOlderAdded(0);
+  }, [older]);
+  // 위 끝 근처 스크롤과 LoadMore 의 감시 줄이 같은 차례에 둘 다 불러도 한 번만 — 상태나 첫 말이 바뀌면 다음 차례
+  const olderAsked = useRef(false);
+  useEffect(() => {
+    olderAsked.current = false;
+  }, [olderStatus, first]);
+  const askOlder = () => {
+    if (!canAskOlder(olderAsked.current, olderStatus) || !onLoadOlder) return;
+    olderAsked.current = true;
+    onLoadOlder();
+  };
 
   const onScroll = () => {
     const el = scroller.current;
     if (!el) return;
+    remember();
     const near = isNearBottom(el);
     if (following.current) {
       if (near) following.current = false;
@@ -175,56 +323,93 @@ export function ChatThread({ messages, typing, meName, label, composer, plain = 
     }
     stick.current = near;
     if (near) setUnread(false);
+    // 실패한 뒤에는 저절로 다시 부르지 않는다 — 「다시 시도」로만
+    if (older === 'idle' && isNearTop(el)) askOlder();
   };
   const userScroll = () => {
     following.current = false;
   };
 
+  const renderMessage = (msg: ChatMessage) => {
+    const me = msg.side === 'me';
+    // 맨 앞 말은 이어 말할 앞 말이 없다
+    const continued = msg.continued && msg.id !== first;
+    const text = !me && textOther;
+    // 얼굴 칸이 있는가 — 시각 · 상태 줄을 그만큼 비켜 말풍선 끝에 맞춘다
+    const aside = !text && !(me && !showMeIdentity);
+    const bubble = text ? (
+      <TextLine msg={msg} plain={plain} />
+    ) : (
+      <SpeakerBubble
+        name={msg.name ?? (me ? (meName ?? t.chatMe) : '')}
+        avatar={msg.avatar}
+        avatarText={msg.avatarText}
+        tone={msg.tone ?? (me ? 'neutral' : 'accent')}
+        line={msg.line}
+        pron={msg.pron}
+        meaning={msg.meaning}
+        revealable={me ? false : (msg.revealable ?? !plain)}
+        plain={plain || undefined}
+        quote={msg.quote && <Quote quote={msg.quote} me={me} />}
+        footer={msg.footer}
+        side={msg.side}
+        identity={me && !showMeIdentity ? 'hidden' : continued ? 'continued' : undefined}
+        className={cn(me && fitMine ? 'w-fit' : 'w-full', 'max-w-[88%]')}
+      />
+    );
+    const meta = msg.status ? (
+      <StatusLine msg={msg} me={me} aside={aside} />
+    ) : (
+      msg.time && <span className={cn('text-caption text-text-subtle', aside && beside(me))}>{msg.time}</span>
+    );
+    // 이어 말하면 간격을 반으로 (gap-4 → 2) — 구분선이 끼면 그대로
+    const cls = cn('flex min-w-0 flex-col gap-1', me ? 'items-end' : 'items-start', continued && !msg.divider && '-mt-2');
+    // 구분선이 없을 때 자식 차례를 예전 그대로 둔다 — 빈 자리 하나만 끼어도 서버 그림의 id 가 바뀐다
+    return msg.divider ? (
+      <div key={msg.id} className={cls}>
+        <Divider label={msg.divider} className="mb-3 self-stretch" />
+        {bubble}
+        {meta}
+      </div>
+    ) : (
+      <div key={msg.id} className={cls}>
+        {bubble}
+        {meta}
+      </div>
+    );
+  };
+
+  const logView = (
+    <div ref={log} role="log" aria-live="polite" aria-label={label ?? t.chatLog} className="flex min-w-0 flex-col gap-4">
+      {messages.slice(split).map(renderMessage)}
+    </div>
+  );
+
   return (
     <div className={cn('flex min-h-0 min-w-0 flex-col', className)}>
       <div className="relative min-h-0 flex-1">
-        <div ref={scroller} onScroll={onScroll} onWheel={userScroll} onTouchStart={userScroll} className="h-full overflow-y-auto overscroll-contain px-4 py-4">
-          <div ref={log} role="log" aria-live="polite" aria-label={label ?? t.chatLog} className="flex min-w-0 flex-col gap-4">
-            {messages.map((msg) => {
-              const me = msg.side === 'me';
-              const bubble = (
-                <SpeakerBubble
-                  name={msg.name ?? (me ? (meName ?? t.chatMe) : '')}
-                  avatar={msg.avatar}
-                  avatarText={msg.avatarText}
-                  tone={msg.tone ?? (me ? 'neutral' : 'accent')}
-                  line={msg.line}
-                  pron={msg.pron}
-                  meaning={msg.meaning}
-                  revealable={me ? false : (msg.revealable ?? !plain)}
-                  plain={plain || undefined}
-                  quote={msg.quote && <Quote quote={msg.quote} me={me} />}
-                  footer={msg.footer}
-                  side={msg.side}
-                  className="w-full max-w-[88%]"
-                />
-              );
-              const meta = msg.status ? <StatusLine msg={msg} me={me} /> : msg.time && <span className={cn('text-caption text-text-subtle', beside(me))}>{msg.time}</span>;
-              const cls = cn('flex min-w-0 flex-col gap-1', me ? 'items-end' : 'items-start');
-              // 구분선이 없을 때 자식 차례를 예전 그대로 둔다 — 빈 자리 하나만 끼어도 서버 그림의 id 가 바뀐다
-              return msg.divider ? (
-                <div key={msg.id} className={cls}>
-                  <Divider label={msg.divider} className="mb-3 self-stretch" />
-                  {bubble}
-                  {meta}
-                </div>
-              ) : (
-                <div key={msg.id} className={cls}>
-                  {bubble}
-                  {meta}
-                </div>
-              );
-            })}
-          </div>
+        {/* relative — 안쪽 화면 읽기 전용(sr-only · absolute) 요소의 기준점이 이 칸이 되어 칸 밖으로 새지 않는다 */}
+        <div ref={scroller} onScroll={onScroll} onWheel={userScroll} onTouchStart={userScroll} className="relative h-full overflow-y-auto overscroll-contain px-4 py-4">
+          {/* onLoadOlder 가 없으면 자식 차례를 예전 그대로 둔다(서버 그림의 id 가 바뀌지 않게) */}
+          {older ? (
+            <>
+              {/* 늘 그려 둔다 — end 가 되며 새로 생긴 칸은 읽어 주지 않는 화면 읽기가 있다. 글은 end 일 때만(그 전엔 LoadMore 가 읽는다) */}
+              <p role="status" className="sr-only">
+                {older === 'end' && olderAdded > 0 && fill(t.loadMoreLoaded, { n: olderAdded })}
+              </p>
+              {older !== 'end' && <LoadMore status={older} onLoadMore={askOlder} count={split} errorLabel={t.chatOlderError} />}
+              <div ref={olderList} className={cn('flex min-w-0 flex-col gap-4', split > 0 && 'mb-4')}>
+                {messages.slice(0, split).map(renderMessage)}
+              </div>
+              {logView}
+            </>
+          ) : (
+            logView
+          )}
           {typing && (
             <div className="mt-4">
               <div aria-hidden>
-                <SpeakerBubble name={typing} line="" revealable={false} className="w-fit max-w-[88%]" footer={<TypingDots />} />
+                {textOther ? <TypingDots /> : <SpeakerBubble name={typing} line="" revealable={false} className="w-fit max-w-[88%]" footer={<TypingDots />} />}
               </div>
               <span role="status" className="sr-only">
                 {fill(t.chatTyping, { name: typing })}

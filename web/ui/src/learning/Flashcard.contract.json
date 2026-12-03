@@ -22,7 +22,11 @@
     },
     {
       "name": "swipeHint",
-      "description": "미는 쪽에 따라 나타나는 \"알아요\" / \"다시\" 표시"
+      "description": "미는 쪽에 따라 카드 위에 나타나는 \"알아요\" / \"다시\" 표시"
+    },
+    {
+      "name": "directionHint",
+      "description": "swipeHint 를 켜면 카드 아래에 늘 보이는 방향 안내 — 왼쪽 「← 다시」 · 오른쪽 「알아요 →」 (caption, textMuted, 아이콘 sm). 장식"
     },
     {
       "name": "actions",
@@ -78,6 +82,12 @@
       "name": "audio",
       "type": "slot",
       "description": "앞면 소리 버튼"
+    },
+    {
+      "name": "swipeHint",
+      "type": "boolean",
+      "default": "false",
+      "description": "카드 아래에 밀기 방향 안내(← 다시 · 알아요 →)를 늘 보인다. onAnswer 가 있고 동작 줄이기가 아닐 때만"
     }
   ],
   "states": [
@@ -88,6 +98,16 @@
       "tokens": [
         "color.surface",
         "elevation.2"
+      ]
+    },
+    {
+      "id": "swipeHint",
+      "name": "방향 안내",
+      "description": "swipeHint 를 켜면 쉬는 상태에서도 카드 아래에 왼쪽 「← 다시」 · 오른쪽 「알아요 →」. 밀기 판정이 물리적 좌우라 오른쪽→왼쪽 화면에서도 순서가 같다",
+      "tokens": [
+        "type.caption",
+        "color.textMuted",
+        "icon.size.sm"
       ]
     },
     {
@@ -159,7 +179,8 @@
     "button.secondary.bg",
     "button.secondary.fg",
     "button.secondary.border",
-    "button.ghost.fg"
+    "button.ghost.fg",
+    "icon.size.sm"
   ],
   "motion": [
     {
@@ -220,12 +241,13 @@
     "largeText": "최소 높이 240 에서 글자만큼 늘어난다 (두 면 중 큰 쪽).",
     "notes": [
       "밀기(스와이프)는 지름길일 뿐 — \"다시 볼래요\" · \"알아요\" 버튼이 대체 동작",
-      "동작 줄이기에서는 밀기를 끈다"
+      "동작 줄이기에서는 밀기를 끈다",
+      "방향 안내(swipeHint)는 장식이라 읽지 않는다 (aria-hidden) — 같은 일은 「다시 볼래요」 · 「알아요」 버튼이 알린다. 동작 줄이기에서는 밀기가 없으므로 안내도 없다"
     ]
   },
   "platform": {
-    "web": "Motion drag=\"x\" + rotateY (perspective, backface-visibility). 두 면은 CSS grid 한 칸에 겹침",
-    "swiftui": "ZStack { front; back.rotation3DEffect(.degrees(180), axis: (0,1,0)) }.rotation3DEffect(flipped ? 180 : 0). DragGesture → offset/rotationEffect, .accessibilityAction(named: \"알아요\"). 아래 버튼은 Button 부품 (secondary · ghost(.accessibilityAddTraits(.isSelected) 뒤집힘) · primary)",
-    "compose": "Box { front; back } + graphicsLayer { rotationY; cameraDistance }. Modifier.draggable(Orientation.Horizontal) 또는 AnchoredDraggable, semantics { customActions }. 아래 버튼은 Button 부품 (secondary · ghost(Modifier.toggleable 뒤집힘) · primary)"
+    "web": "Motion drag=\"x\" + rotateY (perspective, backface-visibility). 두 면은 CSS grid 한 칸에 겹침. swipeHint 는 카드 아래 aria-hidden 줄 (rtl 에서도 왼쪽 다시 · 오른쪽 알아요)",
+    "swiftui": "ZStack { front; back.rotation3DEffect(.degrees(180), axis: (0,1,0)) }.rotation3DEffect(flipped ? 180 : 0). DragGesture → offset/rotationEffect, .accessibilityAction(named: \"알아요\"). 아래 버튼은 Button 부품 (secondary · ghost(.accessibilityAddTraits(.isSelected) 뒤집힘) · primary). swipeHint: Bool = false — 카드 아래 HStack { Label(다시, ←); Spacer(); Label(알아요, →) }.accessibilityHidden(true), .environment(\\.layoutDirection, .leftToRight) 로 좌우 고정, ts.reduceMotion 이면 숨김",
+    "compose": "Box { front; back } + graphicsLayer { rotationY; cameraDistance }. Modifier.draggable(Orientation.Horizontal) 또는 AnchoredDraggable, semantics { customActions }. 아래 버튼은 Button 부품 (secondary · ghost(Modifier.toggleable 뒤집힘) · primary). swipeHint: Boolean = false — 카드 아래 Row(SpaceBetween) + Modifier.clearAndSetSemantics {}, CompositionLocalProvider(LocalLayoutDirection provides Ltr) 로 좌우 고정, 동작 줄이기면 숨김"
   }
 }

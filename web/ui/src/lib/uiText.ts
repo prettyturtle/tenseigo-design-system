@@ -664,6 +664,8 @@ export interface UiText {
   chatFailed: string;
   chatRetry: string;
   chatReplyTo: string;
+  /** ChatThread — 위로 올려 앞쪽 대화를 불러오지 못했을 때 */
+  chatOlderError: string;
   /** Footer 사업자 정보 — 전자상거래법이 정한 항목 이름 · 공정위 확인 링크 · 묶음 이름 */
   bizName: string;
   bizCeo: string;
@@ -1334,6 +1336,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     chatFailed: '보내지 못했어요',
     chatRetry: '다시 시도',
     chatReplyTo: '{name}에게 답장',
+    chatOlderError: '이전 메시지를 불러오지 못했어요. 다시 시도해 주세요.',
     bizName: '상호',
     bizCeo: '대표',
     bizNumber: '사업자등록번호',
@@ -2022,6 +2025,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     chatFailed: '送信できませんでした',
     chatRetry: '再試行',
     chatReplyTo: '{name}への返信',
+    chatOlderError: '以前のメッセージを読み込めませんでした。もう一度お試しください。',
     bizName: '商号',
     bizCeo: '代表者',
     bizNumber: '事業者登録番号',
@@ -2245,6 +2249,8 @@ export interface LearnText {
   cardIndex: string;
   listenLine: string;
   listenSlow: string;
+  /** AudioButton 천천히 버튼에 보이는 글자 */
+  audioSlow: string;
   audioFailed: string;
   audioLoading: string;
   audioStop: string;
@@ -2322,6 +2328,7 @@ export const LEARN_TEXT: Record<UiLocale, LearnText> = {
     cardIndex: '카드 {n}',
     listenLine: '대사 듣기',
     listenSlow: '천천히 듣기',
+    audioSlow: '천천히',
     audioFailed: '{label} — 소리를 불러오지 못했어요, 다시 듣기',
     audioLoading: '{label} — 불러오는 중, 누르면 취소',
     audioStop: '{label} 멈춤',
@@ -2394,6 +2401,7 @@ export const LEARN_TEXT: Record<UiLocale, LearnText> = {
     cardIndex: 'カード {n}',
     listenLine: 'セリフを聞く',
     listenSlow: 'ゆっくり聞く',
+    audioSlow: 'ゆっくり',
     audioFailed: '{label} — 音声を読み込めませんでした。もう一度聞く',
     audioLoading: '{label} — 読み込み中。押すとキャンセル',
     audioStop: '{label} 停止',
