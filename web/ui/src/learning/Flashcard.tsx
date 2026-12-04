@@ -1,8 +1,9 @@
 'use client';
 import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react';
-import { RefreshCw, RotateCcw, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RefreshCw, RotateCcw, Check } from 'lucide-react';
 import { useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { Button } from '../actions/Button.tsx';
+import { Icon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { haptic } from '../lib/haptics.ts';
 import { useMotionTokens } from '../lib/motion.ts';
@@ -30,6 +31,8 @@ export interface FlashcardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   onAnswer?: (answer: FlashcardAnswer) => void;
   /** 앞면 오른쪽 위 칸 (보통 AudioButton size="sm") */
   audio?: ReactNode;
+  /** 카드 아래에 밀기 방향 안내(← 다시 · 알아요 →)를 늘 보인다. onAnswer 가 있고 동작 줄이기가 아닐 때만. 기본 꺼짐 */
+  swipeHint?: boolean;
 }
 
 const Face = ({ children, back, hidden }: { children: ReactNode; back?: boolean; hidden: boolean }) => (
@@ -138,9 +141,10 @@ function SwipeCard({ custom, swipe, onSwipe, flipped, onFlip, audio, front, back
  * 단어 카드. 누르면 뒤집혀 뜻과 예문이 나오고, 오른쪽으로 밀면 "알아요", 왼쪽으로 밀면 "다시 볼래요".
  * 밀기는 터치 지름길일 뿐이고 아래 세 버튼(다시 · 뒤집기 · 알아요)이 같은 일을 한다. 두 면을 같은 칸에 겹쳐 높이가 그대로다.
  */
-export function Flashcard({ word, pron, meaning, example, exampleMeaning, flipped, onFlippedChange, onAnswer, audio, className, ...rest }: FlashcardProps) {
+export function Flashcard({ word, pron, meaning, example, exampleMeaning, flipped, onFlippedChange, onAnswer, audio, swipeHint = false, className, ...rest }: FlashcardProps) {
   const leaving = useRef<FlashcardAnswer>('known');
   const L = useLearnText();
+  const m = useMotionTokens();
 
   const answer = (a: FlashcardAnswer) => {
     leaving.current = a;
@@ -183,6 +187,19 @@ export function Flashcard({ word, pron, meaning, example, exampleMeaning, flippe
           />
         </AnimatePresence>
       </div>
+      {swipeHint && onAnswer && !m.reduced && (
+        // 장식 — 읽기 프로그램에는 아래 버튼이 같은 일을 알린다. 밀기 판정이 물리적 좌우라 오른쪽→왼쪽 화면에서도 순서를 뒤집지 않는다
+        <div aria-hidden data-swipe-hint className="flex items-center justify-between gap-4 text-caption text-text-muted rtl:flex-row-reverse">
+          <span className="inline-flex items-center gap-1 rtl:flex-row-reverse">
+            <Icon icon={ArrowLeft} size="sm" />
+            {L.cardAgainHint}
+          </span>
+          <span className="inline-flex items-center gap-1 rtl:flex-row-reverse">
+            {L.cardKnown}
+            <Icon icon={ArrowRight} size="sm" />
+          </span>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-center gap-2">
         {onAnswer && (
           <Button variant="secondary" leadingIcon={RotateCcw} onClick={() => answer('again')}>

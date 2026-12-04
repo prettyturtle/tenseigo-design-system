@@ -27,3 +27,27 @@ describe('side — 상대(other, 기본) · 나(me)', () => {
     expect(out).not.toContain('rounded-tl-(--speaker-bubble-tail-radius)');
   });
 });
+
+describe('identity — show(기본) · continued(이어 말함) · hidden(이름 · 얼굴 없음)', () => {
+  const avatar = 'size-(--speaker-bubble-avatar)!';
+  const nameLine = '<span class="min-w-0 truncate">켄타';
+  it('identity="show" 는 identity 를 뺀 것과 글자 하나까지 같다 (side 둘 다)', () => {
+    expect(html({ identity: 'show' })).toBe(html({}));
+    expect(html({ identity: 'show', side: 'me' })).toBe(html({ side: 'me' }));
+  });
+  it('hidden — 얼굴 · 이름 줄 없음, 읽어 주는 이름과 꼬리는 그대로', () => {
+    const out = html({ identity: 'hidden', side: 'me' });
+    expect(out).not.toContain(avatar);
+    expect(out).not.toContain(nameLine);
+    expect(out).toContain('aria-label="켄타의 대사"');
+    expect(out).toContain('rounded-tr-(--speaker-bubble-tail-radius)');
+  });
+  it('continued — 얼굴 자리는 같은 크기 빈 칸(줄 맞춤), 이름 줄 · 꼬리 없음, 읽어 주는 이름은 그대로', () => {
+    const out = html({ identity: 'continued' });
+    expect(out).not.toContain(avatar);
+    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*size-\(--speaker-bubble-avatar\)[^!"]*"><\/span>/);
+    expect(out).not.toContain(nameLine);
+    expect(out).not.toContain('tail-radius');
+    expect(out).toContain('aria-label="켄타의 대사"');
+  });
+});

@@ -124,6 +124,80 @@ function PlainDemo() {
   );
 }
 
+// AI 튜터 — 상대가 한 명뿐이라 이름 · 얼굴은 위 막대에 두고, 대화 안의 상대 말은 글 문단으로
+const TUTOR: ChatMessage[] = [
+  { id: 't1', side: 'other', name: '튜터', line: '{今日|きょう}は「〜てもいい」を{練習|れんしゅう}しよう。', meaning: '오늘은 「~해도 돼」를 연습하자.' },
+  { id: 't2', side: 'other', name: '튜터', continued: true, line: '{窓|まど}を{開|あ}けてもいいですか？', meaning: '창문을 열어도 될까요?' },
+  { id: 't3', side: 'me', line: 'はい、いいですよ。' },
+  { id: 't4', side: 'other', name: '튜터', line: 'いいね！{自然|しぜん}な{答|こた}えだよ。', meaning: '좋아! 자연스러운 대답이야.' },
+];
+
+function TutorDemo() {
+  const [messages, setMessages] = useState(TUTOR);
+  const send = (line: string) => setMessages((cur) => [...cur, { id: `me-${cur.length}`, side: 'me', line }]);
+  return (
+    <ChatThread
+      otherStyle="text"
+      showMeIdentity={false}
+      fitMine
+      label="튜터와 대화"
+      className="h-120 w-full max-w-md rounded-lg border border-border bg-bg"
+      messages={messages}
+      composer={<ChatComposer className="border-t border-border" onSend={send} placeholder="日本語で話してみよう" suggestions={['はい、どうぞ。', 'すみません、ちょっと…']} />}
+    />
+  );
+}
+
+// 앞쪽 대화 — 실제로는 서버에서 묶음으로 받는다. 예제는 열 개씩 세 묶음 뒤에 끝
+const olderBatch = (round: number): ChatMessage[] =>
+  Array.from({ length: 10 }, (_, i) => ({
+    id: `old-${round}-${i}`,
+    side: i % 2 ? 'me' : 'other',
+    name: i % 2 ? undefined : '지민',
+    avatarText: '지',
+    line: `${round}번째 묶음의 ${i + 1}번 메시지`,
+  }));
+
+function OlderDemo() {
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [...olderBatch(4), ...PLAIN_START]);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'end'>('idle');
+  const [chips, setChips] = useState<string[]>([]);
+  // 부른 횟수 — 스모크 검사가 data-smoke-older-calls 로 읽는다(화면에는 보이지 않음)
+  const [calls, setCalls] = useState(0);
+  const round = useRef(3);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
+  const loadOlder = () => {
+    setCalls((n) => n + 1);
+    setStatus('loading');
+    later(1200, () => {
+      const r = round.current--;
+      setMessages((cur) => [...olderBatch(r), ...cur]);
+      setStatus(r === 1 ? 'end' : 'idle');
+    });
+  };
+  // 보내면 잠시 뒤 답변 예시 칩이 생겨 대화 칸이 줄어든다 — 맨 아래를 보고 있었으면 맨 아래에 붙어 있다
+  const send = (line: string) => {
+    setMessages((cur) => [...cur, { id: `me-${cur.length}`, side: 'me', line }]);
+    setChips([]);
+    later(800, () => setChips(['좋아', '조금 늦을 것 같아']));
+  };
+  return (
+    <div className="contents" data-smoke-older-calls={calls}>
+      <ChatThread
+        plain
+        label="지민과 대화"
+        className="h-120 w-full max-w-md rounded-lg border border-border bg-bg"
+        messages={messages}
+        onLoadOlder={loadOlder}
+        olderStatus={status}
+        composer={<ChatComposer className="border-t border-border" lang="ko" label="메시지" placeholder="메시지를 입력해 주세요" suggestions={chips} onSend={send} />}
+      />
+    </div>
+  );
+}
+
 export default function ChatThreadPage() {
   return (
     <>
@@ -203,6 +277,60 @@ export default function ChatThreadPage() {
           }}
         >
           <PlainDemo />
+        </Example>
+        <Example
+          title="AI 튜터 — 상대 말 글 문단 (otherStyle · showMeIdentity · fitMine · continued)"
+          description="상대가 한 명뿐이면 이름과 얼굴은 위 막대에 두고, 대화 안의 상대 말은 otherStyle 을 text 로 두어 말풍선 없이 글 문단으로 보여 줍니다. showMeIdentity={false} 는 내 이름과 얼굴을 숨기고, fitMine 은 내 말풍선을 글 길이만큼 줄입니다(최대 폭은 그대로). 같은 사람이 이어 말하면 그 말에 continued 를 붙여 얼굴과 이름을 한 번만 보여 줍니다."
+          code={{
+            web: `<ChatThread
+  otherStyle="text"
+  showMeIdentity={false}
+  fitMine
+  messages={[
+    { id: '1', side: 'other', name: '튜터', line: '{今日|きょう}は…', meaning: '오늘은…' },
+    { id: '2', side: 'other', name: '튜터', continued: true, line: '{窓|まど}を…' },
+    { id: '3', side: 'me', line: 'はい、いいですよ。' },
+  ]}
+  composer={<ChatComposer onSend={send} />}
+/>`,
+            swift: `TChatThread(messages: messages, otherStyle: .text, showMeIdentity: false, fitMine: true) {
+  TChatComposer(text: $draft, onSend: send)
+}
+// 이어 말하기: TChatMessage(id: "2", side: .other, name: "튜터", line: "…", continued: true)`,
+            kotlin: `TChatThread(
+  messages = messages,
+  otherStyle = TChatOtherStyle.Text,
+  showMeIdentity = false,
+  fitMine = true,
+  composer = { TChatComposer(value = draft, onValueChange = { draft = it }, onSend = ::send) },
+)
+// 이어 말하기: TChatMessage(id = "2", side = Other, name = "튜터", line = "…", continued = true)`,
+          }}
+        >
+          <TutorDemo />
+        </Example>
+        <Example
+          title="앞쪽 대화 불러오기 (onLoadOlder · olderStatus)"
+          description="긴 대화는 최근 묶음만 그리고, 위 끝 근처까지 올리면 onLoadOlder 로 앞쪽 묶음을 부릅니다. 받은 말을 messages 앞에 붙이면 보던 자리를 그대로 지키고 「새 메시지 보기」도 띄우지 않습니다. 불러오는 동안은 olderStatus 를 loading, 더 없으면 onLoadOlder 를 빼지 말고 end 로 둡니다. 보내면 잠시 뒤 답변 예시 칩이 생겨 대화 칸이 줄어드는데, 맨 아래를 보고 있었다면 맨 아래에 붙어 있습니다."
+          code={{
+            web: `<ChatThread
+  messages={messages}            // 오래된 것부터
+  onLoadOlder={loadOlder}        // 받은 묶음을 messages 앞에 붙인다
+  olderStatus={status}           // 'idle' | 'loading' | 'error' | 'end'
+  composer={<ChatComposer onSend={send} suggestions={chips} />}
+/>`,
+            swift: `TChatThread(messages: messages, olderStatus: status, onLoadOlder: loadOlder) {
+  TChatComposer(text: $draft, suggestions: chips, onSend: send)
+}`,
+            kotlin: `TChatThread(
+  messages = messages,
+  olderStatus = status,           // TLoadMoreStatus.Idle · Loading · Error · End
+  onLoadOlder = ::loadOlder,
+  composer = { TChatComposer(value = draft, onValueChange = { draft = it }, onSend = ::send, suggestions = chips) },
+)`,
+          }}
+        >
+          <OlderDemo />
         </Example>
       </Section>
       <Section title="속성">

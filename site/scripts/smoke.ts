@@ -10,6 +10,7 @@
  *     DatePicker 달력이 여는 첫 프레임부터 화면 안 [8, 312]
  *   - 누르는 동안 미리보기 안 요소의 레이아웃 상자가 0.5px 넘게 움직이지 않음 (모든 페이지의 버튼)
  *   - 대화창·옆 시트 안의 Select·Combobox·DatePicker·Menu 가 겹침 위에 떠서 눌림 (밝게·어둡게)
+ *   - 대화: ChatThread 앞쪽 불러오기(보던 자리 ±1px · 한 번만 · 「새 메시지 보기」 없음 · 칸이 줄어도 맨 아래), ChatComposer 는 답 뒤 칸으로 포커스를 돌리되 남의 포커스는 빼앗지 않음 (Chromium · WebKit)
  *   - 후리가나 규칙 (Chromium · WebKit)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
@@ -525,6 +526,109 @@ console.log('▸ 겹침 안의 고르기 (대화창 · 옆 시트 × 밝게 · �
     }
   }
   await browser.close();
+}
+
+// ───── 대화: Chromium · WebKit ─────
+// ChatThread 앞쪽 대화 불러오기(보던 자리 · 한 번만 · 「새 메시지 보기」 없음 · 칸이 줄어도 맨 아래) + ChatComposer 가 남의 포커스를 빼앗지 않음
+async function chatChecks(browser: Browser, label: string) {
+  const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+  page.setDefaultTimeout(8000);
+  const problems: string[] = [];
+  try {
+    await go(page, '/learning/chat-thread');
+    const demo = page.locator('[data-smoke-older-calls]');
+    // 예제 칸까지 화면만 굴린다 — 대화 칸 안은 건드리지 않는다
+    await demo.evaluate((d) => d.parentElement!.closest('figure')!.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(300);
+    const calls = () => demo.evaluate((d) => Number((d as HTMLElement).dataset.smokeOlderCalls));
+    const c0 = await calls();
+    await demo.evaluate((d) => {
+      d.querySelector('[role=log]')!.parentElement!.scrollTop = 0;
+    });
+    await page.waitForTimeout(300);
+    // 불러오는 동안 보이던 log 첫 말의 화면 자리
+    const top0 = await demo.evaluate((d) => {
+      const a = d.querySelector<HTMLElement>('[role=log] > *')!;
+      a.dataset.smokeAnchor = '1';
+      return a.getBoundingClientRect().top;
+    });
+    await page.waitForFunction(() => (document.querySelector('[data-smoke-older-calls] [role=log]')?.previousElementSibling?.childElementCount ?? 0) >= 10);
+    await page.waitForTimeout(400);
+    const top1 = await demo.evaluate((d) => d.querySelector('[data-smoke-anchor]')!.getBoundingClientRect().top);
+    if (Math.abs(top1 - top0) > 1) problems.push(`앞에 붙인 뒤 보던 말이 ${(top1 - top0).toFixed(1)}px 움직임`);
+    const asked = (await calls()) - c0;
+    if (asked !== 1) problems.push(`onLoadOlder ${asked}회 (1회여야 함)`);
+    if (await demo.getByRole('button', { name: '새 메시지 보기' }).count()) problems.push('앞에 붙인 말에 「새 메시지 보기」가 뜸');
+    // 끝(end)까지 불러온다 — 마지막 묶음과 end 가 함께 와도 늘어난 수를 조용히 읽어 준다
+    for (const n of [20, 30]) {
+      await demo.evaluate((d) => {
+        d.querySelector('[role=log]')!.parentElement!.scrollTop = 0;
+      });
+      await page.waitForFunction((k) => (document.querySelector('[data-smoke-older-calls] [role=log]')?.previousElementSibling?.childElementCount ?? 0) >= k, n);
+    }
+    await page.waitForTimeout(400);
+    const said = await demo.evaluate((d) => d.querySelector('p[role=status].sr-only')?.textContent ?? '');
+    if (!said.includes('10개를 더 불러왔어요')) problems.push(`end 뒤 읽어 주는 글이 「10개를 더 불러왔어요」가 아님 («${said}»)`);
+
+    await demo.evaluate((d) => {
+      const sc = d.querySelector('[role=log]')!.parentElement!;
+      sc.scrollTop = sc.scrollHeight;
+    });
+    await page.waitForTimeout(300);
+    const box = () =>
+      demo.evaluate((d) => {
+        const sc = d.querySelector('[role=log]')!.parentElement!;
+        return { h: sc.clientHeight, gap: sc.scrollHeight - sc.scrollTop - sc.clientHeight };
+      });
+    const b0 = await box();
+    await demo.locator('textarea').fill('곧 갈게');
+    await demo.locator('textarea').press('Enter');
+    await page.waitForTimeout(1400);
+    const b1 = await box();
+    if (b1.h >= b0.h) problems.push(`칩이 생겨도 대화 칸이 줄지 않음 (${b0.h} → ${b1.h}) — 검사가 그 경우를 못 봄`);
+    else if (b1.gap > 1) problems.push(`칸이 ${b0.h - b1.h}px 줄어든 뒤 맨 아래에서 ${b1.gap.toFixed(1)}px 떨어짐`);
+
+    await go(page, '/learning/chat-composer');
+    const fig = page.locator('main figure').filter({ hasText: '칸에 포커스 주기' });
+    await fig.scrollIntoViewIfNeeded();
+    const field = fig.locator('textarea');
+    // 1바퀴(처음 켜지는 때) — 꺼진 동안 「대화 삭제」로 옮긴 포커스(누르지는 않음)는 빼앗지 않는다
+    await field.fill('テスト');
+    await field.press('Enter');
+    await fig.locator('textarea:disabled').waitFor({ timeout: 3000 });
+    const other = fig.getByRole('button', { name: '대화 삭제' });
+    await other.focus();
+    await fig.locator('textarea:enabled').waitFor({ timeout: 3000 });
+    await page.waitForTimeout(300);
+    if (!(await other.evaluate((b) => document.activeElement === b))) problems.push('칸이 꺼진 동안 「대화 삭제」로 옮긴 포커스를 칸이 켜지며 빼앗음');
+    // 2바퀴 — 포커스를 옮기지 않으면 답이 붙은 뒤 칸으로 돌아온다
+    await field.fill('もう一回');
+    await field.press('Enter');
+    await fig.locator('textarea:disabled').waitFor({ timeout: 3000 });
+    await fig.locator('textarea:enabled').waitFor({ timeout: 3000 });
+    await page.waitForTimeout(300);
+    if (!(await field.evaluate((t) => document.activeElement === t))) problems.push('답이 붙은 뒤 포커스가 칸으로 돌아오지 않음');
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  if (problems.length) fail(`${label} 대화: ${problems.join(', ')}`);
+  else ok(`${label} 대화: 앞쪽을 붙여도 보던 자리 그대로 · 한 번만 부름 · 「새 메시지 보기」 없음 · end 뒤 늘어난 수 읽음 · 칸이 줄어도 맨 아래 · 답 뒤 칸으로 포커스 · 남의 포커스를 빼앗지 않음`);
+  await close();
+}
+
+console.log('▸ 대화 (Chromium · WebKit)');
+{
+  const c = await chromium.launch({ channel: 'chrome' });
+  await chatChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await chatChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
 }
 
 console.log('▸ 후리가나 (Chromium · WebKit)');

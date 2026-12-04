@@ -53,3 +53,13 @@ struct DocSnippet_Learning_SpeakerBubble_4: View {
     )
   }
 }
+
+// site/src/pages/learning/SpeakerBubble.page.tsx:175
+struct DocSnippet_Learning_SpeakerBubble_5: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TSpeakerBubble(name: "사쿠라", avatarText: "桜", line: "{明日|あした}ね！", revealable: false)
+    TSpeakerBubble(name: "사쿠라", line: "{遅|おく}れないでよ。", revealable: false, identity: .continued)
+    TSpeakerBubble(name: "나", side: .me, line: "うん！", revealable: false, identity: .hidden)
+  }
+}

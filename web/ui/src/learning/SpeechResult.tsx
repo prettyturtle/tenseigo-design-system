@@ -39,7 +39,7 @@ export interface SpeechResultProps extends HTMLAttributes<HTMLDivElement> {
   scoreLabel?: string;
   /** 내 녹음 주소 — 주면 「내 녹음 듣기」 */
   recordingSrc?: string;
-  /** 본보기 대사 음성 — 주면 「대사 듣기」 + ゆっくり */
+  /** 본보기 대사 음성 — 주면 「대사 듣기」 + 천천히 */
   modelSrc?: string;
   modelSlowSrc?: string;
   /** 묶음의 읽어 주는 이름 (기본 「내가 말한 문장」) */

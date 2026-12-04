@@ -556,6 +556,7 @@ extension TenseigoMessages {
     public let chatFailed: String
     public let chatRetry: String
     public let chatReplyTo: String
+    public let chatOlderError: String
     public let bizName: String
     public let bizCeo: String
     public let bizNumber: String
@@ -1208,6 +1209,7 @@ extension TenseigoMessages {
       chatFailed = c.read(String.self, "chatFailed", or: "")
       chatRetry = c.read(String.self, "chatRetry", or: "")
       chatReplyTo = c.read(String.self, "chatReplyTo", or: "")
+      chatOlderError = c.read(String.self, "chatOlderError", or: "")
       bizName = c.read(String.self, "bizName", or: "")
       bizCeo = c.read(String.self, "bizCeo", or: "")
       bizNumber = c.read(String.self, "bizNumber", or: "")
@@ -1340,6 +1342,7 @@ extension TenseigoMessages {
     public let cardIndex: String
     public let listenLine: String
     public let listenSlow: String
+    public let audioSlow: String
     public let audioFailed: String
     public let audioLoading: String
     public let audioStop: String
@@ -1413,6 +1416,7 @@ extension TenseigoMessages {
       cardIndex = c.read(String.self, "cardIndex", or: "")
       listenLine = c.read(String.self, "listenLine", or: "")
       listenSlow = c.read(String.self, "listenSlow", or: "")
+      audioSlow = c.read(String.self, "audioSlow", or: "")
       audioFailed = c.read(String.self, "audioFailed", or: "")
       audioLoading = c.read(String.self, "audioLoading", or: "")
       audioStop = c.read(String.self, "audioStop", or: "")

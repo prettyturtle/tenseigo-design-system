@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/AudioButton.page.tsx:66
+// site/src/pages/learning/AudioButton.page.tsx:67
 struct DocSnippet_Learning_AudioButton_1: View {
   @Environment(\.tenseigo) private var ts
   @State private var playing: TAudioButtonPlaying = .stopped
@@ -13,7 +13,7 @@ struct DocSnippet_Learning_AudioButton_1: View {
   }
 }
 
-// site/src/pages/learning/AudioButton.page.tsx:81
+// site/src/pages/learning/AudioButton.page.tsx:82
 struct DocSnippet_Learning_AudioButton_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -21,7 +21,7 @@ struct DocSnippet_Learning_AudioButton_2: View {
   }
 }
 
-// site/src/pages/learning/AudioButton.page.tsx:97
+// site/src/pages/learning/AudioButton.page.tsx:98
 struct DocSnippet_Learning_AudioButton_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -30,5 +30,14 @@ struct DocSnippet_Learning_AudioButton_3: View {
 
     // 부모가 재생하면 loading 을 넘긴다
     TAudioButton(playing: Binding(get: { <#player.playing#> }, set: { (<#player.play($0)#>, $0).0 }), loading: <#player.buffering#>)
+  }
+}
+
+// site/src/pages/learning/AudioButton.page.tsx:122
+struct DocSnippet_Learning_AudioButton_4: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    // 글자는 화면 언어의 사전(ts.messages.learn.audioSlow) — 한국어 「천천히」 · 일본어 「ゆっくり」
+    TAudioButton(src: <#src#>, playing: <#$playing#>)
   }
 }

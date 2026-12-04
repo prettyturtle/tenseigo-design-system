@@ -8,10 +8,10 @@ import { cn } from '../lib/cn.ts';
 import { haptic } from '../lib/haptics.ts';
 import { useMotionTokens } from '../lib/motion.ts';
 import { usePress } from '../lib/usePress.ts';
-import { useLearnText } from '../theme/UiTextProvider.tsx';
-import { fill } from '../lib/uiText.ts';
+import { useLearnText, useUiLocaleTag } from '../theme/UiTextProvider.tsx';
+import { builtinLocale, fill, LEARN_TEXT, type UiLocale } from '../lib/uiText.ts';
 
-/** 재생 상태 — false 는 멈춤, normal 은 보통 빠르기, slow 는 ゆっくり */
+/** 재생 상태 — false 는 멈춤, normal 은 보통 빠르기, slow 는 천천히 */
 export type AudioPlayback = false | 'normal' | 'slow';
 export type AudioButtonSize = 'sm' | 'md' | 'lg';
 
@@ -26,7 +26,7 @@ export interface AudioButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   playing?: AudioPlayback;
   onPlayingChange?: (playing: AudioPlayback) => void;
   size?: AudioButtonSize;
-  /** ゆっくり 버튼을 보인다 */
+  /** 천천히 버튼을 보인다 (글자는 화면 언어 — ko 「천천히」 · ja 「ゆっくり」) */
   slow?: boolean;
   /** 파형을 보인다 */
   wave?: boolean;
@@ -47,11 +47,14 @@ const box: Record<AudioButtonSize, { size: string; icon: IconSize; ring: string 
   lg: { size: 'size-(--audio-button-size-lg)', icon: 'lg', ring: '-inset-1' },
 };
 
+/** 천천히 글자의 언어 — 내장 사전 글자 그대로면 그 사전 언어, 앱이 넘긴 글자면 화면 언어 태그 (사전 없는 en-US 의 바탕 「천천히」는 ko) */
+const slowLang = (text: string, tag: string): string => (Object.keys(LEARN_TEXT) as UiLocale[]).find((l) => LEARN_TEXT[l].audioSlow === text) ?? tag;
+
 // 막대마다 시작 위상을 어긋나게 해 물결처럼 보이게 한다 (시안 C 와 같은 순서)
 const PHASE = [0, 0.33, 0.67, 0.17, 0.5, 0.83, 0.22];
 
 /**
- * ▶ 재생 + ゆっくり(천천히) + 파형. 재생 중엔 파형이 움직이고, 천천히일 때는 더 느리게 움직인다.
+ * ▶ 재생 + 천천히 + 파형. 재생 중엔 파형이 움직이고, 천천히일 때는 더 느리게 움직인다.
  * 상태는 playing 하나다. src 를 주면 웹에서는 <audio> 로, iOS 는 AVPlayer, Android 는 ExoPlayer 로 같은 상태를 따라 재생한다.
  */
 export function AudioButton({
@@ -72,6 +75,7 @@ export function AudioButton({
   ...rest
 }: AudioButtonProps) {
   const L = useLearnText();
+  const lang = slowLang(L.audioSlow, useUiLocaleTag());
   const label = labelProp ?? L.listenLine;
   const [own, setOwn] = useState<AudioPlayback>(false);
   const playing = controlled ?? own;
@@ -191,21 +195,22 @@ export function AudioButton({
       {slow && (
         <button
           type="button"
-          lang="ja"
+          lang={lang}
           aria-label={L.listenSlow}
           aria-pressed={playing === 'slow'}
           disabled={disabled}
           onClick={() => set(playing === 'slow' ? false : 'slow')}
           {...slowPress.pressProps}
           className={cn(
-            'hit-area pressable disabled-state jp inline-flex h-(--audio-button-slow-height) shrink-0 cursor-pointer items-center rounded-full px-4 text-label whitespace-nowrap select-none',
+            'hit-area pressable disabled-state inline-flex h-(--audio-button-slow-height) shrink-0 cursor-pointer items-center rounded-full px-4 text-label whitespace-nowrap select-none',
             'outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus',
             playing === 'slow'
               ? 'bg-accent-soft text-accent-strong shadow-[inset_0_0_0_1px_var(--color-accent-strong)]'
               : 'text-text shadow-[inset_0_0_0_1px_var(--color-border-strong)]',
+            builtinLocale(lang) === 'ja' && 'jp',
           )}
         >
-          ゆっくり
+          {L.audioSlow}
         </button>
       )}
       {wave && (

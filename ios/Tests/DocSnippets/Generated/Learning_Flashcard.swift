@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/Flashcard.page.tsx:68
+// site/src/pages/learning/Flashcard.page.tsx:69
 struct DocSnippet_Learning_Flashcard_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -14,5 +14,13 @@ struct DocSnippet_Learning_Flashcard_1: View {
       onAnswer: { (<#next($0)#>, $0).0 },
       audio: { TAudioButton(src: <#wordAudio#>, size: .sm, slow: false, wave: false) }
     )
+  }
+}
+
+// site/src/pages/learning/Flashcard.page.tsx:92
+struct DocSnippet_Learning_Flashcard_2: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TFlashcard(word: card.word, meaning: card.meaning, flipped: <#$flipped#>, onAnswer: { (<#next($0)#>, $0).0 }, swipeHint: true)
   }
 }

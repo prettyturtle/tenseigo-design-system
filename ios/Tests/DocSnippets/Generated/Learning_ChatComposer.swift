@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/ChatComposer.page.tsx:99
+// site/src/pages/learning/ChatComposer.page.tsx:148
 struct DocSnippet_Learning_ChatComposer_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -13,7 +13,7 @@ struct DocSnippet_Learning_ChatComposer_1: View {
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:119
+// site/src/pages/learning/ChatComposer.page.tsx:168
 struct DocSnippet_Learning_ChatComposer_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -21,8 +21,21 @@ struct DocSnippet_Learning_ChatComposer_2: View {
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:136
+// site/src/pages/learning/ChatComposer.page.tsx:187
 struct DocSnippet_Learning_ChatComposer_3: View {
+  @Environment(\.tenseigo) private var ts
+  @FocusState private var composing: Bool
+  var body: some View {
+    TChatComposer(text: <#$draft#>, autoFocus: !isPhone, disabled: replying, onSend: <#send#>)
+
+    // 원하는 때에 직접
+    TChatComposer(text: <#$draft#>, focused: $composing, onSend: <#send#>)
+    composing = true
+  }
+}
+
+// site/src/pages/learning/ChatComposer.page.tsx:214
+struct DocSnippet_Learning_ChatComposer_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TList(header: "댓글 \(<#T##comments.count##String#>)") {

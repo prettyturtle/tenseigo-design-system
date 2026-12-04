@@ -164,6 +164,28 @@ TSpeakerBubble(
             />
           </div>
         </Example>
+
+        <Example
+          title="이어 말하기 · 이름과 얼굴 숨기기 — identity"
+          description="같은 사람이 이어 말하면 두 번째 말풍선부터 identity=&quot;continued&quot; 로 얼굴 자리를 비우고 이름 줄과 꼬리 모서리를 뺍니다. 얼굴 자리는 같은 크기 빈 칸이라 말풍선 줄이 맞습니다. identity=&quot;hidden&quot; 은 얼굴과 이름 줄을 그리지 않습니다(이름이 위 막대에 있는 화면의 내 말 등). 읽어 주는 이름 「…의 대사」는 둘 다 그대로이고, 빼면 지금 모양(show) 그대로입니다."
+          code={{
+            web: `<SpeakerBubble name="사쿠라" avatarText="桜" line="{明日|あした}ね！" revealable={false} />
+<SpeakerBubble name="사쿠라" identity="continued" line="{遅|おく}れないでよ。" revealable={false} />
+<SpeakerBubble side="me" name="나" identity="hidden" line="うん！" revealable={false} />`,
+            swift: `TSpeakerBubble(name: "사쿠라", avatarText: "桜", line: "{明日|あした}ね！", revealable: false)
+TSpeakerBubble(name: "사쿠라", line: "{遅|おく}れないでよ。", revealable: false, identity: .continued)
+TSpeakerBubble(name: "나", side: .me, line: "うん！", revealable: false, identity: .hidden)`,
+            kotlin: `TSpeakerBubble(name = "사쿠라", avatarText = "桜", line = "{明日|あした}ね！", revealable = false)
+TSpeakerBubble(name = "사쿠라", line = "{遅|おく}れないでよ。", revealable = false, identity = TSpeakerBubbleIdentity.Continued)
+TSpeakerBubble(name = "나", side = TSpeakerBubbleSide.Me, line = "うん！", revealable = false, identity = TSpeakerBubbleIdentity.Hidden)`,
+          }}
+        >
+          <div className="flex w-full max-w-lg flex-col gap-2">
+            <SpeakerBubble name="사쿠라" avatarText="桜" line="{明日|あした}ね！" revealable={false} />
+            <SpeakerBubble name="사쿠라" identity="continued" line="{遅|おく}れないでよ。" revealable={false} />
+            <SpeakerBubble side="me" name="나" identity="hidden" line="うん！" revealable={false} className="mt-2" />
+          </div>
+        </Example>
       </Section>
 
       <Section title="변형과 상태" description="가림과 펼침은 같은 높이입니다. 학생·친구는 accent 얼굴, 어른은 neutral 얼굴을 씁니다. 내 말은 side=&quot;me&quot; 로 좌우를 뒤집습니다.">

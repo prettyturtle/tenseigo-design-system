@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/ChatThread.page.tsx:141
+// site/src/pages/learning/ChatThread.page.tsx:215
 struct DocSnippet_Learning_ChatThread_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -13,7 +13,7 @@ struct DocSnippet_Learning_ChatThread_1: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:162
+// site/src/pages/learning/ChatThread.page.tsx:236
 struct DocSnippet_Learning_ChatThread_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -23,7 +23,7 @@ struct DocSnippet_Learning_ChatThread_2: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:188
+// site/src/pages/learning/ChatThread.page.tsx:262
 struct DocSnippet_Learning_ChatThread_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -33,5 +33,26 @@ struct DocSnippet_Learning_ChatThread_3: View {
     // 한 말: TChatMessage(id: "2", side: .me, line: "좋아", time: "오전 8:05",
     //   status: .failed, onRetry: { resend("2") }, quote: .init(name: "지민", text: "7시 어때?"),
     //   divider: "11월 27일 목요일")
+  }
+}
+
+// site/src/pages/learning/ChatThread.page.tsx:296
+struct DocSnippet_Learning_ChatThread_4: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TChatThread(messages: <#messages#>, otherStyle: .text, showMeIdentity: false, fitMine: true) {
+      TChatComposer(text: <#$draft#>, onSend: <#send#>)
+    }
+    // 이어 말하기: TChatMessage(id: "2", side: .other, name: "튜터", line: "…", continued: true)
+  }
+}
+
+// site/src/pages/learning/ChatThread.page.tsx:322
+struct DocSnippet_Learning_ChatThread_5: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TChatThread(messages: <#messages#>, olderStatus: <#status#>, onLoadOlder: loadOlder) {
+      TChatComposer(text: <#$draft#>, suggestions: chips, onSend: <#send#>)
+    }
   }
 }

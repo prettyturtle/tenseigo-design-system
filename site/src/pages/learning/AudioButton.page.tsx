@@ -1,5 +1,6 @@
 import { AudioButton, type AudioPlayback } from '@tenseigo/ui/learning/AudioButton';
 import contract from '@tenseigo/ui/learning/AudioButton.contract.json';
+import { UiTextProvider } from '@tenseigo/ui/theme/UiTextProvider';
 import { useState } from 'react';
 import { asset, ContractPanel, Example, PageHeader, PropsTable, Section, Variant, VariantGrid, type PageMeta } from '../../kit';
 import { useSpeech } from './speech.ts';
@@ -8,7 +9,7 @@ export const meta: PageMeta = {
   title: 'AudioButton',
   category: 'learning',
   order: 3,
-  description: '▶ 재생 + ゆっくり(천천히) + 파형. 상태는 playing 하나이고 음성은 src(파일 주소)로 받습니다. 재생 중엔 파형이 움직이고, 천천히일 때는 더 느리게 움직입니다.',
+  description: '▶ 재생 + 천천히 + 파형. 상태는 playing 하나이고 음성은 src(파일 주소)로 받습니다. 재생 중엔 파형이 움직이고, 천천히일 때는 더 느리게 움직입니다.',
   status: 'stable',
 };
 
@@ -59,7 +60,7 @@ export default function AudioButtonPage() {
       <Section title="예제">
         <Example
           title="파일 재생 — src"
-          description="お疲れ様です。를 재생합니다. ゆっくり 는 같은 파일을 0.7배로 재생하고(slowSrc 를 주면 그 파일), 끝나면 멈춤으로 돌아옵니다."
+          description="お疲れ様です。를 재생합니다. 「천천히」는 같은 파일을 0.7배로 재생하고(slowSrc 를 주면 그 파일), 끝나면 멈춤으로 돌아옵니다."
           code={{
             web: `const [playing, setPlaying] = useState<AudioPlayback>(false);
 <AudioButton src="/audio/otsukaresama.mp3" playing={playing} onPlayingChange={setPlaying} />`,
@@ -109,6 +110,26 @@ TAudioButton(playing = player.playing, onPlayingChange = { player.play(it) }, lo
           <LoadingDemo />
           <AudioButton size="md" slow={false} label="없는 파일 듣기" src={asset('/audio/does-not-exist.mp3')} />
         </Example>
+        <Example
+          title="천천히 글자는 화면 언어"
+          description="천천히 버튼의 글자와 읽어 주는 이름은 문구 사전을 따릅니다. 한국어 화면은 「천천히」, 일본어 화면(UiTextProvider locale=ja)은 「ゆっくり」입니다. 글자의 언어(lang)는 글자가 내장 사전 글자와 같으면 그 사전 언어(ko · ja), 앱이 넘긴 글자면 화면 언어 태그입니다. 사전에 없는 언어는 messages 의 learn.audioSlow 로 넘깁니다. 한국어 화면에서 「ゆっくり」로 덮으면 예전처럼 일본어 글꼴과 lang=ja 가 붙습니다."
+          code={{
+            web: `<AudioButton src={src} />  {/* 천천히 */}
+
+<UiTextProvider locale="ja">
+  <AudioButton src={src} />  {/* ゆっくり */}
+</UiTextProvider>`,
+            swift: `// 글자는 화면 언어의 사전(ts.messages.learn.audioSlow) — 한국어 「천천히」 · 일본어 「ゆっくり」
+TAudioButton(src: src, playing: $playing)`,
+            kotlin: `// 글자는 화면 언어의 사전(audioSlow) — 한국어 「천천히」 · 일본어 「ゆっくり」
+TAudioButton(src = src, playing = playing, onPlayingChange = { playing = it })`,
+          }}
+        >
+          <AudioButton size="md" wave={false} playing="slow" onPlayingChange={() => {}} />
+          <UiTextProvider locale="ja">
+            <AudioButton size="md" wave={false} playing="slow" onPlayingChange={() => {}} />
+          </UiTextProvider>
+        </Example>
       </Section>
 
       <Section title="크기와 상태" description="누를 수 있는 영역은 모든 크기에서 44 이상입니다. 파형은 막대 높이를 transform 으로 바꿔 옆이 움직이지 않습니다.">
@@ -119,7 +140,7 @@ TAudioButton(playing = player.playing, onPlayingChange = { player.play(it) }, lo
           <Variant label="lg · normal" note="파형 deliberate 주기">
             <AudioButton playing="normal" onPlayingChange={() => {}} />
           </Variant>
-          <Variant label="lg · slow" note="ゆっくり 켜짐 · 주기 2배">
+          <Variant label="lg · slow" note="천천히 켜짐 · 주기 2배">
             <AudioButton playing="slow" onPlayingChange={() => {}} />
           </Variant>
           <Variant label="md" note="40 · 막대 5">

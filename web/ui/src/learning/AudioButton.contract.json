@@ -2,7 +2,7 @@
   "$schema": "../../contract.schema.json",
   "name": "AudioButton",
   "category": "learning",
-  "summary": "▶ 재생 + ゆっくり(천천히) + 파형. 상태는 playing 하나(멈춤 · 보통 · 천천히)이고, 음성은 src(파일 주소)로 받는다. 재생 중엔 파형이 움직이고 천천히일 때는 더 느리게 움직인다.",
+  "summary": "▶ 재생 + 천천히 + 파형. 상태는 playing 하나(멈춤 · 보통 · 천천히)이고, 음성은 src(파일 주소)로 받는다. 재생 중엔 파형이 움직이고 천천히일 때는 더 느리게 움직인다.",
   "anatomy": [
     {
       "name": "playButton",
@@ -10,7 +10,7 @@
     },
     {
       "name": "slowButton",
-      "description": "ゆっくり 알약 버튼 — 켜지면 accentSoft"
+      "description": "천천히 알약 버튼 — 글자는 화면 언어(ko 「천천히」 · ja 「ゆっくり」), 켜지면 accentSoft"
     },
     {
       "name": "wave",
@@ -54,7 +54,7 @@
       "name": "slow",
       "type": "boolean",
       "default": "true",
-      "description": "ゆっくり 버튼을 보인다"
+      "description": "천천히 버튼을 보인다. 글자는 문구 사전의 audioSlow, lang 은 글자가 내장 사전 글자와 같으면 그 사전 언어(ko · ja), 앱이 넘긴 글자면 화면 언어 태그"
     },
     {
       "name": "wave",
@@ -126,7 +126,7 @@
     {
       "id": "playingSlow",
       "name": "재생 (천천히)",
-      "description": "ゆっくり 버튼 켜짐(accentSoft), 파형 주기 2배",
+      "description": "천천히 버튼 켜짐(accentSoft), 파형 주기 2배",
       "tokens": [
         "color.accentSoft",
         "color.accentStrong"
@@ -183,7 +183,7 @@
     {
       "name": "slow",
       "height": 36,
-      "description": "ゆっくり 버튼 높이, 누를 수 있는 영역은 44"
+      "description": "천천히 버튼 높이, 누를 수 있는 영역은 44"
     }
   ],
   "tokens": [
@@ -266,21 +266,21 @@
   ],
   "a11y": {
     "role": "button ×2 (aria-pressed)",
-    "label": "재생: \"대사 듣기\" / 재생 중 \"대사 듣기 멈춤\". 천천히: \"천천히 듣기\" (글자는 ゆっくり, lang=ja)",
+    "label": "재생: \"대사 듣기\" / 재생 중 \"대사 듣기 멈춤\". 천천히: \"천천히 듣기\" (보이는 글자는 사전의 audioSlow — ko 「천천히」 · ja 「ゆっくり」. lang 은 글자가 내장 사전 글자와 같으면 그 사전 언어(ko · ja), 앱이 넘긴 글자면 화면 언어 태그. 예: 사전 없는 en-US 의 바탕 「천천히」는 ko, 한국어 화면에서 「ゆっくり」로 덮으면 ja)",
     "keyboard": [
       "Tab 으로 두 버튼 이동",
       "Space · Enter 로 재생·멈춤"
     ],
     "minTouch": 44,
-    "largeText": "버튼·파형 크기는 고정, ゆっくり 글자는 배율대로 커지고 버튼 높이가 늘어난다. 터치 영역 44 이상.",
+    "largeText": "버튼·파형 크기는 고정, 천천히 글자는 배율대로 커지고 버튼 높이가 늘어난다. 터치 영역 44 이상.",
     "notes": [
       "파형은 장식 (aria-hidden)",
       "재생 중 다른 AudioButton 을 누르면 부모가 이전 것을 멈춘다 — 한 번에 한 소리"
     ]
   },
   "platform": {
-    "web": "src → HTMLAudioElement (playbackRate 로 천천히). src 없으면 표시 전용, 부모가 재생",
+    "web": "src → HTMLAudioElement (playbackRate 로 천천히). src 없으면 표시 전용, 부모가 재생. 천천히 글자는 useLearnText().audioSlow, lang 은 글자가 내장 사전 글자와 같으면 그 사전 언어(ko · ja), 앱이 넘긴 글자면 화면 언어 태그(UiTextProvider 의 언어 태그). lang 이 일본어일 때만 일본어 글꼴",
     "swiftui": "TAudioButton(src: URL?, slowSrc:, slowRate:, playing: $playing(TAudioButtonPlaying), size:, slow:, wave:, loading:, onError:) — src 를 주면 AVPlayer(playImmediately(atRate: slowRate)) 로 재생하고 timeControlStatus 로 받는 중, AVPlayerItem.status KVO(.failed) · 끝 · 실패 알림으로 멈춤 · 「다시 듣기」. 기다림 표시는 .task(id: 기다림) 으로 fast 뒤(바뀌면 취소). 사라지면 멈춤 상태로, 재생 중 src 가 바뀌면 다시 재생. 파형은 Capsule × n 의 scaleEffect(y:) 를 phaseAnimator 로(천천히면 두 배 느리게, 동작 줄이기는 전체 투명도 숨쉬기). https · file 주소만 재생하고 그 밖은 실패로(「다시 듣기」 · onError). 소리 세션 범주는 앱 몫",
-    "compose": "ExoPlayer(MediaItem.fromUri(src)); setPlaybackSpeed(slowRate). 파형은 rememberInfiniteTransition().animateFloat 로 graphicsLayer { scaleY }"
+    "compose": "ExoPlayer(MediaItem.fromUri(src)); setPlaybackSpeed(slowRate). 파형은 rememberInfiniteTransition().animateFloat 로 graphicsLayer { scaleY }. 천천히 글자는 사전의 audioSlow, 글자의 언어(AnnotatedString LocaleSpan · semantics)는 글자가 내장 사전 글자와 같으면 그 사전 언어(ko · ja), 앱이 넘긴 글자면 화면 언어 태그. 언어가 일본어일 때만 일본어 글꼴"
   }
 }
