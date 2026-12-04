@@ -2,12 +2,15 @@
   "$schema": "../../contract.schema.json",
   "name": "ChatComposer",
   "category": "learning",
-  "summary": "AI 회화 연습의 입력 줄 — 위에 답변 예시 칩, 아래에 마이크 · 여러 줄 칸 · 보내기. 칸은 TextField 상자 그대로이고 한 줄에서 다섯 줄까지 자란다. 입력기 조합 중 Enter 는 보내지 않는다.",
+  "summary": "AI 회화 연습의 입력 줄 — 위에 답변 예시 칩, 아래에 마이크 · 여러 줄 칸 · 보내기. 칸은 TextField 상자 그대로이고 한 줄에서 다섯 줄까지 자란다. 입력기 조합 중 Enter 는 보내지 않는다. box 변형은 테두리 상자 하나가 앞 도구 · 칸 · 뒤 도구 · 주 버튼을 품고, 주 버튼은 음성 모드 · 보내기 · 정지로 바뀐다.",
   "anatomy": [
     { "name": "suggestions", "description": "답변 예시 칩 줄 — Chip(choice), 넘치면 옆으로 밀기 (ScrollFog)" },
     { "name": "mic", "description": "칸 앞 자리 — 보통 마이크 버튼 (부품에 들어 있지 않음)" },
     { "name": "field", "description": "여러 줄 칸 — TextField 와 같은 상자(fieldBox), 한 줄에서 maxRows 까지" },
-    { "name": "sendButton", "description": "보내기 IconButton(filled, lg) — 비어 있으면 꺼짐" }
+    { "name": "sendButton", "description": "주 버튼 IconButton(filled — default 는 lg, box 는 md). 보내기 · 음성 모드 시작 · 답변 정지 중 하나이고, 상태가 바뀌어도 같은 버튼이다. 비어 있고 음성 모드가 없으면 꺼진 보내기" },
+    { "name": "box", "description": "box 변형의 테두리 상자 — fieldBox 색 · 고리 그대로, 안쪽 space.1. 한 줄일 때 radius.full(양 끝 둥긂), 두 줄일 때 radius.xl(한 줄 높이의 반이라 모서리 곡선이 같다)" },
+    { "name": "leading", "description": "box 의 칸 앞 도구 자리 (예: 첨부) — 두 줄일 때 아래 줄 왼쪽" },
+    { "name": "trailing", "description": "box 의 칸 뒤 도구 자리 — 여러 개. mic 가 있으면 그 맨 앞. 두 줄일 때 아래 줄 오른쪽, 주 버튼 앞" }
   ],
   "props": [
     { "name": "value", "type": "string", "description": "입력 중인 글 (제어)" },
@@ -17,7 +20,15 @@
     { "name": "placeholder", "type": "string", "description": "빈 칸 안내" },
     { "name": "label", "type": "string", "default": "'보낼 말'", "description": "칸의 읽어 주는 이름" },
     { "name": "sendLabel", "type": "string", "default": "'보내기'", "description": "보내기 버튼 이름" },
-    { "name": "mic", "type": "slot", "description": "칸 앞 자리 (마이크)" },
+    { "name": "mic", "type": "slot", "description": "칸 앞 자리 (마이크). box 에서는 뒤 도구 맨 앞" },
+    { "name": "variant", "type": "'default' | 'box'", "default": "'default'", "description": "default = 칸만 테두리 상자 · box = 상자 하나가 앞 도구 · 칸 · 뒤 도구 · 주 버튼을 품는다" },
+    { "name": "leading", "type": "slot", "description": "box 의 칸 앞 도구 (첨부 등)" },
+    { "name": "trailing", "type": "slot", "description": "box 의 칸 뒤 도구 — 여러 개, 주 버튼 앞" },
+    { "name": "onVoiceMode", "type": "action", "description": "주면 칸이 비어 있을 때 주 버튼이 「음성 모드 시작」이 된다. 안 주면 꺼진 보내기 (두 변형 모두)" },
+    { "name": "voiceModeLabel", "type": "string", "default": "'음성 모드 시작'", "description": "음성 모드 버튼 이름" },
+    { "name": "responding", "type": "boolean", "default": "false", "description": "상대가 답하는 중 — 보내지 않는다(Enter · 주 버튼 · 바로 보내는 칩은 꺼짐). 칸은 켜 둬서 다음 말을 미리 쓸 수 있다. onStop 이 있으면 주 버튼이 정지, 없으면 꺼진 보내기" },
+    { "name": "onStop", "type": "action", "description": "답하는 중에 주 버튼(정지)을 누를 때" },
+    { "name": "stopLabel", "type": "string", "default": "'답변 정지'", "description": "정지 버튼 이름" },
     { "name": "suggestions", "type": "string[]", "description": "답변 예시 칩" },
     { "name": "pickMode", "type": "'fill' | 'send'", "default": "'fill'", "description": "칩을 누르면 칸에 채움 · 바로 보냄" },
     { "name": "onPick", "type": "event", "description": "칩을 눌렀을 때" },
@@ -28,30 +39,40 @@
     { "name": "disabled", "type": "boolean", "default": "false", "description": "칸 · 칩 · 보내기 모두 꺼짐" },
     { "name": "autoFocus", "type": "boolean", "default": "false", "description": "처음 뜰 때 칸에 커서를 둔다. disabled 가 풀릴 때도 포커스가 아무 데도 없으면 다시 둔다. 화면은 스크롤하지 않고, 이미 다른 칸 · 버튼에 있는 포커스는 처음에도 가져오지 않는다(브라우저 기본 autofocus 와 같음). 키보드가 화면을 가리는 휴대폰에서는 앱이 끈다" }
   ],
-  "variants": [{ "name": "pickMode", "values": ["fill", "send"] }],
+  "variants": [
+    { "name": "pickMode", "values": ["fill", "send"] },
+    { "name": "variant", "values": ["default", "box"] },
+    { "name": "box 배치", "values": ["row — [앞 도구 · 칸 · 뒤 도구 · 주 버튼] 한 줄", "stacked — 위 칸(폭 전체) / 아래 [앞 도구 … 뒤 도구 · 주 버튼]"] },
+    { "name": "주 버튼", "values": ["send", "voice", "stop"] }
+  ],
   "states": [
     { "id": "default", "name": "비어 있음", "description": "보내기 꺼짐", "tokens": ["color.borderInput"] },
     { "id": "focused", "name": "포커스", "description": "TextField 와 같은 고리", "tokens": ["color.accentStrong", "color.accentSoft"] },
     { "id": "filled", "name": "글 있음", "description": "보내기 켜짐. 채우기 모드면 칸 글과 같은 칩이 골라짐", "tokens": ["color.accentSoft"] },
-    { "id": "disabled", "name": "비활성", "description": "칸 · 칩 · 보내기 모두 꺼짐", "tokens": ["color.surface2"] }
+    { "id": "disabled", "name": "비활성", "description": "칸 · 칩 · 주 버튼(보내기 · 음성 모드 · 정지) 꺼짐. 앞 · 뒤 도구 자리는 앱이 끈다", "tokens": ["color.surface2"] },
+    { "id": "voice", "name": "음성 모드", "description": "비어 있고 onVoiceMode 가 있을 때 — 주 버튼이 음성 모드 시작(AudioLines)", "tokens": ["color.primary", "color.onPrimary"] },
+    { "id": "responding", "name": "답하는 중", "description": "responding — 보내지 않음. onStop 이 있으면 주 버튼이 답변 정지(채운 네모), 없으면 꺼진 보내기. 정지 버튼에 포커스가 있던 채로 꺼진 보내기가 되면 포커스는 칸으로", "tokens": ["color.primary", "color.onPrimary"] },
+    { "id": "stacked", "name": "두 줄 (box)", "description": "한 줄 모양에서 글이 줄을 바꾸거나 도구가 상자 안쪽 폭의 2/3 를 넘을 때. 한 번 두 줄이 되면 글을 다 지우거나 보낼 때까지 지킨다(도구가 넘치면 늘). 아래 줄은 [앞 도구 | 남은 폭을 채우는 뒤 도구 · 주 버튼] 한 줄이고, 뒤 도구가 남은 폭을 넘으면 그 안에서 줄을 바꿔 오른쪽 끝에 맞춘다", "tokens": ["radius.xl"] }
   ],
-  "tokens": ["textField.height", "textField.paddingX", "textField.areaLineHeight", "textField.areaMaxRows", "iconButton.size.lg", "chip.height", "color.bg", "color.borderInput", "color.textSubtle", "space.2", "space.3", "radius.md"],
+  "tokens": ["textField.height", "textField.paddingX", "textField.areaLineHeight", "textField.areaMaxRows", "iconButton.size.lg", "iconButton.size.md", "icon.size.sm", "icon.size.md", "chip.height", "color.bg", "color.borderInput", "color.textSubtle", "space.1", "space.2", "space.3", "radius.md", "radius.xl", "radius.full"],
   "motion": [
     { "trigger": "포커스 · 상태", "pattern": "고리 · 바탕이 fast 로 바뀜 (TextField 와 같음)", "tokens": ["motion.duration.fast", "motion.ease.standard"], "reduced": "같음 (색 변화)" },
-    { "trigger": "칩 고름", "pattern": "Chip 선택 — 체크가 snappy 로 들어옴", "tokens": ["motion.duration.fast"], "reduced": "투명도만" }
+    { "trigger": "칩 고름", "pattern": "Chip 선택 — 체크가 snappy 로 들어옴", "tokens": ["motion.duration.fast"], "reduced": "투명도만" },
+    { "trigger": "box 한 줄 ↔ 두 줄", "pattern": "상자 높이가 직전 높이에서 새 높이로 gentle 스프링 (안쪽 배치는 바로 바뀌고, 움직이는 동안 상자 밖으로 비어져 나온 줄은 잘린다). 움직이는 중에 칸이 또 자라면 끊고 제 높이로", "tokens": ["motion.spring.gentle"], "reduced": "즉시 (높이 움직임 없음)" },
+    { "trigger": "주 버튼 상태", "pattern": "같은 버튼 안에서 아이콘 교차 — 나가는 것은 0.5배로 작아지며 사라지고 들어오는 것은 1배로 커지며 나타남", "tokens": ["motion.duration.fast", "motion.ease.standard"], "reduced": "투명도만 (교차 페이드)" }
   ],
   "haptics": [{ "trigger": "칩 고름", "token": "haptic.selection" }],
   "a11y": {
-    "role": "form — 여러 줄 칸(textarea) + 보내기 버튼, 칩 줄은 group",
-    "label": "칸은 label (기본 「보낼 말」), 버튼은 「보내기」, 칩 묶음은 「답변 예시」",
-    "keyboard": ["Enter 보내기 (입력기 조합 중 제외)", "Shift+Enter 줄바꿈", "Tab 으로 칩 · 칸 · 보내기"],
+    "role": "form — 여러 줄 칸(textarea) + 주 버튼, 칩 줄은 group",
+    "label": "칸은 label (기본 「보낼 말」), 주 버튼은 상태대로 「보내기」 · 「음성 모드 시작」 · 「답변 정지」, 칩 묶음은 「답변 예시」",
+    "keyboard": ["Enter 보내기 (입력기 조합 중 · 답하는 중 제외)", "Shift+Enter 줄바꿈", "Tab 으로 칩 · (앞 도구) · 칸 · (마이크 · 뒤 도구) · 주 버튼 — box 두 줄에서도 순서는 이대로(칸이 위로 가도 요소 순서를 바꾸지 않아 포커스 · 입력기 조합이 끊기지 않음)"],
     "minTouch": 44,
     "largeText": "칸은 줄 높이를 따라 자라고 maxRows 뒤로는 칸 안에서 굴린다. 칩 줄은 옆으로 밀기",
-    "notes": ["보낸 뒤에는 포커스를 칸으로 돌린다 (꺼진 버튼에 포커스가 남지 않게)", "보내기 버튼은 눌러도 칸의 포커스를 빼앗지 않는다 (휴대폰 키보드 유지)", "앱이 칸에 포커스를 줄 길 — autoFocus, 또는 칸 자체를 가리키는 참조(웹 ref · SwiftUI FocusState · Compose FocusRequester). 줄 때 화면을 스크롤하지 않는다"]
+    "notes": ["주 버튼은 상태가 바뀌어도 같은 버튼이라 키보드 포커스가 그 자리에 남는다. 꺼지는 상태(정지 → 빈 칸의 보내기)로 바뀌면 포커스를 칸으로 (onVoiceMode · onStop 을 쓸 때만 — 기본 보내기는 전과 같음)", "답하는 중이 시작 · 끝나 주 버튼이 저절로 바뀌면 숨은 상태 알림(aria-live polite)으로 새 이름을 읽는다. 글을 쳐서 바뀌는 음성 모드 ↔ 보내기는 읽지 않는다. 알림 칸은 onStop 을 한 번 받으면 계속 있고 처음에는 비어 있다. onStop 은 답하는 동안만이 아니라 늘 넘긴다 — 칸이 생기는 순간 들어온 글은 읽기 프로그램이 놓칠 수 있다", "보낸 뒤에는 포커스를 칸으로 돌린다 (꺼진 버튼에 포커스가 남지 않게)", "보내기 버튼은 눌러도 칸의 포커스를 빼앗지 않는다 (휴대폰 키보드 유지)", "앱이 칸에 포커스를 줄 길 — autoFocus, 또는 칸 자체를 가리키는 참조(웹 ref · SwiftUI FocusState · Compose FocusRequester). 줄 때 화면을 스크롤하지 않는다"]
   },
   "platform": {
-    "web": "fieldBoxClass(autoHeight) 상자 + textarea rows=1, scrollHeight 로 높이 계산. isComposingKey 로 조합 중 Enter 무시. sticky bottom-0 + pb max(space.3, env(safe-area-inset-bottom)). ref 는 textarea 를 가리킨다(TextField 와 같음). autoFocus 는 서버 그림에 autofocus 를 넣지 않고 effect 에서 focus({ preventScroll: true })",
-    "swiftui": "TChatComposer(text: $draft, label:, placeholder:, sendLabel:, suggestions:, suggestionsLabel:, pickMode: .fill | .send, lang:, maxRows:, autoFocus:, focused:, disabled:, sendDisabled:, onSend:) { mic } — 위 칩 줄(가로 ScrollView 의 TChip — fill 은 TChip(selected: Binding(get: 칸 글 == 예시))라 고른 모양이 칸 글을 따르고, send 는 고름 없는 TChip(toggle: false)) + HStack { mic; TextField(axis: .vertical).lineLimit(1...maxRows) 상자; TIconButton(보내기, .filled, size: .lg) }. 화면 키보드의 Return 은 줄바꿈, 하드웨어 키보드의 Return(Shift 없음 · 조합 중 아님)은 보내기. .safeAreaInset(edge: .bottom) 에 놓는다. sendDisabled 는 보내기만 꺼서(상대가 답하는 중) 칸 · 키보드를 그대로 둔다 — disabled 는 칸까지 꺼 키보드가 내려간다. 입력기 조합 중에 보내면 조합을 확정한(unmarkText) 글을 보내고 칸을 비운다. 바탕은 홈 표시줄까지 내려간다. 칩 줄 스크롤은 .scrollDismissesKeyboard(.never). autoFocus: Bool = false — 처음 뜰 때와 disabled 가 풀릴 때, 다른 입력칸(UITextInput)이 first responder 가 아닐 때만 칸에 포커스(하드웨어 키보드로 화면 · 창이 first responder 인 것은 막지 않음). 다른 화면에서 돌아올 때는 다시 올리지 않는다. focused: FocusState<Bool>.Binding? — 칸의 .focused 에 바로 묶어 앱이 포커스를 주고 읽는다.",
-    "compose": "BasicTextField(maxLines = 5) + onPreviewKeyEvent 로 Enter(Shift 없음, composition 없음)만 보냄. Modifier.imePadding().navigationBarsPadding() 로 아래에 붙인다. autoFocus: Boolean = false 와 focusRequester: FocusRequester? — 칸에 Modifier.focusRequester(...)"
+    "web": "fieldBoxClass(autoHeight) 상자 + textarea rows=1, scrollHeight 로 높이 계산. isComposingKey 로 조합 중 Enter 무시. sticky bottom-0 + pb max(space.3, env(safe-area-inset-bottom)). ref 는 textarea 를 가리킨다(TextField 와 같음). autoFocus 는 서버 그림에 autofocus 를 넣지 않고 effect 에서 focus({ preventScroll: true }). box: form 하나가 fieldBox(안쪽 space.1, gap space.1)이고 요소 순서는 [leading div] [textarea] [mic · trailing · 주 버튼 div] 고정 — 두 줄은 flex-wrap + textarea order-first basis-full, 뒤 묶음은 min-w-0 flex-1 flex-wrap justify-end. 도구 폭은 묶음 자식 폭 합 + 간격(묶음이 줄어도 같은 값). 서버 그림은 늘 한 줄(data-layout=row)이고, 판정은 useLayoutEffect(다시 그릴 때마다) · ResizeObserver(상자 폭이 바뀔 때 — 칸 높이도 다시 잼)에서 한다. 높이 스프링은 Motion animate(height)로 직전 높이(움직이는 중이면 지금 보이는 높이) → 새 높이. 주 버튼 아이콘 셋을 한 칸에 겹쳐 두고 opacity · scale 로 바꾼다",
+    "swiftui": "TChatComposer(text: $draft, label:, placeholder:, sendLabel:, suggestions:, suggestionsLabel:, pickMode: .fill | .send, lang:, maxRows:, autoFocus:, focused:, disabled:, sendDisabled:, onSend:) { mic } — 위 칩 줄(가로 ScrollView 의 TChip — fill 은 TChip(selected: Binding(get: 칸 글 == 예시))라 고른 모양이 칸 글을 따르고, send 는 고름 없는 TChip(toggle: false)) + HStack { mic; TextField(axis: .vertical).lineLimit(1...maxRows) 상자; TIconButton(보내기, .filled, size: .lg) }. 화면 키보드의 Return 은 줄바꿈, 하드웨어 키보드의 Return(Shift 없음 · 조합 중 아님)은 보내기. .safeAreaInset(edge: .bottom) 에 놓는다. sendDisabled 는 보내기만 꺼서(상대가 답하는 중) 칸 · 키보드를 그대로 둔다 — disabled 는 칸까지 꺼 키보드가 내려간다. 입력기 조합 중에 보내면 조합을 확정한(unmarkText) 글을 보내고 칸을 비운다. 바탕은 홈 표시줄까지 내려간다. 칩 줄 스크롤은 .scrollDismissesKeyboard(.never). autoFocus: Bool = false — 처음 뜰 때와 disabled 가 풀릴 때, 다른 입력칸(UITextInput)이 first responder 가 아닐 때만 칸에 포커스(하드웨어 키보드로 화면 · 창이 first responder 인 것은 막지 않음). 다른 화면에서 돌아올 때는 다시 올리지 않는다. focused: FocusState<Bool>.Binding? — 칸의 .focused 에 바로 묶어 앱이 포커스를 주고 읽는다. 따라올 것(0.3.0): box: variant: .box, leading/trailing 은 @ViewBuilder 슬롯. 한 줄 ↔ 두 줄은 ViewThatFits 를 쓰지 않는다(넘치는 순간마다 오가고 높이를 이을 수 없음) — 칸에 .onGeometryChange 로 줄 수(높이 > 한 줄)를, 도구 HStack 너비를 재서 nextStacked 와 같은 규칙으로 @State stacked 를 바꾸고, 배치는 직접 만든 Layout 하나가 stacked 에 따라 자식 셋(leading · 칸 · 뒤 도구와 주 버튼)을 한 줄 또는 위 칸 / 아래 [leading … 뒤 도구 · 주 버튼] 으로 놓는다 — HStack ↔ VStack 으로 칸을 옮기면 TextField 정체성이 바뀌어 입력기 조합 · 포커스가 끊긴다. 바뀔 때 .animation(motion.spring.gentle — 밀도별 토큰 값, value: stacked) (동작 줄이기면 nil). 상자는 RoundedRectangle(cornerRadius: stacked ? TenseigoRadius.xl : 높이/2). 주 버튼은 하나의 Button 안에서 Image 를 .contentTransition(.symbolEffect(.replace)) 로 바꾼다(SF Symbols: arrow.up · waveform · stop.fill). responding: Bool, onStop: (() -> Void)?, onVoiceMode: (() -> Void)?",
+    "compose": "BasicTextField(maxLines = 5) + onPreviewKeyEvent 로 Enter(Shift 없음, composition 없음)만 보냄. Modifier.imePadding().navigationBarsPadding() 로 아래에 붙인다. autoFocus: Boolean = false 와 focusRequester: FocusRequester? — 칸에 Modifier.focusRequester(...). box: variant = ComposerVariant.Box, leading/trailing 은 @Composable 슬롯. 한 줄 ↔ 두 줄은 직접 만든 Layout(같은 자식 셋을 stacked 에 따라 한 줄 · 두 줄로 놓음 — 자식을 다른 Row/Column 으로 옮기면 BasicTextField 가 다시 만들어져 조합 · 포커스가 끊긴다)과 onTextLayout 의 lineCount > 1 · 도구 폭 측정으로 nextStacked 규칙을 따르고, 상자에 Modifier.animateContentSize(motion.spring.gentle — 밀도별 토큰 값) (동작 줄이기면 snap()). 모양은 if (stacked) RoundedCornerShape(TenseigoRadius.xl) else RoundedCornerShape(percent = 50). 주 버튼 아이콘은 AnimatedContent(targetState = action, transitionSpec = (fadeIn(tween(motion.duration.fast, motion.ease.standard)) + scaleIn(initialScale = 0.5f)) togetherWith (fadeOut(tween(motion.duration.fast, motion.ease.standard)) + scaleOut(targetScale = 0.5f))) — 동작 줄이기면 fade 만 — 버튼 자체는 그대로라 포커스 유지. responding: Boolean, onStop: (() -> Unit)?, onVoiceMode: (() -> Unit)?"
   }
 }

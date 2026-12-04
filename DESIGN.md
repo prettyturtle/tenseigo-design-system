@@ -160,7 +160,7 @@ flowchart LR
 - **간격**: 4 단위 격자. `space.1`=4, `space.2`=8, `space.3`=12, `space.4`=16, `space.5`=20, `space.6`=24, `space.8`=32, `space.10`=40, `space.12`=48, `space.16`=64.
 - **모서리**: `radius.sm`, `radius.md`, `radius.lg`, `radius.xl`, `radius.full`. 값은 시안마다 달랐고(종이와 잉크는 작게, 말랑 점토는 크게 — 7장), 지금 값은 시안 C 의 것입니다.
 - **그림자**: `elevation.0`~`elevation.3`. 세 플랫폼에서 똑같이 그릴 수 있게 그림자는 "y 거리, 흐림, 투명도" 세 값만 씁니다.
-- **상태 비율**: 색이 아니라 비율입니다. `state.hover` 0.08 · `state.pressed` 0.12(내용 색을 이만큼 덮음) · `state.disabled` 0.38(비활성 투명도) · `state.dimmed` 0.22. **`state.dimmed`**(학습 화면 규칙)는 말하지 않는 사람을 흐리게 하는 값으로, 학습 화면 무대에서 무대에 선 사람이 말하는 동안 나머지 사람을 밝기 1 − 0.22 로 어둡게 합니다(밝은 화면 scrim `alpha.scrimLight` 와 같은 비율). 아무도 말하지 않을 때(설명 글)·무대 밖 사람이 말할 때는 흐리게 하지 않습니다. 바뀔 때는 `motion.duration.base` · `ease.standard` 로 스르륵 바뀌고, 움직임이 아니라 밝기 변화라 동작 줄이기에서도 같습니다(4장 원칙 5). (2026-11-23 결정) SwiftUI 는 아이패드 포인터를 올리면 `TPressStyle` 이 내용 색을 `state.hover` 만큼 덮습니다(웹 :hover 와 같고, 터치에서는 보이지 않습니다).
+- **상태 비율**: 색이 아니라 비율입니다. `state.hover` 0.08 · `state.pressed` 0.12(내용 색을 이만큼 덮음) · `state.disabled` 0.38(비활성 투명도) · `state.dimmed` 0.22. **`state.dimmed`**(학습 화면 규칙)는 말하지 않는 사람을 흐리게 하는 값으로, 학습 화면 무대에서 무대에 선 사람이 말하는 동안 나머지 사람을 밝기 1 − 0.22 로 어둡게 합니다(밝은 화면 scrim `alpha.scrimLight` 와 같은 비율). 아무도 말하지 않을 때(설명 글)·무대 밖 사람이 말할 때는 흐리게 하지 않습니다. 바뀔 때는 `motion.duration.base` · `ease.standard` 로 스르륵 바뀌고, 움직임이 아니라 밝기 변화라 동작 줄이기에서도 같습니다(4장 원칙 5). (2026-11-23 결정) `state.pending` 0.65 는 보내는 중 · 받아 적는 중인 채팅 말풍선의 바탕색과 대사 글자색(color.text)을 이 비율로 바탕에 섞는 값입니다. 묶음 전체 투명도가 아니라서 후리가나 · 발음 · 뜻 · 이름은 제 색 그대로이고, 옅어진 바탕 위에서도 모든 글자가 4.5:1 이상입니다(가장 빠듯한 모드: 대사 5.5:1, 그대로인 글자 4.7:1). 바뀔 때는 base · standard 로 스르륵 바뀌고 동작 줄이기에서도 같습니다. SwiftUI 는 아이패드 포인터를 올리면 `TPressStyle` 이 내용 색을 `state.hover` 만큼 덮습니다(웹 :hover 와 같고, 터치에서는 보이지 않습니다).
 
 ### 로고 표식
 
@@ -356,7 +356,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | MultiSelect | 여러 개 고르기 — Select 와 같은 칸, 고른 것은 지울 수 있는 태그(많으면 「N개 선택됨」) | | | ● |
 | TagInput | Enter·쉼표로 태그를 넣는 입력칸 — 겹치면 무시, 붙여넣으면 나눠 넣음 | | | ● |
 | RangeSlider | 손잡이 둘로 범위를 고르는 Slider — 모양은 Slider 와 같고 손잡이는 서로 넘지 않음 | | | ● |
-| InlineEdit | 글자를 누르면 같은 자리·같은 크기의 입력칸이 되는 제자리 편집 — Enter·칸 밖은 저장, Esc 는 취소 | | | ● |
+| InlineEdit | 글자를 누르면 같은 자리·같은 크기의 입력칸이 되는 제자리 편집 — Enter·칸 밖은 저장, Esc 는 취소. 목록 줄의 「이름 수정」 메뉴처럼 밖에서 열 수도 있다(editing · onEditingChange) | ● | | ● |
 | WheelPicker | 열마다 위아래로 굴려 가운데 줄을 고르는 바퀴 고르기(휴대폰 시계처럼). 열 1개 이상, 보이는 줄 3·5 | ● | | |
 | TimePicker | 입력칸 모양 버튼을 누르면 칸에 붙어 오전·오후 · 시 · 분 바퀴가 열리는 시각 고르기. 값은 HH:mm, 12/24시간, 분 간격 | ● | | ● |
 | PhoneField | 치는 대로 한국 번호 모양으로 하이픈을 넣는 전화번호 칸. 값은 숫자만, 검사 함수 `isValidKrPhone` | ● | ● | ● |
@@ -426,7 +426,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 
 | 컴포넌트 | 설명 |
 |---|---|
-| **SpeakerBubble** | 인물 얼굴 + 말풍선. 기본은 글자를 가리고 "글자로 보기"로 엽니다. 아기 단계는 `emphasis="sound"`(발음 크게, 일본어 작게 — 1장 예외). 같은 사람이 이어 말하면 `identity="continued"`(얼굴 자리 비움 · 이름 줄 없음), 이름과 얼굴 없이 말풍선만이면 `identity="hidden"`. |
+| **SpeakerBubble** | 인물 얼굴 + 말풍선. 기본은 글자를 가리고 "글자로 보기"로 엽니다. 아기 단계는 `emphasis="sound"`(발음 크게, 일본어 작게 — 1장 예외). 같은 사람이 이어 말하면 `identity="continued"`(얼굴 자리 비움 · 이름 줄 없음), 이름과 얼굴 없이 말풍선만이면 `identity="hidden"`. 확정 전 옅게(`faded` — 바탕 · 대사 글자만). |
 | **AudioButton** | ▶ 재생 + 천천히(글자는 화면 언어 — 한국어 「천천히」 · 일본어 「ゆっくり」). 재생 중엔 파형이 움직입니다. |
 | **ChoiceCard** | 답 고르기 칸. 기본 · 선택 · 정답 · 오답 · 흐림 상태. 아기 단계는 `emphasis="sound"`. |
 | **WordTile · AnswerLine** | 조각 아래에 한국어 발음 줄(`pron`)을 둘 수 있습니다. 조각을 누르면 답 줄로 날아가 붙습니다. 떠난 자리는 같은 크기의 빈 칸으로 남고, 답 줄에서 다시 누르면 맨 뒤가 아니라 **원래 자리로** 돌아갑니다. 그래서 조각 보관함은 고르는 동안 모양이 변하지 않습니다. 조각 하나를 눌러 고르는 문제(듣고 틀린 곳 찾기)에서는 WordTile 이 채점 상태(정답·오답 — ChoiceCard 와 같은 칠)로 그려지고, 두께 없이 바닥에 붙어 더 누를 수 없습니다. 답 줄의 채점은 정답(○) · 부분 정답(△ — 조각 하나 틀림·두 조각 순서만 바뀜, 흔들지 않음) · 오답(✓) 세 가지입니다. |
@@ -440,9 +440,9 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | **StreakCounter** | 연속 학습 일수 — 오늘 목표를 채우면 불꽃이 켜지고 일수가 늘 때 톡 튐. 작은 알약(badge) · 이번 주 요일 칸(card) 두 모양. |
 | **BondHearts · CharacterCard** | 인연 하트 · 인물 도감 칸 (실루엣 → 해금). |
 | (3D 캐릭터 얼굴) | 따로 부품이 없습니다. 얼굴 그림은 Avatar 의 그림 칸에 넣고, 표정(기본 · 기쁨 · 걱정 · 생각 · 놀람)에 따라 그림을 바꾸는 틀은 CharacterReaction 을 씁니다. 말하는 중 표시는 따로 없어 쓰는 쪽이 그림을 바꿔 넘깁니다. |
-| **ChatThread** | AI 회화 연습의 대화. SpeakerBubble 이 상대 · 나 차례로 쌓이고, 입력 중 표시와 「새 메시지 보기」가 있습니다. 시각은 넘긴 글자 그대로. 상대 말을 글 문단으로(`otherStyle="text"`) · 내 이름과 얼굴 숨기기 · 내 말 글 길이 맞춤 · 이어 말하기(`continued`). 위로 올려 앞쪽 대화를 불러와도(`onLoadOlder`) 보던 자리를 지킵니다. |
+| **ChatThread** | AI 회화 연습의 대화. SpeakerBubble 이 상대 · 나 차례로 쌓이고, 입력 중 표시와 「새 메시지 보기」가 있습니다. 시각은 넘긴 글자 그대로. 상대 말을 글 문단으로(`otherStyle="text"`) · 내 이름과 얼굴 숨기기 · 내 말 글 길이 맞춤 · 이어 말하기(`continued`). 위로 올려 앞쪽 대화를 불러와도(`onLoadOlder`) 보던 자리를 지킵니다. 새 말이 아래에서 차례로 올라오게(`animateNew`) · 확정 전 말을 글자 없이 옅게(`pending`) · 줄에 앱 표시(메시지 `className` · `data`). |
 | **TypewriterText** | 비주얼 노벨처럼 한 글자씩 나타나는 대사 — 후리가나 낱말은 통째로, 누르면 끝까지, 화면 읽기는 처음부터 전부. |
-| **ChatComposer** | AI 회화 입력 줄 — 답변 예시 칩, 마이크, 자라는 여러 줄 칸, 보내기(입력기 조합 중 Enter 는 보내지 않음). ChatThread 의 composer 자리에. 앱은 `sendDisabled` 로 보내기만 끄고(칸 · 키보드 유지), 하드웨어 키보드 Return 은 보내기. 앱이 칸에 포커스를 줄 때는 `autoFocus` · `ref`(스크롤 없음). |
+| **ChatComposer** | AI 회화 입력 줄 — 답변 예시 칩, 마이크, 자라는 여러 줄 칸, 보내기(입력기 조합 중 Enter 는 보내지 않음). ChatThread 의 composer 자리에. 앱은 `sendDisabled` 로 보내기만 끄고(칸 · 키보드 유지), 하드웨어 키보드 Return 은 보내기. 앱이 칸에 포커스를 줄 때는 `autoFocus` · `ref`(스크롤 없음). 버튼을 품는 상자 `variant="box"`(앞 도구 `leading` · 뒤 도구 `trailing`, 한 줄 ↔ 두 줄), 주 버튼 음성 모드 `onVoiceMode` · 정지 `responding` · `onStop`. |
 | **SpeechResult** | 말하기 결과 — 낱말마다 판정 칠(WordTile 채점 칠, 비슷함은 점선), 점수, 내 녹음·대사 다시 듣기. |
 | **WordEntry · WordPopover** | 어휘 하나를 단어장 목록 한 줄과 문장 속 낱말 팝오버로 — 후리가나·뜻·품사·발음·처음 만난 장면. |
 | **StickerBook · DailySchedule · ShareCard** | 스티커 수첩(받음·실루엣·연도 도장) · 오늘의 일과 세 칸 도장(다 채우면 「참 잘했어요」) · 상장·졸업장·연속 등교를 누를 때만 이미지로 저장·공유. |
@@ -506,7 +506,9 @@ DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — �
 | DatePicker | 단위 `granularity` 월 · 주 · 연 | 리포트 기간, 생년 |
 | NumberStepper | 삭제형(`onRemove` — 가장 작을 때 − 자리가 삭제) · 저장 중(`loading`) | 장바구니 수량 |
 | Chip | 작은 크기 `size="sm"`(높이 28) — 선택 칩은 체크 자리를 늘 잡아 두어 골라도 폭이 같다 | 표 위 필터, 그래프 범례 |
-| ChatThread | 일반 채팅(`plain`) · 보냄 상태(보내는 중 · 보냄 · 읽음 · 보내지 못했어요) · 답장 인용 · 날짜 구분선 · 글 문단(`otherStyle="text"`) · 앞쪽 불러오기(`onLoadOlder`) | 문의 채팅, 일반 대화 |
+| ChatThread | 일반 채팅(`plain`) · 보냄 상태(보내는 중 · 보냄 · 읽음 · 보내지 못했어요) · 답장 인용 · 날짜 구분선 · 글 문단(`otherStyle="text"`) · 앞쪽 불러오기(`onLoadOlder`) · 새 말 등장(`animateNew`) · 확정 전 옅게(`pending`) | 문의 채팅, 일반 대화 |
+| ChatComposer | 버튼을 품는 상자(`variant="box"`) — 한 줄이면 양 끝이 둥글고(radius.full), 글이 줄을 바꾸거나 도구가 안쪽 폭의 2/3 를 넘으면 위 칸 / 아래 도구 줄(radius.xl, 높이는 gentle 스프링). 주 버튼은 음성 모드 시작 · 보내기 · 답변 정지로 바뀌어도 같은 버튼 | AI 튜터 대화 입력 줄 |
+| InlineEdit | 밖에서 열고 닫기(`editing` · `onEditingChange(editing, reason)`) — 끝난 이유(저장 · 취소 · 칸 밖)를 저장이 끝난 뒤 알림. 제어 중 저장이 실패하면 편집을 유지하고 오류 테두리 · 문구 | 목록 줄의 「이름 수정」 |
 | Progress | 기준 눈금(`thresholds`, Gauge 와 같은 이름) | 목표 대비 진행 |
 | CodeBlock | 새 줄 따라가기(`follow`) · 줄 수준 칠(`lineLevel`) | 로그 보기 |
 | Image · Card · ListItem | 그림 위 덮개(`overlay`) · 링크 새 창(`target` · `rel`) · 줄 요소 고르기(`as="div"`, SwipeActions 안) | 「+N」 사진 격자, 링크 미리보기, 대화 목록 |

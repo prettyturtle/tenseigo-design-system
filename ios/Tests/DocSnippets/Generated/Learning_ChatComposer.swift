@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/ChatComposer.page.tsx:148
+// site/src/pages/learning/ChatComposer.page.tsx:209
 struct DocSnippet_Learning_ChatComposer_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -13,7 +13,7 @@ struct DocSnippet_Learning_ChatComposer_1: View {
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:168
+// site/src/pages/learning/ChatComposer.page.tsx:229
 struct DocSnippet_Learning_ChatComposer_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -21,7 +21,7 @@ struct DocSnippet_Learning_ChatComposer_2: View {
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:187
+// site/src/pages/learning/ChatComposer.page.tsx:248
 struct DocSnippet_Learning_ChatComposer_3: View {
   @Environment(\.tenseigo) private var ts
   @FocusState private var composing: Bool
@@ -34,8 +34,34 @@ struct DocSnippet_Learning_ChatComposer_3: View {
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:214
+// site/src/pages/learning/ChatComposer.page.tsx:283
 struct DocSnippet_Learning_ChatComposer_4: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TChatComposer(
+      text: <#$draft#>,
+      variant: .box,
+      placeholder: "日本語で話してみよう",
+      responding: <#replying#>,
+      onVoiceMode: enterVoice,
+      onStop: stopReply,
+      onSend: <#send#>,
+      leading: { TIconButton(label: "사진 추가", icon: .imagePlus) },
+      mic: { TIconButton(label: "말하기", icon: .mic, pressed: <#$listening#>) }
+    )
+  }
+}
+
+// site/src/pages/learning/ChatComposer.page.tsx:315
+struct DocSnippet_Learning_ChatComposer_5: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TChatComposer(text: <#$draft#>, variant: .box, responding: <#replying#>, onStop: stopReply, onSend: <#send#>)
+  }
+}
+
+// site/src/pages/learning/ChatComposer.page.tsx:387
+struct DocSnippet_Learning_ChatComposer_6: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TList(header: "댓글 \(<#T##comments.count##String#>)") {

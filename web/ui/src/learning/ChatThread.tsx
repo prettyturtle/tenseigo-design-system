@@ -1,7 +1,8 @@
 'use client';
+import { motion as motionTokens } from '@tenseigo/design-tokens';
 import { ArrowDown, Check, CheckCheck, CircleAlert, Clock, RotateCw } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../actions/Button.tsx';
 import { Divider } from '../data-display/Divider.tsx';
 import { addedCount, LoadMore, type LoadMoreStatus } from '../data-display/LoadMore.tsx';
@@ -42,6 +43,12 @@ export interface ChatMessage {
   divider?: string;
   /** 바로 앞 말과 같은 사람이 이어 말함 — 얼굴 · 이름 줄을 다시 그리지 않고(얼굴 자리는 비워 줄을 맞춘다) 간격을 좁힌다 */
   continued?: boolean;
+  /** 아직 확정되지 않은 말 — 글자 줄 없이 말풍선만 옅게(state.pending). sending 보내는 중 · listening 음성 입력으로 받아 적는 중. 화면 읽기는 숨은 글자로 그 상태를 읽는다 */
+  pending?: 'sending' | 'listening';
+  /** 말 한 줄(말풍선 · 시각 줄을 품은 요소)에 붙는 class — 앱이 부품 안쪽 구조에 기대지 않고 줄을 꾸밀 자리 */
+  className?: string;
+  /** 말 한 줄 요소에 붙는 data 속성 — `{ fresh: '1' }` → `data-fresh="1"`. 키는 소문자 · 숫자 · 하이픈, 값이 undefined 면 붙이지 않는다 */
+  data?: Readonly<Record<string, string | undefined>>;
 }
 
 export type ChatMessageStatus = 'sending' | 'sent' | 'read' | 'failed';
@@ -68,6 +75,8 @@ export interface ChatThreadProps {
   onLoadOlder?: () => void;
   /** 앞쪽 묶음 상태 — idle 기다림(기본) · loading 불러오는 중 · error 실패(다시 시도) · end 더 없음. LoadMore 와 같다 */
   olderStatus?: LoadMoreStatus;
+  /** 화면이 뜬 뒤 뒤에 붙은 말이 아래에서 올라오며 나타난다(한 번에 여럿이면 차례로). 처음 그림 · 앞에 붙인 말은 움직이지 않는다 (기본 false) */
+  animateNew?: boolean;
   className?: string;
 }
 
@@ -103,6 +112,35 @@ export function nextLiveFrom(liveFrom: string | undefined, prevLogIds: readonly 
 export function canAskOlder(asked: boolean, status: LoadMoreStatus | undefined): boolean {
   return !asked || status === 'error';
 }
+
+/**
+ * 새로 나타날 말 — 지난 그림에서 본 말 중 지금도 남은 마지막 말보다 뒤에 있는 말. known 이 null 이면 처음 그림(서버 그림을 이어받음)이라 없다.
+ * 앞에 붙인 말 · 사이에 끼운 말은 아니다. 본 말이 하나도 안 남았으면(목록을 통째로 바꿈) 없고, 빈 대화로 시작했으면 처음 온 말부터 새 말이다
+ */
+export function freshIds(known: ReadonlySet<string> | null, next: readonly { id: string }[]): string[] {
+  if (!known) return [];
+  let lastKnown = -1;
+  next.forEach((x, i) => {
+    if (known.has(x.id)) lastKnown = i;
+  });
+  if (lastKnown < 0 && known.size > 0) return [];
+  return next.slice(lastKnown + 1).map((x) => x.id);
+}
+
+/** 한 번에 온 말의 n번째가 기다릴 시간(ms) — motion.stagger 간격, 많아도 마지막 말이 첫 말의 등장(base)이 끝날 때까지는 움직이기 시작한다 */
+export function staggerDelay(order: number): number {
+  return Math.min(order * motionTokens.stagger, motionTokens.duration.base);
+}
+
+/** 앱이 준 data 를 줄 요소의 data- 속성으로 — 속성 이름이 될 수 없는 키(대문자 · 빈칸 등)는 버린다(브라우저가 속성을 못 붙여 오류가 난다) */
+export function rowDataAttrs(data: Readonly<Record<string, string | undefined>> | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(data ?? {})) if (v !== undefined && /^[a-z][a-z0-9-]*$/.test(k)) out[`data-${k}`] = v;
+  return out;
+}
+
+/** 목록 등장 — 아래에서 8px (DESIGN.md 4장) */
+const RISE = 8;
 
 function TypingDots() {
   const m = useMotionTokens();
@@ -164,17 +202,18 @@ function StatusLine({ msg, me, aside }: { msg: ChatMessage; me: boolean; aside: 
 }
 
 /** 상대 말을 글 문단으로 — 말풍선 · 얼굴 · 이름 없이 늘 보인다 (otherStyle="text") */
-function TextLine({ msg, plain }: { msg: ChatMessage; plain: boolean }) {
+function TextLine({ msg, plain, faded }: { msg: ChatMessage; plain: boolean; faded?: boolean }) {
   const L = useLearnText();
+  // 확정 전이면 대사 글자만 옅게 — SpeakerBubble faded 와 같은 규칙(바탕이 없으니 글자만). 안 주면 DOM 이 예전 그대로
+  const ink = (content: ReactNode) =>
+    faded === undefined ? content : <span className={cn(faded && 'text-[color-mix(in_srgb,var(--color-text)_calc(var(--state-pending)*100%),transparent)]', 'transition-colors duration-base ease-standard')}>{content}</span>;
   return (
     <div role={msg.name ? 'group' : undefined} aria-label={msg.name ? fill(L.bubbleOf, { name: msg.name }) : undefined} className="w-full min-w-0">
       {msg.quote && <Quote quote={msg.quote} me={false} />}
       {plain ? (
-        <span className="block text-body whitespace-pre-wrap wrap-break-word">{msg.line}</span>
+        <span className="block text-body whitespace-pre-wrap wrap-break-word">{ink(msg.line)}</span>
       ) : (
-        <span className="block text-ja-line">
-          <RubyText>{msg.line}</RubyText>
-        </span>
+        <span className="block text-ja-line">{ink(<RubyText>{msg.line}</RubyText>)}</span>
       )}
       {msg.pron && <span className="pron block">{msg.pron}</span>}
       {msg.meaning && <span className="mt-1 block text-caption text-text-muted">{msg.meaning}</span>}
@@ -200,6 +239,7 @@ export function ChatThread({
   fitMine = false,
   onLoadOlder,
   olderStatus,
+  animateNew = false,
   className,
 }: ChatThreadProps) {
   const t = useUiText();
@@ -330,6 +370,33 @@ export function ChatThread({
     following.current = false;
   };
 
+  // 새 말 등장 — 「새로 붙었나」는 화면이 뜬 뒤(effect)에만 판정한다. 서버 그림 · 첫 그림은 그대로다.
+  // transform · opacity 만 바꿔 줄 높이가 그대로라 맨 아래 따라가기 · 앞쪽 불러오기의 자리 보정과 부딪치지 않는다
+  const known = useRef<ReadonlySet<string> | null>(null);
+  // 옅었던 적이 있는 말 — effect 에서만 채우니 서버 그림 · 첫 그림에는 늘 비어 있다
+  const wasPending = useRef(new Set<string>());
+  useLayoutEffect(() => {
+    for (const x of messages) if (x.pending) wasPending.current.add(x.id);
+    const fresh = freshIds(known.current, messages);
+    known.current = new Set(messages.map((x) => x.id));
+    if (!animateNew) return;
+    fresh.forEach((id, order) => {
+      const i = messages.findIndex((x) => x.id === id);
+      const el = (i < split ? olderList.current?.children[i] : log.current?.children[i - split]) as HTMLElement | undefined;
+      // animate 가 없는 환경(jsdom 등)에서는 움직임 없이 그냥 보인다
+      if (typeof el?.animate !== 'function') return;
+      // 브라우저 animate 를 쓴다 — Motion 은 끝난 값(translateY(0px))을 인라인으로 남겨 줄 안 fixed 요소의 기준이 바뀐다.
+      // fill backwards 라 그리기 전부터 기다리는 동안까지 첫 모양이고, 끝나면 아무것도 남지 않는다. 동작 줄이기는 이동 없이 투명도만 (DESIGN.md 4장 원칙 5)
+      const easing = getComputedStyle(el).getPropertyValue(m.reduced ? '--motion-ease-standard' : '--motion-ease-enter').trim() || undefined;
+      el.animate(m.reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateY(${RISE}px)` }, { opacity: 1, transform: 'none' }], {
+        duration: motionTokens.duration.base,
+        easing,
+        delay: staggerDelay(order),
+        fill: 'backwards',
+      });
+    });
+  }, [messages]);
+
   const renderMessage = (msg: ChatMessage) => {
     const me = msg.side === 'me';
     // 맨 앞 말은 이어 말할 앞 말이 없다
@@ -337,8 +404,10 @@ export function ChatThread({
     const text = !me && textOther;
     // 얼굴 칸이 있는가 — 시각 · 상태 줄을 그만큼 비켜 말풍선 끝에 맞춘다
     const aside = !text && !(me && !showMeIdentity);
+    // 확정 전 말은 말풍선 바탕과 대사 글자만 옅게 — 한 번이라도 옅었던 말은 false 를 넘겨 또렷해질 때 색이 스르륵 바뀌게
+    const faded = msg.pending ? true : wasPending.current.has(msg.id) ? false : undefined;
     const bubble = text ? (
-      <TextLine msg={msg} plain={plain} />
+      <TextLine msg={msg} plain={plain} faded={faded} />
     ) : (
       <SpeakerBubble
         name={msg.name ?? (me ? (meName ?? t.chatMe) : '')}
@@ -354,6 +423,7 @@ export function ChatThread({
         footer={msg.footer}
         side={msg.side}
         identity={me && !showMeIdentity ? 'hidden' : continued ? 'continued' : undefined}
+        faded={faded}
         className={cn(me && fitMine ? 'w-fit' : 'w-full', 'max-w-[88%]')}
       />
     );
@@ -363,19 +433,18 @@ export function ChatThread({
       msg.time && <span className={cn('text-caption text-text-subtle', aside && beside(me))}>{msg.time}</span>
     );
     // 이어 말하면 간격을 반으로 (gap-4 → 2) — 구분선이 끼면 그대로
-    const cls = cn('flex min-w-0 flex-col gap-1', me ? 'items-end' : 'items-start', continued && !msg.divider && '-mt-2');
-    // 구분선이 없을 때 자식 차례를 예전 그대로 둔다 — 빈 자리 하나만 끼어도 서버 그림의 id 가 바뀐다
-    return msg.divider ? (
-      <div key={msg.id} className={cls}>
-        <Divider label={msg.divider} className="mb-3 self-stretch" />
-        {bubble}
-        {meta}
-      </div>
-    ) : (
-      <div key={msg.id} className={cls}>
-        {bubble}
-        {meta}
-      </div>
+    const cls = cn('flex min-w-0 flex-col gap-1', me ? 'items-end' : 'items-start', continued && !msg.divider && '-mt-2', msg.className);
+    // 옅음만으로는 상태를 알 수 없으니 화면 읽기에는 숨은 글자로
+    const note = msg.pending && <span className="sr-only">{msg.pending === 'listening' ? t.chatListening : t.chatSending}</span>;
+    // 구분선 · 숨은 글자가 없을 때 자식 차례를 예전 그대로 둔다 — 빈 자리 하나만 끼어도 서버 그림의 id 가 바뀐다
+    return createElement(
+      'div',
+      // 받아 적는 동안은 바쁨 — 글이 늘 때마다 다시 읽지 않고, 끝나면 한 번 읽는다. data 는 data- 속성만 만들어 이 값을 덮지 못한다
+      { key: msg.id, className: cls, ...rowDataAttrs(msg.data), 'aria-busy': msg.pending === 'listening' || undefined },
+      ...(msg.divider ? [<Divider label={msg.divider} className="mb-3 self-stretch" />] : []),
+      bubble,
+      meta,
+      ...(note ? [note] : []),
     );
   };
 

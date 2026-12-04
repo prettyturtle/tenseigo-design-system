@@ -11,6 +11,8 @@
  *   - 누르는 동안 미리보기 안 요소의 레이아웃 상자가 0.5px 넘게 움직이지 않음 (모든 페이지의 버튼)
  *   - 대화창·옆 시트 안의 Select·Combobox·DatePicker·Menu 가 겹침 위에 떠서 눌림 (밝게·어둡게)
  *   - 대화: ChatThread 앞쪽 불러오기(보던 자리 ±1px · 한 번만 · 「새 메시지 보기」 없음 · 칸이 줄어도 맨 아래), ChatComposer 는 답 뒤 칸으로 포커스를 돌리되 남의 포커스는 빼앗지 않음 (Chromium · WebKit)
+ *   - 새 말 등장(animateNew): 뒤에 붙은 말만 아래에서 차례로 올라오고(첫 프레임부터 옅음 · 끝나면 인라인 값 없음) 처음 그림 · 앞에 붙인 말은 그대로, 동작 줄이기면 이동 없이 투명도만, 맨 아래 유지 · 「새 메시지 보기」 없음. pending 은 빼도 줄 높이 그대로 (Chromium · WebKit)
+ *   - ChatComposer box: 한 줄 ↔ 두 줄이 직전 높이에서 튐 없이 이어지고 칸 · 포커스 · 글이 그대로, 동작 줄이기면 즉시, 주 버튼이 바뀌어도 포커스가 그 버튼에 남음 (Chromium · WebKit)
  *   - 후리가나 규칙 (Chromium · WebKit)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
@@ -617,14 +619,333 @@ async function chatChecks(browser: Browser, label: string) {
   await close();
 }
 
+// 새 말 등장(animateNew) — 매 프레임 줄마다 투명도 · 세로 이동을 적어, 뒤에 붙은 말만 · 차례로 · 줄 높이 그대로 움직이는지 본다
+async function chatAnimateChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  for (const reduced of [false, true]) {
+    const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: reduced });
+    page.setDefaultTimeout(8000);
+    const tag = reduced ? '동작 줄이기' : '움직임';
+    try {
+      await go(page, '/learning/chat-thread');
+      const demo = page.locator('[data-smoke-animate]');
+      await demo.evaluate((d) => d.parentElement!.closest('figure')!.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(300);
+      // 줄마다 { 첫 본 시각, 투명도들, 세로 이동들, 레이아웃 높이들 } — data-smoke-row 로 줄을 구별한다
+      const sample = (root: string) =>
+        page.evaluate((sel) => {
+          const w = window as unknown as { __rows: Record<string, { t0: number; op: number[]; ty: number[]; h: number[]; seenAt: number[] }>; __stop: boolean; __gap: number[] };
+          w.__rows = {};
+          w.__gap = [];
+          w.__stop = false;
+          let n = 0;
+          const log = document.querySelector(sel)!.querySelector('[role=log]')!;
+          const sc = log.parentElement!;
+          const tick = () => {
+            const now = performance.now();
+            // 앞에 붙인 말 칸(log 바로 앞 div)과 log 의 줄들
+            const before = log.previousElementSibling?.tagName === 'DIV' ? [...log.previousElementSibling.children] : [];
+            for (const row of [...before, ...log.children] as HTMLElement[]) {
+              const id = (row.dataset.smokeRow ??= String(n++));
+              const cs = getComputedStyle(row);
+              const ty = cs.transform === 'none' ? 0 : new DOMMatrixReadOnly(cs.transform).m42;
+              const r = (w.__rows[id] ??= { t0: now, op: [], ty: [], h: [], seenAt: [] });
+              r.op.push(+cs.opacity);
+              r.ty.push(ty);
+              r.h.push(row.offsetHeight);
+              r.seenAt.push(now);
+            }
+            w.__gap.push(sc.scrollHeight - sc.scrollTop - sc.clientHeight);
+            if (!w.__stop) requestAnimationFrame(tick);
+          };
+          tick();
+        }, root);
+      const collect = () =>
+        page.evaluate(() => {
+          const w = window as unknown as { __rows: Record<string, { t0: number; op: number[]; ty: number[]; h: number[]; seenAt: number[] }>; __stop: boolean; __gap: number[] };
+          w.__stop = true;
+          return { rows: w.__rows, gap: w.__gap };
+        });
+      const inlineLeft = (root: string) => page.evaluate((sel) => [...document.querySelectorAll<HTMLElement>(`${sel} [role=log] > div`)].filter((r) => r.style.opacity || r.style.transform).length, root);
+
+      // 1) 처음 그림은 움직이지 않고, 보낸 말 하나 + 한 번에 온 답 둘만 움직인다
+      await sample('[data-smoke-animate]');
+      const field = demo.locator('textarea');
+      await field.fill('テスト');
+      await field.press('Enter');
+      await demo.locator('textarea:disabled').waitFor({ timeout: 3000 });
+      await demo.locator('textarea:enabled').waitFor({ timeout: 4000 });
+      await page.waitForTimeout(900);
+      const got = await collect();
+      const rows = Object.values(got.rows).sort((a, b) => a.t0 - b.t0);
+      const first = rows.filter((r) => r.t0 === rows[0]!.t0);
+      const added = rows.filter((r) => r.t0 !== rows[0]!.t0);
+      const moved = (r: (typeof rows)[number]) => r.op.some((x) => x < 0.99) || r.ty.some((y) => Math.abs(y) > 0.1);
+      if (first.some(moved)) problems.push(`${tag}: 처음 그린 말이 움직임`);
+      if (added.length !== 3) problems.push(`${tag}: 새로 붙은 말이 ${added.length}개 (3개여야 함)`);
+      for (const [i, r] of added.entries()) {
+        if (r.op[0]! > 0.5) problems.push(`${tag}: 새 말 ${i + 1} 이 첫 프레임에 이미 보임(번쩍임, 투명도 ${r.op[0]})`);
+        if (!r.op.some((x) => x < 0.99)) problems.push(`${tag}: 새 말 ${i + 1} 이 옅었다 나타나지 않음`);
+        if (Math.abs(r.op.at(-1)! - 1) > 0.01 || Math.abs(r.ty.at(-1)!) > 0.1) problems.push(`${tag}: 새 말 ${i + 1} 이 제자리 · 또렷함에서 멈추지 않음`);
+        if (new Set(r.h).size > 1) problems.push(`${tag}: 새 말 ${i + 1} 의 줄 높이가 움직이는 동안 바뀜 (${[...new Set(r.h)].join(',')})`);
+        const maxTy = Math.max(...r.ty);
+        if (reduced && r.ty.some((y) => Math.abs(y) > 0.1)) problems.push(`${tag}: 새 말 ${i + 1} 이 이동함 (투명도만이어야 함)`);
+        if (!reduced && (maxTy < 4 || maxTy > 8.5)) problems.push(`${tag}: 새 말 ${i + 1} 이 아래에서 8px 올라오지 않음 (최대 ${maxTy.toFixed(1)})`);
+      }
+      // 한 번에 온 두 답 — 같은 프레임끼리 견주어 둘째가 첫째를 앞서지 않고, 뒤처진 프레임이 있다(30ms 차이라 「반쯤 보인 시각」 비교는 느린 프레임 하나에 같아질 수 있다)
+      if (added.length === 3) {
+        const [r1, r2] = [added[1]!, added[2]!];
+        const pairs = r1.op.map((o, k) => [o, r2.op[k]] as const).filter((x): x is readonly [number, number] => x[1] !== undefined);
+        if (pairs.some(([o1, o2]) => o2 > o1 + 0.01) || !pairs.some(([o1, o2]) => o2 < o1 - 0.01)) problems.push(`${tag}: 한 번에 온 두 말이 차례로 늦게 들어오지 않음`);
+      }
+      if (got.gap.at(-1)! > 1) problems.push(`${tag}: 새 말이 붙은 뒤 맨 아래에서 ${got.gap.at(-1)!.toFixed(1)}px 떨어짐`);
+      if (await demo.getByRole('button', { name: '새 메시지 보기' }).count()) problems.push(`${tag}: 맨 아래에 있는데 「새 메시지 보기」가 뜸`);
+      if (await inlineLeft('[data-smoke-animate]')) problems.push(`${tag}: 움직임이 끝난 뒤 줄에 인라인 opacity · transform 이 남음`);
+
+      // 2) 앞쪽 불러오기로 앞에 붙인 말은 animateNew 여도 움직이지 않는다
+      const older = page.locator('[data-smoke-older-calls]');
+      await older.evaluate((d) => d.parentElement!.closest('figure')!.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(300);
+      await sample('[data-smoke-older-calls]');
+      await older.evaluate((d) => {
+        d.querySelector('[role=log]')!.parentElement!.scrollTop = 0;
+      });
+      await page.waitForFunction(() => (document.querySelector('[data-smoke-older-calls] [role=log]')?.previousElementSibling?.childElementCount ?? 0) >= 10);
+      await page.waitForTimeout(600);
+      const pre = await collect();
+      const preMoved = Object.values(pre.rows).filter((r) => r.op.some((x) => x < 0.99) || r.ty.some((y) => Math.abs(y) > 0.1)).length;
+      if (preMoved) problems.push(`${tag}: 앞에 붙인 말 ${preMoved}개가 움직임`);
+
+      // 3) pending — 말풍선 바탕 · 대사 글자만 옅고(얼굴 · 이름 묶음은 그대로) 숨은 글자로 읽으며, 빼도 줄 높이가 그대로(들썩임 없음). 받아 적는 동안은 aria-busy
+      if (reduced) {
+        const pend = page.locator('main figure').filter({ hasText: '보내는 중 · 받아 적는 중 옅게' }).first();
+        await pend.scrollIntoViewIfNeeded();
+        const last = () =>
+          pend.evaluate((f) => {
+            const row = [...f.querySelectorAll<HTMLElement>('[role=log] > div')].at(-1)!;
+            const group = row.querySelector<HTMLElement>('[role=group]')!;
+            return {
+              h: row.offsetHeight,
+              busy: row.getAttribute('aria-busy'),
+              note: row.querySelector('.sr-only:last-child')?.textContent ?? '',
+              group: +getComputedStyle(group).opacity,
+              face: getComputedStyle(group.querySelector('.grid')!).backgroundColor,
+            };
+          });
+        await pend.locator('textarea').fill('곧 갈게');
+        await pend.locator('textarea').press('Enter');
+        await page.waitForTimeout(300);
+        const a = await last();
+        await page.waitForTimeout(1500);
+        const b = await last();
+        if (a.note !== '보내는 중') problems.push(`pending 보내는 중의 숨은 글자가 없음 («${a.note}»)`);
+        if (a.group !== 1) problems.push(`pending 이 말풍선 묶음 전체(얼굴 · 이름)를 옅게 함 (${a.group})`);
+        if (a.face === b.face) problems.push(`pending 말풍선 바탕이 옅지 않음 (${a.face})`);
+        if (b.note === '보내는 중') problems.push('pending 을 뺀 뒤에도 숨은 글자가 남음');
+        if (Math.abs(a.h - b.h) > 0.5) problems.push(`pending 을 빼며 줄 높이가 ${a.h} → ${b.h} 로 바뀜(들썩임)`);
+        if (a.busy) problems.push('보내는 중인데 aria-busy 가 붙음');
+        await pend.getByRole('button', { name: '말하기' }).click();
+        await page.waitForTimeout(700);
+        const c = await last();
+        if (c.busy !== 'true' || c.note !== '듣는 중') problems.push(`받아 적는 중 줄에 aria-busy · 「듣는 중」이 없음 (${c.busy}, «${c.note}»)`);
+        await page.waitForTimeout(2600);
+        if ((await last()).busy) problems.push('받아 적기가 끝난 뒤에도 aria-busy 가 남음');
+      }
+    } catch (e) {
+      problems.push(`${tag} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${tag} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} 새 말 등장: ${problems.join(', ')}`);
+  else ok(`${label} 새 말 등장: 뒤에 붙은 말만 아래에서 차례로 · 첫 프레임부터 옅음 · 줄 높이 그대로 · 처음 그림 · 앞에 붙인 말은 그대로 · 동작 줄이기는 투명도만 · 맨 아래 유지 · pending 은 바탕 · 대사만 옅고 빼도 높이 그대로 · 받아 적는 동안 aria-busy`);
+}
+
+// ChatComposer box — 한 줄 ↔ 두 줄 높이 스프링(튐 · 넘침 · 남은 높이 없음, 칸 · 포커스 · 글 그대로), 동작 줄이기면 즉시, 주 버튼 상태가 바뀌어도 포커스 유지
+async function composerBoxChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  for (const reduced of [false, true]) {
+    const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: reduced });
+    page.setDefaultTimeout(8000);
+    const tag = reduced ? '동작 줄이기' : '스프링';
+    try {
+      await go(page, '/learning/chat-composer');
+      const fig = page.locator('main figure').filter({ hasText: '버튼을 품는 상자' }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const form = fig.locator('form[data-layout]');
+      const field = fig.locator('textarea');
+      const action = fig.locator('[data-composer-action]');
+      // 상자 높이를 매 프레임 적는다. 칸에 글이 들어온 순간(input — React 가 다시 그리기 전)의 보이는 높이와 그 뒤 첫 프레임 번호도 적는다
+      type Rec = { __h: number[]; __stop: boolean; __atInput: number; __iAt: number };
+      const sample = () =>
+        form.evaluate((f) => {
+          const w = window as unknown as Rec;
+          w.__h = [];
+          w.__stop = false;
+          w.__atInput = NaN;
+          w.__iAt = -1;
+          f.querySelector('textarea')!.addEventListener(
+            'input',
+            () => {
+              w.__atInput = f.getBoundingClientRect().height;
+              w.__iAt = w.__h.length;
+            },
+            { once: true },
+          );
+          const tick = () => {
+            w.__h.push(f.getBoundingClientRect().height);
+            if (!w.__stop) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      const collect = () =>
+        form.evaluate((f) => {
+          const w = window as unknown as Rec;
+          w.__stop = true;
+          return { h: w.__h, atInput: w.__atInput, after: w.__h[w.__iAt], inline: (f as HTMLElement).style.height, natural: f.getBoundingClientRect().height };
+        });
+      // 두 줄 · 한 줄 제 높이 차 — 튐 판정의 기준 거리 (앞 switchTo 에서 잰다)
+      const natural: Partial<Record<'row' | 'stacked', number>> = {};
+      const switchTo = async (text: string, want: 'row' | 'stacked') => {
+        await field.focus();
+        const before = await form.evaluate((f) => f.getBoundingClientRect().height);
+        await field.evaluate((t) => ((t as HTMLElement).dataset.smokeField = '1'));
+        await sample();
+        await field.fill(text);
+        await page.waitForTimeout(900);
+        const got = await collect();
+        const layout = await form.getAttribute('data-layout');
+        if (layout !== want) return problems.push(`${tag}: ${want === 'stacked' ? '긴 글에서 두 줄' : '비운 뒤 한 줄'}이 되지 않음 (${layout})`);
+        if (!(await fig.locator('textarea[data-smoke-field]').count())) problems.push(`${tag}: ${want} 로 바뀌며 칸이 새로 만들어짐`);
+        if (!(await field.evaluate((t) => document.activeElement === t))) problems.push(`${tag}: ${want} 로 바뀌며 칸의 포커스를 잃음`);
+        if ((await field.inputValue()) !== text) problems.push(`${tag}: ${want} 로 바뀌며 글이 달라짐`);
+        if (got.inline) problems.push(`${tag}: 움직임이 끝난 뒤에도 높이가 남음 (${got.inline})`);
+        natural[want] = got.natural;
+        const hs = got.h;
+        const grow = want === 'stacked';
+        if (reduced) {
+          // 첫 프레임부터 제 높이 — 중간 높이가 없다
+          const mid = hs.filter((x) => Math.abs(x - before) > 0.5 && Math.abs(x - got.natural) > 0.5);
+          if (mid.length) problems.push(`${tag}: 높이가 바로 바뀌지 않고 ${mid.length}프레임 움직임`);
+        } else {
+          // 글이 들어온 뒤 첫 프레임이 그 순간 보이던 높이 근처여야 한다 — 중간 그림이나 새 높이로 튀면 걸린다
+          const span = Math.abs(got.natural - before);
+          if (got.after === undefined || Math.abs(got.after - got.atInput) > span * 0.2) problems.push(`${tag}: ${want} 글이 들어온 뒤 첫 프레임이 ${got.atInput} 에서 ${got.after} 로 튐`);
+          if (hs.some((x) => x < Math.min(before, got.natural) - 1 || x > Math.max(before, got.natural) + 1)) problems.push(`${tag}: ${want} 높이가 넘쳤다 돌아옴`);
+          const back = hs.slice(1).some((x, i) => (grow ? x < hs[i]! - 0.5 : x > hs[i]! + 0.5));
+          if (back) problems.push(`${tag}: ${want} 높이가 한 방향으로 가지 않음 (${hs.map((x) => x.toFixed(0)).join(',')})`);
+          if (new Set(hs.map((x) => Math.round(x))).size < 3) problems.push(`${tag}: ${want} 높이가 움직이지 않고 바로 바뀜`);
+        }
+        if (Math.abs(hs.at(-1)! - got.natural) > 0.5) problems.push(`${tag}: ${want} 높이가 제 높이(${got.natural})에서 멈추지 않음 (${hs.at(-1)})`);
+      };
+      await switchTo('昨日は友だちと新しくできたカフェに行って、抹茶のケーキを食べました。とてもおいしかったです！', 'stacked');
+      await switchTo('', 'row');
+
+      if (!reduced) {
+        // 두 줄로 바뀐 직후(움직이는 중) 비우면 — 지금 보이는 높이에서 되돌아가고 튀지 않는다
+        await field.fill('昨日は友だちと新しくできたカフェに行って、抹茶のケーキを食べました。とてもおいしかったです！');
+        await page.waitForTimeout(80);
+        const mid = await form.evaluate((f) => f.getBoundingClientRect().height);
+        await sample();
+        await field.fill('');
+        await page.waitForTimeout(900);
+        const back = await collect();
+        // 비운 순간 보이던 높이에서 다시 출발해야 한다 — 직전 목표 높이(두 줄 제 높이)로 튀었다가 내려오면 걸린다
+        const d = Math.abs((natural.stacked ?? NaN) - (natural.row ?? NaN));
+        if (!(mid > 0) || !(d > 0)) problems.push('움직이는 중 비우기 — 기준 높이를 재지 못함');
+        else if (back.after === undefined || Math.abs(back.after - back.atInput) > d * 0.2)
+          problems.push(`움직이는 중 비우면 그 순간 높이(${back.atInput.toFixed(0)})에서 ${back.after?.toFixed(0)} 로 튐 (${back.h.map((x) => x.toFixed(0)).join(',')})`);
+        if (back.h.some((x) => x < back.natural - 1)) problems.push(`움직이는 중 비우면 제 높이 아래로 내려갔다 돌아옴`);
+        if (back.inline || (await form.getAttribute('data-layout')) !== 'row') problems.push('움직이는 중 비운 뒤 한 줄 제 높이로 돌아오지 않음');
+
+        // 주 버튼 — 보내면 정지, 키보드로 정지를 누르면 음성 모드로 바뀌어도 포커스는 그 버튼에
+        await field.fill('テスト');
+        await field.press('Enter');
+        await fig.locator('[data-composer-action="stop"]').waitFor({ timeout: 3000 });
+        await action.focus();
+        const same = await action.elementHandle();
+        await page.keyboard.press('Enter');
+        await fig.locator('[data-composer-action="voice"]').waitFor({ timeout: 3000 });
+        if (!(await same!.evaluate((b) => document.activeElement === b))) problems.push('정지 → 음성 모드로 바뀐 뒤 포커스가 주 버튼에 남지 않음');
+        if ((await action.getAttribute('aria-label')) !== '음성 모드 시작') problems.push(`정지 뒤 주 버튼 이름이 「${await action.getAttribute('aria-label')}」`);
+        // 저절로 바뀐 이름은 읽어 주고, 글을 쳐서 바뀐 것(음성 모드 → 보내기)은 읽지 않는다
+        const status = fig.locator('p[role=status]');
+        await page.waitForTimeout(100);
+        if ((await status.textContent()) !== '음성 모드 시작') problems.push(`정지 → 음성 모드 뒤 상태 알림이 「${await status.textContent()}」`);
+        await field.fill('x');
+        await page.waitForTimeout(100);
+        if ((await status.textContent()) !== '음성 모드 시작') problems.push(`글을 쳐서 보내기로 바뀐 것을 읽음 (「${await status.textContent()}」)`);
+        await field.fill('');
+        // 답하는 중에 쓴 글은 Enter 로 보내지지 않고 칸에 남는다
+        await field.fill('もう一回');
+        await field.press('Enter');
+        await fig.locator('[data-composer-action="stop"]').waitFor({ timeout: 3000 });
+        const mine = () => fig.locator('ul li.self-end').count();
+        const sent0 = await mine();
+        await field.fill('まだ');
+        await field.press('Enter');
+        await page.waitForTimeout(200);
+        if ((await mine()) !== sent0 || (await field.inputValue()) !== 'まだ') problems.push('답하는 중에 Enter 로 보내짐 (또는 글이 사라짐)');
+        // 상대가 답을 끝내 저절로 바뀔 때도 (정지 → 보내기) 포커스는 그 버튼에
+        await action.focus();
+        await fig.locator('[data-composer-action="send"]').waitFor({ timeout: 4000 });
+        if (!(await same!.evaluate((b) => document.activeElement === b && b.isConnected))) problems.push('답이 끝나 주 버튼이 바뀐 뒤 포커스가 그 버튼에 남지 않음');
+        await field.fill('');
+
+        // 음성 모드가 없으면 — 정지에 포커스를 둔 채 답이 끝나 버튼이 꺼지면 포커스는 칸으로
+        const fig2 = page.locator('main figure').filter({ hasText: '음성 모드 없이' }).first();
+        await fig2.scrollIntoViewIfNeeded();
+        const field2 = fig2.locator('textarea');
+        await field2.fill('テスト');
+        await field2.press('Enter');
+        await fig2.locator('[data-composer-action="stop"]').waitFor({ timeout: 3000 });
+        await fig2.locator('[data-composer-action]').focus();
+        await fig2.locator('[data-composer-action="send"][disabled]').waitFor({ timeout: 4000 });
+        await page.waitForTimeout(100);
+        if (!(await field2.evaluate((t) => document.activeElement === t))) problems.push('음성 모드 없이 정지 → 꺼진 보내기가 되어도 포커스가 칸으로 오지 않음');
+
+        // 도구가 많은 예제 — 두 줄이고, 아래 줄이 [앞 도구 | 뒤 도구] 한 줄로 남고, 상자 밖으로 넘치지 않는다
+        for (const width of [320, 390, 1280]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.waitForTimeout(300);
+          const crowded = page.locator('form[data-layout]').filter({ has: page.getByRole('button', { name: '힌트 보기' }) });
+          const r = await crowded.evaluate((f) => {
+            const box = f.getBoundingClientRect();
+            const lead = f.firstElementChild!.getBoundingClientRect();
+            const tail = f.lastElementChild!.getBoundingClientRect();
+            const out = [...f.querySelectorAll('button')].filter((b) => {
+              const x = b.getBoundingClientRect();
+              return x.left < box.left - 0.5 || x.right > box.right + 0.5 || x.bottom > box.bottom + 0.5;
+            }).length;
+            return { layout: f.getAttribute('data-layout'), over: f.scrollWidth - f.clientWidth, out, sameRow: Math.abs(lead.bottom - tail.bottom) < 1 && lead.top >= tail.top - 1 };
+          });
+          if (r.layout !== 'stacked') problems.push(`${width}px 도구가 많은 예제가 두 줄이 아님 (${r.layout})`);
+          if (r.over > 0.5 || r.out) problems.push(`${width}px 도구가 많은 예제가 상자 밖으로 넘침 (${r.over}px, 버튼 ${r.out}개)`);
+          if (!r.sameRow) problems.push(`${width}px 도구가 많은 예제의 뒤 도구가 앞 도구와 다른 줄로 갈라짐`);
+        }
+      }
+    } catch (e) {
+      problems.push(`${tag} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${tag} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} ChatComposer box: ${problems.join(', ')}`);
+  else ok(`${label} ChatComposer box: 한 줄 ↔ 두 줄이 직전 높이에서 이어지고 제 높이에서 멈춤 · 칸 · 포커스 · 글 그대로 · 동작 줄이기면 즉시 · 움직이는 중 되돌려도 튐 없음 · 주 버튼이 바뀌어도 포커스 유지(꺼지면 칸으로) · 답하는 중 Enter 안 보냄 · 도구가 많아도 아래 줄 하나에 넘침 없음(320 · 390 · 1280)`);
+}
+
 console.log('▸ 대화 (Chromium · WebKit)');
 {
   const c = await chromium.launch({ channel: 'chrome' });
   await chatChecks(c, 'Chrome');
+  await chatAnimateChecks(c, 'Chrome');
+  await composerBoxChecks(c, 'Chrome');
   await c.close();
   try {
     const wk = await webkit.launch();
     await chatChecks(wk, 'WebKit');
+    await chatAnimateChecks(wk, 'WebKit');
+    await composerBoxChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
@@ -641,6 +962,183 @@ try {
   await wk.close();
 } catch (e) {
   fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+}
+
+// InlineEdit 밖에서 열기(이슈 #10) — 서랍(Sheet) 안 목록 줄의 「이름 수정」 메뉴로 열고, 끝난 이유(reason)를 예제의 상태 줄로 확인한다.
+// 「앱이 편집을 닫을 때」 예제로 앱이 editing 을 false 로 바꾼 경우(알림 없음 · 저장 안 함, 저장 중이면 끝난 뒤 읽기)를 본다
+async function inlineEditChecks(browser: Browser, label: string) {
+  const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+  page.setDefaultTimeout(8000);
+  const problems: string[] = [];
+  try {
+    await go(page, '/inputs/inline-edit');
+    const fig = page.locator('main figure').filter({ hasText: '밖에서 편집 열기' }).first();
+    const reasonOf = (f: typeof fig) => f.locator('[data-smoke-last-reason]').getAttribute('data-smoke-last-reason');
+    await fig.scrollIntoViewIfNeeded();
+    await fig.getByRole('button', { name: '서랍에서 열기' }).click();
+    const drawer = page.getByRole('dialog', { name: '대화 목록' });
+    await drawer.waitFor();
+    await page.waitForTimeout(400);
+    const field = drawer.getByRole('textbox', { name: '대화 이름' });
+    const isFocused = (l: typeof field) => l.evaluate((el) => document.activeElement === el);
+    const rename = async (row: string) => {
+      await drawer.getByRole('button', { name: `${row} 더 보기` }).click();
+      await page.getByRole('menuitem', { name: '이름 수정' }).click();
+      await field.waitFor();
+      await page.waitForTimeout(150);
+    };
+    const more = drawer.getByRole('button', { name: '카페에서 주문하기 더 보기' });
+    // 편집 줄 높이가 목록 줄과 같다 — 열고 닫아도 아래 줄이 들썩이지 않는다
+    const nextTop = () => drawer.getByRole('button', { name: '편의점에서 길 묻기 더 보기' }).evaluate((b) => b.getBoundingClientRect().top);
+    const top0 = await nextTop();
+
+    // 메뉴로 열면 눌러 시작할 때처럼 포커스 + 글자 전체 선택
+    await rename('카페에서 주문하기');
+    const top1 = await nextTop();
+    if (Math.abs(top1 - top0) > 0.5) problems.push(`편집 줄로 바뀌며 아래 줄이 ${(top1 - top0).toFixed(1)}px 움직임`);
+    const sel = await field.evaluate((el) => {
+      const i = el as HTMLInputElement;
+      return { focused: document.activeElement === i, start: i.selectionStart, end: i.selectionEnd, len: i.value.length };
+    });
+    if (!sel.focused) problems.push('메뉴로 연 편집 칸에 포커스가 없음');
+    if (sel.start !== 0 || sel.end !== sel.len) problems.push(`글자 전체가 선택되지 않음 (${sel.start}–${sel.end}/${sel.len})`);
+    // 입력기 조합 중 Enter · Esc 는 저장 · 취소가 아니다
+    await field.evaluate((el) => {
+      for (const key of ['Enter', 'Escape']) el.dispatchEvent(new KeyboardEvent('keydown', { key, isComposing: true, bubbles: true, cancelable: true }));
+    });
+    await page.waitForTimeout(200);
+    if (!(await field.count()) || !(await drawer.isVisible())) problems.push('조합 중 Enter · Esc 로 편집(또는 서랍)이 닫힘');
+    // 같은 값 Enter — save 로 알리고 「더 보기」로 포커스
+    await field.press('Enter');
+    await page.waitForTimeout(300);
+    if ((await reasonOf(fig)) !== 'save') problems.push(`같은 값 Enter 의 이유가 save 가 아님 (${await reasonOf(fig)})`);
+    if (await field.count()) problems.push('같은 값 Enter 뒤에도 편집 칸이 남음');
+    else if (!(await isFocused(more))) problems.push('같은 값 Enter 뒤 포커스가 「더 보기」로 돌아오지 않음');
+
+    // Esc — cancel, 서랍은 그대로, 포커스는 「더 보기」
+    await rename('카페에서 주문하기');
+    await field.press('Escape');
+    await page.waitForTimeout(400);
+    if (!(await drawer.isVisible())) problems.push('Esc 로 서랍까지 닫힘');
+    if ((await reasonOf(fig)) !== 'cancel') problems.push(`Esc 의 이유가 cancel 이 아님 (${await reasonOf(fig)})`);
+    if (await field.count()) problems.push('Esc 뒤에도 편집 칸이 남음');
+    else if (!(await isFocused(more))) problems.push('Esc 뒤 포커스가 「더 보기」로 돌아오지 않음');
+    const top2 = await nextTop();
+    if (Math.abs(top2 - top0) > 0.5) problems.push(`편집을 닫은 뒤 아래 줄이 ${(top2 - top0).toFixed(1)}px 움직임`);
+
+    // 바꾼 뒤 칸 밖 — 저장이 끝난 뒤에야 blur 로 알리고, 포커스는 옮기지 않는다
+    await rename('카페에서 주문하기');
+    await field.fill('카페 주문 연습');
+    await drawer.getByRole('heading', { name: '대화 목록' }).click();
+    await page.waitForTimeout(200);
+    if (!(await field.count())) problems.push('칸 밖 저장이 끝나기 전에 편집이 닫힘');
+    if ((await reasonOf(fig)) !== 'cancel') problems.push(`칸 밖 저장이 끝나기 전에 알림이 옴 (${await reasonOf(fig)})`);
+    const renamed = drawer.getByRole('button', { name: '카페 주문 연습 더 보기' });
+    await renamed.waitFor({ timeout: 3000 });
+    await page.waitForTimeout(150);
+    if ((await reasonOf(fig)) !== 'blur') problems.push(`바꾼 뒤 칸 밖의 이유가 blur 가 아님 (${await reasonOf(fig)})`);
+    if (await isFocused(renamed)) problems.push('칸 밖으로 나가 끝났는데 포커스를 「더 보기」로 옮김');
+
+    // Promise 저장(Enter) — 끝나기 전에는 편집 칸, 끝난 뒤 save 와 「더 보기」로 포커스
+    await rename('카페 주문 연습');
+    await field.fill('카페 주문 연습 2');
+    await field.press('Enter');
+    await page.waitForTimeout(200);
+    if (!(await field.count())) problems.push('저장이 끝나기 전에 편집이 닫힘');
+    const renamed2 = drawer.getByRole('button', { name: '카페 주문 연습 2 더 보기' });
+    await renamed2.waitFor({ timeout: 3000 });
+    await page.waitForTimeout(150);
+    if ((await reasonOf(fig)) !== 'save') problems.push(`Enter 저장의 이유가 save 가 아님 (${await reasonOf(fig)})`);
+    if (!(await isFocused(renamed2))) problems.push('저장 뒤 포커스가 「더 보기」로 돌아오지 않음');
+
+    // 저장 실패 — 알리지 않고 편집 유지 + 오류 문구, 포커스는 칸에. 그 뒤 Esc 도 서랍을 닫지 않는다
+    await rename('카페 주문 연습 2');
+    await field.fill('');
+    await field.press('Enter');
+    await page.waitForTimeout(1000);
+    if (!(await field.count())) problems.push('저장이 실패했는데 편집이 닫힘');
+    else {
+      if ((await reasonOf(fig)) !== 'save') problems.push(`저장 실패에 알림이 옴 (${await reasonOf(fig)})`);
+      if ((await field.getAttribute('aria-invalid')) !== 'true') problems.push('실패한 편집 칸이 오류 상태가 아님');
+      if (!(await drawer.getByText('대화 이름이 비어 있어요').count())) problems.push('실패 문구가 보이지 않음');
+      if (!(await isFocused(field))) problems.push('실패 뒤 포커스가 칸에 남지 않음');
+      await field.press('Escape');
+      await page.waitForTimeout(400);
+      if (!(await drawer.isVisible())) problems.push('실패 뒤 Esc 로 서랍까지 닫힘');
+      if (await field.count()) problems.push('실패 뒤 Esc 로 편집이 끝나지 않음');
+    }
+
+    // 앱이 닫음 — 「앱이 편집을 닫을 때」 예제
+    await go(page, '/inputs/inline-edit');
+    const fig2 = page.locator('main figure').filter({ hasText: '앱이 편집을 닫을 때' }).first();
+    await fig2.scrollIntoViewIfNeeded();
+    const title = fig2.getByRole('textbox', { name: '장면 제목' });
+    const readBtn = fig2.getByRole('button', { name: '장면 제목 수정' });
+    const openBtn = fig2.getByRole('button', { name: '수정', exact: true });
+    const closeBtn = fig2.getByRole('button', { name: '닫기', exact: true });
+    const shownTitle = () => fig2.locator('[id$="-value"]').innerText();
+    const t0 = await shownTitle();
+    // 밖에서 열고 고친 뒤 앱이 닫으면 — 저장 안 함 · 알림 없음 · 포커스는 읽기 글자로
+    await openBtn.click();
+    await title.waitFor();
+    await page.waitForTimeout(150);
+    if (!(await isFocused(title))) problems.push('앱이 연 편집 칸(늘 붙어 있는 부품)에 포커스가 없음');
+    await title.fill('고친 제목');
+    await closeBtn.click();
+    await page.waitForTimeout(300);
+    if (await title.count()) problems.push('앱이 닫았는데 편집 칸이 남음');
+    else {
+      if ((await shownTitle()) !== t0) problems.push('앱이 닫았는데 고친 글이 저장됨');
+      if (!(await isFocused(readBtn))) problems.push('앱이 닫은 뒤 포커스가 읽기 글자로 돌아오지 않음');
+    }
+    if ((await reasonOf(fig2)) !== '—') problems.push(`앱이 닫은 것에 알림이 옴 (${await reasonOf(fig2)})`);
+    // 저장 중에 앱이 닫으면 — 끝날 때까지 저장 중 칸, 성공이면 새 값 · 알림 없음
+    await openBtn.click();
+    await title.waitFor();
+    await title.fill('저장 중에 닫은 제목');
+    await title.press('Enter');
+    await closeBtn.click();
+    await page.waitForTimeout(200);
+    if (!(await title.count())) problems.push('저장 중에 앱이 닫자 저장이 끝나기 전에 칸이 사라짐');
+    await title.waitFor({ state: 'detached', timeout: 3000 });
+    await page.waitForTimeout(150);
+    if ((await shownTitle()) !== '저장 중에 닫은 제목') problems.push(`저장 중에 앱이 닫은 뒤 새 값이 아님 (${await shownTitle()})`);
+    if ((await reasonOf(fig2)) !== '—') problems.push(`저장 중에 앱이 닫았는데 알림이 옴 (${await reasonOf(fig2)})`);
+    // 저장 중에 앱이 닫고 실패하면 — 읽기로 돌아가 원래 값 + 오류 문구, 알림 없음, 다시 편집으로 돌아가지 않음
+    await openBtn.click();
+    await title.waitFor();
+    await title.fill('');
+    await title.press('Enter');
+    await closeBtn.click();
+    await page.waitForTimeout(1000);
+    if (await title.count()) problems.push('저장 중에 앱이 닫고 실패했는데 편집으로 돌아감');
+    if ((await shownTitle()) !== '저장 중에 닫은 제목') problems.push('저장 중에 앱이 닫고 실패했는데 값이 바뀜');
+    if (!(await fig2.getByText('제목이 비어 있어요').count())) problems.push('저장 중에 앱이 닫고 실패했는데 오류 문구가 없음');
+    if ((await reasonOf(fig2)) !== '—') problems.push(`저장 중에 앱이 닫고 실패했는데 알림이 옴 (${await reasonOf(fig2)})`);
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  if (problems.length) fail(`${label} InlineEdit 밖에서 열기: ${problems.join(', ')}`);
+  else
+    ok(
+      `${label} InlineEdit 밖에서 열기: 메뉴로 열면 포커스 + 전체 선택 · 편집 줄 높이가 목록 줄과 같음 · 조합 중 키 무시 · 같은 값 Enter=save · Esc=cancel(서랍 그대로) · 바꾼 뒤 칸 밖=저장 뒤 blur(포커스 그대로) · Promise 뒤 save · 실패면 알림 없이 편집 유지 · 앱이 닫으면 알림 없음 · 저장 안 함 · 저장 중 닫으면 끝난 뒤 읽기(알림 없음)`,
+    );
+  await close();
+}
+
+console.log('▸ 제자리 편집 (Chromium · WebKit)');
+{
+  const c = await chromium.launch({ channel: 'chrome' });
+  await inlineEditChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await inlineEditChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
 }
 
 console.log(failures.length ? `\n✗ ${failures.length}건 실패` : '\n✓ 스모크 검사 통과');

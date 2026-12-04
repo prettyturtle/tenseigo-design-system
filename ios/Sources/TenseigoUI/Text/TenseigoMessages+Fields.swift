@@ -162,6 +162,8 @@ extension TenseigoMessages {
     public let composerLabel: String
     public let composerSend: String
     public let composerSuggestions: String
+    public let composerVoiceMode: String
+    public let composerStop: String
     public let speechResult: String
     public let speechScore: String
     public let speechMine: String
@@ -551,6 +553,7 @@ extension TenseigoMessages {
     public let uptimeDate: String
     public let uptimeStatus: String
     public let chatSending: String
+    public let chatListening: String
     public let chatSent: String
     public let chatRead: String
     public let chatFailed: String
@@ -815,6 +818,8 @@ extension TenseigoMessages {
       composerLabel = c.read(String.self, "composerLabel", or: "")
       composerSend = c.read(String.self, "composerSend", or: "")
       composerSuggestions = c.read(String.self, "composerSuggestions", or: "")
+      composerVoiceMode = c.read(String.self, "composerVoiceMode", or: "")
+      composerStop = c.read(String.self, "composerStop", or: "")
       speechResult = c.read(String.self, "speechResult", or: "")
       speechScore = c.read(String.self, "speechScore", or: "")
       speechMine = c.read(String.self, "speechMine", or: "")
@@ -1204,6 +1209,7 @@ extension TenseigoMessages {
       uptimeDate = c.read(String.self, "uptimeDate", or: "")
       uptimeStatus = c.read(String.self, "uptimeStatus", or: "")
       chatSending = c.read(String.self, "chatSending", or: "")
+      chatListening = c.read(String.self, "chatListening", or: "")
       chatSent = c.read(String.self, "chatSent", or: "")
       chatRead = c.read(String.self, "chatRead", or: "")
       chatFailed = c.read(String.self, "chatFailed", or: "")

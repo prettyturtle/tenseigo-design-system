@@ -15,21 +15,31 @@
     { "name": "value", "type": "string", "description": "값 (제어)" },
     { "name": "defaultValue", "type": "string", "default": "''", "description": "처음 값" },
     { "name": "onValueChange", "type": "event(string)", "description": "저장이 끝나 값이 바뀌었을 때" },
-    { "name": "onSave", "type": "action(string) → 끝남 | 기다림", "description": "바뀐 값을 저장한다. 기다림(Promise·async)이면 끝날 때까지 \"저장 중\", 실패하면 원래 값으로 돌아가고 오류 문구를 보인다. 값이 그대로면 부르지 않는다" },
+    { "name": "onSave", "type": "action(string) → 끝남 | 기다림", "description": "바뀐 값을 저장한다. 기다림(Promise·async)이면 끝날 때까지 \"저장 중\", 실패하면 원래 값으로 돌아가고 오류 문구를 보인다(editing 제어 중이면 편집을 연 채 오류 문구). 값이 그대로면 부르지 않는다" },
     { "name": "placeholder", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '입력해 주세요')", "description": "값이 비었을 때 글자" },
     { "name": "errorText", "type": "string", "default": "UiTextProvider 의 화면 언어 문구 (한국어 기본 '저장하지 못했어요. 다시 시도해 주세요.')", "description": "저장이 실패했을 때 도움말 줄 글자" },
     { "name": "help", "type": "slot(text)", "description": "도움말" },
     { "name": "reserveHelp", "type": "boolean", "default": "false", "description": "도움말 줄 자리를 늘 잡아 둘지 — 기본은 잡지 않아 실패 문구가 생기면 아래가 밀린다" },
     { "name": "status", "type": "'default' | 'error' | 'success'", "default": "'default'", "description": "상태" },
     { "name": "disabled", "type": "boolean", "default": "false", "description": "비활성 — 편집으로 바뀌지 않는다" },
-    { "name": "maxLength", "type": "number", "description": "글자 수 한도" }
+    { "name": "maxLength", "type": "number", "description": "글자 수 한도" },
+    {
+      "name": "editing",
+      "type": "boolean",
+      "description": "편집 중인가 (주면 제어 모드) — 앱이 밖에서 편집을 연다(목록 줄의 「이름 수정」 메뉴 등). true 가 되면 사용자가 눌러 시작할 때처럼 입력칸에 포커스를 주고 글자 전체를 고른다(화면이 뜬 뒤). false 가 되면 저장하지 않고 닫고(포커스가 칸에 있었으면 읽기 버튼으로), 알리지 않는다. 저장 중에 false 가 되면 저장이 끝날 때까지 저장 중 칸을 유지한 뒤 읽기로 — 성공이면 새 값, 실패면 원래 값 + 오류 문구, 어느 쪽도 알리지 않는다. 제어 중에는 저장이 실패해도 편집을 닫지 않는다"
+    },
+    {
+      "name": "onEditingChange",
+      "type": "event(editing: boolean, reason: 'start' | 'save' | 'cancel' | 'blur')",
+      "description": "편집이 시작되거나 끝났을 때. start = 읽기 글자를 누름, save = Enter(같은 값이어도), cancel = Esc, blur = 칸 밖으로 나감(바뀌었으면 저장). reason 은 끝난 방법이지 성공 여부가 아니다. 끝남은 저장이 끝난 뒤에 온다. 저장이 실패하면 제어 중에는 알리지 않고 편집을 연 채 두고, 비제어는 읽기로 돌아가며 같은 reason 으로 알린다. 앱이 editing 을 false 로 바꿔 닫은 것은 알리지 않는다. 키로 끝낸 알림은 그 키 이벤트 안에서 바로 온다 — 받은 자리에서 줄을 거두고 포커스를 옮겨도 된다"
+    }
   ],
   "states": [
     { "id": "default", "name": "읽기", "description": "테두리 없는 글자 한 줄. 상자 크기는 편집 모드와 같다", "tokens": ["color.text"] },
     { "id": "hover", "name": "올림 (웹 장식)", "description": "바탕 surface2 + 연필 아이콘", "tokens": ["color.surface2", "color.textSubtle"] },
     { "id": "focused", "name": "포커스", "description": "읽기: 2pt focus 윤곽 + 연필. 편집: accentStrong 테두리 + 4pt accentSoft 고리 (TextField 와 같다)", "tokens": ["color.focus", "color.accentStrong", "color.accentSoft"] },
     { "id": "loading", "name": "저장 중", "description": "입력칸은 그대로 두고 고칠 수 없게, 연필 자리에 Spinner", "tokens": ["color.accentStrong"] },
-    { "id": "error", "name": "저장 실패", "description": "원래 값으로 돌아가고 danger 테두리 + 도움말 줄 오류 문구. 다시 편집을 시작하면 사라진다", "tokens": ["color.danger"] },
+    { "id": "error", "name": "저장 실패", "description": "원래 값으로 돌아가고 danger 테두리 + 도움말 줄 오류 문구. 다시 편집을 시작하면 사라진다. editing 제어 중이면 편집을 닫지 않고 고친 글자를 둔 채 입력칸 테두리가 danger(TextField 오류와 같다) + 오류 문구 — 다시 저장하거나 Esc 로 그만두면 사라진다", "tokens": ["color.danger"] },
     { "id": "disabled", "name": "비활성", "description": "글자 textSubtle, 누를 수 없음", "tokens": ["color.textSubtle"] }
   ],
   "sizes": [{ "name": "box", "height": 48, "description": "textField.height 가 최소 높이 (백오피스 36). 읽기·편집 모두 같은 크기 — 글이 크면 글 높이를 따른다" }],
@@ -64,14 +74,16 @@
     "largeText": "상자 높이는 최소값 — 글이 커지면 상자가 같이 커지고, 읽기·편집이 같은 높이를 쓴다. 긴 글은 한 줄 말줄임.",
     "notes": [
       "편집 모드의 크기는 읽기 모드의 글자 한 줄이 정하고 입력칸은 그 위에 겹친다 — 모드를 바꿔도 화면이 들썩이지 않는다",
-      "Enter · Esc 로 끝내면 포커스는 읽기 버튼으로 돌아온다",
+      "Enter · Esc 로 끝내면 포커스는 읽기 버튼으로 돌아온다. 칸 밖으로 나가 끝나면 포커스를 옮기지 않는다",
+      "밖에서 연 편집(editing)도 입력칸에 포커스 + 글자 전체 선택. 앱이 편집 중에 이 부품을 거두면(목록 줄로 되돌림) 포커스를 돌려줄 곳은 앱이 정한다 — reason 이 save · cancel 이면 연 자리(「더 보기」 버튼 등)로, blur 면 사용자가 옮긴 곳에 그대로 둔다",
+      "Esc 는 이 칸에서 멈춘다 — 감싼 Sheet · Dialog 가 함께 닫히지 않는다(저장 중은 예외 — Esc 를 받지 않아 감싼 창이 닫힐 수 있다). 입력기 변환 중 Enter · Esc 는 저장 · 취소가 아니다",
       "저장 실패 문구는 원문 오류가 아니라 errorText 를 보인다",
       "한 줄 글자만 다룬다 — 여러 줄은 TextField multiline 을 쓴다"
     ]
   },
   "platform": {
     "web": "읽기 <button> ↔ 편집 <input> 을 같은 상자에서 바꿔 그린다 (크기 잡기 글자 위에 입력칸을 겹침)",
-    "swiftui": "TInlineEdit(label, text: $text) { next in try await save(next) } — Text 버튼 ↔ TextField 를 같은 높이에서 바꾼다(@FocusState, .onSubmit · 포커스를 잃으면 저장, 하드웨어 Esc 는 .onKeyPress 로 취소, 화면 키보드는 편집 중에만 키보드 위 「취소 · 완료」 막대). 저장 중 TSpinner, 오류를 던지면 원래 값 + 오류 문구 + haptic.error. maxLength 는 입력기 조합이 끝난 글에만 건다(조합 중에 자르면 조합이 깨진다)",
-    "compose": "Text ↔ BasicTextField 를 같은 Box 크기로 바꾼다 (FocusRequester, ImeAction.Done 저장, onKeyEvent Esc 취소), 저장 중 CircularProgressIndicator"
+    "swiftui": "TInlineEdit(label, text: $text) { next in try await save(next) } — Text 버튼 ↔ TextField 를 같은 높이에서 바꾼다(@FocusState, .onSubmit · 포커스를 잃으면 저장, 하드웨어 Esc 는 .onKeyPress 로 취소, 화면 키보드는 편집 중에만 키보드 위 「취소 · 완료」 막대). 저장 중 TSpinner, 오류를 던지면 원래 값 + 오류 문구 + haptic.error. maxLength 는 입력기 조합이 끝난 글에만 건다(조합 중에 자르면 조합이 깨진다) 따라올 것(0.3.0): 제어: isEditing: Binding<Bool>? + onEditingChange: (Bool, TInlineEditReason) -> Void (enum TInlineEditReason { case start, save, cancel, blur } — 끝난 방법이지 성공 여부가 아님). 부품이 isEditing 에 쓰는 때: 읽기 글자를 누르면 true, 끝남을 알릴 때 false — 제어 중 저장이 실패하면 쓰지 않는다(편집 유지). 앱이 false 로 쓰면 저장 없이 닫고 알리지 않는다(저장 중이면 끝날 때까지 기다렸다가 읽기로, 알림 없음). isEditing 이 true 가 되면 다음 런루프에서 @FocusState 를 켜고 글자 전체 선택(iOS 18 · macOS 15 는 TextField(text:selection:) 에 TextSelection(range: 전체), 그 아래는 UIViewRepresentable · NSViewRepresentable 로 selectAll). 끝남 판정: .onSubmit = save, .onExitCommand(맥) · 하드웨어 키보드 Esc(.onKeyPress(.escape)) = cancel, @FocusState 가 false 로 바뀜 = blur. 저장(async throws)은 Task 로 기다린 뒤 onEditingChange(false, reason) — throw 면 제어 중에는 알리지 않고 편집을 연 채 오류 문구, 비제어는 읽기 + 오류 문구로 돌아가며 같은 reason 으로 알린다. 입력기 변환 중(markedTextRange ≠ nil) Return 은 저장 아님. Esc 는 .onKeyPress 에서 .handled 를 돌려 감싼 sheet 의 dismiss 로 새지 않게(저장 중은 웹과 같이 받지 않는다)",
+    "compose": "Text ↔ BasicTextField 를 같은 Box 크기로 바꾼다 (FocusRequester, ImeAction.Done 저장, onKeyEvent Esc 취소), 저장 중 CircularProgressIndicator. 제어: editing: Boolean? + onEditingChange: (Boolean, InlineEditReason) -> Unit (enum class InlineEditReason { Start, Save, Cancel, Blur } — 끝난 방법이지 성공 여부가 아님). 앱이 editing 을 false 로 바꾸면 저장 없이 닫고 알리지 않는다(저장 중이면 끝날 때까지 기다렸다가 읽기로, 알림 없음). editing 이 true 가 되면 LaunchedEffect(editing) 안에서 focusRequester.requestFocus() 후 TextFieldValue(selection = TextRange(0, text.length)) 로 전체 선택. 끝남 판정: KeyboardActions.onDone = Save, onPreviewKeyEvent Key.Escape = Cancel(true 를 돌려 소비 — 감싼 ModalBottomSheet 가 닫히지 않게. 저장 중은 소비하지 않는다), onFocusChanged 에서 포커스를 잃음 = Blur. suspend 저장은 끝난 뒤 알린다. 예외면 제어 중에는 알리지 않고 편집 유지 + 오류 문구, 비제어는 읽기 + 오류 문구로 돌아가며 같은 reason 으로 알린다. 조합 중(TextFieldValue.composition ≠ null) Enter 는 저장 아님"
   }
 }

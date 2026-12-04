@@ -188,6 +188,9 @@ export interface UiText {
   composerLabel: string;
   composerSend: string;
   composerSuggestions: string;
+  /** ChatComposer 주 버튼 — 비어 있을 때 음성 대화로 넘어가기 · 상대가 답하는 중 멈추기 */
+  composerVoiceMode: string;
+  composerStop: string;
   /** SpeechResult — 묶음 이름 · 점수 이름 · 내 녹음 다시 듣기 */
   speechResult: string;
   speechScore: string;
@@ -693,6 +696,7 @@ export interface UiText {
   // ── Wave 3 v-content 채팅 보냄 상태 · 답장 · 사업자 정보 (이 줄 바로 아래에 이 묶음의 키만 더한다) ──
   /** ChatThread — 내 말의 보냄 상태 · 보내지 못했을 때 버튼 · 답장 인용({name}) */
   chatSending: string;
+  chatListening: string;
   chatSent: string;
   chatRead: string;
   chatFailed: string;
@@ -980,6 +984,8 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     composerLabel: '보낼 말',
     composerSend: '보내기',
     composerSuggestions: '답변 예시',
+    composerVoiceMode: '음성 모드 시작',
+    composerStop: '답변 정지',
     speechResult: '내가 말한 문장',
     speechScore: '발음 점수',
     speechMine: '내 녹음 듣기',
@@ -1393,6 +1399,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     uptimeStatus: '상태',
     // ── Wave 3 v-content 채팅 보냄 상태 · 답장 · 사업자 정보 (이 줄 바로 아래에 이 묶음의 키만 더한다) ──
     chatSending: '보내는 중',
+    chatListening: '듣는 중',
     chatSent: '보냄',
     chatRead: '읽음',
     chatFailed: '보내지 못했어요',
@@ -1695,6 +1702,8 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     composerLabel: '送るメッセージ',
     composerSend: '送信',
     composerSuggestions: '返答の例',
+    composerVoiceMode: '音声モードを開始',
+    composerStop: '返答を停止',
     speechResult: '話した文',
     speechScore: '発音スコア',
     speechMine: '自分の録音を聞く',
@@ -2108,6 +2117,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     uptimeStatus: '状態',
     // ── Wave 3 v-content 채팅 보냄 상태 · 답장 · 사업자 정보 (이 줄 바로 아래에 이 묶음의 키만 더한다) ──
     chatSending: '送信中',
+    chatListening: '聞き取り中',
     chatSent: '送信済み',
     chatRead: '既読',
     chatFailed: '送信できませんでした',
