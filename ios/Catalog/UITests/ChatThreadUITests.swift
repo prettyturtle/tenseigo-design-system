@@ -26,8 +26,9 @@ final class ChatThreadUITests: XCTestCase {
     let before = settledTop(reading)
 
     retry.tap()
-    // 붙은 말은 보던 말 위(화면 밖)에 있다 — 맨 위 줄이 사라지면(끝) 다 붙은 것
-    XCTAssertTrue(retry.waitForNonExistence(timeout: 10), "세 번째 묶음이 붙지 않았습니다")
+    // 「다시 시도」는 누르자마자 사라지므로 붙은 신호가 못 된다 — 보던 말 바로 위에 붙는 마지막 말(3-30)이 그려질 때까지 기다린다(화면 밖이어도 지연 목록이 가까운 줄은 그린다)
+    let joined = app.staticTexts["어제 3-30"]
+    XCTAssertTrue(joined.waitForExistence(timeout: 10), "세 번째 묶음이 붙지 않았습니다")
     // 30개가 붙었다 — 붙잡지 않으면 수천 pt 밀린다. 맨 위 끝에서 실패 줄이 「불러오는 중」 줄로 준 만큼은 더 올릴 곳이 없어 움직인다
     let moved = abs(settledTop(reading) - before)
     XCTAssertLessThan(moved, 120, "앞쪽 말이 붙자 보던 말이 \(Int(moved))pt 밀렸습니다")
@@ -35,7 +36,6 @@ final class ChatThreadUITests: XCTestCase {
     XCTAssertFalse(app.buttons["새 메시지 보기"].exists, "앞에 붙인 옛 말인데 「새 메시지 보기」가 떴습니다")
 
     // 위로 더 올리면 붙은 말이 나온다
-    let joined = app.staticTexts["어제 3-30"]
     for _ in 0..<3 where !joined.isHittable {
       thread.swipeDown(velocity: .slow)
     }

@@ -217,8 +217,8 @@ public struct TChatThread<Composer: View>: View {
       return
     }
     guard let y = memo.rows[a.id] else {
-      // 지운 말이면 기다릴 줄이 없다
-      guard messages.contains(where: { $0.id == a.id }) else {
+      // 지운 말이면 기다릴 줄이 없고(그 아래 줄은 지운 높이만큼 올라온다), 한 번 굴려도 안 그려지면 사용자를 계속 끌어당기지 않게 놓는다 — defer 가 지금 자리로 다시 잡는다
+      guard memo.pending == nil, messages.contains(where: { $0.id == a.id }) else {
         memo.pending = nil
         return
       }
