@@ -1,9 +1,10 @@
 'use client';
 import { ChevronRight } from 'lucide-react';
-import { createContext, use, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { use, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { usePress } from '../lib/usePress.ts';
+import { SwipeRowContext } from './swipeRow.ts';
 
 export interface ListProps extends HTMLAttributes<HTMLDivElement> {
   /** 묶음 제목 (목록 위 작은 글자) */
@@ -20,7 +21,10 @@ export function List({ header, footer, variant = 'inset', className, children, .
   return (
     <div className={cn('min-w-0', className)} {...rest}>
       {header && <h3 className="px-4 pb-2 text-caption font-semibold text-text-subtle">{header}</h3>}
-      <ul className={cn('min-w-0 overflow-hidden', variant === 'inset' && 'rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--color-border)]')}>{children}</ul>
+      <ul className={cn('min-w-0 overflow-hidden', variant === 'inset' && 'rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--color-border)]')}>
+        {/* 바깥 SwipeActions 의 줄 문맥은 여기서 끊는다 — 안쪽 목록(줄에서 포털로 뜬 Popover · Menu 포함)은 제 바탕을 칠한다 */}
+        <SwipeRowContext value={null}>{children}</SwipeRowContext>
+      </ul>
       {footer && <p className="px-4 pt-2 text-caption text-text-muted">{footer}</p>}
     </div>
   );
@@ -51,13 +55,11 @@ export interface ListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'titl
   as?: 'li' | 'div';
 }
 
-/** SwipeActions 가 깐다 — 안의 ListItem 은 바탕을 칠하지 않고 밀리는 줄이 「더 보기」 칸까지 한 번에 칠한다 */
-export const SwipeRowContext = createContext<{ selected: boolean } | null>(null);
-
 /** 목록 한 줄 — 앞 칸 · 제목 · 설명 · 뒤 칸. 눌리면 바탕이 옅게 어두워진다 (크기는 그대로). */
 export function ListItem({ title, description, leading, trailing, trailingAction, chevron, onPress, href, selected: selectedProp, destructive, disabled, as: Row = 'li', className, ...rest }: ListItemProps) {
   const swipeRow = use(SwipeRowContext);
-  const selected = selectedProp ?? swipeRow?.selected;
+  // SwipeActions selected 면 줄 바탕이 이미 고른 색이라 aria-current 도 함께 준다 (ListItem 의 selected={false} 보다 먼저) — 바탕과 읽기가 어긋나지 않게
+  const selected = !!swipeRow?.selected || selectedProp;
   // SwipeActions 안이면 올림 · 누름 · 고른 바탕을 밀리는 줄이 칠한다 — 여기서 칠하면 「더 보기」 칸 앞에서 끊긴다
   const paints = !swipeRow;
   const interactive = !!(onPress || href) && !disabled;

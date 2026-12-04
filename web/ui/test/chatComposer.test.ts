@@ -2,7 +2,7 @@
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { canSend, ChatComposer, focusAfterSend, isSendKey, resolveRefocus } from '../src/learning/ChatComposer.tsx';
+import { canSend, ChatComposer, focusAfterSend, isSendKey, resolveRefocus, sendOrigin, shouldAutoFocus } from '../src/learning/ChatComposer.tsx';
 import { UiTextProvider } from '../src/theme/UiTextProvider.tsx';
 
 const key = (o: Partial<{ key: string; shiftKey: boolean; keyCode: number; isComposing: boolean }>) => {
@@ -97,5 +97,44 @@ describe('#15 refocusOnSend — 보낸 뒤 포커스', () => {
     const plain = renderToStaticMarkup(h(ChatComposer, base));
     for (const refocusOnSend of [true, false, 'auto'] as const) expect(renderToStaticMarkup(h(ChatComposer, { ...base, refocusOnSend }))).toBe(plain);
     expect(renderToStaticMarkup(h(ChatComposer, { onSend: noop, refocusOnSend: 'auto' }))).toBe(renderToStaticMarkup(h(ChatComposer, { onSend: noop })));
+  });
+});
+
+// 리뷰 — 답하는 동안 꺼졌다 풀릴 때(autoFocus) · 앱이 onSend 에서 옮긴 포커스
+describe('#15 refocusOnSend — 다시 켜질 때 · 앱이 옮긴 포커스', () => {
+  const body = {} as Element;
+  const field = {} as Element;
+  it('처음 뜰 때의 autoFocus 는 refocusOnSend 와 상관없다', () => {
+    expect(shouldAutoFocus(false, body, body, field, false, false)).toBe(true);
+  });
+  it('꺼졌다 풀릴 때는 refocusOnSend 가 참일 때만 칸으로 — 아니면 휴대폰 키보드가 다시 뜬다', () => {
+    expect(shouldAutoFocus(false, body, body, field, true, false)).toBe(false);
+    expect(shouldAutoFocus(false, body, body, field, true, true)).toBe(true);
+  });
+
+  const el = (inside: Element[] = []) => {
+    const self = { contains: (x: Element | null) => x === self || inside.includes(x!) } as unknown as Element;
+    return self;
+  };
+  const action = el();
+  const chip = el();
+  const other = el();
+  it('칸에 있던 포커스는 field, 키보드로 누른 주 버튼은 keyboard', () => {
+    expect(sendOrigin(field, field, field, action)).toBe('field');
+    expect(sendOrigin(action, action, field, action)).toBe('keyboard');
+  });
+  it('칩 — 키보드로 눌렀으면 keyboard, 손가락 · 마우스면 pointer', () => {
+    expect(sendOrigin(chip, chip, field, action, { el: chip, keyboard: true })).toBe('keyboard');
+    expect(sendOrigin(chip, chip, field, action, { el: chip, keyboard: false })).toBe('pointer');
+  });
+  it('앱이 onSend 에서 포커스를 옮겼으면 other — 키보드로 누른 칩 · 버튼이어도', () => {
+    expect(sendOrigin(chip, other, field, action, { el: chip, keyboard: true })).toBe('other');
+    expect(sendOrigin(action, other, field, action)).toBe('other');
+    expect(sendOrigin(field, other, field, action)).toBe('other');
+    expect(sendOrigin(chip, field, field, action, { el: chip, keyboard: false })).toBe('other');
+  });
+  it('other 는 돌려주지 않을 때 그대로, 기본(true)은 전처럼 칸으로', () => {
+    expect(focusAfterSend(false, 'other')).toBe('keep');
+    expect(focusAfterSend(true, 'other')).toBe('field');
   });
 });

@@ -2,7 +2,7 @@
 import { createElement as h, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ListItem } from '../src/data-display/List.tsx';
+import { List, ListItem } from '../src/data-display/List.tsx';
 import { dragOffset, settleSwipe, SwipeActions } from '../src/data-display/SwipeActions.tsx';
 
 const w = { leading: 80, trailing: 160, row: 360 };
@@ -113,5 +113,27 @@ describe('서버 그림 스냅숏 — selected 없이', () => {
     expect(renderToStaticMarkup(h(ListItem, { title: '하나', selected: true, href: '/a' }))).toMatchSnapshot();
     expect(renderToStaticMarkup(h(ListItem, { title: '하나', selected: true, onPress: () => {}, trailingAction: h('button', null, '읽음') }))).toMatchSnapshot();
     expect(renderToStaticMarkup(h(ListItem, { as: 'div', title: '하나', onPress: () => {} }))).toMatchSnapshot();
+  });
+});
+
+// 리뷰 — 줄 문맥이 안쪽 목록(포털로 뜬 Popover · Menu 안의 List 포함)까지 새지 않고, 고른 줄 표시가 바탕과 어긋나지 않는다
+describe('SwipeActions 줄 문맥의 범위 · 고른 줄 규칙', () => {
+  const trailing = [{ id: 'delete', label: '삭제', tone: 'danger' as const, onAction: () => {} }];
+  const swipe = (props: object, child: ReactNode) => renderToStaticMarkup(h(SwipeActions, { label: '첫 수업', as: 'li', trailing, children: child, ...props }));
+  it('안쪽 List 의 ListItem 은 제 올림 · 누름 · 고른 바탕을 그대로 칠한다 (포털로 뜬 목록도 React 문맥은 이어지므로 List 가 끊는다)', () => {
+    const inner = h(List, null, h(ListItem, { title: '안쪽', onPress: () => {} }));
+    const out = swipe({ selected: true }, inner);
+    const tag = /<ul[^>]*><li[^>]*><button([^>]*)>/.exec(out)![1]!;
+    expect(tag).not.toContain('data-swipe-target');
+    expect(tag).not.toContain('aria-current');
+    expect(tag).toMatch(/hover:bg-/);
+    expect(tag).toMatch(/data-\[pressed\]:bg-surface-2/);
+  });
+  it('SwipeActions selected 면 안의 ListItem 은 selected={false} 여도 고른 줄 — 바탕과 aria-current 가 함께 간다', () => {
+    const out = swipe({ selected: true }, h(ListItem, { as: 'div', title: '첫 수업', selected: false, onPress: () => {} }));
+    expect(/<div class="min-w-0"><button([^>]*)>/.exec(out)![1]).toContain('aria-current="true"');
+  });
+  it('SwipeRowContext 는 List 모듈의 공개 이름이 아니다', async () => {
+    expect('SwipeRowContext' in (await import('../src/data-display/List.tsx'))).toBe(false);
   });
 });

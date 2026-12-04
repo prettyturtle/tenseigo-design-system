@@ -8,6 +8,8 @@ export interface ThemeInitOptions {
   density?: 'app' | 'site' | 'admin';
   /** 서버에서 그리는 앱의 밝기 쿠키 이름(ThemeProvider 의 cookie 와 같게) — 있으면 쿠키 값이 저장소보다 먼저다. 서버가 쿠키로 그린 첫 화면과 맞추기 위해 */
   cookie?: string;
+  /** ThemeProvider defaults.themeMode 와 같게 — 'system' 이면 예전 형식 저장값(themeMode 없이 밝기만)의 밝기 대신 기기 밝기로 그린다 */
+  themeMode?: 'system';
 }
 
 /** 쿠키 · 저장소에서 받아 주는 값 — ThemeProvider 의 THEMES · SEASONS · DENSITIES 도 이 목록이다 */
@@ -21,6 +23,9 @@ export const COOKIE_VALUES = {
 export type ThemeMode = 'system' | 'light' | 'dark';
 export const THEME_MODES = ['system', 'light', 'dark'] as const satisfies readonly ThemeMode[];
 
+/** 저장값 · 쿠키에 적힌 고른 방법 — 없거나 모르는 값이면 undefined (0.5.0 이하가 자동으로 적은 예전 형식) */
+export const chosenThemeMode = (v: unknown): ThemeMode | undefined => THEME_MODES.find((m) => m === v);
+
 export interface FirstThemeInput {
   /** 저장소(또는 쿠키)에 적힌 값 */
   stored?: { theme?: unknown; themeMode?: unknown };
@@ -28,18 +33,24 @@ export interface FirstThemeInput {
   html?: string;
   /** ThemeProvider defaults */
   defaults?: { theme?: string; themeMode?: string };
-  /** 지금 기기가 어두운 화면인지 (prefers-color-scheme: dark) */
-  osDark: boolean;
+  /** 지금 기기가 어두운 화면인지 (prefers-color-scheme: dark). 모르면(서버) 적힌 밝기를 짐작으로 쓴다 */
+  osDark?: boolean;
 }
 
-/** 첫 밝기와 고른 방법. 저장값 > defaults.themeMode 'system' > (예전 규칙) html > defaults.theme > 기기 밝기 */
+/**
+ * 첫 밝기와 고른 방법 — 첫 화면 스크립트 · ThemeProvider 가 같은 규칙을 쓴다.
+ * 적힌 themeMode(사용자가 고름) > 예전 형식의 밝기(defaults.themeMode 가 'system' 이면 고르지 않은 것으로 보고 기기) > html > defaults.theme > 기기 밝기
+ */
 export function firstTheme({ stored, html, defaults, osDark }: FirstThemeInput): { theme: (typeof COOKIE_VALUES.theme)[number]; themeMode: ThemeMode } {
   const ok = (v: unknown) => COOKIE_VALUES.theme.find((t) => t === v);
-  const os = osDark ? 'dark' : 'light';
-  const stored_ = ok(stored?.theme);
-  // system 일 때 저장된 theme 은 마지막으로 본 밝기일 뿐이라 쓰지 않는다
-  if (stored?.themeMode === 'system' || (!stored_ && defaults?.themeMode === 'system')) return { theme: os, themeMode: 'system' };
-  const theme = stored_ ?? ok(html) ?? ok(defaults?.theme) ?? os;
+  const last = ok(stored?.theme);
+  // system 일 때 적힌 theme 은 마지막으로 본 밝기일 뿐이라, 기기를 아는 곳(브라우저)에서는 쓰지 않는다
+  const os = osDark === undefined ? (last ?? ok(html) ?? ok(defaults?.theme) ?? 'light') : osDark ? 'dark' : 'light';
+  const mode = chosenThemeMode(stored?.themeMode);
+  if (mode === 'system') return { theme: os, themeMode: 'system' };
+  if (mode) return { theme: mode, themeMode: mode };
+  if (defaults?.themeMode === 'system') return { theme: os, themeMode: 'system' };
+  const theme = last ?? ok(html) ?? ok(defaults?.theme) ?? os;
   return { theme, themeMode: theme };
 }
 
@@ -48,9 +59,10 @@ const js = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
 
 /**
  * <head> 에 그대로 넣는 스크립트를 만든다. 첫 화면이 그려지기 전에 저장된 모드를 <html> 에 걸어 밝기가 번쩍 바뀌지 않게 한다.
- * 기본값은 ThemeProvider 와 같다: OS 밝기, 달로 정한 계절, app 밀도, OS 동작 줄이기. 저장된 themeMode 가 'system' 이면 저장된 밝기 대신 지금 OS 밝기.
+ * 기본값은 ThemeProvider 와 같다: OS 밝기, 달로 정한 계절, app 밀도, OS 동작 줄이기. 밝기는 firstTheme 과 같은 규칙 — 저장된 themeMode 가 'light' · 'dark' 면 그 밝기,
+ * 'system' 이면 지금 OS 밝기, 없으면(예전 형식) 저장된 밝기 — 단 themeMode: 'system' 을 주면 그때도 OS 밝기.
  */
-export function makeThemeInitScript({ storageKey = STORAGE_KEY, density = 'app', cookie }: ThemeInitOptions = {}): string {
+export function makeThemeInitScript({ storageKey = STORAGE_KEY, density = 'app', cookie, themeMode }: ThemeInitOptions = {}): string {
   // 쿠키가 밝기를 적었으면 themeMode 도 쿠키 것으로 바꾼다 — 쿠키의 light 가 저장소의 system 에 지지 않게
   const fromCookie = cookie
     ? `var c=(document.cookie.match(/(?:^|; )${cookie.replace(/[^\w-]/g, '')}=([^;]*)/)||[])[1];if(c){try{var k=JSON.parse(decodeURIComponent(c));if(k&&(k.theme||k.themeMode))s.themeMode=k.themeMode;for(var p in k)s[p]=k[p];}catch(e){}}`
@@ -58,7 +70,7 @@ export function makeThemeInitScript({ storageKey = STORAGE_KEY, density = 'app',
   // 계절 규칙은 modeVars 의 seasonOfMonth 와 같아야 한다 (스크립트 글자라 함수를 부를 수 없어 테스트가 맞춰 본다)
   // 저장소·쿠키는 누구나 고칠 수 있으므로 parseThemeCookie 와 같은 허용 목록에 있는 값만 건다
   return `(function(){try{var d=document.documentElement,s=JSON.parse(localStorage.getItem(${js(storageKey)})||'{}'),m=new Date().getMonth()+1,mq=function(q){return matchMedia(q).matches};if(!s||typeof s!=='object')s={};var A=${js(COOKIE_VALUES)},ok=function(k){var v=s[k];return typeof v==='string'&&A[k].indexOf(v)>=0?v:''};${fromCookie}
-d.dataset.theme=(s.themeMode==='system'?'':ok('theme'))||(mq('(prefers-color-scheme: dark)')?'dark':'light');
+var t=s.themeMode;d.dataset.theme=(t==='light'||t==='dark'?t:t==='system'?'':${themeMode === 'system' ? "''" : "ok('theme')"})||(mq('(prefers-color-scheme: dark)')?'dark':'light');
 d.dataset.season=ok('season')||(m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter');
 d.dataset.density=ok('density')||${js(density)};
 d.dataset.motion=(typeof s.reducedMotion==='boolean'?s.reducedMotion:mq('(prefers-reduced-motion: reduce)'))?'reduce':'full';}catch(e){}})();`;
@@ -71,8 +83,8 @@ export const themeInitScript = makeThemeInitScript();
 export interface ThemeCookieState {
   /** 마지막으로 그린 밝기. themeMode 가 'system' 이면 서버가 첫 그림에 쓰는 짐작일 뿐이고 브라우저는 기기 밝기로 맞춘다 */
   theme?: 'light' | 'dark';
-  /** 'system' 이면 기기 밝기를 따라간다. 없으면 theme 을 고른 것 */
-  themeMode?: 'system';
+  /** 사용자가 고른 방법 — 'system' 이면 기기 밝기를 따라가고, 'light' · 'dark' 면 그 밝기로 고정. 없으면 고르기 전에 자동으로 적은 값(예전 형식) */
+  themeMode?: ThemeMode;
   season?: 'spring' | 'summer' | 'autumn' | 'winter';
   density?: 'app' | 'site' | 'admin';
   reducedMotion?: boolean;
@@ -98,7 +110,8 @@ export function parseThemeCookie(value: string | undefined): ThemeCookieState {
     const v = raw[k];
     if (typeof v === 'string' && (COOKIE_VALUES[k] as readonly string[]).includes(v)) (out as Record<string, string>)[k] = v;
   }
-  if (raw.themeMode === 'system') out.themeMode = 'system';
+  const mode = chosenThemeMode(raw.themeMode);
+  if (mode) out.themeMode = mode;
   if (typeof raw.reducedMotion === 'boolean') out.reducedMotion = raw.reducedMotion;
   return out;
 }

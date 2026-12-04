@@ -2,7 +2,7 @@
 import type { Density, Season, Theme } from '@tenseigo/design-tokens';
 import { seasonOfMonth } from '../lib/modeVars.ts';
 import { isProduction } from '../lib/env.ts';
-import { COOKIE_VALUES, firstDensity, firstTheme, STORAGE_KEY, THEME_MODES as MODES, themeCookieValue, type ThemeMode } from '../lib/themeInit.ts';
+import { chosenThemeMode, COOKIE_VALUES, firstDensity, firstTheme, STORAGE_KEY, THEME_MODES as MODES, themeCookieValue, type ThemeMode } from '../lib/themeInit.ts';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 export type { Density, Season, Theme, ThemeMode };
@@ -15,7 +15,7 @@ export interface ThemeState {
   theme: Theme;
   /**
    * 밝기를 고른 방법. 'system' 이면 기기(OS) 밝기를 따라가고 기기가 바뀌면 theme 도 바로 바뀐다.
-   * defaults 로 'system' 을 주면 저장된 값이 없는 사용자는 기기를 따라간다. 주지 않으면 theme 을 고른 것으로 본다
+   * defaults 로 'system' 을 주면 직접 고른 적 없는 사용자(예전 형식 저장값 포함)는 기기를 따라간다. 주지 않으면 theme 을 고른 것으로 본다
    */
   themeMode?: ThemeMode;
   season: Season;
@@ -65,11 +65,12 @@ const fallback: ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue>(fallback);
 
 type Stored = Partial<ThemeState>;
-type State = ThemeState & { themeMode: ThemeMode };
+/** chosen — 사용자가 밝기를 직접 골랐는지(적힌 themeMode 가 있거나 고르는 함수를 불렀다). 고른 밝기만 themeMode 를 함께 적는다 */
+type State = ThemeState & { themeMode: ThemeMode; chosen: boolean };
 
 const DARK = '(prefers-color-scheme: dark)';
 
-/** 'light' · 'dark' 를 고른 것과 그 theme 은 같은 값이다 — 한쪽만 준 값(예전 저장값 · 쿠키 포함)을 채운다 */
+/** defaults 의 'light' · 'dark' 와 그 theme 은 같은 값이다 — 한쪽만 준 값을 채운다 */
 function withMode(s: Partial<ThemeState>): Partial<ThemeState> {
   if (s.themeMode === 'light' || s.themeMode === 'dark') return { ...s, theme: s.themeMode };
   if (s.themeMode == null && s.theme) return { ...s, themeMode: s.theme };
@@ -80,28 +81,47 @@ function osTheme(): Theme | undefined {
   return typeof matchMedia === 'function' ? (matchMedia(DARK).matches ? 'dark' : 'light') : undefined;
 }
 
-function readInitial(defaults: Partial<ThemeState>, storageKey: string): State {
-  if (typeof document === 'undefined') return { ...fallback, ...defaults };
+/** 밝기 첫 상태 — 규칙은 firstTheme 한 곳에. osDark 를 모르면(서버) 적힌 밝기를 짐작으로 그린다 */
+function themeOf(src: Stored | undefined, defaults: Partial<ThemeState>, html?: string, osDark?: boolean) {
+  return { ...firstTheme({ stored: src, html, defaults, osDark }), chosen: !!chosenThemeMode(src?.themeMode) };
+}
+
+/** 서버에서 그리는 첫 상태 — 서버와 브라우저의 첫 그림이 같아야 하므로 브라우저 값을 보지 않는다 */
+function serverInitial(defaults: Partial<ThemeState>, initial: Partial<ThemeState> | undefined): State {
+  const { theme: _t, themeMode: _m, ...rest } = initial ?? {};
+  return { ...fallback, ...defaults, ...rest, ...themeOf(initial, defaults) };
+}
+
+/** 브라우저의 첫 상태. initial(쿠키)에 있는 값은 그대로 이기고 — 밝기는 쿠키가 밝기를 적었을 때 — 없는 값만 저장소 · 첫 화면 스크립트 · OS 로 채운다 */
+function readInitial(defaults: Partial<ThemeState>, storageKey: string, initial?: Partial<ThemeState>): State {
+  if (typeof document === 'undefined') return serverInitial(defaults, initial);
   let stored: Stored = {};
   try {
     stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}') as Stored;
   } catch {
     stored = {};
   }
+  if (!stored || typeof stored !== 'object') stored = {};
   const d = document.documentElement.dataset;
   const mq = (q: string) => typeof matchMedia === 'function' && matchMedia(q).matches;
   const pick = <T extends string>(list: readonly T[], ...cands: Array<string | undefined>) => cands.find((c): c is T => !!c && list.includes(c as T));
   return {
-    ...firstTheme({ stored, html: d.theme, defaults, osDark: mq(DARK) }),
-    season: pick(SEASONS, stored.season, d.season, defaults.season) ?? seasonOf(),
-    density: pick(DENSITIES, stored.density, d.density, defaults.density) ?? 'app',
-    reducedMotion: stored.reducedMotion ?? (d.motion ? d.motion === 'reduce' : (defaults.reducedMotion ?? mq('(prefers-reduced-motion: reduce)'))),
+    ...themeOf(initial?.theme || initial?.themeMode ? initial : stored, defaults, d.theme, mq(DARK)),
+    season: pick(SEASONS, initial?.season, stored.season, d.season, defaults.season) ?? seasonOf(),
+    density: pick(DENSITIES, initial?.density, stored.density, d.density, defaults.density) ?? 'app',
+    reducedMotion: initial?.reducedMotion ?? stored.reducedMotion ?? (d.motion ? d.motion === 'reduce' : (defaults.reducedMotion ?? mq('(prefers-reduced-motion: reduce)'))),
   };
 }
 
+/** 저장 · 쿠키에 적는 상태가 아닌 키 — 다른 버전이 적은 모르는 키는 지우지 않고 남긴다 */
+const OWN_KEYS = new Set(['theme', 'themeMode', 'season', 'density', 'reducedMotion']);
+
 export interface ThemeProviderProps {
   children: ReactNode;
-  /** 저장된 값도, OS 설정도 없을 때 쓸 값. { themeMode: 'system' } 이면 사용자가 고르기 전까지 기기 밝기를 따라간다 */
+  /**
+   * 저장된 값도, OS 설정도 없을 때 쓸 값. { themeMode: 'system' } 이면 사용자가 직접 고르기 전까지(0.5.0 이하가 자동으로 적은 저장값 포함) 기기 밝기를 따라간다 —
+   * 첫 화면 스크립트에도 makeThemeInitScript({ themeMode: 'system' }) 를
+   */
   defaults?: Partial<ThemeState>;
   /** false 면 localStorage 에 기억하지 않는다 */
   persist?: boolean;
@@ -121,11 +141,10 @@ export interface ThemeProviderProps {
  * 밝기·계절·밀도·동작 줄이기를 <html> 의 data-theme · data-season · data-density · data-motion 에 건다.
  * 토큰 CSS 가 이 속성을 보고 값을 바꾸므로, 부품은 모드를 몰라도 된다. 앱마다 루트에 한 번만 둔다.
  */
-export function ThemeProvider({ children, defaults: defaultsProp = {}, persist = true, storageKey = STORAGE_KEY, initial: initialProp, cookie }: ThemeProviderProps) {
-  const ssr = initialProp !== undefined;
+export function ThemeProvider({ children, defaults: defaultsProp = {}, persist = true, storageKey = STORAGE_KEY, initial, cookie }: ThemeProviderProps) {
+  const ssr = initial !== undefined;
   const defaults = withMode(defaultsProp);
-  const initial = initialProp && withMode(initialProp);
-  const [state, setState] = useState<State>(() => (ssr ? { ...fallback, ...defaults, ...initial } : readInitial(defaults, storageKey)));
+  const [state, setState] = useState<State>(() => (ssr ? serverInitial(defaults, initial) : readInitial(defaults, storageKey)));
   // 서버가 그린 첫 상태를 브라우저에 저장된 값과 한 번 맞췄는지 — 맞추기 전에는 <html> 에 쓰지 않는다(첫 화면 스크립트가 건 값을 덮지 않게)
   const synced = useRef(!ssr);
   // 개발 모드 경고용 — 첫 효과에서 <html> 을 덮어쓰기 전에 본 밀도 정보
@@ -157,11 +176,10 @@ export function ThemeProvider({ children, defaults: defaultsProp = {}, persist =
     }
     if (!synced.current) {
       synced.current = true;
-      // 쿠키(initial)에 있는 값은 서버가 그린 그대로 두고, 없는 값만 저장소·OS 로 채운다 — 저장소는 아래에서 이 상태로 다시 적힌다
-      const real = { ...readInitial({ ...defaults, ...initial }, storageKey), ...initial };
-      // system 이면 쿠키의 theme 은 서버가 그린 짐작일 뿐 — 지금 기기 밝기로
-      if (real.themeMode === 'system') real.theme = osTheme() ?? real.theme;
-      if (real.theme !== state.theme || real.themeMode !== state.themeMode || real.season !== state.season || real.density !== state.density || real.reducedMotion !== state.reducedMotion) {
+      // 쿠키(initial)에 있는 값은 서버가 그린 그대로 두고, 없는 값만 저장소·OS 로 채운다 — 저장소는 아래에서 이 상태로 다시 적힌다.
+      // system 이면 쿠키의 theme 은 서버가 그린 짐작일 뿐이라 지금 기기 밝기로
+      const real = readInitial(defaults, storageKey, initial);
+      if (real.theme !== state.theme || real.themeMode !== state.themeMode || real.chosen !== state.chosen || real.season !== state.season || real.density !== state.density || real.reducedMotion !== state.reducedMotion) {
         setState(real);
         return;
       }
@@ -173,10 +191,17 @@ export function ThemeProvider({ children, defaults: defaultsProp = {}, persist =
     d.motion = state.reducedMotion ? 'reduce' : 'full';
     if (!persist) return;
     try {
-      const { theme, themeMode, season, density, reducedMotion } = state;
-      // 고른 밝기는 예전 모양 그대로({ theme, … }). system 이면 표시를 더하고 theme 은 서버가 첫 그림에 쓸 마지막 밝기로 남긴다
-      const saved = { theme, ...(themeMode === 'system' && { themeMode }), season, density, ...(motionExplicit && { reducedMotion }) };
-      localStorage.setItem(storageKey, JSON.stringify(saved));
+      const { theme, themeMode, chosen, season, density, reducedMotion } = state;
+      // 고르기 전의 자동 저장은 예전 모양 그대로({ theme, … }). 사용자가 고른 밝기 · system 이면 themeMode 를 더하고, theme 은 서버가 첫 그림에 쓸 마지막 밝기로 남긴다
+      const saved = { theme, ...((chosen || themeMode === 'system') && { themeMode }), season, density, ...(motionExplicit && { reducedMotion }) };
+      let other: Record<string, unknown> = {};
+      try {
+        const prev: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+        if (prev && typeof prev === 'object') other = Object.fromEntries(Object.entries(prev).filter(([k]) => !OWN_KEYS.has(k)));
+      } catch {
+        /* 깨진 저장값은 덮어쓴다 */
+      }
+      localStorage.setItem(storageKey, JSON.stringify({ ...saved, ...other }));
       if (cookie) document.cookie = `${cookie.name}=${themeCookieValue(saved)}; path=${cookie.path ?? '/'}; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
     } catch {
       /* 저장소를 못 쓰는 환경에서는 기억만 하지 않는다 */
@@ -223,14 +248,14 @@ export function ThemeProvider({ children, defaults: defaultsProp = {}, persist =
 
   const setThemeMode = useCallback((themeMode: ThemeMode) => {
     const theme = themeMode === 'system' ? osTheme() : themeMode;
-    setState((s) => ({ ...s, themeMode, theme: theme ?? s.theme }));
+    setState((s) => ({ ...s, themeMode, theme: theme ?? s.theme, chosen: true }));
   }, []);
   const setTheme = useCallback((theme: Theme) => setThemeMode(theme), [setThemeMode]);
   const toggleTheme = useCallback(
     () =>
       setState((s) => {
         const theme = s.theme === 'dark' ? 'light' : 'dark';
-        return { ...s, theme, themeMode: theme };
+        return { ...s, theme, themeMode: theme, chosen: true };
       }),
     [],
   );
@@ -242,7 +267,7 @@ export function ThemeProvider({ children, defaults: defaultsProp = {}, persist =
   }, []);
 
   const value = useMemo<ThemeContextValue>(
-    () => ({ ...state, setTheme, setThemeMode, toggleTheme, setSeason, setDensity, setReducedMotion }),
+    () => ({ theme: state.theme, themeMode: state.themeMode, season: state.season, density: state.density, reducedMotion: state.reducedMotion, setTheme, setThemeMode, toggleTheme, setSeason, setDensity, setReducedMotion }),
     [state, setTheme, setThemeMode, toggleTheme, setSeason, setDensity, setReducedMotion],
   );
   return <ThemeContext value={value}>{children}</ThemeContext>;

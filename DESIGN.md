@@ -455,7 +455,7 @@ DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — �
 | NumberStepper | 삭제형(`onRemove` — 가장 작을 때 − 자리가 삭제) · 저장 중(`loading`) | 장바구니 수량 |
 | Chip | 작은 크기 `size="sm"`(높이 28) — 선택 칩은 체크 자리를 늘 잡아 두어 골라도 폭이 같다 | 표 위 필터, 그래프 범례 |
 | ChatThread | 일반 채팅(`plain`) · 보냄 상태(보내는 중 · 보냄 · 읽음 · 보내지 못했어요) · 답장 인용 · 날짜 구분선 · 글 문단(`otherStyle="text"`) · 앞쪽 불러오기(`onLoadOlder`) · 새 말 등장(`animateNew`) · 확정 전 옅게(`pending`) · 임시 줄(`transient`) | 문의 채팅, 일반 대화 |
-| ChatComposer | 버튼을 품는 상자(`variant="box"`) — 한 줄이면 양 끝이 둥글고(radius.full), 글이 줄을 바꾸거나 도구가 안쪽 폭의 2/3 를 넘으면 위 칸 / 아래 도구 줄(radius.xl, 높이는 gentle 스프링). 주 버튼은 음성 모드 시작 · 보내기 · 답변 정지로 바뀌어도 같은 버튼. `refocusOnSend={false}` · `'auto'` 면 보낸 뒤 칸에서 커서를 빼 휴대폰 키보드를 내린다(키보드로 버튼을 눌렀으면 칸으로) | AI 튜터 대화 입력 줄 |
+| ChatComposer | 버튼을 품는 상자(`variant="box"`) — 한 줄이면 양 끝이 둥글고(radius.full), 글이 줄을 바꾸거나 도구가 안쪽 폭의 2/3 를 넘으면 위 칸 / 아래 도구 줄(radius.xl, 높이는 gentle 스프링). 주 버튼은 음성 모드 시작 · 보내기 · 답변 정지로 바뀌어도 같은 버튼. `refocusOnSend={false}` 면 보낸 뒤 칸에서 커서를 빼 휴대폰 키보드를 내린다 — `'auto'` 는 손가락 화면(`(pointer: fine)` 이 아닐 때)일 때만 뺀다. 키보드로 버튼 · 칩을 눌렀으면 칸으로(앱이 onSend 에서 옮긴 포커스는 그대로), 답하는 동안 꺼졌다 풀릴 때의 autoFocus 도 같은 값을 따른다 | AI 튜터 대화 입력 줄 |
 | InlineEdit | 밖에서 열고 닫기(`editing` · `onEditingChange(editing, reason)`) — 끝난 이유(저장 · 취소 · 칸 밖)를 저장이 끝난 뒤 알림. 제어 중 저장이 실패하면 편집을 유지하고 오류 테두리 · 문구 | 목록 줄의 「이름 수정」 |
 | Tabs | 패널 자리 높이(`panelHeight="selected"`) — 고른 패널 높이만 차지하고, 바꿀 때 높이가 gentle 스프링으로 바뀐다(동작 줄이기면 즉시). 고르지 않은 패널은 높이 0 으로 접어 두어(DOM 에 남김) 입력값 · 넘긴 장이 남는다. `swipeable` 과 함께면 쓰지 않는다 | 요약은 길고 목록은 짧은 기록 화면 |
 | WordEntry | 일본어가 아닌 표현(`lang`) — 후리가나 없이 글자 그대로, 표시 · 품사 줄 / 표현 / 뜻 / 장면 · 예문을 위아래로 쌓고 뒤 칸은 듣기만 | 영어 학습 앱의 「익힌 표현」 목록 |

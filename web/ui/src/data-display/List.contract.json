@@ -239,7 +239,7 @@
     ]
   },
   "platform": {
-    "web": "<ul> + <li><button|a|div>, 선은 inset box-shadow. trailingAction 이 있으면 <li> 가 가로 줄이 되어 줄 요소 옆에 따로 눌리는 칸을 둔다 (고른 줄 바탕은 <li> 에). as=div 면 <div> 로 그리고 줄 사이 선을 긋지 않는다 (감싼 li 가 긋는다). SwipeActions 안이면 올림 · 누름 · 고른 바탕을 칠하지 않고 밀리는 줄이 「더 보기」 칸까지 칠한다 (누르는 요소에 data-swipe-target, SwipeActions selected 면 aria-current)",
+    "web": "<ul> + <li><button|a|div>, 선은 inset box-shadow. trailingAction 이 있으면 <li> 가 가로 줄이 되어 줄 요소 옆에 따로 눌리는 칸을 둔다 (고른 줄 바탕은 <li> 에). as=div 면 <div> 로 그리고 줄 사이 선을 긋지 않는다 (감싼 li 가 긋는다). SwipeActions 안이면 올림 · 누름 · 고른 바탕을 칠하지 않고 밀리는 줄이 「더 보기」 칸까지 칠한다 (누르는 요소에 data-swipe-target, SwipeActions selected 면 ListItem 의 selected={false} 여도 aria-current). List 는 바깥 SwipeActions 의 줄 문맥을 끊는다 — 줄 안에서 포털로 뜬 Popover · Menu 의 목록은 제 바탕을 칠한다",
     "swiftui": "List { Section(header:footer:) { … } }.listStyle(.insetGrouped) — 행 = Label/HStack, 선 시작점은 .alignmentGuide(.listRowSeparatorLeading). trailingAction 은 행 HStack 끝의 Button 을 .buttonStyle(.borderless) 로 — 행 탭과 따로 눌린다. 밀어서 동작(SwipeActions)이 붙은 행도 같은 행 하나 — .swipeActions 를 행에 바로 단다 (목록 속 목록을 만들지 않는다)",
     "compose": "LazyColumn 안 ListItem(headlineContent, supportingContent, leadingContent, trailingContent) — 색은 토큰, 선은 HorizontalDivider(start = 글자 시작). trailingAction 은 행 Row 의 clickable 밖 마지막 칸 (IconButton) — 행 클릭과 따로 눌린다. 밀어서 동작(SwipeActions)이 붙은 행은 SwipeToDismissBox 안에 TListItem 하나 — 목록 속 목록을 만들지 않는다"
   }

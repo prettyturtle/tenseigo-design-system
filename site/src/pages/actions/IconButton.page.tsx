@@ -222,12 +222,14 @@ TThemeToggle(size = TThemeToggleSize.Lg)`,
         </Example>
         <Example
           title="화면 모드 — 시스템 설정 · 라이트 · 다크"
-          description="설정 화면의 「화면 모드」는 새 부품 없이 SegmentedControl 에 useTheme 의 themeMode · setThemeMode 를 이어 만듭니다. 시스템 설정을 고르면 기기의 밝기를 따라가고, 기기에서 다크 모드를 켜고 끄면 화면도 바로 바뀝니다. 그 상태에서 테마 버튼을 누르면 지금 보이는 밝기의 반대로 고정됩니다. 앱의 처음 값을 시스템 설정으로 두려면 ThemeProvider 에 defaults={{ themeMode: 'system' }} 를 줍니다. 주지 않으면 지금처럼 처음 연 순간의 밝기를 기억합니다."
+          description="설정 화면의 「화면 모드」는 새 부품 없이 SegmentedControl 에 useTheme 의 themeMode · setThemeMode 를 이어 만듭니다. 시스템 설정을 고르면 기기의 밝기를 따라가고, 기기에서 다크 모드를 켜고 끄면 화면도 바로 바뀝니다. 그 상태에서 테마 버튼을 누르면 지금 보이는 밝기의 반대로 고정됩니다. 앱의 처음 값을 시스템 설정으로 두려면 ThemeProvider 에 defaults={{ themeMode: 'system' }} 를, 첫 화면 스크립트에 makeThemeInitScript({ themeMode: 'system' }) 를 줍니다. 주지 않으면 지금처럼 처음 연 순간의 밝기를 기억합니다. 시스템 설정을 처음 값으로 두면 0.5.0 까지 저장된 밝기는 고르지 않은 것으로 보고 기기를 따라가므로, 그때 테마 버튼으로 직접 다크 모드를 고른 사용자는 한 번 다시 골라야 합니다. 0.6.0 부터 직접 고른 밝기는 따로 저장돼 그대로 남습니다."
           code={{
             web: `import { SegmentedControl } from '@tenseigo/ui/inputs/SegmentedControl';
+import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
 import { ThemeProvider, useTheme, type ThemeMode } from '@tenseigo/ui/theme/ThemeProvider';
 
-// 앱 루트 — 사용자가 고르기 전에는 기기 밝기를 따라간다
+// 앱 루트 — 사용자가 직접 고르기 전에는 기기 밝기를 따라간다. 첫 화면 스크립트에도 같은 값을
+const themeInitScript = makeThemeInitScript({ themeMode: 'system' });
 <ThemeProvider defaults={{ themeMode: 'system' }}>…</ThemeProvider>
 
 // 설정 화면

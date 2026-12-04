@@ -5,12 +5,16 @@
  *   SMOKE_URL 이 개발 서버면(/@vite/client 가 응답) 맨 위에 경고를 찍는다.
  *   - 콘솔 오류 0, 사이드바가 모든 페이지를 나열
  *   - 위 막대의 계절·밀도·동작 줄이기·테마 토글이 실제로 <html> 과 색·글자를 바꿈
+ *   - 화면 모드 — 시스템 설정: 저장된 system 은 첫 그림부터 기기 밝기 · 기기가 바뀌면 따라감 · 테마 버튼 · 「라이트」로 고르면 고정되고 themeMode 를 함께 저장,
+ *     예전 저장값(밝기만)과 처음 연 사용자는 0.5.0 과 같은 저장값 · 저장값의 모르는 키는 남김 (Chromium · WebKit)
  *   - 1440 · 1024 · 768 · 390 에서 가로 넘침 없음 (모든 페이지), 320(가장 좁은 폰)에서도 없음 (백오피스 페이지만 빼고 — 데스크톱 화면)
  *     320 에서는 미리보기 상자([data-preview]) 안에서 상자 밖으로 나간 요소·글자도 없음 (상자가 overflow-hidden 이라 문서 넘침으로는 안 보인다),
  *     DatePicker 달력이 여는 첫 프레임부터 화면 안 [8, 312]
  *   - 누르는 동안 미리보기 안 요소의 레이아웃 상자가 0.5px 넘게 움직이지 않음 (모든 페이지의 버튼)
  *   - 대화창·옆 시트 안의 Select·Combobox·DatePicker·Menu 가 겹침 위에 떠서 눌림 (밝게·어둡게)
- *   - 대화: ChatThread 앞쪽 불러오기(보던 자리 ±1px · 한 번만 · 「새 메시지 보기」 없음 · 칸이 줄어도 맨 아래), ChatComposer 는 답 뒤 칸으로 포커스를 돌리되 남의 포커스는 빼앗지 않음 (Chromium · WebKit)
+ *   - 대화: ChatThread 앞쪽 불러오기(보던 자리 ±1px · 한 번만 · 「새 메시지 보기」 없음 · 칸이 줄어도 맨 아래), ChatComposer 는 답 뒤 칸으로 포커스를 돌리되 남의 포커스는 빼앗지 않음,
+ *     refocusOnSend — 기본은 Enter · 버튼 모두 칸으로, false 는 Enter · 버튼이면 칸에서 빠지고 키보드로 누른 버튼 · 칩이면 칸으로 · 마우스로 누른 칩이면 그 자리,
+ *     'auto' 는 손가락 화면(hasTouch · isMobile 에뮬레이션)에서 칸 밖 · 마우스 화면에서 칸으로 (Chromium · WebKit)
  *   - 새 말 등장(animateNew): 맨 끝 임시 줄(transient) 앞에 붙은 말을 포함해 뒤에 붙은 말만 아래에서 차례로 올라오고(첫 프레임부터 옅음 · 끝나면 인라인 값 없음) 처음 그림 · 앞에 붙인 말은 그대로, 동작 줄이기면 이동 없이 투명도만, 맨 아래 유지 · 「새 메시지 보기」 없음. pending 은 빼도 줄 높이 그대로 (Chromium · WebKit)
  *   - ChatComposer box: 한 줄 ↔ 두 줄이 직전 높이에서 튐 없이 이어지고 칸 · 포커스 · 글이 그대로, 동작 줄이기면 즉시, 주 버튼이 바뀌어도 포커스가 그 버튼에 남음 (Chromium · WebKit)
  *   - 후리가나 규칙 (Chromium · WebKit)
@@ -194,7 +198,7 @@ async function themeModeChecks(browser: Browser, label: string) {
     await quiet(page);
     if ((await html(page, 'data-theme')) !== 'light') problems.push('고정한 뒤에도 기기를 따라감');
     const s2 = await stored(page);
-    if ('themeMode' in s2 || s2.theme !== 'light') problems.push(`고정한 뒤 저장값 ${JSON.stringify(s2)}`);
+    if (s2.themeMode !== 'light' || s2.theme !== 'light') problems.push(`고정한 뒤 저장값 ${JSON.stringify(s2)} (고른 밝기는 themeMode 도 적어야 함)`);
     // 다시 시스템 설정 — 지금 기기(어둡게)로
     await radio('시스템 설정').click();
     if ((await themeBecomes(page, 'dark')) !== 'dark') problems.push(`「시스템 설정」을 다시 골랐는데 ${await html(page, 'data-theme')}`);
@@ -204,8 +208,8 @@ async function themeModeChecks(browser: Browser, label: string) {
     await close();
   }
   {
-    // 예전 저장값(밝기만) — 기기가 어두워도, 바뀌어도 그대로
-    const { page, errors, close } = await open(browser, 1280, 900, { ...base, theme: 'light' });
+    // 예전 저장값(밝기만) — 기기가 어두워도, 바뀌어도 그대로. 다른 버전이 적은 모르는 키는 지우지 않는다
+    const { page, errors, close } = await open(browser, 1280, 900, { ...base, theme: 'light', smokeOther: 1 });
     await page.emulateMedia({ colorScheme: 'dark' });
     await go(page, '/actions/icon-button');
     await page.emulateMedia({ colorScheme: 'light' });
@@ -214,6 +218,7 @@ async function themeModeChecks(browser: Browser, label: string) {
     if ((await html(page, 'data-theme')) !== 'light') problems.push(`예전 저장값 light 가 기기를 따라 ${await html(page, 'data-theme')}`);
     const s = await stored(page);
     if ('themeMode' in s || s.theme !== 'light') problems.push(`예전 저장값이 바뀜 ${JSON.stringify(s)}`);
+    if (s.smokeOther !== 1) problems.push(`저장값의 모르는 키가 지워짐 ${JSON.stringify(s)}`);
     if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
     await close();
   }
@@ -229,7 +234,7 @@ async function themeModeChecks(browser: Browser, label: string) {
     await close();
   }
   if (problems.length) fail(`${label} 화면 모드: ${problems.join(', ')}`);
-  else ok(`${label} 화면 모드: system 은 첫 그림부터 기기 밝기 · 기기가 바뀌면 따라감 · 테마 버튼은 보이는 밝기의 반대로 고정 · 「시스템 설정」으로 되돌림 · 예전 저장값과 처음 연 사용자는 그대로`);
+  else ok(`${label} 화면 모드: system 은 첫 그림부터 기기 밝기 · 기기가 바뀌면 따라감 · 테마 버튼은 보이는 밝기의 반대로 고정(themeMode 저장) · 「시스템 설정」으로 되돌림 · 예전 저장값과 처음 연 사용자는 그대로 · 모르는 키 남김`);
 }
 
 console.log('▸ 화면 모드 — 시스템 설정 (Chromium · WebKit)');
@@ -732,12 +737,48 @@ async function chatChecks(browser: Browser, label: string) {
     await page.keyboard.press('Enter');
     if (!(await focusedIn(offField))) problems.push('refocusOnSend=false: 키보드로 보내기 버튼을 누른 뒤 포커스가 칸으로 오지 않음 (꺼진 버튼에서 잃음)');
     if ((await off.locator('ul li.self-end').count()) !== 3) problems.push(`refocusOnSend=false: 보낸 말이 ${await off.locator('ul li.self-end').count()}개 (3개여야 함)`);
+    // 칩 — 키보드로 누르면 칸으로(꺼지는 칩에서 포커스를 잃지 않게), 마우스로 누르면 그 자리(칸으로 오면 휴대폰 키보드가 다시 뜬다)
+    const chip = off.getByRole('button', { name: 'はい', exact: true });
+    await chip.focus();
+    await page.keyboard.press('Enter');
+    if (!(await focusedIn(offField))) problems.push('refocusOnSend=false: 키보드로 칩을 누른 뒤 포커스가 칸으로 오지 않음');
+    await chip.click();
+    if (await focusedIn(offField)) problems.push('refocusOnSend=false: 마우스로 칩을 누른 뒤 포커스가 칸으로 감 (그 자리에 둬야 함)');
+    if ((await off.locator('ul li.self-end').count()) !== 5) problems.push(`refocusOnSend=false: 칩으로 보낸 뒤 보낸 말이 ${await off.locator('ul li.self-end').count()}개 (5개여야 함)`);
+    // 'auto' — 마우스 화면((pointer: fine))이면 Enter 로 보낸 뒤 칸으로
+    await off.getByRole('radio', { name: "'auto'", exact: true }).click();
+    await offField.fill('はい');
+    await offField.press('Enter');
+    if (!(await focusedIn(offField))) problems.push("refocusOnSend='auto': 마우스 화면에서 Enter 로 보낸 뒤 칸에 포커스가 없음");
   } catch (e) {
     problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
   }
+  // 'auto' — 손가락 화면(hasTouch 면 Chromium · WebKit 모두 (pointer: coarse))에서는 보낸 뒤 칸에서 빠진다
+  const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    await touch.addInitScript(() => localStorage.setItem('tenseigo.theme', JSON.stringify({ theme: 'light', season: 'spring', density: 'app', reducedMotion: true })));
+    const tp = await touch.newPage();
+    tp.setDefaultTimeout(8000);
+    tp.on('pageerror', (e) => errors.push(e.message));
+    await go(tp, '/learning/chat-composer');
+    if (await tp.evaluate(() => matchMedia('(pointer: fine)').matches)) problems.push("손가락 화면 에뮬레이션이 (pointer: fine) — 'auto' 검사를 못 함");
+    const off = tp.locator('[data-smoke-refocus]');
+    await off.scrollIntoViewIfNeeded();
+    await off.getByRole('radio', { name: "'auto'", exact: true }).tap();
+    const f = off.locator('textarea');
+    await f.fill('はい');
+    await f.focus();
+    await f.press('Enter');
+    if (await f.evaluate((t) => document.activeElement === t)) problems.push("refocusOnSend='auto': 손가락 화면에서 Enter 로 보낸 뒤에도 칸에 포커스");
+    await off.getByRole('button', { name: 'はい', exact: true }).tap();
+    if (await f.evaluate((t) => document.activeElement === t)) problems.push("refocusOnSend='auto': 손가락 화면에서 칩을 누른 뒤 칸에 포커스");
+  } catch (e) {
+    problems.push(`손가락 화면 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  await touch.close();
   if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
   if (problems.length) fail(`${label} 대화: ${problems.join(', ')}`);
-  else ok(`${label} 대화: 앞쪽을 붙여도 보던 자리 그대로 · 한 번만 부름 · 「새 메시지 보기」 없음 · end 뒤 늘어난 수 읽음 · 칸이 줄어도 맨 아래 · 답 뒤 칸으로 포커스 · 남의 포커스를 빼앗지 않음 · 보낸 뒤 칸으로(refocusOnSend=false 면 빠짐, 키보드로 버튼을 눌렀으면 칸으로)`);
+  else ok(`${label} 대화: 앞쪽을 붙여도 보던 자리 그대로 · 한 번만 부름 · 「새 메시지 보기」 없음 · end 뒤 늘어난 수 읽음 · 칸이 줄어도 맨 아래 · 답 뒤 칸으로 포커스 · 남의 포커스를 빼앗지 않음 · 보낸 뒤 칸으로(refocusOnSend=false 면 빠짐, 키보드로 버튼 · 칩을 눌렀으면 칸으로, 마우스로 누른 칩은 그 자리, 'auto' 는 마우스 화면에서 칸 · 손가락 화면에서 빠짐)`);
   await close();
 }
 

@@ -2,6 +2,7 @@ import { ImagePlus, Languages, Lightbulb, Mic, Paperclip } from 'lucide-react';
 import { Button } from '@tenseigo/ui/actions/Button';
 import { IconButton } from '@tenseigo/ui/actions/IconButton';
 import { List, ListItem } from '@tenseigo/ui/data-display/List';
+import { SegmentedControl } from '@tenseigo/ui/inputs/SegmentedControl';
 import { ChatComposer } from '@tenseigo/ui/learning/ChatComposer';
 import contract from '@tenseigo/ui/learning/ChatComposer.contract.json';
 import { useEffect, useState } from 'react';
@@ -103,15 +104,36 @@ function FocusDemo() {
   );
 }
 
-/** 보내면 칸에서 커서가 빠진다 — 휴대폰이면 키보드가 내려가 상대의 답이 보인다 */
+/** 보내면 칸에서 커서가 빠진다 — 휴대폰이면 키보드가 내려가 상대의 답이 보인다. 'auto' 는 마우스 화면에서만 칸으로 돌아온다 */
 function RefocusDemo() {
   const [lines, setLines] = useState<string[]>([]);
+  const [mode, setMode] = useState<'false' | 'auto'>('false');
   return (
     <div data-smoke-dynamic data-smoke-refocus className="flex w-full max-w-md flex-col overflow-hidden rounded-lg border border-border bg-bg">
+      <div className="flex justify-center border-b border-border p-2">
+        <SegmentedControl
+          label="refocusOnSend"
+          value={mode}
+          onValueChange={(v) => setMode(v as 'false' | 'auto')}
+          options={[
+            { value: 'false', label: 'false' },
+            { value: 'auto', label: "'auto'" },
+          ]}
+        />
+      </div>
       <ul className="flex min-h-16 flex-col gap-2 p-4 text-body">
         {lines.length === 0 ? <li className="self-center text-caption text-text-subtle">보내면 칸에서 커서가 빠져요</li> : lines.map((s, i) => <li key={i} lang="ja" className={`jp rounded-lg px-3 py-2 ${i % 2 ? 'self-start bg-surface-2' : 'self-end bg-accent-soft'}`}>{s}</li>)}
       </ul>
-      <ChatComposer refocusOnSend={false} sticky={false} className="border-t border-border" placeholder="日本語で話してみよう" onSend={(text) => setLines((cur) => [...cur, text, 'そうなんだ！'])} />
+      <ChatComposer
+        refocusOnSend={mode === 'auto' ? 'auto' : false}
+        suggestions={['はい', 'いいえ']}
+        pickMode="send"
+        lang="ja"
+        sticky={false}
+        className="border-t border-border"
+        placeholder="日本語で話してみよう"
+        onSend={(text) => setLines((cur) => [...cur, text, 'そうなんだ！'])}
+      />
     </div>
   );
 }
@@ -204,7 +226,8 @@ function CommentDemo() {
 export default function ChatComposerPage() {
   return (
     <>
-      <PageHeader meta={meta} importLine="import { ChatComposer } from '@tenseigo/ui/learning/ChatComposer';" />
+      <PageHeader meta={meta} importLine="import { SegmentedControl } from '@tenseigo/ui/inputs/SegmentedControl';
+import { ChatComposer } from '@tenseigo/ui/learning/ChatComposer';" />
 
       <Section title="예제">
         <Example
@@ -276,7 +299,7 @@ composing.requestFocus()`,
         </Example>
         <Example
           title="보낸 뒤 커서 빼기 — refocusOnSend"
-          description="기본은 보낸 뒤 칸에 커서가 돌아와 이어서 칠 수 있습니다. 휴대폰에서는 키보드가 남아 상대의 답을 가리므로, refocusOnSend 를 false 로 두면 보낸 뒤 칸에서 커서를 빼 키보드를 내립니다. 'auto' 로 두면 마우스 화면에서는 돌려주고 휴대폰처럼 손가락으로 쓰는 화면에서만 뺍니다. 판별은 보내는 순간에 하므로 앱이 화면을 미리 알아낼 필요가 없습니다. 키보드로 보내기 버튼을 눌러 보냈으면 어느 값이든 칸으로 돌아갑니다. 이 예제는 false 라 마우스 화면에서도 커서가 빠집니다."
+          description="기본은 보낸 뒤 칸에 커서가 돌아와 이어서 칠 수 있습니다. 휴대폰에서는 키보드가 남아 상대의 답을 가리므로, refocusOnSend 를 false 로 두면 보낸 뒤 칸에서 커서를 빼 키보드를 내립니다. 'auto' 로 두면 마우스 화면에서는 돌려주고 휴대폰처럼 손가락으로 쓰는 화면에서만 뺍니다. 판별은 보내는 순간에 하므로 앱이 화면을 미리 알아낼 필요가 없습니다. 키보드로 보내기 버튼이나 칩을 눌러 보냈으면 어느 값이든 칸으로 돌아가고, 손가락이나 마우스로 칩을 눌렀으면 포커스는 그 자리에 둡니다. 앱이 onSend 에서 포커스를 다른 곳으로 옮겼으면 그대로 둡니다. 위에서 false 와 'auto' 를 바꿔 볼 수 있습니다."
           code={{
             web: `// 휴대폰처럼 손가락으로 쓰는 화면에서만 보낸 뒤 키보드를 내린다
 <ChatComposer refocusOnSend="auto" onSend={send} />
@@ -456,7 +479,8 @@ TChatComposer(value = draft, onValueChange = { draft = it }, label = "댓글", p
             '일본어 입력기로 변환하는 중의 Enter 는 변환 확정이라 보내지 않습니다(Safari 의 keyCode 229 포함). Shift+Enter 는 줄바꿈입니다.',
             '보낸 뒤에는 포커스가 칸으로 돌아옵니다. 보내기 버튼은 눌러도 칸의 포커스를 빼앗지 않아 휴대폰 키보드가 내려가지 않습니다.',
             'refocusOnSend 를 false 로 두면 Enter 로 보낸 뒤에도 칸에서 커서가 빠지고, 다음 Tab 은 페이지 처음부터 시작합니다. 키보드로 쓰는 사람도 있는 화면이면 마우스 화면에서는 칸으로 돌려주는 \'auto\' 를 씁니다.',
-            '키보드로 보내기 버튼이나 칩을 눌러 보냈으면 refocusOnSend 값과 상관없이 칸으로 갑니다. 누른 버튼이 꺼지며 포커스를 잃지 않게 하기 위해서입니다.',
+            '키보드로 보내기 버튼이나 칩을 눌러 보냈으면 refocusOnSend 값과 상관없이 칸으로 갑니다. 누른 버튼이 꺼지며 포커스를 잃지 않게 하기 위해서입니다. 다만 앱이 onSend 에서 포커스를 다른 곳으로 옮겼으면 칸으로 가져오지 않습니다(기본 true 는 예전처럼 칸으로).',
+            'refocusOnSend 가 false 이거나 손가락 화면의 \'auto\' 면, 답하는 동안 꺼졌던 칸이 다시 켜질 때도 autoFocus 가 커서를 다시 두지 않습니다. 휴대폰 키보드가 다시 뜨지 않게 하기 위해서입니다.',
             'autoFocus 는 화면이 뜬 뒤에 포커스를 주고 스크롤하지 않습니다. 이미 다른 칸 · 버튼에 있는 포커스는 처음에도 가져오지 않습니다.',
             '칩 줄은 「답변 예시」 묶음으로 읽히고, 넘치면 옆으로 밀어 봅니다(ScrollFog).',
             '주 버튼은 상태에 따라 「보내기」 · 「음성 모드 시작」 · 「답변 정지」로 읽힙니다. 상태가 바뀌어도 같은 버튼이라 키보드 포커스가 그 자리에 남고, 꺼진 보내기로 바뀌면 포커스가 칸으로 갑니다.',

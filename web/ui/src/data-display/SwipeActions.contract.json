@@ -15,7 +15,7 @@
     { "name": "trailing", "type": "SwipeAction[] = { id, label, icon?, tone?: 'danger' | 'accent' | 'neutral', onAction: action }", "description": "왼쪽으로 밀면 드러나는 동작" },
     { "name": "leading", "type": "SwipeAction[]", "description": "오른쪽으로 밀면 드러나는 동작" },
     { "name": "fullSwipe", "type": "boolean", "default": "false", "description": "줄 너비의 60% 넘게 밀면 trailing 첫 동작을 바로 한다" },
-    { "name": "selected", "type": "boolean", "default": "false", "description": "고른 줄 — 「더 보기」 칸까지 줄 전체가 accentSoft 바탕. 안의 ListItem 이 aria-current 가 된다 (ListItem 에 selected 를 줘도 같다)" },
+    { "name": "selected", "type": "boolean", "default": "false", "description": "고른 줄 — 「더 보기」 칸까지 줄 전체가 accentSoft 바탕. 안의 ListItem 이 aria-current 가 된다 (ListItem 에 selected 를 줘도 같다). 둘 중 하나라도 고르면 고른 줄이다 — SwipeActions selected 면 ListItem 의 selected={false} 보다 먼저라 바탕과 aria-current 가 어긋나지 않는다. ListItem 이 아닌 일반 내용이면 바탕만 바뀌고 aria 는 붙지 않으니, 읽기 표시는 부르는 쪽이 내용에 단다" },
     { "name": "disabled", "type": "boolean", "default": "false", "description": "밀 수 없고 메뉴도 꺼진다" }
   ],
   "states": [
@@ -40,7 +40,7 @@
     "keyboard": ["Tab 으로 「더 보기」 → Enter 로 메뉴 → ↑↓ 로 고르고 Enter"],
     "minTouch": 44,
     "largeText": "줄 높이는 내용을 따라 늘어나고, 드러나는 단추도 줄 높이를 채운다.",
-    "notes": ["고른 줄은 줄의 누르는 요소(ListItem 의 button · a)에 aria-current — 목록(ul · li)은 listbox 가 아니라 aria-selected 를 쓰지 않는다", "밀어서 드러나는 단추는 화면 읽기와 Tab 에서 빠진다 — 같은 동작이 메뉴에 있어 두 번 읽지 않게", "세로로 먼저 움직이면 밀기가 아니라 스크롤이다"]
+    "notes": ["고른 줄은 줄의 누르는 요소(ListItem 의 button · a)에 aria-current — 목록(ul · li)은 listbox 가 아니라 aria-selected 를 쓰지 않는다. 안의 내용이 ListItem 이 아니면 바탕만 바뀌므로 부르는 쪽이 aria-current 등을 단다", "줄 문맥(안의 ListItem 이 바탕을 칠하지 않는 것)은 안쪽 List 가 끊는다 — 줄 안에서 포털로 뜬 Popover · Menu 의 목록은 제 올림 · 누름 · 고른 바탕을 그대로 칠한다", "밀어서 드러나는 단추는 화면 읽기와 Tab 에서 빠진다 — 같은 동작이 메뉴에 있어 두 번 읽지 않게", "세로로 먼저 움직이면 밀기가 아니라 스크롤이다"]
   },
   "platform": {
     "web": "pointer 이벤트 + translate. 가로 · 세로 판정 뒤 setPointerCapture, touch-action: pan-y. 묶음은 SwipeGroup 문맥. 밀리는 줄 한 겹이 바탕(surface · 고르면 accentSoft)과 상태 겹(::before, surface2 — 올림 반 · 누름 전부)을 칠하고, 안의 ListItem 은 문맥을 받아 제 바탕을 칠하지 않는다 (:has 로 ListItem 의 올림 · 누름 · aria-current 를 본다)",

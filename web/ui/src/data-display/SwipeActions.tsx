@@ -8,7 +8,7 @@ import { cn } from '../lib/cn.ts';
 import { SLOP } from '../lib/gesture.ts';
 import { haptic } from '../lib/haptics.ts';
 import { useMotionTokens } from '../lib/motion.ts';
-import { SwipeRowContext } from './List.tsx';
+import { SwipeRowContext } from './swipeRow.ts';
 import { fill } from '../lib/uiText.ts';
 import { Menu } from '../overlays/Menu.tsx';
 import { useUiText } from '../theme/UiTextProvider.tsx';
@@ -34,7 +34,7 @@ export interface SwipeActionsProps {
   fullSwipe?: boolean;
   /** 목록(List · ul) 안이면 li */
   as?: 'div' | 'li';
-  /** 고른 줄 — 「더 보기」 칸까지 줄 전체가 accentSoft 바탕. 안의 ListItem 은 aria-current 가 된다 (ListItem 에 selected 를 줘도 같다) */
+  /** 고른 줄 — 「더 보기」 칸까지 줄 전체가 accentSoft 바탕. 안의 ListItem 은 selected={false} 여도 aria-current 가 된다 (ListItem 에 selected 를 줘도 같다). 일반 내용이면 바탕만 — aria 는 부르는 쪽이 */
   selected?: boolean;
   disabled?: boolean;
   className?: string;
