@@ -71,6 +71,31 @@ TMicButton(listening = listening, onListeningChange = { listening = it }, level 
         </Example>
       </Section>
 
+      <Section title="크기" description="size 로 지름을 고릅니다. 지름이 바뀌면 고리 둘레에 비워 두는 자리, 아이콘, 안내 글자까지의 간격이 함께 바뀌고 고리 배율과 길게 누르기는 그대로입니다. sm 은 보이는 원이 40 이어도 누를 수 있는 영역은 44 입니다.">
+        <Example
+          title="화면 아래 줄 — md"
+          description="화면 가운데에 큰 상태 표시가 있으면 녹음 버튼은 md 로 줄여 시선이 갈리지 않게 합니다. 카드나 목록 안에서는 sm 을 씁니다."
+          code={{
+            web: `<MicButton size="md" listening={listening} onListeningChange={setListening} level={level} />`,
+            swift: `TMicButton(listening: $listening, level: mic.level, size: .md)`,
+            kotlin: `TMicButton(listening = listening, onListeningChange = { listening = it }, level = level, size = TMicButtonSize.Md)`,
+          }}
+        >
+          <MicButton size="md" listening={false} onListeningChange={() => {}} />
+        </Example>
+        <VariantGrid columns={3}>
+          <Variant label="sm · 듣는 중 · level 1" note="micButton.sizeSm 40 · 누르는 영역 44">
+            <MicButton size="sm" listening onListeningChange={() => {}} level={1} data-smoke-mic="sm" />
+          </Variant>
+          <Variant label="md · 듣는 중 · level 1" note="micButton.sizeMd 56">
+            <MicButton size="md" listening onListeningChange={() => {}} level={1} data-smoke-mic="md" />
+          </Variant>
+          <Variant label="lg · 듣는 중 · level 1" note="micButton.size 72 (기본)">
+            <MicButton listening onListeningChange={() => {}} level={1} data-smoke-mic="lg" />
+          </Variant>
+        </VariantGrid>
+      </Section>
+
       <Section title="상태" description="고리는 transform 으로만 커지므로 옆 요소가 움직이지 않습니다. 안내 글자는 두 문구를 겹쳐 두어 크기가 같습니다.">
         <VariantGrid columns={4}>
           <Variant label="멈춤" note="color.primary">

@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'MicButton 에 크기(size — sm 40 · md 56 · lg 72)를 더했습니다 — 고리 둘레에 비워 두는 자리 · 아이콘 · 안내 글자 간격이 함께 바뀌고, sm 도 누를 수 있는 영역은 44 입니다. 주지 않으면 지금처럼 lg(72)입니다. 토큰 micButton.sizeMd · sizeSm · ringRoomMd · ringRoomSm 을 더했습니다', page: '/learning/mic-button' },
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-12-04',
     items: [
