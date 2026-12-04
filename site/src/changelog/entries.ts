@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.3.0',
+    date: '2026-12-04',
     items: [
       { type: 'added', text: 'ChatComposer 에 버튼을 품는 입력 상자(variant="box")를 더했습니다 — 앞 도구 · 칸 · 뒤 도구 · 주 버튼을 한 상자에 담고, 글이 길어지거나 도구가 많으면 위 칸 / 아래 도구 줄로 나뉩니다. 주 버튼은 비어 있으면 음성 모드 시작, 글이 있으면 보내기, 상대가 답하는 중이면 답변 정지로 바뀝니다', page: '/learning/chat-composer' },
       { type: 'added', text: 'InlineEdit 을 밖에서 열고 닫는 editing · onEditingChange(editing, reason)를 더했습니다 — 끝난 이유(save · cancel · blur)를 저장이 끝난 뒤 알리고, 같은 값 저장 · Esc 취소도 알립니다. editing 을 쥐고 있으면 저장이 실패해도 편집을 닫지 않고 오류 문구를 보입니다', page: '/inputs/inline-edit' },

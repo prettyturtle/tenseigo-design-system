@@ -1,5 +1,18 @@
 # @tenseigo/ui
 
+## 0.3.0
+
+### Minor Changes
+
+- bcbbe4e: InlineEdit 을 밖에서 열고 닫을 수 있게 제어 속성 `editing` 과 `onEditingChange(editing, reason)` 을 더했습니다. `editing` 이 true 가 되면 눌러 시작할 때처럼 입력칸에 포커스를 주고 글자 전체를 고릅니다. 끝남은 이유(`save` · `cancel` · `blur`)와 함께 저장이 끝난 뒤에 알리고, 같은 값 저장과 Esc 취소도 알립니다. 키로 끝낸 알림은 그 키 이벤트 안에서 바로 오므로 받은 자리에서 줄을 거두고 포커스를 옮겨도 Esc 가 감싼 Sheet 로 새지 않습니다. `editing` 을 쥐고 있으면 저장이 실패해도 편집을 닫지 않고 오류 문구를 보입니다. 새 속성을 주지 않으면 지금 모양 · 동작 그대로입니다.
+- bcbbe4e: ChatThread 에 새 말 등장 움직임과 확정 전 말 표시, 줄 표시 자리를 더했습니다. `animateNew` 를 주면 화면이 뜬 뒤 뒤에 붙은 말이 아래에서 올라오며 나타나고, 한 번에 여럿이면 차례로 조금씩 늦게 들어옵니다. 처음 그린 말과 앞쪽 불러오기로 앞에 붙인 말은 움직이지 않고, 동작 줄이기에서는 투명도만 바뀝니다. 메시지의 `pending`(`'sending'` 보내는 중 · `'listening'` 받아 적는 중)은 글자 줄 없이 말풍선 바탕과 대사 글자만 옅게 하고(이름 · 후리가나 · 발음 · 뜻은 그대로), 화면 읽기에는 숨은 글자로 알립니다. 받아 적는 동안은 줄에 `aria-busy` 를 둡니다. 이를 위해 SpeakerBubble 에 `faded` 를 더했습니다. 메시지의 `className` · `data` 는 말 한 줄 요소에 붙어, 앱이 부품 안쪽 구조에 기대지 않고 줄을 꾸밀 수 있습니다. 새 속성을 주지 않으면 지금 모양 그대로입니다. 토큰 `state.pending`(0.65)과 문구 사전 `chatListening`(한국어 · 일본어)을 더했습니다.
+- bcbbe4e: ChatComposer 에 버튼을 품는 입력 상자 `variant="box"` 를 더했습니다. 테두리 상자 하나가 앞 도구(`leading`) · 칸 · 마이크와 뒤 도구(`mic` · `trailing`) · 주 버튼을 품고, 글이 줄을 바꾸거나 도구가 넘치면 위 칸 / 아래 도구 줄로 나뉘며 높이가 스프링으로 이어집니다. 주 버튼은 비어 있으면 「음성 모드 시작」(`onVoiceMode`), 글이 있으면 「보내기」, 상대가 답하는 중이면 「답변 정지」(`responding` · `onStop`)로 바뀌고, 이 두 상태는 기본 모양에서도 씁니다. 새 속성을 주지 않으면 지금 모양 그대로입니다. 문구 사전에 `composerVoiceMode` · `composerStop`(한국어 · 일본어)을 더했습니다.
+
+### Patch Changes
+
+- Updated dependencies [bcbbe4e]
+  - @tenseigo/design-tokens@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
