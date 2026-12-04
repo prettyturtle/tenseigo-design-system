@@ -347,7 +347,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | ScrollFog | 가로로 넘치는 줄의 더 볼 것이 있는 쪽 끝만 흐림 | ● | ● | |
 | RollingNumber · Countdown | 값이 바뀌면 굴러가는 숫자(성적 숫자 패턴) · 끝나는 때까지 남은 시간(서버 그림은 serverNow 기준) | ● | ● | |
 | RelativeTime | 「방금·3분 전·어제·11월 3일」 — 서버 첫 그림은 날짜, 화면이 뜬 뒤 상대 시간 | ● | | ● |
-| SwipeActions | 목록 한 줄을 밀어 동작을 드러냄 — 같은 동작이 「더 보기」 메뉴에도 있어 밀기만이 유일한 길이 아님 | ● | | |
+| SwipeActions | 목록 한 줄을 밀어 동작을 드러냄 — 같은 동작이 「더 보기」 메뉴에도 있어 밀기만이 유일한 길이 아님. 고른 줄 · 올림 · 누름 바탕은 「더 보기」 칸까지 밀리는 줄 전체에 | ● | | |
 | ActionSheet | 아래에서 올라오는 행동 목록 — 아이콘·이름(설명), 위험은 빨간 글자, 떨어진 「취소」 | ● | ● | |
 | ContextMenu | 오른쪽 클릭·길게 누르기·Shift+F10 으로 그 자리에 여는 Menu (지름길 — 같은 행동을 보이는 버튼에도) | ● | ● | ● |
 | HoverCard | 마우스 올림·포커스로 뜨는 미리보기 카드, 터치는 누름으로 — 안에 링크·버튼 가능 | | ● | ● |
@@ -462,6 +462,7 @@ DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — �
 | Progress | 기준 눈금(`thresholds`, Gauge 와 같은 이름) | 목표 대비 진행 |
 | CodeBlock | 새 줄 따라가기(`follow`) · 줄 수준 칠(`lineLevel`) | 로그 보기 |
 | Image · Card · ListItem | 그림 위 덮개(`overlay`) · 링크 새 창(`target` · `rel`) · 줄 요소 고르기(`as="div"`, SwipeActions 안) | 「+N」 사진 격자, 링크 미리보기, 대화 목록 |
+| SwipeActions | 고른 줄(`selected`, 2026-12-05) — 「더 보기」 칸까지 한 줄 전체가 accentSoft 바탕, 안의 ListItem 은 `aria-current`. 안의 ListItem 은 제 바탕을 칠하지 않고 밀리는 줄이 올림(surface2 반) · 누름(surface2)을 줄 전체에 깐다 | 대화 목록 서랍의 지금 연 대화 |
 
 **그림 카드 격자 — 칸 최소 폭으로 짭니다.** Card 의 `media` 는 카드 폭을 채우고 Image 는 `ratio` 로 높이를 정하므로 **카드 폭이 곧 그림 크기**입니다. 화면 너비별 열 개수(`md:grid-cols-3` 처럼)로 짜면 넓은 화면에서 그림이 지나치게 커집니다. 칸 최소 폭을 정하고 `auto-fill` 로 채웁니다 — 웹은 `grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))]`(최소 폭 180), SwiftUI 는 `LazyVGrid` 의 `GridItem(.adaptive(minimum:))`, Compose 는 `GridCells.Adaptive(minSize)` 입니다. 새 부품이나 토큰은 없고, 예시는 문서 사이트 Card · Image 페이지에 있습니다(2026-11-30).
 
