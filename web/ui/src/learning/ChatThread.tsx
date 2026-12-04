@@ -49,6 +49,8 @@ export interface ChatMessage {
   className?: string;
   /** 말 한 줄 요소에 붙는 data 속성 — `{ fresh: '1' }` → `data-fresh="1"`. 키는 소문자 · 숫자 · 하이픈, 값이 undefined 면 붙이지 않는다 */
   data?: Readonly<Record<string, string | undefined>>;
+  /** 임시 줄 — 기다리는 동안 맨 끝에 두는 뼈대 말풍선처럼 곧 사라질 줄. 새 말 판정(animateNew) · 「새 메시지 보기」의 기준점으로 삼지 않아 그 앞에 붙는 말도 새 말로 본다. 줄에 aria-busy 가 붙는다 */
+  transient?: boolean;
 }
 
 export type ChatMessageStatus = 'sending' | 'sent' | 'read' | 'failed';
@@ -114,17 +116,22 @@ export function canAskOlder(asked: boolean, status: LoadMoreStatus | undefined):
 }
 
 /**
- * 새로 나타날 말 — 지난 그림에서 본 말 중 지금도 남은 마지막 말보다 뒤에 있는 말. known 이 null 이면 처음 그림(서버 그림을 이어받음)이라 없다.
- * 앞에 붙인 말 · 사이에 끼운 말은 아니다. 본 말이 하나도 안 남았으면(목록을 통째로 바꿈) 없고, 빈 대화로 시작했으면 처음 온 말부터 새 말이다
+ * 새로 나타날 말 — 기준점(지난 그림에서 보통 말이던 말 중 지금도 남은 마지막 말)보다 뒤에 있는 처음 보는 말. known 이 null 이면 처음 그림(서버 그림을 이어받음)이라 없다.
+ * 앞에 붙인 말 · 사이에 끼운 말은 아니다. 지난 그림의 보통 말이 하나도 안 남았으면(목록을 통째로 바꿈) 없고, 보통 말 없이 시작했으면(빈 대화 · 임시 줄만) 처음 온 말부터 새 말이다.
+ * knownNormal 은 지난 그림에서 임시 줄(transient)이 아니던 id — 매 그림 새로 만든다(누적하면 같은 id 로 풀린 줄을 잘못 센다). 안 주면 known 과 같아 0.3.0 규칙 그대로다
  */
-export function freshIds(known: ReadonlySet<string> | null, next: readonly { id: string }[]): string[] {
+export function freshIds(known: ReadonlySet<string> | null, next: readonly { id: string }[], knownNormal: ReadonlySet<string> | null = known): string[] {
   if (!known) return [];
-  let lastKnown = -1;
+  const normal = knownNormal ?? known;
+  let anchor = -1;
   next.forEach((x, i) => {
-    if (known.has(x.id)) lastKnown = i;
+    if (normal.has(x.id)) anchor = i;
   });
-  if (lastKnown < 0 && known.size > 0) return [];
-  return next.slice(lastKnown + 1).map((x) => x.id);
+  if (anchor < 0 && normal.size > 0) return [];
+  return next
+    .slice(anchor + 1)
+    .filter((x) => !known.has(x.id))
+    .map((x) => x.id);
 }
 
 /** 한 번에 온 말의 n번째가 기다릴 시간(ms) — motion.stagger 간격, 많아도 마지막 말이 첫 말의 등장(base)이 끝날 때까지는 움직이기 시작한다 */
@@ -290,9 +297,13 @@ export function ChatThread({
     setUnread(false);
   };
 
+  // 임시 줄은 빼고 견준다 — 맨 끝 뼈대 앞에 붙은 말 · 그 자리에서 풀린 결과도 「새 메시지 보기」 대상이고, 뼈대가 생기고 사라지는 것은 새 말이 아니다
+  const real = messages.filter((x) => !x.transient);
+  const realFirst = real[0]?.id;
+  const realLast = real.at(-1)?.id;
   useLayoutEffect(() => {
-    const change = listChange(seen.current, messages);
-    seen.current = { first, last, length: messages.length };
+    const change = listChange(seen.current, real);
+    seen.current = { first: real[0]?.id, last: real.at(-1)?.id, length: real.length };
     const el = scroller.current;
     if (stick.current) toBottom(false);
     else {
@@ -300,7 +311,8 @@ export function ChatThread({
       if (change.appended) setUnread(true);
     }
     remember();
-  }, [messages.length, first, last, typing]);
+    // 앞 넷은 뼈대가 생길 때도 맨 아래를 따라가게, 뒤 셋은 같은 id 로 그 자리에서 풀릴 때(길이 · 끝 id 가 그대로)도 판정이 돌게
+  }, [messages.length, first, last, typing, real.length, realFirst, realLast]);
 
   // 같은 말풍선이 받아 쓰는 중에 길어지거나(스트리밍) 굴림 칸이 줄어도(아래 입력 줄이 자람) 맨 아래에 붙어 있으면 따라 내려간다
   const log = useRef<HTMLDivElement>(null);
@@ -375,10 +387,13 @@ export function ChatThread({
   const known = useRef<ReadonlySet<string> | null>(null);
   // 옅었던 적이 있는 말 — effect 에서만 채우니 서버 그림 · 첫 그림에는 늘 비어 있다
   const wasPending = useRef(new Set<string>());
+  // 지난 그림에서 보통 말(임시 줄 아님)이던 id — 새 말 판정의 기준점 후보
+  const knownNormal = useRef<ReadonlySet<string>>(new Set());
   useLayoutEffect(() => {
     for (const x of messages) if (x.pending) wasPending.current.add(x.id);
-    const fresh = freshIds(known.current, messages);
+    const fresh = freshIds(known.current, messages, knownNormal.current);
     known.current = new Set(messages.map((x) => x.id));
+    knownNormal.current = new Set(messages.filter((x) => !x.transient).map((x) => x.id));
     if (!animateNew) return;
     fresh.forEach((id, order) => {
       const i = messages.findIndex((x) => x.id === id);
@@ -439,8 +454,8 @@ export function ChatThread({
     // 구분선 · 숨은 글자가 없을 때 자식 차례를 예전 그대로 둔다 — 빈 자리 하나만 끼어도 서버 그림의 id 가 바뀐다
     return createElement(
       'div',
-      // 받아 적는 동안은 바쁨 — 글이 늘 때마다 다시 읽지 않고, 끝나면 한 번 읽는다. data 는 data- 속성만 만들어 이 값을 덮지 못한다
-      { key: msg.id, className: cls, ...rowDataAttrs(msg.data), 'aria-busy': msg.pending === 'listening' || undefined },
+      // 받아 적는 동안 · 임시 줄은 바쁨 — 글이 늘 때마다(뼈대가 차는 동안) 다시 읽지 않는다. data 는 data- 속성만 만들어 이 값을 덮지 못한다
+      { key: msg.id, className: cls, ...rowDataAttrs(msg.data), 'aria-busy': msg.pending === 'listening' || msg.transient || undefined },
       ...(msg.divider ? [<Divider label={msg.divider} className="mb-3 self-stretch" />] : []),
       bubble,
       meta,

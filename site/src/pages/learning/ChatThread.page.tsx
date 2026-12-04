@@ -1,5 +1,6 @@
 import { Button } from '@tenseigo/ui/actions/Button';
 import { IconButton } from '@tenseigo/ui/actions/IconButton';
+import { Skeleton } from '@tenseigo/ui/feedback/Skeleton';
 import { TextField } from '@tenseigo/ui/inputs/TextField';
 import { ChatComposer } from '@tenseigo/ui/learning/ChatComposer';
 import { ChatThread, type ChatMessage } from '@tenseigo/ui/learning/ChatThread';
@@ -290,6 +291,46 @@ function PendingDemo() {
 // 줄 표시 자리 — 앱이 고른 말(예: 검색으로 찾은 말)을 부품 안쪽 구조에 기대지 않고 꾸민다
 const MARKED: ChatMessage[] = PLAIN_START.map((m) => (m.id === 'p2' ? { ...m, className: 'rounded-md bg-surface-2 p-2', data: { found: '' } } : m));
 
+// 임시 줄 — 튜터가 채점하는 동안 맨 끝에 결과 모양 뼈대를 두고, 그사이 받아 쓴 말이 뼈대 앞에 한 줄씩 붙는다
+const GRADING = ['{答|こた}えを{見|み}ているよ。', '「〜てもいい」の{使|つか}い{方|かた}は{合|あ}っているね。', '{助詞|じょし}を{一|ひと}つだけ{直|なお}そう。'];
+
+function TransientDemo() {
+  const [messages, setMessages] = useState(TUTOR);
+  const [busy, setBusy] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
+  const round = useRef(0);
+  const send = (line: string) => {
+    // 뼈대 줄의 id 는 채점 한 번 동안 고정한다 — 바꾸면 새로 그려져 등장 움직임이 다시 돈다
+    const id = `grading-${++round.current}`;
+    setBusy(true);
+    setMessages((cur) => [...cur, { id: `me-${cur.length}`, side: 'me', line }, { id, side: 'other', name: '튜터', line: '', transient: true, footer: <Skeleton lines={3} /> }]);
+    GRADING.forEach((text, i) =>
+      later(700 * (i + 1), () => setMessages((cur) => [...cur.slice(0, -1), { id: `g-${cur.length}`, side: 'other', name: '튜터', continued: i > 0, line: text }, cur.at(-1)!])),
+    );
+    later(700 * (GRADING.length + 1), () => {
+      // 같은 id 의 줄에서 transient 를 빼 그 자리에서 결과로 푼다
+      setMessages((cur) => cur.map((m) => (m.id === id ? { id, side: 'other', name: '튜터', continued: true, line: '{窓|まど}を{開|あ}けてもいいですか？ → {窓|まど}を{開|あ}けてもいいですか。', meaning: '물음표 대신 마침표로 끝내면 더 자연스러워요.' } : m)));
+      setBusy(false);
+    });
+  };
+  return (
+    <div className="contents" data-smoke-transient>
+      <ChatThread
+        animateNew
+        otherStyle="text"
+        showMeIdentity={false}
+        fitMine
+        label="튜터와 대화"
+        className="h-120 w-full max-w-md rounded-lg border border-border bg-bg"
+        messages={messages}
+        composer={<ChatComposer className="border-t border-border" onSend={send} disabled={busy} placeholder="日本語で話してみよう" />}
+      />
+    </div>
+  );
+}
+
 function RowMarkDemo() {
   return <ChatThread plain label="지민과 대화" className="h-80 w-full max-w-md rounded-lg border border-border bg-bg" messages={MARKED} />;
 }
@@ -500,6 +541,30 @@ TChatThread(
           }}
         >
           <RowMarkDemo />
+        </Example>
+        <Example
+          title="임시 줄 (transient)"
+          description="오래 걸리는 일(채점 · 수업 준비)을 하는 동안 맨 끝에 결과 모양의 뼈대 줄을 두려면 그 줄에 transient 를 붙입니다. 임시 줄은 새 말을 가리는 기준점이 아니라서, 뼈대가 떠 있는 동안 그 앞에 붙는 말도 아래에서 올라옵니다. 뼈대 줄의 id 는 그 일 하나 동안 고정하세요 — 바꾸면 새로 그려져 등장 움직임이 다시 돕니다. 끝나면 같은 id 의 줄에서 transient 를 빼 그 자리에서 결과로 풀거나, 뼈대를 빼고 결과를 새 줄로 붙입니다. 위로 올려 읽는 중이면 뼈대 앞에 말이 붙을 때와 결과가 올 때 「새 메시지 보기」가 뜨고, 뼈대가 생기거나 사라지기만 할 때는 뜨지 않습니다. 임시 줄만 있는 대화는 빈 대화로 봅니다 — 지난 대화를 받아 오는 동안 뼈대를 띄우면 animateNew 는 받은 뒤에 켭니다. 화면 읽기: 웹은 임시 줄을 바쁨(aria-busy)으로 두었다가 풀리면 읽고, iOS · Android 는 뼈대 행을 숨깁니다. 기다린다는 사실을 알려야 하면 typing 이나 앱의 상태 글로 따로 알립니다. 말풍선 모드(otherStyle='bubble')에서는 뼈대 줄에도 이름이 붙으니 revealable: false 를 주고, 그 이름이 읽혀도 되는지는 앱이 정합니다. 보내 보면 뼈대 앞에 튜터의 말이 한 줄씩 올라오고, 끝나면 뼈대가 그 자리에서 결과로 풀립니다."
+          code={{
+            web: `<ChatThread
+  animateNew
+  otherStyle="text"
+  messages={[
+    ...messages,                       // 받아 쓴 말은 뼈대 앞에 붙인다
+    job.result
+      ? { id: job.id, side: 'other', name: '튜터', line: job.result }   // 같은 id 로 그 자리에서 풀기
+      : { id: job.id, side: 'other', name: '튜터', line: '', transient: true, footer: <Skeleton lines={3} /> },
+  ]}
+/>`,
+            swift: `TChatThread(messages: messages + [jobRow], otherStyle: .text, animateNew: true)
+// 뼈대 줄: TChatMessage(id: job.id, side: .other, name: "튜터", line: "", transient: true,
+//   footer: { TSkeleton(lines: 3) }) — 끝나면 같은 id 로 transient 없이 결과를 넣는다`,
+            kotlin: `TChatThread(messages = messages + jobRow, otherStyle = TChatOtherStyle.Text, animateNew = true)
+// 뼈대 줄: TChatMessage(id = job.id, side = Other, name = "튜터", line = "", transient = true,
+//   footer = { TSkeleton(lines = 3) }) — 끝나면 같은 id 로 transient 없이 결과를 넣는다`,
+          }}
+        >
+          <TransientDemo />
         </Example>
       </Section>
       <Section title="속성">

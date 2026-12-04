@@ -83,6 +83,8 @@ describe('컴포넌트 계약 (*.contract.json)', async () => {
       expect(await readFile(join(src, category, `${c.name}.tsx`), 'utf8')).toMatch(new RegExp(`export function ${c.name}\\b`));
       const missing = [...c.tokens, ...c.states.flatMap((s) => s.tokens ?? []), ...c.motion.flatMap((m) => m.tokens), ...c.haptics.map((h) => h.token)].filter((t) => !exists(t));
       expect(missing, '토큰 목록에 없는 이름').toEqual([]);
+      // JSON 문자열을 손으로 이어 붙이다 두 메모가 한 항목이 된 흔적
+      expect((c.a11y.notes ?? []).filter((n) => n.includes('", "')), '두 메모가 한 항목에 붙음').toEqual([]);
     });
   }
 });
