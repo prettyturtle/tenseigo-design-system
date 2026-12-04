@@ -50,7 +50,7 @@ function Swatch({ k }: { k: string }) {
   );
 }
 
-const STATE_KEYS = ['state.hover', 'state.pressed', 'state.disabled', 'state.dimmed'];
+const STATE_KEYS = ['state.hover', 'state.pressed', 'state.disabled', 'state.dimmed', 'state.pending'];
 
 /** 비율 토큰은 모드마다 같은 숫자라 combos(색 값)에 없다 — 그려진 CSS 변수에서 읽는다 */
 function useStateNumbers() {

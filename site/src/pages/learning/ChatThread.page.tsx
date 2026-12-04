@@ -1,8 +1,10 @@
 import { Button } from '@tenseigo/ui/actions/Button';
+import { IconButton } from '@tenseigo/ui/actions/IconButton';
 import { TextField } from '@tenseigo/ui/inputs/TextField';
 import { ChatComposer } from '@tenseigo/ui/learning/ChatComposer';
 import { ChatThread, type ChatMessage } from '@tenseigo/ui/learning/ChatThread';
 import contract from '@tenseigo/ui/learning/ChatThread.contract.json';
+import { Mic } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ContractPanel, Example, PageHeader, PropsTable, Section, type PageMeta } from '../../kit';
 
@@ -189,6 +191,7 @@ function OlderDemo() {
         plain
         label="지민과 대화"
         className="h-120 w-full max-w-md rounded-lg border border-border bg-bg"
+        animateNew
         messages={messages}
         onLoadOlder={loadOlder}
         olderStatus={status}
@@ -196,6 +199,99 @@ function OlderDemo() {
       />
     </div>
   );
+}
+
+// 새 말 등장 — 보내면 내 말이, 잠시 뒤 상대 말 두 개가 한 번에 붙어 차례로 올라온다
+function AnimateDemo() {
+  const [messages, setMessages] = useState(START);
+  const [typing, setTyping] = useState<string | undefined>();
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const send = (line: string) => {
+    setMessages((cur) => [...cur, { id: `me-${cur.length}`, side: 'me', line, time: '오후 4:12' }]);
+    setTyping('하루');
+    timers.current.push(
+      setTimeout(() => {
+        setTyping(undefined);
+        setMessages((cur) => [
+          ...cur,
+          { id: `o-${cur.length}`, side: 'other', name: '하루', avatarText: '春', line: REPLIES[cur.length % REPLIES.length]!, time: '오후 4:12' },
+          { id: `o-${cur.length + 1}`, side: 'other', name: '하루', avatarText: '春', continued: true, line: '{次|つぎ}は{何|なに}を{話|はな}そうか？', time: '오후 4:12' },
+        ]);
+      }, 1200),
+    );
+  };
+  return (
+    <div className="contents" data-smoke-animate>
+      <ChatThread
+        animateNew
+        className="h-120 w-full max-w-md rounded-lg border border-border bg-bg"
+        messages={messages}
+        typing={typing}
+        composer={<ChatComposer className="border-t border-border" onSend={send} disabled={!!typing} placeholder="日本語で話してみよう" />}
+      />
+    </div>
+  );
+}
+
+// 확정 전 말 — 보내는 동안 · 받아 적는 동안 말풍선만 옅게. 실제로는 서버 응답 · 음성 인식 결과에 맞춰 pending 을 뺀다
+const DICTATION = ['明日', '明日は', '明日は図書館で', '明日は図書館で勉強します'];
+
+function PendingDemo() {
+  const [messages, setMessages] = useState(PLAIN_START);
+  const [listening, setListening] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
+  const patch = (id: string, next: Partial<ChatMessage>) => setMessages((cur) => cur.map((m) => (m.id === id ? { ...m, ...next } : m)));
+  const deliver = (id: string) => {
+    patch(id, { pending: 'sending' });
+    later(1200, () => patch(id, { pending: undefined }));
+  };
+  const send = (line: string) => {
+    const id = `me-${Date.now()}`;
+    setMessages((cur) => [...cur, { id, side: 'me', line, time: '오전 8:05', pending: 'sending' }]);
+    deliver(id);
+  };
+  // 받아 적기 흉내 — 들은 글이 차례로 늘다가 다 들으면 보낸다
+  const dictate = (on: boolean) => {
+    setListening(on);
+    if (!on) return;
+    const id = `me-${Date.now()}`;
+    setMessages((cur) => [...cur, { id, side: 'me', line: '…', time: '오전 8:06', pending: 'listening' }]);
+    DICTATION.forEach((line, i) => later(500 * (i + 1), () => patch(id, { line })));
+    later(500 * (DICTATION.length + 1), () => {
+      setListening(false);
+      deliver(id);
+    });
+  };
+  return (
+    <ChatThread
+      plain
+      animateNew
+      label="지민과 대화"
+      className="h-120 w-full max-w-md rounded-lg border border-border bg-bg"
+      messages={messages}
+      composer={
+        <ChatComposer
+          className="border-t border-border"
+          lang="ko"
+          label="메시지"
+          placeholder="메시지를 입력해 주세요"
+          onSend={send}
+          disabled={listening}
+          mic={<IconButton label="말하기" icon={Mic} pressed={listening} onPressedChange={dictate} disabled={listening} />}
+        />
+      }
+    />
+  );
+}
+
+// 줄 표시 자리 — 앱이 고른 말(예: 검색으로 찾은 말)을 부품 안쪽 구조에 기대지 않고 꾸민다
+const MARKED: ChatMessage[] = PLAIN_START.map((m) => (m.id === 'p2' ? { ...m, className: 'rounded-md bg-surface-2 p-2', data: { found: '' } } : m));
+
+function RowMarkDemo() {
+  return <ChatThread plain label="지민과 대화" className="h-80 w-full max-w-md rounded-lg border border-border bg-bg" messages={MARKED} />;
 }
 
 export default function ChatThreadPage() {
@@ -311,9 +407,10 @@ export default function ChatThreadPage() {
         </Example>
         <Example
           title="앞쪽 대화 불러오기 (onLoadOlder · olderStatus)"
-          description="긴 대화는 최근 묶음만 그리고, 위 끝 근처까지 올리면 onLoadOlder 로 앞쪽 묶음을 부릅니다. 받은 말을 messages 앞에 붙이면 보던 자리를 그대로 지키고 「새 메시지 보기」도 띄우지 않습니다. 불러오는 동안은 olderStatus 를 loading, 더 없으면 onLoadOlder 를 빼지 말고 end 로 둡니다. 보내면 잠시 뒤 답변 예시 칩이 생겨 대화 칸이 줄어드는데, 맨 아래를 보고 있었다면 맨 아래에 붙어 있습니다."
+          description="긴 대화는 최근 묶음만 그리고, 위 끝 근처까지 올리면 onLoadOlder 로 앞쪽 묶음을 부릅니다. 받은 말을 messages 앞에 붙이면 보던 자리를 그대로 지키고 「새 메시지 보기」도 띄우지 않습니다. 불러오는 동안은 olderStatus 를 loading, 더 없으면 onLoadOlder 를 빼지 말고 end 로 둡니다. 보내면 잠시 뒤 답변 예시 칩이 생겨 대화 칸이 줄어드는데, 맨 아래를 보고 있었다면 맨 아래에 붙어 있습니다. animateNew 와 함께 써도 앞에 붙인 말은 움직이지 않고 보낸 말만 올라옵니다."
           code={{
             web: `<ChatThread
+  animateNew                     // 앞에 붙인 말은 움직이지 않는다
   messages={messages}            // 오래된 것부터
   onLoadOlder={loadOlder}        // 받은 묶음을 messages 앞에 붙인다
   olderStatus={status}           // 'idle' | 'loading' | 'error' | 'end'
@@ -331,6 +428,78 @@ export default function ChatThreadPage() {
           }}
         >
           <OlderDemo />
+        </Example>
+        <Example
+          title="새 말 등장 (animateNew)"
+          description="animateNew 를 주면 화면이 뜬 뒤 새로 붙은 말이 아래에서 올라오며 나타납니다. 한 번에 여러 말이 오면 위에서부터 차례로 조금씩 늦게 들어옵니다. 처음 그린 말과 앞쪽 불러오기로 앞에 붙인 말은 움직이지 않고, 동작 줄이기가 켜져 있으면 움직임 없이 옅었다가 나타나기만 합니다. 보내 보면 내 말이, 잠시 뒤 하루의 말 두 개가 차례로 올라옵니다."
+          code={{
+            web: `<ChatThread
+  animateNew
+  messages={messages}   // 뒤에 붙인 말만 올라온다
+  typing={waiting ? '하루' : undefined}
+  composer={<ChatComposer onSend={send} disabled={waiting} />}
+/>`,
+            swift: `TChatThread(messages: messages, typing: waiting ? "하루" : nil, animateNew: true) {
+  TChatComposer(text: $draft, disabled: waiting, onSend: send)
+}`,
+            kotlin: `TChatThread(
+  messages = messages,
+  typing = if (waiting) "하루" else null,
+  animateNew = true,
+  composer = { TChatComposer(value = draft, onValueChange = { draft = it }, onSend = ::send, disabled = waiting) },
+)`,
+          }}
+        >
+          <AnimateDemo />
+        </Example>
+        <Example
+          title="보내는 중 · 받아 적는 중 옅게 (pending)"
+          description="pending 을 주면 글자 줄 없이 말풍선 바탕과 대사 글자만 옅어지고, 빼면 스르륵 또렷해집니다. 이름 · 후리가나 · 발음 · 뜻은 제 색 그대로이고, 시각 줄도 그대로라 화면이 들썩이지 않습니다. 확정할 때 id 는 바꾸지 마세요 — 바꾸면 새 말로 보아 다시 올라오고 화면 읽기도 다시 읽습니다. 보내는 중은 sending, 음성 입력으로 받아 적는 중은 listening 이고, 화면 읽기에는 「보내는 중」 · 「듣는 중」을 숨은 글자로 읽어 줍니다. 받아 적는 동안은 글이 늘 때마다 다시 읽지 않고, 확정은 조용히 지나갑니다(보내지 못했으면 status 를 failed 로). 「보내는 중」 글자 줄이 필요하면 지금처럼 status 를 씁니다. 마이크를 누르면 받아 적는 말이 늘다가 보내집니다."
+          code={{
+            web: `<ChatThread
+  plain
+  animateNew
+  messages={[
+    ...messages,
+    { id: '9', side: 'me', line: draftHeard, pending: 'listening' },          // 받아 적는 중
+    { id: '8', side: 'me', line: '곧 갈게', time: '오전 8:05', pending: 'sending' }, // 보내는 중 — 받으면 pending 을 뺀다
+  ]}
+/>`,
+            swift: `TChatThread(messages: messages, plain: true, animateNew: true)
+// 한 말: TChatMessage(id: "8", side: .me, line: "곧 갈게", time: "오전 8:05", pending: .sending)
+//       TChatMessage(id: "9", side: .me, line: heard, pending: .listening)`,
+            kotlin: `TChatThread(messages = messages, plain = true, animateNew = true)
+// 한 말: TChatMessage(id = "8", side = Me, line = "곧 갈게", time = "오전 8:05", pending = TChatPending.Sending)
+//       TChatMessage(id = "9", side = Me, line = heard, pending = TChatPending.Listening)`,
+          }}
+        >
+          <PendingDemo />
+        </Example>
+        <Example
+          title="줄 표시 자리 (className · data)"
+          description="메시지의 className 과 data 는 말 한 줄 요소에 그대로 붙습니다. 검색으로 찾은 말을 칠하거나, 앱의 검사 · 분석이 줄을 찾을 표시를 달 때 씁니다. 부품 안쪽 구조(말풍선 요소 · 정렬 클래스)를 고르는 선택자는 부품이 바뀌면 깨지니 이 자리를 씁니다. role · aria 는 열려 있지 않습니다."
+          code={{
+            web: `{
+  id: '2', side: 'me', line: '7시 어때?',
+  className: 'rounded-md bg-surface-2 p-2',  // 줄 요소에 붙는 class
+  data: { found: '' },                        // → data-found=""
+}`,
+            swift: `// className · data 는 웹 전용 — 네이티브는 행을 꾸미는 자리
+TChatThread(messages: messages, plain: true, rowModifier: { message, row in
+  row.padding(message.id == foundID ? TenseigoSpace.s2 : 0)
+     .background(message.id == foundID ? TenseigoColor.surface2 : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
+})`,
+            kotlin: `// className · data 는 웹 전용 — 네이티브는 행을 꾸미는 자리
+TChatThread(
+  messages = messages,
+  plain = true,
+  rowModifier = { message ->
+    if (message.id == foundId) Modifier.background(TenseigoColor.surface2, RoundedCornerShape(TenseigoRadius.md)).padding(TenseigoSpace.s2) else Modifier
+  },
+)`,
+          }}
+        >
+          <RowMarkDemo />
         </Example>
       </Section>
       <Section title="속성">
