@@ -34,6 +34,21 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    upgrade: [
+      '한국어 화면에서도 AudioButton 천천히 버튼 글자를 「ゆっくり」로 두려면 UiTextProvider 에 messages={{ learn: { audioSlow: \'ゆっくり\' } }} 를 넘깁니다 — 내장 일본어 글과 같으면 예전처럼 일본어 글꼴 · lang="ja" 로 그립니다',
+    ],
+    items: [
+      { type: 'fixed', text: 'ChatThread 굴림 칸이 안쪽 화면 읽기 전용 요소의 기준점이 되어, 바깥 화면이 길게 굴러가지 않습니다', page: '/learning/chat-thread' },
+      { type: 'added', text: 'ChatThread 에 위로 올려 앞쪽 대화 불러오기(onLoadOlder · olderStatus)를 더했습니다 — 앞에 붙여도 보던 자리를 지키고, 대화 칸 높이가 바뀌어도 맨 아래를 유지합니다', page: '/learning/chat-thread' },
+      { type: 'added', text: 'ChatThread 에 상대 말 글 문단(otherStyle), 내 이름 · 얼굴 숨기기(showMeIdentity), 내 말풍선 글 길이 맞춤(fitMine), 이어 말하기(continued)를 더했습니다', page: '/learning/chat-thread' },
+      { type: 'added', text: 'SpeakerBubble 에 identity(continued · hidden)를 더해 이어 말할 때 얼굴 · 이름을 한 번만 보이거나 숨길 수 있습니다', page: '/learning/speaker-bubble' },
+      { type: 'fixed', text: 'AudioButton 천천히 버튼 글자가 화면 언어를 따릅니다(한국어 「천천히」 · 일본어 「ゆっくり」). 글자의 언어(lang)는 그 글자의 언어입니다(내장 한국어 · 일본어 글이면 그 언어, 앱이 넘긴 글이면 화면 언어)', page: '/learning/audio-button' },
+      { type: 'added', text: 'ChatComposer 에 autoFocus · ref 를 더했습니다 — 앱이 입력칸에 포커스를 줄 수 있습니다(스크롤 없음, 다른 곳의 포커스는 빼앗지 않음)', page: '/learning/chat-composer' },
+      { type: 'added', text: 'Flashcard 에 swipeHint 를 더했습니다 — 밀기 전에도 카드 아래에 「← 다시 · 알아요 →」 방향 안내를 보입니다(기본 꺼짐)', page: '/learning/flashcard' },
+    ],
+  },
+  {
     version: '0.1.3',
     date: '2026-11-30',
     items: [

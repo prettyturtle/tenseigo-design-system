@@ -48,6 +48,8 @@ export interface SpeakerBubbleProps extends Omit<HTMLAttributes<HTMLDivElement>,
   footer?: ReactNode;
   /** other = 상대(기본, 얼굴 왼쪽) · me = 나(좌우를 뒤집어 얼굴 오른쪽, 바탕 accentSoft) — ChatThread 의 내 말 */
   side?: 'other' | 'me';
+  /** 얼굴 · 이름 줄 — show 그림(기본) · continued 같은 사람이 이어 말함(얼굴 자리는 빈 칸으로 줄을 맞추고 이름 줄 · 꼬리 없음) · hidden 얼굴 · 이름 줄 없음. 읽어 주는 이름은 늘 그대로 */
+  identity?: 'show' | 'continued' | 'hidden';
 }
 
 // 펼칠 때 대사 → 발음 → 뜻 순서로 stagger 간격을 두고 올라온다
@@ -77,6 +79,7 @@ export function SpeakerBubble({
   badge,
   footer,
   side = 'other',
+  identity = 'show',
   className,
   ...rest
 }: SpeakerBubbleProps) {
@@ -99,23 +102,28 @@ export function SpeakerBubble({
   return (
     <div role="group" aria-label={fill(L.bubbleOf, { name })} className={cn('flex min-w-0 items-start gap-3', me && 'flex-row-reverse', className)} {...rest}>
       {/* 크기는 말풍선 얼굴 토큰, 글자 굵기는 예전 한 글자 얼굴(headline) 그대로 */}
-      <Avatar name={name} image={avatar} initials={avatarText ?? name.slice(0, 1)} tone={tone} decorative className="size-(--speaker-bubble-avatar)! font-semibold!" />
+      {identity === 'show' && (
+        <Avatar name={name} image={avatar} initials={avatarText ?? name.slice(0, 1)} tone={tone} decorative className="size-(--speaker-bubble-avatar)! font-semibold!" />
+      )}
+      {identity === 'continued' && <span aria-hidden className="size-(--speaker-bubble-avatar) shrink-0" />}
       <div className="min-w-0 flex-1">
-        <div className={cn('mb-2 flex min-h-5 items-center gap-2 text-caption font-semibold text-text-muted', me && 'justify-end')}>
-          <span className="min-w-0 truncate">
-            {name}
-            {role && <span className="font-normal"> · {role}</span>}
-          </span>
-          {badge}
-        </div>
+        {identity === 'show' && (
+          <div className={cn('mb-2 flex min-h-5 items-center gap-2 text-caption font-semibold text-text-muted', me && 'justify-end')}>
+            <span className="min-w-0 truncate">
+              {name}
+              {role && <span className="font-normal"> · {role}</span>}
+            </span>
+            {badge}
+          </div>
+        )}
         <div
           className={cn(
             'grid grid-cols-[minmax(0,1fr)]',
             me ? 'bg-accent-soft' : 'bg-surface',
             'px-4 py-4 shadow-[inset_0_0_0_1px_var(--color-border)]',
-            // 꼬리(작은 모서리)는 얼굴 쪽 위
+            // 꼬리(작은 모서리)는 얼굴 쪽 위 — 이어 말한 말풍선은 앞 말풍선에 붙어 있으니 꼬리 없이
             'rounded-(--speaker-bubble-radius)',
-            me ? 'rounded-tr-(--speaker-bubble-tail-radius)' : 'rounded-tl-(--speaker-bubble-tail-radius)',
+            identity !== 'continued' && (me ? 'rounded-tr-(--speaker-bubble-tail-radius)' : 'rounded-tl-(--speaker-bubble-tail-radius)'),
           )}
         >
           {revealable && (
