@@ -60,6 +60,11 @@
       "types": "./dist/backoffice/table.d.ts",
       "default": "./dist/backoffice/table.js"
     },
+    "./data-display/swipeRow": {
+      "tenseigo-source": "./src/data-display/swipeRow.ts",
+      "types": "./dist/data-display/swipeRow.d.ts",
+      "default": "./dist/data-display/swipeRow.js"
+    },
     "./feedback/alertTones": {
       "tenseigo-source": "./src/feedback/alertTones.ts",
       "types": "./dist/feedback/alertTones.d.ts",
