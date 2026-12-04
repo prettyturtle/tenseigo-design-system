@@ -20,6 +20,7 @@ export function useElementAnimate<T extends Element>() {
   const run = useCallback((el: Element, keyframes: DOMKeyframesDefinition, options?: AnimationOptions) => {
     const c = animate(el, keyframes, options);
     running.current.add(c);
+    // hako-debt: Motion stop() 은 finished 를 풀지 않아 도중에 멈춘 컨트롤이 언마운트까지 남음 — 직접 stop 하는 사용처가 생기면 stop 도 감싸 지운다
     void c.finished.then(() => running.current.delete(c));
     return c;
   }, []);

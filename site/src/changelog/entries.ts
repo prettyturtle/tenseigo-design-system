@@ -34,6 +34,14 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'fixed', text: 'ChatThread 계약의 임시 줄 접근성 메모를 고쳤습니다 — 네이티브도 같은 id 로 풀린 결과를 부품이 새 말로 읽어 주므로, 앱은 기다림만 알리고 결과를 따로 알리지 않습니다', page: '/learning/chat-thread' },
+      { type: 'added', text: 'Tabs 에 패널 자리 높이(panelHeight)를 더했습니다 — "selected" 면 고른 패널 높이만 차지해, 요약은 길고 목록은 짧은 화면에서 짧은 탭 아래가 비지 않습니다. 높이는 스프링으로 바뀌고 동작 줄이기에서는 바로 바뀝니다. 주지 않으면 지금처럼 가장 긴 패널 높이입니다', page: '/navigation/tabs' },
+      { type: 'added', text: 'WordEntry 에 표현 언어(lang)를 더했습니다 — 영어 구 · 문장처럼 일본어가 아닌 표현은 후리가나 없이 글자 그대로 그리고, 표현 · 뜻 · 예문을 위아래로 쌓아 긴 문장도 좁은 폰에서 줄바꿈됩니다. 주지 않으면 지금 그대로입니다', page: '/learning/word-entry' },
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-04',
     items: [
