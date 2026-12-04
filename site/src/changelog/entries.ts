@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'ChatComposer 에 보낸 뒤 칸에 커서를 다시 둘지 고르는 refocusOnSend 를 더했습니다 — false 면 보낸 뒤 칸에서 커서를 빼 휴대폰 키보드를 내리고, \'auto\' 면 마우스 화면에서만 칸으로 돌아옵니다. 기본은 지금처럼 칸으로 돌아오고, 키보드로 보내기 버튼을 눌렀으면 어느 값이든 칸으로 갑니다', page: '/learning/chat-composer' },
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-04',
     items: [

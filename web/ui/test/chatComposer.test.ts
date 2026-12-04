@@ -2,7 +2,7 @@
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { canSend, ChatComposer, isSendKey } from '../src/learning/ChatComposer.tsx';
+import { canSend, ChatComposer, focusAfterSend, isSendKey, resolveRefocus } from '../src/learning/ChatComposer.tsx';
 import { UiTextProvider } from '../src/theme/UiTextProvider.tsx';
 
 const key = (o: Partial<{ key: string; shiftKey: boolean; keyCode: number; isComposing: boolean }>) => {
@@ -61,5 +61,41 @@ describe('서버 그림', () => {
     expect(ja).toContain('aria-label="送信"');
     expect(ja).not.toMatch(/[가-힣]/);
     expect(renderToStaticMarkup(h(ChatComposer, { onSend: noop, label: '하루에게 보낼 말' }))).toContain('aria-label="하루에게 보낼 말"');
+  });
+});
+
+// 개선 요청 #15 — 보낸 뒤 칸에 커서를 다시 둘지 (refocusOnSend). 기본은 전과 같이 칸으로
+describe('#15 refocusOnSend — 보낸 뒤 포커스', () => {
+  it('기본(true)은 어디서 보냈든 칸으로 — 전과 같다', () => {
+    for (const from of ['field', 'keyboard', 'pointer'] as const) expect(focusAfterSend(true, from)).toBe('field');
+  });
+  it('돌려주지 않으면 칸에 있던 커서를 빼 화면 키보드를 내린다 (Enter · 손가락으로 보내기)', () => expect(focusAfterSend(false, 'field')).toBe('blur'));
+  it('돌려주지 않아도 키보드로 주 버튼 · 칩을 눌렀으면 칸으로 — 꺼지는 버튼에 포커스를 두지 않는다', () => expect(focusAfterSend(false, 'keyboard')).toBe('field'));
+  it('손가락 · 마우스로 칩을 눌렀으면 그대로 둔다 (칸으로 오면 키보드가 다시 뜬다)', () => expect(focusAfterSend(false, 'pointer')).toBe('keep'));
+
+  const withPointer = (fine: boolean | undefined, fn: () => void) => {
+    const g = globalThis as { matchMedia?: unknown };
+    const was = g.matchMedia;
+    g.matchMedia = fine === undefined ? undefined : (q: string) => ({ matches: q === '(pointer: fine)' && fine });
+    try {
+      fn();
+    } finally {
+      g.matchMedia = was;
+    }
+  };
+  it("'auto' 는 보내는 순간 (pointer: fine) 일 때만 돌려준다", () => {
+    withPointer(true, () => expect(resolveRefocus('auto')).toBe(true));
+    withPointer(false, () => expect(resolveRefocus('auto')).toBe(false));
+  });
+  it("matchMedia 가 없는 곳의 'auto' 는 기본처럼 돌려준다", () => withPointer(undefined, () => expect(resolveRefocus('auto')).toBe(true)));
+  it('true · false 는 그대로', () => {
+    expect(resolveRefocus(true)).toBe(true);
+    expect(resolveRefocus(false)).toBe(false);
+  });
+  it('서버 그림은 어느 값이든 기본과 글자 하나까지 같다 (판별은 보내는 순간에만)', () => {
+    const base = { onSend: noop, suggestions: ['はい'], variant: 'box' as const, onVoiceMode: noop };
+    const plain = renderToStaticMarkup(h(ChatComposer, base));
+    for (const refocusOnSend of [true, false, 'auto'] as const) expect(renderToStaticMarkup(h(ChatComposer, { ...base, refocusOnSend }))).toBe(plain);
+    expect(renderToStaticMarkup(h(ChatComposer, { onSend: noop, refocusOnSend: 'auto' }))).toBe(renderToStaticMarkup(h(ChatComposer, { onSend: noop })));
   });
 });

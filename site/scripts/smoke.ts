@@ -611,12 +611,41 @@ async function chatChecks(browser: Browser, label: string) {
     await fig.locator('textarea:enabled').waitFor({ timeout: 3000 });
     await page.waitForTimeout(300);
     if (!(await field.evaluate((t) => document.activeElement === t))) problems.push('답이 붙은 뒤 포커스가 칸으로 돌아오지 않음');
+
+    // 보낸 뒤 포커스 (#15) — 기본은 Enter · 보내기 버튼 어느 쪽이든 칸으로
+    const focusedIn = (l: typeof field) => l.evaluate((t) => document.activeElement === t);
+    const plain = page.locator('main figure').filter({ hasText: '답변 예시 · 마이크' }).first();
+    await plain.scrollIntoViewIfNeeded();
+    const plainField = plain.locator('textarea');
+    await plainField.fill('はい');
+    await plainField.press('Enter');
+    if (!(await focusedIn(plainField))) problems.push('기본: Enter 로 보낸 뒤 포커스가 칸에 없음');
+    await plainField.fill('はい');
+    await plain.getByRole('button', { name: '보내기' }).click();
+    if (!(await focusedIn(plainField))) problems.push('기본: 보내기 버튼으로 보낸 뒤 포커스가 칸에 없음');
+    // refocusOnSend={false} — Enter · 버튼을 눌러 보내면 칸에서 빠지고(키보드가 내려감), 키보드로 버튼을 눌렀으면 칸으로
+    const off = page.locator('[data-smoke-refocus]');
+    await off.scrollIntoViewIfNeeded();
+    const offField = off.locator('textarea');
+    const offSend = off.getByRole('button', { name: '보내기' });
+    await offField.fill('はい');
+    await offField.press('Enter');
+    if (await focusedIn(offField)) problems.push('refocusOnSend=false: Enter 로 보낸 뒤에도 칸에 포커스');
+    await offField.fill('はい');
+    await offField.focus();
+    await offSend.click();
+    if (await focusedIn(offField)) problems.push('refocusOnSend=false: 보내기 버튼을 누른 뒤에도 칸에 포커스');
+    await offField.fill('はい');
+    await offSend.focus();
+    await page.keyboard.press('Enter');
+    if (!(await focusedIn(offField))) problems.push('refocusOnSend=false: 키보드로 보내기 버튼을 누른 뒤 포커스가 칸으로 오지 않음 (꺼진 버튼에서 잃음)');
+    if ((await off.locator('ul li.self-end').count()) !== 3) problems.push(`refocusOnSend=false: 보낸 말이 ${await off.locator('ul li.self-end').count()}개 (3개여야 함)`);
   } catch (e) {
     problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
   }
   if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
   if (problems.length) fail(`${label} 대화: ${problems.join(', ')}`);
-  else ok(`${label} 대화: 앞쪽을 붙여도 보던 자리 그대로 · 한 번만 부름 · 「새 메시지 보기」 없음 · end 뒤 늘어난 수 읽음 · 칸이 줄어도 맨 아래 · 답 뒤 칸으로 포커스 · 남의 포커스를 빼앗지 않음`);
+  else ok(`${label} 대화: 앞쪽을 붙여도 보던 자리 그대로 · 한 번만 부름 · 「새 메시지 보기」 없음 · end 뒤 늘어난 수 읽음 · 칸이 줄어도 맨 아래 · 답 뒤 칸으로 포커스 · 남의 포커스를 빼앗지 않음 · 보낸 뒤 칸으로(refocusOnSend=false 면 빠짐, 키보드로 버튼을 눌렀으면 칸으로)`);
   await close();
 }
 
