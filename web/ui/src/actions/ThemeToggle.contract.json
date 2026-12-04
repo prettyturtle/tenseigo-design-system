@@ -2,7 +2,7 @@
   "$schema": "../../contract.schema.json",
   "name": "ThemeToggle",
   "category": "actions",
-  "summary": "라이트 모드 ↔ 다크 모드 전환 버튼. IconButton(outline) 위에 해·달이 겹쳐 돌며 바뀐다. 누르면 앱 전체 모드가 바뀐다.",
+  "summary": "라이트 모드 ↔ 다크 모드 전환 버튼. IconButton(outline) 위에 해·달이 겹쳐 돌며 바뀐다. 누르면 앱 전체 모드가 바뀐다. 기기 밝기를 따라가는 중(시스템 설정)이면 지금 보이는 밝기를 보여 주고, 누르면 그 반대로 고정된다 — 「시스템 설정」으로 돌아가는 것은 앱 설정 화면(세 값 고르기)의 일이다.",
   "anatomy": [
     {
       "name": "container",
@@ -41,12 +41,12 @@
     {
       "id": "default",
       "name": "밝은 화면",
-      "description": "해 보임, aria-pressed=false"
+      "description": "해 보임, aria-pressed=false. 시스템 설정이고 기기가 밝을 때도 같다"
     },
     {
       "id": "selected",
       "name": "다크 모드",
-      "description": "달 보임, aria-pressed=true"
+      "description": "달 보임, aria-pressed=true. 시스템 설정이고 기기가 어두울 때도 같다"
     }
   ],
   "tokens": [
@@ -78,8 +78,8 @@
     "largeText": "IconButton 과 같다."
   },
   "platform": {
-    "web": "ThemeProvider.toggleTheme → <html data-theme>. 서버에서 그리는 앱은 ThemeProvider 에 cookie 를 주고 서버가 parseThemeCookie 로 읽어 initial 로 넘겨, 서버와 브라우저의 첫 그림(aria-pressed·해/달)을 같게 한다",
-    "swiftui": "TThemeToggle(isDark: $dark, label:, variant:, size:) — 앱 설정의 밝기를 바꾸는 TIconButton(해 · 달 겹침, ts.springs.snappy · 동작 줄이기는 투명도). 앱이 그 값을 .tenseigo(theme:) 에 넘긴다. 켜짐은 .isToggle + .isSelected",
-    "compose": "앱 상태의 darkTheme 를 바꾸는 IconToggleButton"
+    "web": "ThemeProvider.toggleTheme → <html data-theme>. 지금 보이는 밝기(theme)의 반대를 고른 밝기로 저장한다(themeMode 'system' 이던 것도). 세 값 고르기는 useTheme 의 themeMode · setThemeMode 를 SegmentedControl 로 묶는다. 서버에서 그리는 앱은 ThemeProvider 에 cookie 를 주고 서버가 parseThemeCookie 로 읽어 initial 로 넘겨, 서버와 브라우저의 첫 그림(aria-pressed·해/달)을 같게 한다 — 시스템 설정이면 쿠키의 theme 은 마지막으로 본 밝기라, 그 사이 기기가 바뀌었으면 그린 직후 한 번 맞춘다(색은 첫 화면 스크립트가 이미 기기 밝기로 건다)",
+    "swiftui": "TThemeToggle(isDark: $dark, label:, variant:, size:) — 앱 설정의 밝기를 바꾸는 TIconButton(해 · 달 겹침, ts.springs.snappy · 동작 줄이기는 투명도). 앱이 그 값을 .tenseigo(theme:) 에 넘긴다. 켜짐은 .isToggle + .isSelected. 시스템 설정(.tenseigo(theme: nil) — 기기를 따라감)인 앱은 isDark 를 .tenseigo(...) 아래 화면에서 읽은 ts 로 Binding(get: { ts.theme == .dark }, set: { 앱 설정 = $0 ? .dark : .light }) 로 넘겨, 지금 보이는 밝기를 보여 주고 누르면 그 반대로 고정한다. 세 값 고르기는 설정 화면의 TSegmentedControl",
+    "compose": "앱 상태의 밝기(시스템 설정 · 라이트 · 다크)를 바꾸는 IconToggleButton. 시스템 설정이면 darkTheme = isSystemInDarkTheme() 로 기기가 바뀌면 다시 그려지고, 누르면 지금 보이는 밝기의 반대로 고정한다"
   }
 }

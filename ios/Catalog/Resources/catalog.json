@@ -99,7 +99,7 @@
           "components": [
             {
               "name": "ThemeToggle",
-              "summary": "라이트 모드 ↔ 다크 모드 전환 버튼. IconButton(outline) 위에 해·달이 겹쳐 돌며 바뀐다. 누르면 앱 전체 모드가 바뀐다.",
+              "summary": "라이트 모드 ↔ 다크 모드 전환 버튼. IconButton(outline) 위에 해·달이 겹쳐 돌며 바뀐다. 누르면 앱 전체 모드가 바뀐다. 기기 밝기를 따라가는 중(시스템 설정)이면 지금 보이는 밝기를 보여 주고, 누르면 그 반대로 고정된다 — 「시스템 설정」으로 돌아가는 것은 앱 설정 화면(세 값 고르기)의 일이다.",
               "step": "F1",
               "status": "있음",
               "swift": "TThemeToggle",

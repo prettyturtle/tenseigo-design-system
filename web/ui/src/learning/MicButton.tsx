@@ -2,11 +2,13 @@
 import { motion as tokens } from '@tenseigo/design-tokens';
 import { Mic, Square } from 'lucide-react';
 import { useEffect, useRef, type ButtonHTMLAttributes, type KeyboardEvent, type PointerEvent, type Ref } from 'react';
-import { Icon } from '../icons/Icon.tsx';
+import { Icon, type IconSize } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { haptic } from '../lib/haptics.ts';
 import { usePress } from '../lib/usePress.ts';
 import { useLearnText } from '../theme/UiTextProvider.tsx';
+
+export type MicButtonSize = 'sm' | 'md' | 'lg';
 
 export interface MicButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'aria-pressed'> {
   /** 듣는 중인지 (제어) */
@@ -17,6 +19,8 @@ export interface MicButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   /** 버튼 아래 안내 글자. 기본 "누르고 말하기" / "듣는 중" */
   hint?: string;
   listeningHint?: string;
+  /** 지름 — sm 40 · md 56 · lg 72(기본). 고리 자리 · 아이콘 · 안내 글자 간격이 함께 바뀐다 */
+  size?: MicButtonSize;
   /** 읽어 주는 이름. 기본 "말하기" */
   label?: string;
   ref?: Ref<HTMLButtonElement>;
@@ -24,6 +28,13 @@ export interface MicButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
 
 /** 이보다 오래 누르고 있으면 "누르는 동안 녹음", 짧으면 "눌러서 켜고 다시 눌러 끄기" (motion.duration.slow 와 같은 400ms) */
 const HOLD_MS = tokens.duration.slow;
+
+// 고리 자리는 지름마다 micButton.ringRoom* = (지름 + 8) × (ringScale − 1) / 2. sm 은 지름이 44 보다 작아 누르는 영역만 넓힌다
+const box: Record<MicButtonSize, { size: string; room: string; icon: IconSize; gap: string; hit?: string }> = {
+  sm: { size: 'size-(--mic-button-size-sm)', room: 'p-(--mic-button-ring-room-sm)', icon: 'sm', gap: 'gap-2', hit: 'hit-area' },
+  md: { size: 'size-(--mic-button-size-md)', room: 'p-(--mic-button-ring-room-md)', icon: 'md', gap: 'gap-2' },
+  lg: { size: 'size-(--mic-button-size)', room: 'p-(--mic-button-ring-room)', icon: 'lg', gap: 'gap-3' },
+};
 
 /**
  * 말하기 녹음 버튼. 누르고 있는 동안 듣고, 떼면 멈춘다 (길게 누르기).
@@ -36,6 +47,7 @@ export function MicButton({
   level = 0,
   hint: hintProp,
   listeningHint: listeningHintProp,
+  size = 'lg',
   label: labelProp,
   disabled,
   className,
@@ -64,11 +76,12 @@ export function MicButton({
   }, [listening]);
 
   const v = Math.max(0, Math.min(1, level));
+  const s = box[size];
 
   return (
-    <div className={cn('inline-flex flex-col items-center gap-3', className)}>
+    <div className={cn('inline-flex flex-col items-center', s.gap, className)}>
       {/* 고리는 transform 이라 자리를 차지하지 않는다 — 가장 커졌을 때만큼 둘레를 미리 비워 아래 안내 글자를 덮지 않게 한다 */}
-      <div className="p-(--mic-button-ring-room)">
+      <div className={s.room}>
         <button
           ref={ref}
           type="button"
@@ -106,7 +119,10 @@ export function MicButton({
             pressProps.onKeyUp(e);
           }}
           className={cn(
-            'pressable disabled-state relative grid size-(--mic-button-size) shrink-0 cursor-pointer touch-none place-items-center rounded-full select-none',
+            s.hit,
+            'pressable disabled-state relative grid',
+            s.size,
+            'shrink-0 cursor-pointer touch-none place-items-center rounded-full select-none',
             'outline-offset-4 focus-visible:outline-2 focus-visible:outline-focus',
             'transition-[background-color,color] duration-fast ease-standard',
             listening ? 'bg-accent-strong text-on-accent' : 'bg-primary text-on-primary',
@@ -129,7 +145,7 @@ export function MicButton({
             className="pointer-events-none absolute -inset-1 hidden rounded-full bg-accent reduced:block"
             style={{ opacity: listening ? 0.15 + v * 0.45 : 0 }}
           />
-          <Icon icon={listening ? Square : Mic} size="lg" fill={listening ? 'currentColor' : 'none'} className="relative" />
+          <Icon icon={listening ? Square : Mic} size={s.icon} fill={listening ? 'currentColor' : 'none'} className="relative" />
         </button>
       </div>
       {/* 두 안내를 같은 칸에 겹쳐 두어 바뀌어도 폭·높이가 그대로다 */}

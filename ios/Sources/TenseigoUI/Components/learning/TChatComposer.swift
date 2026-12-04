@@ -13,6 +13,21 @@ public enum TChatComposerVariant: Sendable, CaseIterable {
   case `default`, box
 }
 
+/// 보낸 뒤 칸에 커서를 다시 둘지 — always 늘 · never 칸에 있던 커서를 빼 키보드를 내림 · auto Mac 이나 하드웨어 키보드를 쓸 때만 둠(웹 true · false · 'auto')
+public enum TChatComposerRefocus: Sendable, CaseIterable {
+  case always, never, auto
+}
+
+/// 보내기 직전 포커스가 있던 곳 — 보낸 뒤 포커스를 어디로 둘지 정한다
+enum ComposerSendOrigin: Sendable {
+  case field, action, chip, elsewhere
+}
+
+/// 보낸 뒤 할 일 — 그대로 · 칸으로 · 칸에서 빼기
+enum ComposerFocusMove: Sendable {
+  case stay, field, release
+}
+
 /// 주 버튼이 지금 할 일 — 보내기 · 음성 모드 시작 · 답변 정지
 enum ComposerAction: Sendable, CaseIterable {
   case send, voice, stop
@@ -25,6 +40,7 @@ enum ComposerAction: Sendable, CaseIterable {
 public struct TChatComposer<Mic: View>: View {
   public typealias PickMode = TChatComposerPickMode
   public typealias Variant = TChatComposerVariant
+  public typealias Refocus = TChatComposerRefocus
 
   @Binding private var text: String
   private let variant: Variant
@@ -40,6 +56,7 @@ public struct TChatComposer<Mic: View>: View {
   private let maxRows: Int
   private let autoFocus: Bool
   private let external: FocusState<Bool>.Binding?
+  private let refocusOnSend: Refocus
   private let disabled: Bool
   private let sendDisabled: Bool
   private let responding: Bool
@@ -56,6 +73,8 @@ public struct TChatComposer<Mic: View>: View {
   @State private var autoFocused = false
   /// 주 버튼의 키보드 포커스 — 꺼지는 상태로 바뀌면 칸으로 옮긴다
   @FocusState private var actionFocused: Bool
+  /// 키보드로 옮겨 간 칩 — 손가락으로 누른 칩은 포커스를 가져가지 않는다
+  @FocusState private var chipFocused: String?
   /// box 의 두 줄 모양과 그 판정에 쓰는 잰 값(상자 안쪽 폭 · 앞 도구 폭 · 뒤 묶음 폭 · 칸 높이 · 상자 높이)
   @State private var stacked = false
   @State private var inner: CGFloat = 0
@@ -73,6 +92,8 @@ public struct TChatComposer<Mic: View>: View {
   /// 상대가 답하는 동안 이어서 칠 수 있게(칸을 끄면 매 턴 키보드가 내려간다).
   /// `autoFocus` 는 처음 뜰 때(그리고 disabled 가 풀릴 때) 포커스가 아무 데도 없으면 칸에 커서를 둔다 — 다른 칸의 포커스는 빼앗지 않는다. 키보드가 화면을 가리는 아이폰에서는 앱이 끈다.
   /// `focused` 는 앱이 칸에 포커스를 주고 읽는 자리(`@FocusState`).
+  /// `refocusOnSend` 는 보낸 뒤 칸에 커서를 다시 둘지 — `.never` 면 칸에 있던 커서를 빼 키보드를 내려 상대의 답이 보이게, `.auto` 면 Mac 이나 하드웨어 키보드를 쓸 때만 둔다.
+  /// 키보드로 주 버튼 · 칩을 눌러 보냈으면 어느 값이든 칸으로 돌아가고, 앱이 onSend 에서 포커스를 옮겼으면 그대로 둔다. 꺼졌던 칸이 다시 켜질 때의 autoFocus 도 이 값을 따른다.
   /// `onVoiceMode` 를 주면 칸이 비어 있을 때 주 버튼이 「음성 모드 시작」이 된다. `responding` 은 상대가 답하는 중 — 보내지 않고(Return · 주 버튼 · 바로 보내는 칩),
   /// `onStop` 이 있으면 주 버튼이 「답변 정지」가 된다. 칸은 켜 둔다. `leading` · `trailing` 은 box 의 칸 앞 · 뒤 도구 자리(default 에서는 그리지 않는다)
   public init<Leading: View, Trailing: View>(
@@ -90,6 +111,7 @@ public struct TChatComposer<Mic: View>: View {
     maxRows: Int = 5,
     autoFocus: Bool = false,
     focused: FocusState<Bool>.Binding? = nil,
+    refocusOnSend: Refocus = .always,
     disabled: Bool = false,
     sendDisabled: Bool = false,
     responding: Bool = false,
@@ -115,6 +137,7 @@ public struct TChatComposer<Mic: View>: View {
     self.maxRows = Swift.max(1, maxRows)
     self.autoFocus = autoFocus
     external = focused
+    self.refocusOnSend = refocusOnSend
     self.disabled = disabled
     self.sendDisabled = sendDisabled
     self.responding = responding
@@ -174,12 +197,13 @@ public struct TChatComposer<Mic: View>: View {
       claimFocus()
     }
     .onChange(of: autoFocus) { _, _ in claimFocus() }
-    .onChange(of: disabled) { _, _ in claimFocus() }
+    // 다시 켜질 때 칸에 커서를 두는 것도 보낸 뒤처럼 — 칸에서 빼는 화면이면 키보드를 다시 올리지 않는다(웹 resolveRefocus)
+    .onChange(of: disabled) { _, _ in if Self.keepsField(refocusOnSend, keyboardFirst: Self.keyboardFirst) { claimFocus() } }
     // 답하는 중이 시작 · 끝나 주 버튼이 저절로 바뀌면 새 이름을 읽어 준다
     .onChange(of: st.action) { old, now in
       if Self.announces(from: old, to: now) { AccessibilityNotification.Announcement(actionLabel(now)).post() }
     }
-    // 주 버튼이 꺼질 때(정지 → 빈 칸의 보내기) 그 버튼에 있던 키보드 포커스는 칸으로 — 바뀌는 주 버튼에서만(기본 보내기는 전과 같다)
+    // 주 버튼이 꺼질 때(정지 → 빈 칸의 보내기) 그 버튼에 있던 키보드 포커스는 칸으로 — 바뀌는 주 버튼에서만(보내서 꺼지는 것은 send 의 refocus 가 맡는다)
     .onChange(of: st.enabled) { _, now in
       if morph, !now, !disabled, actionFocused { focus.wrappedValue = true }
     }
@@ -305,7 +329,7 @@ public struct TChatComposer<Mic: View>: View {
 
   private func press(_ action: ComposerAction) {
     switch action {
-    case .send: send(text, typed: true)
+    case .send: send(text, typed: true, fromAction: true)
     case .voice: onVoiceMode?()
     case .stop: onStop?()
     }
@@ -343,13 +367,15 @@ public struct TChatComposer<Mic: View>: View {
     } else {
       // 답하는 중에는 바로 보내는 칩도 보내지 않는다(채우는 칩은 그대로 — 다음 말을 미리 쓸 수 있게)
       TChip(s, toggle: false) { pick(s) }
+        .focused($chipFocused, equals: s)
         .disabled(responding)
     }
   }
 
   /// `typed` 는 칸 글을 보낼 때 — 입력기 조합 중이면 먼저 확정한다(확정 전 가나가 나가거나, 비운 칸에 조합 글이 되살아나지 않게).
-  /// 초점은 건드리지 않는다 — 키보드가 내려가 있던 사람에게 칩 하나로 키보드가 올라오지 않게
-  private func send(_ raw: String, typed: Bool = false) {
+  /// 키보드가 내려가 있던 사람에게 칩 하나로 키보드를 올리지 않는다 — 보낸 뒤 포커스는 보내기 직전에 있던 곳으로 정한다(refocus).
+  /// `fromAction` · `chip` 은 누른 주 버튼 · 칩 — 그 요소에 키보드 포커스가 있었을 때만 키보드로 누른 것으로 본다(웹 pressed.el.contains)
+  private func send(_ raw: String, typed: Bool = false, fromAction: Bool = false, chip: String? = nil) {
     var s = raw
     #if os(iOS)
     if typed, probe.isComposing, let f = probe.field {
@@ -359,16 +385,64 @@ public struct TChatComposer<Mic: View>: View {
     }
     #endif
     guard Self.canSend(s), !disabled, !sendDisabled, !responding else { return }
+    let origin = Self.origin(field: focus.wrappedValue, action: fromAction && actionFocused, chip: chip != nil && chipFocused == chip)
     onSend(s.trimmingCharacters(in: .whitespacesAndNewlines))
+    refocus(from: origin)
     guard typed || s == text else { return }
     text = ""
     // 확정한 글이 다음 차례에 칸으로 돌아와도 다시 비운다
     DispatchQueue.main.async { if text == s { text = "" } }
   }
 
+  /// 보낸 뒤 포커스 — onSend 가 옮긴 포커스가 걸린 다음 차례에 정한다. 칸으로 돌릴 때는 다른 입력칸이 포커스를 갖지 않았을 때만, 뺄 때는 칸에 아직 남아 있을 때만
+  private func refocus(from origin: ComposerSendOrigin) {
+    switch Self.focusMove(from: origin, keepsField: Self.keepsField(refocusOnSend, keyboardFirst: Self.keyboardFirst)) {
+    case .stay: break
+    case .field: Task { @MainActor in if !FirstResponder.isOtherInput(than: probe.field) { focus.wrappedValue = true } }
+    case .release: Task { @MainActor in if focus.wrappedValue { focus.wrappedValue = false } }
+    }
+  }
+
+  /// 보내기 직전 포커스가 있던 곳 — 칸이 먼저(손가락으로 누른 버튼 · 칩은 칸의 포커스를 가져가지 않는다)
+  nonisolated static func origin(field: Bool, action: Bool, chip: Bool) -> ComposerSendOrigin {
+    field ? .field : action ? .action : chip ? .chip : .elsewhere
+  }
+
+  /// 칸에 있던 커서는 값대로 두거나 빼고, 키보드로 누른 주 버튼 · 칩에서 보냈으면 늘 칸으로(꺼지는 버튼에 포커스가 남지 않게). 그 밖은 그대로(웹 sendOrigin)
+  nonisolated static func focusMove(from origin: ComposerSendOrigin, keepsField: Bool) -> ComposerFocusMove {
+    switch origin {
+    case .field: keepsField ? .stay : .release
+    case .action, .chip: .field
+    case .elsewhere: .stay
+    }
+  }
+
+  /// 칸에 커서를 둘지 — auto 는 보내는 순간 키보드로 쓰는 화면(Mac · 하드웨어 키보드)인지로 정한다(웹 pointer: fine)
+  nonisolated static func keepsField(_ mode: Refocus, keyboardFirst: Bool) -> Bool {
+    switch mode {
+    case .always: true
+    case .never: false
+    case .auto: keyboardFirst
+    }
+  }
+
+  /// Mac(Mac 에서 도는 iPad 앱 · Catalyst 포함)이거나 하드웨어 키보드가 붙어 있나 — GCKeyboard 는 첫 키 입력 전에 비어 있을 수 있어 Mac 은 따로 본다
+  private static var keyboardFirst: Bool {
+    #if os(macOS)
+    return true
+    #else
+    if ProcessInfo.processInfo.isiOSAppOnMac || ProcessInfo.processInfo.isMacCatalystApp { return true }
+    #if canImport(GameController)
+    return GCKeyboard.coalesced != nil
+    #else
+    return false
+    #endif
+    #endif
+  }
+
   private func pick(_ s: String) {
     onPick?(s)
-    if pickMode == .send { return send(s) }
+    if pickMode == .send { return send(s, chip: s) }
     text = s
   }
 

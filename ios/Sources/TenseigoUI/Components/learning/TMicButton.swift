@@ -4,8 +4,12 @@ import SwiftUI
 /// 듣는 동안 고리가 소리 크기(level)에 맞춰 커지고, 동작 줄이기에서는 크기 대신 안쪽 accent 면의 투명도가 바뀐다. 녹음 · 인식은 앱이 `listening` 을 보고 한다.
 /// 마이크 · 음성 인식 권한 설명 문구(NSMicrophoneUsageDescription · NSSpeechRecognitionUsageDescription)는 앱 몫이다.
 public struct TMicButton: View {
+  /// 지름 40 · 56 · 72 — lg 는 화면 가운데 한 개(기본), md 는 화면 아래 줄, sm 은 카드 · 목록 안
+  public enum Size: Sendable, CaseIterable { case sm, md, lg }
+
   @Binding private var listening: Bool
   private let level: Double
+  private let size: Size
   private let hint: String?
   private let listeningHint: String?
   private let label: String?
@@ -17,10 +21,12 @@ public struct TMicButton: View {
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
 
-  /// `level` 은 지금 소리 크기 0–1(부모가 마이크에서 읽어 넘긴다). `hint` · `listeningHint` 는 버튼 아래 안내(기본 「누르고 말하기」 · 「듣는 중」)
-  public init(listening: Binding<Bool>, level: Double = 0, hint: String? = nil, listeningHint: String? = nil, label: String? = nil) {
+  /// `level` 은 지금 소리 크기 0–1(부모가 마이크에서 읽어 넘긴다). `size` 를 바꾸면 고리 자리 · 아이콘 · 안내 간격이 함께 바뀐다(sm 도 누르는 영역은 44).
+  /// `hint` · `listeningHint` 는 버튼 아래 안내(기본 「누르고 말하기」 · 「듣는 중」)
+  public init(listening: Binding<Bool>, level: Double = 0, size: Size = .lg, hint: String? = nil, listeningHint: String? = nil, label: String? = nil) {
     _listening = listening
     self.level = level
+    self.size = size
     self.hint = hint
     self.listeningHint = listeningHint
     self.label = label
@@ -29,8 +35,8 @@ public struct TMicButton: View {
   public var body: some View {
     let l = ts.messages.learn
     let ring = Self.ring(listening: listening, level: level, reduceMotion: ts.reduceMotion)
-    let side = TenseigoComponent.MicButton.size
-    VStack(spacing: TenseigoSpace.s3) {
+    let m = Self.metrics(size)
+    VStack(spacing: m.gap) {
       ZStack {
         Circle().fill(listening ? ts.colors.accentStrong : ts.colors.primary)
         // 동작 줄이기: 크기 대신 안쪽 accent 면이 소리 크기를 따른다
@@ -41,13 +47,13 @@ public struct TMicButton: View {
           // 듣는 중은 ■ — 웹 Square fill=currentColor 와 같은 경로로 속을 채운다
           if listening {
             IconFillShape(name: .square).fill(.foreground)
-              .frame(width: TIcon.Size.lg.points, height: TIcon.Size.lg.points)
+              .frame(width: m.icon.points, height: m.icon.points)
           }
-          TIcon(listening ? .square : .mic, size: .lg)
+          TIcon(listening ? .square : .mic, size: m.icon)
         }
         .foregroundStyle(listening ? ts.colors.onAccent : ts.colors.onPrimary)
       }
-      .frame(width: side, height: side)
+      .frame(width: m.diameter, height: m.diameter)
       .overlay {
         Circle().stroke(ts.colors.accent, lineWidth: ChoiceGeometry.ring)
           .padding(-TenseigoSpace.s1)
@@ -56,11 +62,13 @@ public struct TMicButton: View {
           .animation(ts.springs.snappy, value: ring)
       }
       .animation(TenseigoEase.standard(TenseigoDuration.fast), value: listening)
+      // sm 은 원보다 넓은 44 칸이 누르는 영역 — 고리 자리는 그 칸 바깥으로 남은 만큼만 둬 전체 크기가 웹과 같다
+      .frame(width: m.hit, height: m.hit)
       .contentShape(Circle())
       .gesture(press)
       // 누른 채 옆으로 움직여도 화면이 닫히지 않게
       .swipeBackYield()
-      .padding(TenseigoComponent.MicButton.ringRoom)
+      .padding(m.room)
       .accessibilityElement()
       .accessibilityLabel(label ?? l.micLabel)
       .accessibilityAddTraits(listening ? [.isButton, .isToggle, .isSelected] : [.isButton, .isToggle])
@@ -105,6 +113,29 @@ public struct TMicButton: View {
     guard let pressedAt else { return }
     if Self.stopsOnRelease(startedByPress: startedByPress, held: Date.now.timeIntervalSince(pressedAt)) { listening = false }
     self.pressedAt = nil
+  }
+
+  struct Metrics: Equatable {
+    var diameter: CGFloat
+    /// 누르는 칸 — 원이 44 보다 작으면 44
+    var hit: CGFloat
+    /// 누르는 칸 바깥의 고리 자리 — 전체는 지름 + 2 × ringRoom
+    var room: CGFloat
+    var icon: TIcon.Size
+    /// 원(고리 자리 포함)과 아래 안내 사이
+    var gap: CGFloat
+  }
+
+  /// 크기 한 표 — 지름 · 고리 자리 · 아이콘 · 안내 간격을 함께 고른다(웹 MicButton 의 box 표)
+  nonisolated static func metrics(_ size: Size) -> Metrics {
+    let c = TenseigoComponent.MicButton.self
+    let (d, ring, icon, gap): (CGFloat, CGFloat, TIcon.Size, CGFloat) = switch size {
+    case .sm: (c.sizeSm, c.ringRoomSm, .sm, TenseigoSpace.s2)
+    case .md: (c.sizeMd, c.ringRoomMd, .md, TenseigoSpace.s2)
+    case .lg: (c.size, c.ringRoom, .lg, TenseigoSpace.s3)
+    }
+    let hit = Swift.max(d, TenseigoSize.touch)
+    return Metrics(diameter: d, hit: hit, room: ring - (hit - d) / 2, icon: icon, gap: gap)
   }
 
   /// 떼는 순간 끌지 — 켜진 채로 눌렀거나 길게 눌렀으면 끈다(웹과 같다)

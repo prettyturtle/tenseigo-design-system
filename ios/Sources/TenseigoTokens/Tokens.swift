@@ -1486,11 +1486,20 @@ public enum TenseigoComponent {
   }
 
   public enum MicButton {
+    /// 기본(lg) 지름
     public static var size: CGFloat { 72 }
+    /// md 지름 — 화면 아래 줄
+    public static var sizeMd: CGFloat { 56 }
+    /// sm 지름 — 카드 · 목록 안. 누를 수 있는 영역은 size.touch(44)
+    public static var sizeSm: CGFloat { 40 }
     /// 소리 최대일 때 고리 배율
     public static var ringScale: Double { 1.5 }
     /// 버튼 둘레에 늘 비워 두는 자리 — 고리가 가장 커져도(ringScale) 위아래 글자·이웃을 덮지 않게. (size + 8) × (ringScale − 1) / 2
     public static var ringRoom: CGFloat { 20 }
+    /// md 의 ringRoom — (sizeMd + 8) × (ringScale − 1) / 2
+    public static var ringRoomMd: CGFloat { 16 }
+    /// sm 의 ringRoom — (sizeSm + 8) × (ringScale − 1) / 2
+    public static var ringRoomSm: CGFloat { 12 }
   }
 
   public enum TimelineSlot {

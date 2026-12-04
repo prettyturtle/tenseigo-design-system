@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/ChatComposer.page.tsx:209
+// site/src/pages/learning/ChatComposer.page.tsx:245
 struct DocSnippet_Learning_ChatComposer_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -13,7 +13,7 @@ struct DocSnippet_Learning_ChatComposer_1: View {
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:229
+// site/src/pages/learning/ChatComposer.page.tsx:265
 struct DocSnippet_Learning_ChatComposer_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -21,7 +21,7 @@ struct DocSnippet_Learning_ChatComposer_2: View {
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:248
+// site/src/pages/learning/ChatComposer.page.tsx:284
 struct DocSnippet_Learning_ChatComposer_3: View {
   @Environment(\.tenseigo) private var ts
   @FocusState private var composing: Bool
@@ -34,8 +34,20 @@ struct DocSnippet_Learning_ChatComposer_3: View {
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:283
+// site/src/pages/learning/ChatComposer.page.tsx:309
 struct DocSnippet_Learning_ChatComposer_4: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    // iPhone · iPad 에서만 보낸 뒤 키보드를 내린다 (Mac 은 돌려줌)
+    TChatComposer(text: <#$draft#>, refocusOnSend: .auto, onSend: <#send#>)
+
+    // 어디서나 빼기
+    TChatComposer(text: <#$draft#>, refocusOnSend: .never, onSend: <#send#>)
+  }
+}
+
+// site/src/pages/learning/ChatComposer.page.tsx:342
+struct DocSnippet_Learning_ChatComposer_5: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TChatComposer(
@@ -54,16 +66,16 @@ struct DocSnippet_Learning_ChatComposer_4: View {
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:317
-struct DocSnippet_Learning_ChatComposer_5: View {
+// site/src/pages/learning/ChatComposer.page.tsx:376
+struct DocSnippet_Learning_ChatComposer_6: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TChatComposer(text: <#$draft#>, variant: .box, responding: <#replying#>, onStop: <#stopReply#>, onSend: <#send#>)
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:389
-struct DocSnippet_Learning_ChatComposer_6: View {
+// site/src/pages/learning/ChatComposer.page.tsx:448
+struct DocSnippet_Learning_ChatComposer_7: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TList(header: "댓글 \(<#T##comments.count##String#>)") {

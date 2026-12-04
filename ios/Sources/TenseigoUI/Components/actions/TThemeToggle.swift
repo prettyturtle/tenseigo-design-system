@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// 밝은 화면 ↔ 어두운 화면 전환 — 앱 설정의 밝기를 바꾸는 버튼(앱이 그 값을 `.tenseigo(theme:)` 에 넘긴다).
+/// 앱 설정이 시스템 설정(`.tenseigo(theme: nil)`)이면 `isDark` 는 지금 보이는 밝기(`ts.theme == .dark`)로 읽고, 누르면 그 반대로 고정한다 — 시스템 설정으로 돌아가는 것은 설정 화면의 세 값 고르기 몫이다.
 /// 해가 돌며 사라지고 달이 돌며 나타난다(동작 줄이기에서는 겹쳐 사라지기만). 켜짐(다크 모드)은 선택됨으로 읽는다.
 public struct TThemeToggle: View {
   @Binding private var isDark: Bool

@@ -4,7 +4,7 @@
  * 예제가 부품의 실제 API 와 갈라지면 DocSnippetsTests 테스트 타깃이 컴파일되지 않는다. web/ui/test/ios-doc-snippets.test.ts 가 커밋된 결과와 같은지 본다.
  *
  * 감싸기 규칙
- * - 맨 앞 칸의 @State · @Environment · var · let · func 줄(과 그 몸)은 구조체 멤버로, struct · enum · extension 은 파일 맨 위로, 나머지는 body 로.
+ * - 맨 앞 칸의 @State · @AppStorage · @Environment · var · let · func 줄(과 그 몸)은 구조체 멤버로, struct · enum · extension 은 파일 맨 위로, 나머지는 body 로.
  * - 조각이 쓰는 `ts` · `openURL` · `dismiss` 는 선언이 없으면 환경 값으로 넣는다.
  * - 앱 쪽 자료 · 함수(post.title · open(post) · $open …)는 예제 밖에 있으므로 편집기 자리표시(<#…#>)로 바꾼다 — 형은 둘레에서 추론되어
  *   부품 쪽 이름 · 인자 · 형이 틀리면 그대로 오류가 난다. 바꿀 이름은 ios-doc-snippets-free.json 의 목록(앱 쪽 이름)만. 조각이 직접 묶은 이름(let · 클로저 인자 …)은 그대로.
@@ -47,7 +47,7 @@ export function collectSnippets(root = repo): Snippet[] {
 }
 
 export const PARTIAL = /\/\/\s*snippet:\s*partial\b/;
-const MEMBER = /^(@State|@Environment|@Binding|@FocusState|@AccessibilityFocusState|@Namespace|@ScaledMetric|private |fileprivate |var |let |func |static )/;
+const MEMBER = /^(@State|@AppStorage|@Environment|@Binding|@FocusState|@AccessibilityFocusState|@Namespace|@ScaledMetric|private |fileprivate |var |let |func |static )/;
 const FILE_LEVEL = /^(struct |enum |extension |final class |class |protocol |import |@main|@Observable)/;
 
 /** 조각이 직접 묶은 이름 — 선언 · 클로저 인자 · for · if/guard let · 함수 인자 */

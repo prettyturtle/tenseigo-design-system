@@ -393,7 +393,18 @@
   "micButton": {
     "size": {
       "$type": "dimension",
-      "$value": "72px"
+      "$value": "72px",
+      "$description": "기본(lg) 지름"
+    },
+    "sizeMd": {
+      "$type": "dimension",
+      "$value": "56px",
+      "$description": "md 지름 — 화면 아래 줄"
+    },
+    "sizeSm": {
+      "$type": "dimension",
+      "$value": "40px",
+      "$description": "sm 지름 — 카드 · 목록 안. 누를 수 있는 영역은 size.touch(44)"
     },
     "ringScale": {
       "$type": "number",
@@ -404,6 +415,16 @@
       "$type": "dimension",
       "$value": "20px",
       "$description": "버튼 둘레에 늘 비워 두는 자리 — 고리가 가장 커져도(ringScale) 위아래 글자·이웃을 덮지 않게. (size + 8) × (ringScale − 1) / 2"
+    },
+    "ringRoomMd": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "md 의 ringRoom — (sizeMd + 8) × (ringScale − 1) / 2"
+    },
+    "ringRoomSm": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "sm 의 ringRoom — (sizeSm + 8) × (ringScale − 1) / 2"
     }
   },
   "timelineSlot": {

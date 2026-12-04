@@ -8,6 +8,7 @@ import { cn } from '../lib/cn.ts';
 import { SLOP } from '../lib/gesture.ts';
 import { haptic } from '../lib/haptics.ts';
 import { useMotionTokens } from '../lib/motion.ts';
+import { SwipeRowContext } from './swipeRow.ts';
 import { fill } from '../lib/uiText.ts';
 import { Menu } from '../overlays/Menu.tsx';
 import { useUiText } from '../theme/UiTextProvider.tsx';
@@ -33,6 +34,8 @@ export interface SwipeActionsProps {
   fullSwipe?: boolean;
   /** 목록(List · ul) 안이면 li */
   as?: 'div' | 'li';
+  /** 고른 줄 — 「더 보기」 칸까지 줄 전체가 accentSoft 바탕. 안의 ListItem 은 selected={false} 여도 aria-current 가 된다 (ListItem 에 selected 를 줘도 같다). 일반 내용이면 바탕만 — aria 는 부르는 쪽이 */
+  selected?: boolean;
   disabled?: boolean;
   className?: string;
 }
@@ -86,11 +89,16 @@ export function SwipeGroup({ children }: { children: ReactNode }) {
 
 const variantOf = { danger: 'danger', accent: 'primary', neutral: 'secondary' } as const;
 
+// 올림 · 누름 겹 — 안의 ListItem(data-swipe-target)을 올리거나 누르면 밀리는 줄 한 겹 전체에 깐다. 글자 아래(-z-1), 「더 보기」 칸까지.
+// 올림은 누르지 않을 때만 — 두 규칙의 세기가 같아 마우스로 누르면 뒤에 오는 올림(반)이 누름을 덮는다
+const STATE_LAYER =
+  'isolate before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:bg-surface-2 before:opacity-0 before:transition-opacity before:duration-instant before:ease-standard [@media(hover:hover)]:has-[[data-swipe-target]:hover:not([data-pressed])]:before:opacity-50 has-[[data-swipe-target][data-pressed]]:before:opacity-100';
+
 /**
  * 목록 한 줄을 밀어 동작(삭제 · 보관 …)을 드러낸다. 놓으면 snappy 스프링으로 열리거나 닫히고, SwipeGroup 안에서는 한 줄만 열린다.
  * 밀기가 유일한 길이 아니다 — 줄 끝 「더 보기」 메뉴에 같은 동작이 모두 있다(키보드 · 화면 읽기 · 마우스).
  */
-export function SwipeActions({ label, children, trailing = [], leading = [], fullSwipe = false, as: Tag = 'div', disabled, className }: SwipeActionsProps) {
+export function SwipeActions({ label, children, trailing = [], leading = [], fullSwipe = false, as: Tag = 'div', selected = false, disabled, className }: SwipeActionsProps) {
   const t = useUiText();
   const m = useMotionTokens();
   const id = useId();
@@ -223,6 +231,8 @@ export function SwipeActions({ label, children, trailing = [], leading = [], ful
     </div>
   );
 
+  const rowContext = useMemo(() => ({ selected }), [selected]);
+
   return (
     <Tag ref={root as never} className={cn('relative min-w-0 overflow-hidden', className)}>
       {leading.length > 0 && panel(leading, 'leading')}
@@ -234,10 +244,15 @@ export function SwipeActions({ label, children, trailing = [], leading = [], ful
         onPointerCancel={onPointerEnd}
         onClickCapture={onClickCapture}
         style={{ translate: offset ? `${offset}px 0` : undefined }}
-        className={cn('relative flex min-w-0 touch-pan-y items-center bg-surface', !dragging && !m.reduced && 'transition-[translate] spring-snappy')}
+        className={cn(
+          'relative flex min-w-0 touch-pan-y items-center',
+          selected ? 'bg-accent-soft' : 'bg-surface has-[[data-swipe-target][aria-current]]:bg-accent-soft',
+          STATE_LAYER,
+          !dragging && !m.reduced && 'transition-[translate] spring-snappy',
+        )}
       >
         <div ref={content} className="min-w-0 flex-1">
-          {children}
+          <SwipeRowContext value={rowContext}>{children}</SwipeRowContext>
         </div>
         {all.length > 0 && (
           <div className="shrink-0 pr-2">

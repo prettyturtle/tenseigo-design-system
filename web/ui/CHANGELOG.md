@@ -1,5 +1,27 @@
 # @tenseigo/ui
 
+## 0.6.0
+
+### Minor Changes
+
+- 99721b9: ChatComposer 에 보낸 뒤 칸에 커서를 다시 둘지 고르는 `refocusOnSend` 를 더했습니다. 기본값 `true` 는 지금처럼 칸으로 돌아옵니다. `false` 면 보낸 뒤 칸에서 커서를 빼 휴대폰 키보드를 내려, 상대의 답이 가려지지 않습니다. `'auto'` 면 마우스 화면(`(pointer: fine)`)에서만 칸으로 돌아오고, 판별은 보내는 순간에 하므로 서버 그림은 값과 상관없이 같습니다. 키보드로 보내기 버튼이나 칩을 눌러 보냈으면 어느 값이든 칸으로 가서, 꺼진 버튼에서 포커스를 잃지 않습니다. 다만 `false` · `'auto'` 일 때 앱이 onSend 안에서 포커스를 다른 곳으로 옮겼으면 그대로 둡니다. 답하는 동안 꺼졌던 칸이 다시 켜질 때 `autoFocus` 가 커서를 다시 두는 것도 이 값을 따라, 휴대폰 키보드가 다시 뜨지 않습니다. onSend 안에서 setTimeout 으로 blur 하던 우회는 이 속성으로 바꿀 수 있습니다.
+- a72be61: ThemeProvider 에 밝기를 기기에 맡기는 「시스템 설정」(themeMode: 'system')을 더했습니다. useTheme 의 themeMode · setThemeMode 로 고르고, 기기의 다크 모드가 바뀌면 화면도 바로 따라 바뀝니다. theme 은 그대로 지금 보이는 'light' · 'dark' 입니다.
+  
+  - 사용자가 직접 고른 밝기(테마 버튼 · setTheme · setThemeMode)는 저장값과 쿠키에 themeMode 를 함께 적습니다. 고르기 전의 자동 저장은 예전 형식(`{ theme, season, density }`) 그대로입니다.
+  - `defaults={{ themeMode: 'system' }}` 를 주면 직접 고른 적 없는 사용자는 기기를 따라갑니다. themeMode 가 없는 예전 저장값(0.5.0 이하가 처음 본 밝기를 자동으로 적은 것)도 고르지 않은 것으로 봅니다. 그래서 0.5.0 이하에서 테마 버튼으로 직접 다크 모드를 고른 사용자는 한 번 다시 골라야 합니다. defaults 를 주지 않으면 예전처럼 저장된 밝기를 씁니다.
+  - 첫 화면 스크립트(makeThemeInitScript)에 `themeMode: 'system'` 을 줘 ThemeProvider defaults 와 같은 규칙으로 그립니다. parseThemeCookie 는 themeMode('system' · 'light' · 'dark')를 읽습니다.
+  - 첫 화면 스크립트의 글자가 바뀌었습니다. 해시로 인라인 스크립트를 허용하는 CSP(`script-src 'sha256-…'`)를 쓰면 해시를 다시 계산해 넣습니다.
+  - 저장할 때 저장값 안의 모르는 키를 지우지 않습니다. 같은 주소에서 0.5.0 이하를 쓰는 다른 앱이 같은 저장 키에 다시 적으면 themeMode 가 지워집니다.
+- 2e2a1f3: SwipeActions 에 고른 줄 `selected` 를 더했습니다. 고른 줄은 줄 끝 「더 보기」 칸까지 한 줄 전체가 옅은 강조 바탕(accentSoft)이 되고, 안의 ListItem 은 지금 고른 줄(`aria-current`)로 읽힙니다. ListItem 에만 `selected` 를 줘도 줄 전체가 고른 바탕이 됩니다. SwipeActions 에 `selected` 를 주면 안의 ListItem 이 `selected={false}` 여도 고른 줄로 읽혀 바탕과 어긋나지 않습니다. 안의 내용이 ListItem 이 아니면 바탕만 바뀌므로 읽기 표시는 앱이 답니다.
+  
+  고침: SwipeActions 안의 ListItem 에 마우스를 올리거나 누르면 그 바탕이 ListItem 칸에만 깔려 「더 보기」 칸 앞에서 끊기던 것을, 밀리는 줄 한 겹 전체에 깔리도록 고쳤습니다. 보통 줄의 올림 · 누름 색은 전과 같고 「더 보기」 칸까지 이어집니다. 고른 줄은 올려도 고른 바탕이 남고 그 위에 올림 색이 겹칩니다(누르면 전처럼 누름 색). 「더 보기」 단추를 올리거나 누른 것은 지금처럼 그 단추만 바뀝니다. 줄 안에서 뜬 Popover · Menu 속 목록(List)은 제 올림 · 누름 바탕을 그대로 칠합니다. SwipeActions 안의 ListItem 은 이제 제 바탕을 칠하지 않으므로, 앱에서 바탕을 줄 전체로 넓히려고 덧붙인 클래스가 있다면 지워도 됩니다.
+- a3f43c6: MicButton 에 크기 `size`(`sm` · `md` · `lg`)를 더했습니다. 지름은 sm 40 · md 56 · lg 72이고, 크기에 맞춰 고리 둘레에 비워 두는 자리(12 · 16 · 20), 아이콘(16 · 20 · 24), 안내 글자까지의 간격이 함께 바뀝니다. 고리 배율 · 길게 누르기 · 듣는 중 상태 · 동작 줄이기는 모든 크기에서 같습니다. sm 은 보이는 원이 40 이어도 누를 수 있는 영역은 44 입니다. 주지 않으면(기본 `lg`) 지금 그대로입니다. 토큰 `micButton.sizeMd` · `micButton.sizeSm` · `micButton.ringRoomMd` · `micButton.ringRoomSm` 을 더했습니다(`--mic-button-size-md` 등).
+
+### Patch Changes
+
+- Updated dependencies [a3f43c6]
+  - @tenseigo/design-tokens@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tenseigo/ui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "description": "Tenseigo 공유 부품 — React 19 + Tailwind v4. 부품 하나 = 파일 하나, 하위 경로로 하나씩 가져다 쓴다.",
   "license": "MIT",
@@ -59,6 +59,11 @@
       "tenseigo-source": "./src/backoffice/table.ts",
       "types": "./dist/backoffice/table.d.ts",
       "default": "./dist/backoffice/table.js"
+    },
+    "./data-display/swipeRow": {
+      "tenseigo-source": "./src/data-display/swipeRow.ts",
+      "types": "./dist/data-display/swipeRow.d.ts",
+      "default": "./dist/data-display/swipeRow.js"
     },
     "./feedback/alertTones": {
       "tenseigo-source": "./src/feedback/alertTones.ts",

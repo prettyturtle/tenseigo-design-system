@@ -16,6 +16,8 @@ struct ChatComposerPage: View {
   @State private var focusDraft = ""
   @State private var sent: [String] = []
   @FocusState private var composing: Bool
+  @State private var refocusDraft = ""
+  @State private var refocus: TChatComposerRefocus = .never
 
   var body: some View {
     CatalogScroll {
@@ -33,6 +35,10 @@ struct ChatComposerPage: View {
       CatalogSection(title: "포커스 주기", note: "앱이 FocusState 로 칸에 포커스를 줍니다. autoFocus 는 다른 칸에 포커스가 없을 때만 커서를 둡니다(키보드가 화면을 가리는 아이폰에서는 앱이 끕니다).") {
         TChatComposer(text: $focusDraft, focused: $composing, onSend: { sent.append($0) })
         TButton("입력칸에 포커스", variant: .secondary, size: .sm) { composing = true }
+      }
+      CatalogSection(title: "보낸 뒤 커서 빼기", note: "refocusOnSend: .never 면 보낸 뒤 칸에서 커서를 빼 키보드를 내립니다 — 상대의 답이 보입니다. .auto 면 하드웨어 키보드를 쓸 때만 칸으로 돌아오고, .always(기본)는 커서를 그대로 둡니다. 키보드로 보내기 버튼이나 칩을 눌렀으면 어느 값이든 칸으로 갑니다.") {
+        TSegmentedControl("refocusOnSend", options: [TSegmentOption(value: TChatComposerRefocus.never, label: ".never"), TSegmentOption(value: .auto, label: ".auto"), TSegmentOption(value: .always, label: ".always")], value: $refocus)
+        TChatComposer(text: $refocusDraft, label: "보낸 뒤 커서를 빼는 칸", placeholder: "日本語で話してみよう", suggestions: ["はい", "いいえ"], pickMode: .send, refocusOnSend: refocus, onSend: { sent.append($0) })
       }
       CatalogSection(title: "상자", note: "variant: .box — 상자 하나가 도구와 주 버튼까지 품습니다. 글이 줄을 바꾸면 위 칸 / 아래 도구 줄로 나뉘고, 글을 다 지우거나 보내면 한 줄로 돌아옵니다. 비어 있으면 음성 모드, 글이 있으면 보내기, 보내면 1.5초 동안 상대가 답하며 주 버튼이 정지가 됩니다.") {
         TChatComposer(

@@ -3,10 +3,11 @@ import contract from '@tenseigo/ui/actions/IconButton.contract.json';
 import { ThemeToggle } from '@tenseigo/ui/actions/ThemeToggle';
 import { List, ListItem } from '@tenseigo/ui/data-display/List';
 import { toast } from '@tenseigo/ui/feedback/Toast';
+import { SegmentedControl } from '@tenseigo/ui/inputs/SegmentedControl';
 import { announce } from '@tenseigo/ui/lib/announce';
 import { formatNumber } from '@tenseigo/ui/lib/format';
 import { Menu, type MenuEntry } from '@tenseigo/ui/overlays/Menu';
-import { useTheme } from '@tenseigo/ui/theme/ThemeProvider';
+import { useTheme, type ThemeMode } from '@tenseigo/ui/theme/ThemeProvider';
 import { Bookmark, Camera, Clapperboard, Ellipsis, Heart, Mic, PenLine, Play, Plus, ThumbsDown, ThumbsUp, Volume2, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import { ContractPanel, Example, PageHeader, PropsTable, Section, Variant, VariantGrid, type PageMeta } from '../../kit';
@@ -34,15 +35,28 @@ function HeartDemo() {
 }
 
 function ThemeDemo() {
-  const { theme } = useTheme();
+  const { theme, themeMode } = useTheme();
   return (
     <>
       <ThemeToggle size="lg" />
       <span className="w-full text-center text-[14px] text-text-muted" aria-live="polite">
-        지금은 <b className="text-text">{theme === 'dark' ? '다크 모드' : '라이트 모드'}</b> — 누르면 사이트 전체가 바뀝니다
+        지금은 <b className="text-text">{theme === 'dark' ? '다크 모드' : '라이트 모드'}</b>
+        {themeMode === 'system' && ' (시스템 설정)'} — 누르면 사이트 전체가 바뀝니다
       </span>
     </>
   );
+}
+
+const THEME_MODE_OPTIONS = [
+  { value: 'system', label: '시스템 설정' },
+  { value: 'light', label: '라이트' },
+  { value: 'dark', label: '다크' },
+] satisfies { value: ThemeMode; label: string }[];
+
+/** 설정 화면의 「화면 모드」 — 새 부품 없이 SegmentedControl 에 themeMode 를 잇는다 */
+function ThemeModeDemo() {
+  const { themeMode, setThemeMode } = useTheme();
+  return <SegmentedControl label="화면 모드" value={themeMode} onValueChange={(v) => setThemeMode(v as ThemeMode)} options={THEME_MODE_OPTIONS} />;
 }
 
 const WORDS = [
@@ -209,8 +223,60 @@ TThemeToggle(size = TThemeToggleSize.Lg)`,
           <ThemeDemo />
         </Example>
         <Example
+          title="화면 모드 — 시스템 설정 · 라이트 · 다크"
+          description="설정 화면의 「화면 모드」는 새 부품 없이 SegmentedControl 에 useTheme 의 themeMode · setThemeMode 를 이어 만듭니다. 시스템 설정을 고르면 기기의 밝기를 따라가고, 기기에서 다크 모드를 켜고 끄면 화면도 바로 바뀝니다. 그 상태에서 테마 버튼을 누르면 지금 보이는 밝기의 반대로 고정됩니다. 앱의 처음 값을 시스템 설정으로 두려면 ThemeProvider 에 defaults={{ themeMode: 'system' }} 를, 첫 화면 스크립트에 makeThemeInitScript({ themeMode: 'system' }) 를 줍니다. 주지 않으면 지금처럼 처음 연 순간의 밝기를 기억합니다. 시스템 설정을 처음 값으로 두면 0.5.0 까지 저장된 밝기는 고르지 않은 것으로 보고 기기를 따라가므로, 그때 테마 버튼으로 직접 다크 모드를 고른 사용자는 한 번 다시 골라야 합니다. 0.6.0 부터 직접 고른 밝기는 따로 저장돼 그대로 남습니다."
+          code={{
+            web: `import { SegmentedControl } from '@tenseigo/ui/inputs/SegmentedControl';
+import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
+import { ThemeProvider, useTheme, type ThemeMode } from '@tenseigo/ui/theme/ThemeProvider';
+
+// 앱 루트 — 사용자가 직접 고르기 전에는 기기 밝기를 따라간다. 첫 화면 스크립트에도 같은 값을
+const themeInitScript = makeThemeInitScript({ themeMode: 'system' });
+<ThemeProvider defaults={{ themeMode: 'system' }}>…</ThemeProvider>
+
+// 설정 화면
+const { themeMode, setThemeMode } = useTheme();
+<SegmentedControl label="화면 모드" value={themeMode} onValueChange={(v) => setThemeMode(v as ThemeMode)}
+  options={[
+    { value: 'system', label: '시스템 설정' },
+    { value: 'light', label: '라이트' },
+    { value: 'dark', label: '다크' },
+  ]} />`,
+            swift: `@AppStorage("themeMode") private var themeMode = "system"
+@Environment(\\.tenseigo) private var ts // 지금 보이는 밝기(ts.theme) — 앱 루트의 .tenseigo 아래 화면(설정 화면)에서 읽는다. 루트 자신이 읽으면 늘 밝게다
+
+// 설정 화면
+TSegmentedControl("화면 모드", options: [
+  TSegmentOption(value: "system", label: "시스템 설정"),
+  TSegmentOption(value: "light", label: "라이트"),
+  TSegmentOption(value: "dark", label: "다크"),
+], value: $themeMode)
+
+// 설정 화면의 테마 버튼 — 지금 보이는 밝기를 보여 주고, 누르면 그 반대로 고정한다
+TThemeToggle(isDark: Binding(get: { ts.theme == .dark }, set: { themeMode = $0 ? "dark" : "light" }))
+
+// 앱 루트 — nil 이면 기기 설정을 따라간다(SwiftUI 기본)
+ContentView()
+  .tenseigo(theme: themeMode == "light" ? .light : themeMode == "dark" ? .dark : nil)`,
+            kotlin: `// 앱 설정 저장소(DataStore 등)에 둔다
+var themeMode by rememberSaveable { mutableStateOf("system") }
+
+TSegmentedControl(label = "화면 모드", options = listOf(
+  TSegmentOption(value = "system", label = "시스템 설정"),
+  TSegmentOption(value = "light", label = "라이트"),
+  TSegmentOption(value = "dark", label = "다크"),
+), value = themeMode, onValueChange = { themeMode = it })
+
+// 앱 루트 — 기기 설정이 바뀌면 isSystemInDarkTheme() 가 다시 그린다
+val dark = when (themeMode) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+TenseigoProvider(theme = if (dark) TenseigoTheme.Dark else TenseigoTheme.Light) { App() }`,
+          }}
+        >
+          <ThemeModeDemo />
+        </Example>
+        <Example
           title="서버에서 그리는 앱 — 쿠키로 첫 그림 맞추기"
-          description="Next 처럼 서버가 먼저 그리는 앱은 서버가 브라우저의 저장값(localStorage)을 볼 수 없어, 그대로 두면 서버는 해를, 브라우저는 달을 그려 첫 그림이 어긋납니다. ThemeProvider 에 cookie 를 주면 밝기를 쿠키에도 적고, 서버는 그 쿠키를 parseThemeCookie 로 읽어 initial 로 넘깁니다. initial 이 있으면 서버와 브라우저가 같은 값으로 처음 그리고, 쿠키가 없는 첫 방문이면 그린 직후 저장된 값으로 맞춥니다. 브라우저 전용 앱(이 문서 사이트)은 지금처럼 아무것도 주지 않습니다. 모양은 같습니다."
+          description="Next 처럼 서버가 먼저 그리는 앱은 서버가 브라우저의 저장값(localStorage)을 볼 수 없어, 그대로 두면 서버는 해를, 브라우저는 달을 그려 첫 그림이 어긋납니다. ThemeProvider 에 cookie 를 주면 밝기를 쿠키에도 적고, 서버는 그 쿠키를 parseThemeCookie 로 읽어 initial 로 넘깁니다. initial 이 있으면 서버와 브라우저가 같은 값으로 처음 그리고, 쿠키가 없는 첫 방문이면 그린 직후 저장된 값으로 맞춥니다. 시스템 설정이면 쿠키에는 마지막으로 본 밝기가 적혀 서버가 그 밝기로 그리고, 그 사이 기기가 바뀌었으면 그린 직후 한 번 맞춥니다(색은 첫 화면 스크립트가 이미 기기 밝기로 겁니다). 브라우저 전용 앱(이 문서 사이트)은 지금처럼 아무것도 주지 않습니다. 모양은 같습니다."
           code={{
             web: `// app/admin/layout.tsx (서버)
 import { cookies } from 'next/headers';

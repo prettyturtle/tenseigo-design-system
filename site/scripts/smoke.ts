@@ -5,21 +5,28 @@
  *   SMOKE_URL 이 개발 서버면(/@vite/client 가 응답) 맨 위에 경고를 찍는다.
  *   - 콘솔 오류 0, 사이드바가 모든 페이지를 나열
  *   - 위 막대의 계절·밀도·동작 줄이기·테마 토글이 실제로 <html> 과 색·글자를 바꿈
+ *   - 화면 모드 — 시스템 설정: 저장된 system 은 첫 그림부터 기기 밝기 · 기기가 바뀌면 따라감 · 테마 버튼 · 「라이트」로 고르면 고정되고 themeMode 를 함께 저장,
+ *     예전 저장값(밝기만)과 처음 연 사용자는 0.5.0 과 같은 저장값 · 저장값의 모르는 키는 남김 (Chromium · WebKit)
  *   - 1440 · 1024 · 768 · 390 에서 가로 넘침 없음 (모든 페이지), 320(가장 좁은 폰)에서도 없음 (백오피스 페이지만 빼고 — 데스크톱 화면)
  *     320 에서는 미리보기 상자([data-preview]) 안에서 상자 밖으로 나간 요소·글자도 없음 (상자가 overflow-hidden 이라 문서 넘침으로는 안 보인다),
  *     DatePicker 달력이 여는 첫 프레임부터 화면 안 [8, 312]
  *   - 누르는 동안 미리보기 안 요소의 레이아웃 상자가 0.5px 넘게 움직이지 않음 (모든 페이지의 버튼)
  *   - 대화창·옆 시트 안의 Select·Combobox·DatePicker·Menu 가 겹침 위에 떠서 눌림 (밝게·어둡게)
- *   - 대화: ChatThread 앞쪽 불러오기(보던 자리 ±1px · 한 번만 · 「새 메시지 보기」 없음 · 칸이 줄어도 맨 아래), ChatComposer 는 답 뒤 칸으로 포커스를 돌리되 남의 포커스는 빼앗지 않음 (Chromium · WebKit)
+ *   - 대화: ChatThread 앞쪽 불러오기(보던 자리 ±1px · 한 번만 · 「새 메시지 보기」 없음 · 칸이 줄어도 맨 아래), ChatComposer 는 답 뒤 칸으로 포커스를 돌리되 남의 포커스는 빼앗지 않음,
+ *     refocusOnSend — 기본은 Enter · 버튼 모두 칸으로, false 는 Enter · 버튼이면 칸에서 빠지고 키보드로 누른 버튼 · 칩이면 칸으로 · 마우스로 누른 칩이면 그 자리,
+ *     'auto' 는 손가락 화면(hasTouch · isMobile 에뮬레이션)에서 칸 밖 · 마우스 화면에서 칸으로 (Chromium · WebKit)
  *   - 새 말 등장(animateNew): 맨 끝 임시 줄(transient) 앞에 붙은 말을 포함해 뒤에 붙은 말만 아래에서 차례로 올라오고(첫 프레임부터 옅음 · 끝나면 인라인 값 없음) 처음 그림 · 앞에 붙인 말은 그대로, 동작 줄이기면 이동 없이 투명도만, 맨 아래 유지 · 「새 메시지 보기」 없음. pending 은 빼도 줄 높이 그대로 (Chromium · WebKit)
  *   - ChatComposer box: 한 줄 ↔ 두 줄이 직전 높이에서 튐 없이 이어지고 칸 · 포커스 · 글이 그대로, 동작 줄이기면 즉시, 주 버튼이 바뀌어도 포커스가 그 버튼에 남음 (Chromium · WebKit)
  *   - 후리가나 규칙 (Chromium · WebKit)
  *   - Tabs panelHeight: 기본은 탭을 바꿔도 패널 자리 높이 그대로, selected 는 짧은 탭에서 자리가 줄고(직전 높이에서 이어서, 동작 줄이기면 즉시) 탭 줄은 화면에서 제자리 (Chromium · WebKit)
+ *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
+ *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { motion as motionTokens } from '@tenseigo/design-tokens';
 import { chromium, webkit, type Browser, type Page } from 'playwright-core';
 
@@ -152,6 +159,95 @@ console.log('▸ 전역 토글');
   await shot(page, 'icon-button-light', true);
   if (errors.length) fail(`토글 중 콘솔 오류: ${errors.join(' | ')}`);
   await close();
+}
+
+/** 화면 모드 「시스템 설정」 — 기기 밝기(emulateMedia)를 첫 그림부터 따라가고, 테마 버튼 · 「라이트」로 고정하면 더는 따라가지 않는다. 예전 저장값은 그대로 */
+async function themeModeChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const base = { season: 'spring', density: 'app', reducedMotion: false };
+  const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tenseigo.theme') ?? '{}') as Record<string, unknown>);
+  // WebKit 은 emulateMedia 로 바꾼 기기 밝기를 0.4–0.6초 뒤에 알린다 — 바뀌어야 하면 그 값을 기다리고, 그대로여야 하면 넉넉히 기다린 뒤 본다
+  const themeBecomes = async (page: Page, want: string) => {
+    await page.waitForFunction((w) => document.documentElement.dataset.theme === w, want, { timeout: 2500 }).catch(() => {});
+    return html(page, 'data-theme');
+  };
+  const quiet = (page: Page) => page.waitForTimeout(1200);
+  {
+    // 저장된 theme 이 dark 여도 system 이면 기기(밝게)로 — 첫 화면 스크립트가 건 값을 앱 스크립트(module)가 돌기 전(interactive)에 붙잡는다
+    const { page, errors, close } = await open(browser, 1280, 900, { ...base, theme: 'dark', themeMode: 'system' });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.addInitScript(() =>
+      document.addEventListener('readystatechange', () => {
+        if (document.readyState === 'interactive') (window as unknown as { firstTheme: string }).firstTheme = document.documentElement.dataset.theme ?? '';
+      }),
+    );
+    await go(page, '/actions/icon-button');
+    const first = await page.evaluate(() => (window as unknown as { firstTheme: string }).firstTheme);
+    if (first !== 'light') problems.push(`system · 기기 밝게인데 첫 그림이 ${first}`);
+    const radio = (name: string) => page.locator('main').getByRole('radio', { name, exact: true });
+    if ((await radio('시스템 설정').getAttribute('aria-checked')) !== 'true') problems.push('「시스템 설정」이 골라져 있지 않음');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    if ((await themeBecomes(page, 'dark')) !== 'dark') problems.push(`기기를 어둡게 바꿨는데 ${await html(page, 'data-theme')}`);
+    const s1 = await stored(page);
+    if (s1.themeMode !== 'system' || s1.theme !== 'dark') problems.push(`따라간 뒤 저장값 ${JSON.stringify(s1)}`);
+    if ((await page.locator('main').getByRole('button', { name: '다크 모드' }).getAttribute('aria-pressed')) !== 'true') problems.push('기기를 따라 어두워졌는데 테마 버튼이 꺼짐');
+    // 테마 버튼 — 보이는 밝기(dark)의 반대로 고정
+    await page.locator('main').getByRole('button', { name: '다크 모드' }).click();
+    if ((await themeBecomes(page, 'light')) !== 'light' || (await radio('라이트').getAttribute('aria-checked')) !== 'true') problems.push(`system 중 테마 버튼 → ${await html(page, 'data-theme')} · 라이트 ${await radio('라이트').getAttribute('aria-checked')}`);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await quiet(page);
+    if ((await html(page, 'data-theme')) !== 'light') problems.push('고정한 뒤에도 기기를 따라감');
+    const s2 = await stored(page);
+    if (s2.themeMode !== 'light' || s2.theme !== 'light') problems.push(`고정한 뒤 저장값 ${JSON.stringify(s2)} (고른 밝기는 themeMode 도 적어야 함)`);
+    // 다시 시스템 설정 — 지금 기기(어둡게)로
+    await radio('시스템 설정').click();
+    if ((await themeBecomes(page, 'dark')) !== 'dark') problems.push(`「시스템 설정」을 다시 골랐는데 ${await html(page, 'data-theme')}`);
+    await page.emulateMedia({ colorScheme: 'light' });
+    if ((await themeBecomes(page, 'light')) !== 'light') problems.push('다시 고른 시스템 설정이 기기를 따라가지 않음');
+    if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  {
+    // 예전 저장값(밝기만) — 기기가 어두워도, 바뀌어도 그대로. 다른 버전이 적은 모르는 키는 지우지 않는다
+    const { page, errors, close } = await open(browser, 1280, 900, { ...base, theme: 'light', smokeOther: 1 });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await go(page, '/actions/icon-button');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await quiet(page);
+    if ((await html(page, 'data-theme')) !== 'light') problems.push(`예전 저장값 light 가 기기를 따라 ${await html(page, 'data-theme')}`);
+    const s = await stored(page);
+    if ('themeMode' in s || s.theme !== 'light') problems.push(`예전 저장값이 바뀜 ${JSON.stringify(s)}`);
+    if (s.smokeOther !== 1) problems.push(`저장값의 모르는 키가 지워짐 ${JSON.stringify(s)}`);
+    if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  {
+    // 처음 연 사용자(저장값 없음) — 예전처럼 그때의 기기 밝기를 기억한다
+    const { page, close } = await open(browser, 1280, 900);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await go(page, '/actions/icon-button');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await quiet(page);
+    const s = await stored(page);
+    if ((await html(page, 'data-theme')) !== 'dark' || s.theme !== 'dark' || 'themeMode' in s) problems.push(`처음 연 사용자: ${await html(page, 'data-theme')} · 저장값 ${JSON.stringify(s)}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} 화면 모드: ${problems.join(', ')}`);
+  else ok(`${label} 화면 모드: system 은 첫 그림부터 기기 밝기 · 기기가 바뀌면 따라감 · 테마 버튼은 보이는 밝기의 반대로 고정(themeMode 저장) · 「시스템 설정」으로 되돌림 · 예전 저장값과 처음 연 사용자는 그대로 · 모르는 키 남김`);
+}
+
+console.log('▸ 화면 모드 — 시스템 설정 (Chromium · WebKit)');
+{
+  await themeModeChecks(chrome, 'Chrome');
+  try {
+    const wk = await webkit.launch();
+    await themeModeChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
 }
 
 console.log('▸ 전역 토스트');
@@ -613,12 +709,77 @@ async function chatChecks(browser: Browser, label: string) {
     await fig.locator('textarea:enabled').waitFor({ timeout: 3000 });
     await page.waitForTimeout(300);
     if (!(await field.evaluate((t) => document.activeElement === t))) problems.push('답이 붙은 뒤 포커스가 칸으로 돌아오지 않음');
+
+    // 보낸 뒤 포커스 (#15) — 기본은 Enter · 보내기 버튼 어느 쪽이든 칸으로
+    const focusedIn = (l: typeof field) => l.evaluate((t) => document.activeElement === t);
+    const plain = page.locator('main figure').filter({ hasText: '답변 예시 · 마이크' }).first();
+    await plain.scrollIntoViewIfNeeded();
+    const plainField = plain.locator('textarea');
+    await plainField.fill('はい');
+    await plainField.press('Enter');
+    if (!(await focusedIn(plainField))) problems.push('기본: Enter 로 보낸 뒤 포커스가 칸에 없음');
+    await plainField.fill('はい');
+    await plain.getByRole('button', { name: '보내기' }).click();
+    if (!(await focusedIn(plainField))) problems.push('기본: 보내기 버튼으로 보낸 뒤 포커스가 칸에 없음');
+    // refocusOnSend={false} — Enter · 버튼을 눌러 보내면 칸에서 빠지고(키보드가 내려감), 키보드로 버튼을 눌렀으면 칸으로
+    const off = page.locator('[data-smoke-refocus]');
+    await off.scrollIntoViewIfNeeded();
+    const offField = off.locator('textarea');
+    const offSend = off.getByRole('button', { name: '보내기' });
+    await offField.fill('はい');
+    await offField.press('Enter');
+    if (await focusedIn(offField)) problems.push('refocusOnSend=false: Enter 로 보낸 뒤에도 칸에 포커스');
+    await offField.fill('はい');
+    await offField.focus();
+    await offSend.click();
+    if (await focusedIn(offField)) problems.push('refocusOnSend=false: 보내기 버튼을 누른 뒤에도 칸에 포커스');
+    await offField.fill('はい');
+    await offSend.focus();
+    await page.keyboard.press('Enter');
+    if (!(await focusedIn(offField))) problems.push('refocusOnSend=false: 키보드로 보내기 버튼을 누른 뒤 포커스가 칸으로 오지 않음 (꺼진 버튼에서 잃음)');
+    if ((await off.locator('ul li.self-end').count()) !== 3) problems.push(`refocusOnSend=false: 보낸 말이 ${await off.locator('ul li.self-end').count()}개 (3개여야 함)`);
+    // 칩 — 키보드로 누르면 칸으로(꺼지는 칩에서 포커스를 잃지 않게), 마우스로 누르면 그 자리(칸으로 오면 휴대폰 키보드가 다시 뜬다)
+    const chip = off.getByRole('button', { name: 'はい', exact: true });
+    await chip.focus();
+    await page.keyboard.press('Enter');
+    if (!(await focusedIn(offField))) problems.push('refocusOnSend=false: 키보드로 칩을 누른 뒤 포커스가 칸으로 오지 않음');
+    await chip.click();
+    if (await focusedIn(offField)) problems.push('refocusOnSend=false: 마우스로 칩을 누른 뒤 포커스가 칸으로 감 (그 자리에 둬야 함)');
+    if ((await off.locator('ul li.self-end').count()) !== 5) problems.push(`refocusOnSend=false: 칩으로 보낸 뒤 보낸 말이 ${await off.locator('ul li.self-end').count()}개 (5개여야 함)`);
+    // 'auto' — 마우스 화면((pointer: fine))이면 Enter 로 보낸 뒤 칸으로
+    await off.getByRole('radio', { name: "'auto'", exact: true }).click();
+    await offField.fill('はい');
+    await offField.press('Enter');
+    if (!(await focusedIn(offField))) problems.push("refocusOnSend='auto': 마우스 화면에서 Enter 로 보낸 뒤 칸에 포커스가 없음");
   } catch (e) {
     problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
   }
+  // 'auto' — 손가락 화면(hasTouch 면 Chromium · WebKit 모두 (pointer: coarse))에서는 보낸 뒤 칸에서 빠진다
+  const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    await touch.addInitScript(() => localStorage.setItem('tenseigo.theme', JSON.stringify({ theme: 'light', season: 'spring', density: 'app', reducedMotion: true })));
+    const tp = await touch.newPage();
+    tp.setDefaultTimeout(8000);
+    tp.on('pageerror', (e) => errors.push(e.message));
+    await go(tp, '/learning/chat-composer');
+    if (await tp.evaluate(() => matchMedia('(pointer: fine)').matches)) problems.push("손가락 화면 에뮬레이션이 (pointer: fine) — 'auto' 검사를 못 함");
+    const off = tp.locator('[data-smoke-refocus]');
+    await off.scrollIntoViewIfNeeded();
+    await off.getByRole('radio', { name: "'auto'", exact: true }).tap();
+    const f = off.locator('textarea');
+    await f.fill('はい');
+    await f.focus();
+    await f.press('Enter');
+    if (await f.evaluate((t) => document.activeElement === t)) problems.push("refocusOnSend='auto': 손가락 화면에서 Enter 로 보낸 뒤에도 칸에 포커스");
+    await off.getByRole('button', { name: 'はい', exact: true }).tap();
+    if (await f.evaluate((t) => document.activeElement === t)) problems.push("refocusOnSend='auto': 손가락 화면에서 칩을 누른 뒤 칸에 포커스");
+  } catch (e) {
+    problems.push(`손가락 화면 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  await touch.close();
   if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
   if (problems.length) fail(`${label} 대화: ${problems.join(', ')}`);
-  else ok(`${label} 대화: 앞쪽을 붙여도 보던 자리 그대로 · 한 번만 부름 · 「새 메시지 보기」 없음 · end 뒤 늘어난 수 읽음 · 칸이 줄어도 맨 아래 · 답 뒤 칸으로 포커스 · 남의 포커스를 빼앗지 않음`);
+  else ok(`${label} 대화: 앞쪽을 붙여도 보던 자리 그대로 · 한 번만 부름 · 「새 메시지 보기」 없음 · end 뒤 늘어난 수 읽음 · 칸이 줄어도 맨 아래 · 답 뒤 칸으로 포커스 · 남의 포커스를 빼앗지 않음 · 보낸 뒤 칸으로(refocusOnSend=false 면 빠짐, 키보드로 버튼 · 칩을 눌렀으면 칸으로, 마우스로 누른 칩은 그 자리, 'auto' 는 마우스 화면에서 칸 · 손가락 화면에서 빠짐)`);
   await close();
 }
 
@@ -1278,6 +1439,62 @@ console.log('▸ 제자리 편집 (Chromium · WebKit)');
   }
 }
 
+async function micButtonSizeChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const { page, errors, close } = await open(browser, 390, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+  try {
+    await go(page, '/learning/mic-button');
+    await page.locator('[data-smoke-mic="sm"]').scrollIntoViewIfNeeded();
+    // 고리가 level 1 로 커지는 snappy 스프링이 끝날 때까지
+    await page.waitForTimeout(600);
+    const want = { sm: { d: 40, icon: 16 }, md: { d: 56, icon: 20 }, lg: { d: 72, icon: 24 } } as const;
+    for (const size of ['sm', 'md', 'lg'] as const) {
+      const mic = page.locator(`[data-smoke-mic="${size}"]`);
+      // 390 에서는 칸이 세로로 쌓인다 — elementFromPoint 는 화면 안 점만 보므로 재기 전에 화면 안으로
+      await mic.scrollIntoViewIfNeeded();
+      const m = await mic.evaluate((b) => {
+        const B = b.getBoundingClientRect();
+        const room = b.parentElement!.getBoundingClientRect();
+        const ring = b.querySelector('span')!.getBoundingClientRect();
+        const hint = b.parentElement!.nextElementSibling!.getBoundingClientRect();
+        const icon = b.querySelector('svg')!.getBoundingClientRect();
+        const cx = B.left + B.width / 2;
+        const cy = B.top + B.height / 2;
+        // 지름 44 의 가장자리 바로 안쪽(중심에서 21) 네 점이 버튼을 누르는지
+        const touch = [[21, 0], [-21, 0], [0, 21], [0, -21]].every(([dx, dy]) => b.contains(document.elementFromPoint(cx + dx!, cy + dy!)));
+        return { w: B.width, h: B.height, ringOut: Math.max(room.top - ring.top, ring.bottom - room.bottom, room.left - ring.left, ring.right - room.right), ringBottom: ring.bottom, hintTop: hint.top, icon: icon.width, touch };
+      });
+      const name = `${size}`;
+      if (Math.abs(m.w - want[size].d) > 0.5 || Math.abs(m.h - want[size].d) > 0.5) problems.push(`${name} 지름 ${m.w}×${m.h} (기대 ${want[size].d})`);
+      if (Math.abs(m.icon - want[size].icon) > 0.5) problems.push(`${name} 아이콘 ${m.icon} (기대 ${want[size].icon})`);
+      // 고리는 원 밖 4(-inset-1)에서 시작하고 ringRoom 은 그 바깥으로 커지는 몫이라, 비워 둔 자리 밖으로는 4 까지만 나간다 (lg 도 같다)
+      if (m.ringOut > 4.5) problems.push(`${name} 가장 큰 고리가 비워 둔 자리 밖으로 ${m.ringOut.toFixed(1)}px 나감`);
+      if (m.ringBottom > m.hintTop + 0.5) problems.push(`${name} 고리가 안내 글자를 덮음`);
+      if (!m.touch) problems.push(`${name} 누를 수 있는 영역이 44 보다 작음`);
+    }
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  await close();
+  if (problems.length) fail(`${label} MicButton 크기: ${problems.join(', ')}`);
+  else ok(`${label} MicButton 크기: sm 40 · md 56 · lg 72 지름과 아이콘 16 · 20 · 24, 가장 큰 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상`);
+}
+
+if (targets.includes('/learning/mic-button')) {
+  console.log('▸ MicButton 크기 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await micButtonSizeChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await micButtonSizeChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
 async function tabsPanelHeightChecks(browser: Browser, label: string, reducedMotion: boolean) {
   const { page, errors, close } = await open(browser, 1280, 800, { theme: 'light', season: 'spring', density: 'app', reducedMotion });
   page.setDefaultTimeout(8000);
@@ -1385,6 +1602,95 @@ if (targets.includes('/navigation/tabs')) {
   try {
     const wk = await webkit.launch();
     for (const r of [false, true]) await tabsPanelHeightChecks(wk, 'WebKit', r);
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+/** 화면에 실제로 그려진 한 점의 색 [r, g, b] — 겹(::before)과 반투명 바탕까지 합친 결과라 계산된 스타일로는 볼 수 없다 */
+async function pixelAt(page: Page, x: number, y: number) {
+  const png = await page.screenshot({ clip: { x: Math.round(x), y: Math.round(y), width: 1, height: 1 } });
+  // 1×1 PNG: IHDR 의 색 형식(2=RGB · 6=RGBA) + IDAT 를 풀면 [거르기 1바이트, 첫 점]. 이웃이 없어 어느 거르기든 첫 점은 날것 그대로다
+  const colorType = png[25]!;
+  const chunks: Buffer[] = [];
+  for (let i = 8; i < png.length; ) {
+    const len = png.readUInt32BE(i);
+    if (png.toString('ascii', i + 4, i + 8) === 'IDAT') chunks.push(png.subarray(i + 8, i + 8 + len));
+    i += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(chunks));
+  if (colorType !== 2 && colorType !== 6) throw new Error(`PNG 색 형식 ${colorType}`);
+  return [raw[1]!, raw[2]!, raw[3]!] as const;
+}
+const sameColor = (a: readonly number[], b: readonly number[]) => a.every((v, i) => Math.abs(v - b[i]!) <= 2);
+
+async function swipeSelectedChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  for (const theme of ['light', 'dark'] as const) {
+    const { page, errors, close } = await open(browser, 1280, 900, { theme, season: 'spring', density: 'app', reducedMotion: false });
+    page.setDefaultTimeout(8000);
+    try {
+      await go(page, '/data-display/swipe-actions');
+      const fig = page.locator('main figure').filter({ hasText: '고른 줄' }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const rows = fig.locator('li');
+      // 줄 가운데 높이에서 ListItem 칸의 빈 곳(글자 오른쪽)과 「더 보기」 단추 오른쪽 여백 — 둘 다 글자 · 아이콘 · 둥근 모서리가 없는 바탕만
+      const sample = async (i: number) => {
+        const row = (await rows.nth(i).boundingBox())!;
+        const more = (await rows.nth(i).getByRole('button', { name: /더 보기$/ }).boundingBox())!;
+        const y = row.y + row.height / 2;
+        return { item: await pixelAt(page, row.x + (more.x - row.x) * 0.75, y), more: await pixelAt(page, row.x + row.width - 3, y) };
+      };
+      const fmt = (c: readonly number[]) => `rgb(${c.join(',')})`;
+      const check = (what: string, s: { item: readonly number[]; more: readonly number[] }) => {
+        if (!sameColor(s.item, s.more)) problems.push(`${theme} ${what}: ListItem 칸 ${fmt(s.item)} · 더 보기 칸 ${fmt(s.more)} 이 다름`);
+      };
+      if ((await rows.nth(0).locator('[aria-current]').count()) !== 1) problems.push(`${theme} 고른 줄의 ListItem 에 aria-current 가 없음`);
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(200);
+      const selected = await sample(0);
+      const rest = await sample(1);
+      check('고른 줄', selected);
+      check('보통 줄', rest);
+      if (sameColor(selected.item, rest.item)) problems.push(`${theme} 고른 줄 바탕이 보통 줄과 같음 (${fmt(selected.item)})`);
+      // 올림 · 누름 — 보통 줄 · 고른 줄 모두 한 줄 전체가 한 색이고, 쉴 때와 다르다
+      // 보통 줄을 누르면 그 줄이 골라지므로 고른 줄부터 본다
+      for (const [i, name, restColor] of [[0, '고른 줄', selected.item], [1, '보통 줄', rest.item]] as const) {
+        const box = (await rows.nth(i).boundingBox())!;
+        await page.mouse.move(box.x + 24, box.y + box.height / 2);
+        await page.waitForTimeout(200);
+        const hover = await sample(i);
+        check(`${name} 올림`, hover);
+        if (sameColor(hover.item, restColor)) problems.push(`${theme} ${name} 올림 바탕이 쉴 때와 같음`);
+        await page.mouse.down();
+        await page.waitForTimeout(200);
+        const pressed = await sample(i);
+        check(`${name} 누름`, pressed);
+        if (sameColor(pressed.item, hover.item)) problems.push(`${theme} ${name} 누름 바탕이 올림과 같음`);
+        await page.mouse.up();
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(200);
+      }
+      if ((await rows.nth(1).locator('[aria-current]').count()) !== 1 || (await rows.nth(0).locator('[aria-current]').count()) !== 0) problems.push(`${theme} 보통 줄을 눌렀는데 고른 줄이 옮겨 가지 않음`);
+    } catch (e) {
+      problems.push(`${theme} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${theme} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} SwipeActions 고른 줄: ${problems.join(', ')}`);
+  else ok(`${label} SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 (밝게 · 어둡게), aria-current`);
+}
+
+if (targets.some((p) => p.includes('/data-display/swipe-actions'))) {
+  console.log('▸ SwipeActions 고른 줄 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await swipeSelectedChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await swipeSelectedChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

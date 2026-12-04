@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/actions/IconButton.page.tsx:154
+// site/src/pages/actions/IconButton.page.tsx:168
 struct DocSnippet_Actions_IconButton_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -14,7 +14,7 @@ struct DocSnippet_Actions_IconButton_1: View {
   }
 }
 
-// site/src/pages/actions/IconButton.page.tsx:178
+// site/src/pages/actions/IconButton.page.tsx:192
 struct DocSnippet_Actions_IconButton_2: View {
   @Environment(\.tenseigo) private var ts
   @State private var liked = false
@@ -26,7 +26,7 @@ struct DocSnippet_Actions_IconButton_2: View {
   }
 }
 
-// site/src/pages/actions/IconButton.page.tsx:199
+// site/src/pages/actions/IconButton.page.tsx:213
 import TenseigoUI
 struct DocSnippet_Actions_IconButton_3: View {
   @Environment(\.tenseigo) private var ts
@@ -38,9 +38,31 @@ struct DocSnippet_Actions_IconButton_3: View {
   }
 }
 
-// site/src/pages/actions/IconButton.page.tsx:226
-import TenseigoUI
+// site/src/pages/actions/IconButton.page.tsx:245
 struct DocSnippet_Actions_IconButton_4: View {
+  @AppStorage("themeMode") private var themeMode = "system"
+  @Environment(\.tenseigo) private var ts // 지금 보이는 밝기(ts.theme) — 앱 루트의 .tenseigo 아래 화면(설정 화면)에서 읽는다. 루트 자신이 읽으면 늘 밝게다
+  var body: some View {
+
+    // 설정 화면
+    TSegmentedControl("화면 모드", options: [
+      TSegmentOption(value: "system", label: "시스템 설정"),
+      TSegmentOption(value: "light", label: "라이트"),
+      TSegmentOption(value: "dark", label: "다크"),
+    ], value: $themeMode)
+
+    // 설정 화면의 테마 버튼 — 지금 보이는 밝기를 보여 주고, 누르면 그 반대로 고정한다
+    TThemeToggle(isDark: Binding(get: { ts.theme == .dark }, set: { themeMode = $0 ? "dark" : "light" }))
+
+    // 앱 루트 — nil 이면 기기 설정을 따라간다(SwiftUI 기본)
+    <#T##ContentView()##EmptyView#>
+      .tenseigo(theme: themeMode == "light" ? .light : themeMode == "dark" ? .dark : nil)
+  }
+}
+
+// site/src/pages/actions/IconButton.page.tsx:292
+import TenseigoUI
+struct DocSnippet_Actions_IconButton_5: View {
   @Environment(\.tenseigo) private var ts
   @State private var dark = false
   var body: some View {
@@ -51,8 +73,8 @@ struct DocSnippet_Actions_IconButton_4: View {
   }
 }
 
-// site/src/pages/actions/IconButton.page.tsx:274
-struct DocSnippet_Actions_IconButton_5: View {
+// site/src/pages/actions/IconButton.page.tsx:340
+struct DocSnippet_Actions_IconButton_6: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     ZStack(alignment: .bottomTrailing) {
@@ -71,8 +93,8 @@ struct DocSnippet_Actions_IconButton_5: View {
   }
 }
 
-// site/src/pages/actions/IconButton.page.tsx:317
-struct DocSnippet_Actions_IconButton_6: View {
+// site/src/pages/actions/IconButton.page.tsx:383
+struct DocSnippet_Actions_IconButton_7: View {
   @Environment(\.tenseigo) private var ts
   @State private var liked = false
   var likes: Int { <#base#> + (liked ? 1 : 0) }

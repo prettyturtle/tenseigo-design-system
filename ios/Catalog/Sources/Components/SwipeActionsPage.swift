@@ -7,13 +7,15 @@ struct SwipeActionsPage: View {
   @State private var words = SwipeActionsPage.all
   @State private var pinned: Set<String> = []
   @State private var archived = 0
+  @State private var current = "先輩"
   private static let all = [("先輩", "선배"), ("部活", "동아리 활동"), ("挨拶", "인사"), ("宿題", "숙제"), ("文化祭", "문화제")]
 
   var body: some View {
     List {
       Section {
         ForEach(words, id: \.0) { word, mean in
-          TListItem(word, description: mean, leading: { TIcon(pinned.contains(word) ? .pin : .bookOpen) })
+          // 고른 줄은 TListItem 이 줄 전체(밀면 함께 밀림)에 accentSoft 를 깔고 「선택됨」으로 읽힌다
+          TListItem(word, description: mean, leading: { TIcon(pinned.contains(word) ? .pin : .bookOpen) }, selected: word == current) { current = word }
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
               Button("삭제", systemImage: "trash", role: .destructive) { remove(word) }
                 .tint(ts.colors.danger)
@@ -33,7 +35,7 @@ struct SwipeActionsPage: View {
       } header: {
         // 보관 수는 꼬리말이 아니라 안내 아래에 — 한 줄짜리 꼬리말 칸은 접근성 검사가 「큰 글자 일부만 지원」으로 잘못 본다(글자는 커진다)
         VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
-          Text("줄을 왼쪽으로 밀면 삭제 · 보관, 오른쪽으로 밀면 고정이 드러납니다. 끝까지 밀면 삭제합니다. 같은 동작을 길게 눌러 여는 메뉴와 VoiceOver 동작에도 둡니다.")
+          Text("줄을 왼쪽으로 밀면 삭제 · 보관, 오른쪽으로 밀면 고정이 드러납니다. 끝까지 밀면 삭제합니다. 같은 동작을 길게 눌러 여는 메뉴와 VoiceOver 동작에도 둡니다. 줄을 누르면 그 줄을 고릅니다 — 고른 바탕이 줄 전체에 깔립니다.")
           Text("보관한 단어 \(archived)개")
           if words.count < Self.all.count {
             TButton("단어 되돌리기", variant: .ghost, size: .sm, leadingIcon: TIcon(.rotateCcw)) {

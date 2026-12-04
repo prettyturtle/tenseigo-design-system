@@ -1,9 +1,10 @@
 'use client';
 import { ChevronRight } from 'lucide-react';
-import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import { use, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { usePress } from '../lib/usePress.ts';
+import { SwipeRowContext } from './swipeRow.ts';
 
 export interface ListProps extends HTMLAttributes<HTMLDivElement> {
   /** 묶음 제목 (목록 위 작은 글자) */
@@ -20,7 +21,10 @@ export function List({ header, footer, variant = 'inset', className, children, .
   return (
     <div className={cn('min-w-0', className)} {...rest}>
       {header && <h3 className="px-4 pb-2 text-caption font-semibold text-text-subtle">{header}</h3>}
-      <ul className={cn('min-w-0 overflow-hidden', variant === 'inset' && 'rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--color-border)]')}>{children}</ul>
+      <ul className={cn('min-w-0 overflow-hidden', variant === 'inset' && 'rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--color-border)]')}>
+        {/* 바깥 SwipeActions 의 줄 문맥은 여기서 끊는다 — 안쪽 목록(줄에서 포털로 뜬 Popover · Menu 포함)은 제 바탕을 칠한다 */}
+        <SwipeRowContext value={null}>{children}</SwipeRowContext>
+      </ul>
       {footer && <p className="px-4 pt-2 text-caption text-text-muted">{footer}</p>}
     </div>
   );
@@ -52,7 +56,12 @@ export interface ListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'titl
 }
 
 /** 목록 한 줄 — 앞 칸 · 제목 · 설명 · 뒤 칸. 눌리면 바탕이 옅게 어두워진다 (크기는 그대로). */
-export function ListItem({ title, description, leading, trailing, trailingAction, chevron, onPress, href, selected, destructive, disabled, as: Row = 'li', className, ...rest }: ListItemProps) {
+export function ListItem({ title, description, leading, trailing, trailingAction, chevron, onPress, href, selected: selectedProp, destructive, disabled, as: Row = 'li', className, ...rest }: ListItemProps) {
+  const swipeRow = use(SwipeRowContext);
+  // SwipeActions selected 면 줄 바탕이 이미 고른 색이라 aria-current 도 함께 준다 (ListItem 의 selected={false} 보다 먼저) — 바탕과 읽기가 어긋나지 않게
+  const selected = !!swipeRow?.selected || selectedProp;
+  // SwipeActions 안이면 올림 · 누름 · 고른 바탕을 밀리는 줄이 칠한다 — 여기서 칠하면 「더 보기」 칸 앞에서 끊긴다
+  const paints = !swipeRow;
   const interactive = !!(onPress || href) && !disabled;
   const hasAction = !!trailingAction;
   // 줄 사이 선은 목록의 줄(li)이 긋는다 — div 로 다른 줄 안에 들어가면 감싼 줄이 긋는다
@@ -81,19 +90,23 @@ export function ListItem({ title, description, leading, trailing, trailingAction
   const cls = cn(
     'flex w-full min-w-0 items-stretch text-left',
     hasAction && 'flex-1',
-    interactive && 'cursor-pointer transition-colors duration-instant ease-standard -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus data-[pressed]:bg-surface-2 hover:bg-[color-mix(in_srgb,var(--color-surface-2)_50%,transparent)]',
-    selected && !hasAction && 'bg-accent-soft',
+    interactive &&
+      (paints
+        ? 'cursor-pointer transition-colors duration-instant ease-standard -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus data-[pressed]:bg-surface-2 hover:bg-[color-mix(in_srgb,var(--color-surface-2)_50%,transparent)]'
+        : 'cursor-pointer -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus'),
+    // 누르지 않는 줄은 밀리는 줄이 알아챌 표시(data-swipe-target)가 없으니 고른 바탕을 제 칸에 깐다 (전과 같음)
+    (paints || !interactive) && selected && !hasAction && 'bg-accent-soft',
     disabled && 'opacity-38',
   );
   return (
     // 뒤 동작이 있으면 줄과 나란히 놓는다 — 버튼 안에 버튼을 넣지 않고, 고른 줄 바탕은 두 칸에 함께 깐다
-    <Row className={cn('min-w-0', hasAction && 'flex items-stretch', hasAction && selected && 'bg-accent-soft', className)} {...(rest as HTMLAttributes<HTMLElement>)}>
+    <Row className={cn('min-w-0', hasAction && 'flex items-stretch', (paints || !interactive) && hasAction && selected && 'bg-accent-soft', className)} {...(rest as HTMLAttributes<HTMLElement>)}>
       {href && interactive ? (
-        <a href={href} aria-current={selected ? 'page' : undefined} onClick={onPress} {...pressProps} className={cls}>
+        <a href={href} aria-current={selected ? 'page' : undefined} data-swipe-target={swipeRow ? '' : undefined} onClick={onPress} {...pressProps} className={cls}>
           {row}
         </a>
       ) : onPress ? (
-        <button type="button" aria-current={selected || undefined} disabled={disabled} onClick={onPress} {...pressProps} className={cls}>
+        <button type="button" aria-current={selected || undefined} data-swipe-target={swipeRow && interactive ? '' : undefined} disabled={disabled} onClick={onPress} {...pressProps} className={cls}>
           {row}
         </button>
       ) : (
