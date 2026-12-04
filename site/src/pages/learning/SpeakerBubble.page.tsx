@@ -186,6 +186,21 @@ TSpeakerBubble(name = "나", side = TSpeakerBubbleSide.Me, line = "うん！", r
             <SpeakerBubble side="me" name="나" identity="hidden" line="うん！" revealable={false} className="mt-2" />
           </div>
         </Example>
+
+        <Example
+          title="확정 전 — faded"
+          description="보내는 중이거나 음성 입력으로 받아 적는 중인 말은 faded 로 말풍선 바탕과 대사 글자만 옅게 둡니다. 얼굴 · 이름 · 후리가나 · 발음 · 뜻은 제 색 그대로라 옅은 동안에도 읽기 어렵지 않습니다. 확정되면 faded={false} 로 바꿔 색이 스르륵 돌아오게 합니다. 옅은 것만으로는 상태를 알 수 없으니 화면 읽기용 글은 쓰는 쪽이 따로 둡니다(ChatThread 의 pending 이 「보내는 중」 · 「듣는 중」을 숨은 글자로 둡니다)."
+          code={{
+            web: `<SpeakerBubble side="me" name="나" line="{明日|あした}は{図書館|としょかん}で" meaning="내일은 도서관에서" revealable={false} faded={sending} />`,
+            swift: `TSpeakerBubble(name: "나", side: .me, line: "{明日|あした}は{図書館|としょかん}で", meaning: "내일은 도서관에서", revealable: false, faded: sending)`,
+            kotlin: `TSpeakerBubble(name = "나", side = TSpeakerBubbleSide.Me, line = "{明日|あした}は{図書館|としょかん}で", meaning = "내일은 도서관에서", revealable = false, faded = sending)`,
+          }}
+        >
+          <div className="flex w-full max-w-lg flex-col gap-2">
+            <SpeakerBubble side="me" name="나" line="{明日|あした}は{図書館|としょかん}で" meaning="내일은 도서관에서" revealable={false} faded />
+            <SpeakerBubble name="하루" avatarText="春" line="いいね、{一緒|いっしょ}に{行|い}こう！" pron="[이이네, 잇쇼니 이코-]" meaning="좋아, 같이 가자!" revealable={false} faded />
+          </div>
+        </Example>
       </Section>
 
       <Section title="변형과 상태" description="가림과 펼침은 같은 높이입니다. 학생·친구는 accent 얼굴, 어른은 neutral 얼굴을 씁니다. 내 말은 side=&quot;me&quot; 로 좌우를 뒤집습니다.">

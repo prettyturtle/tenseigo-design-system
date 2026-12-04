@@ -35,6 +35,16 @@ describe('inlineEditReducer', () => {
   it('읽기 중의 글자 입력은 무시', () => {
     expect(inlineEditReducer(read, { type: 'type', draft: 'x' })).toBe(read);
   });
+  it('제어 편집(keepEditing)에서 실패하면 초안을 둔 채 편집으로 돌아가 실패를 표시한다', () => {
+    const typed = inlineEditReducer(inlineEditReducer(read, { type: 'start', value: 'a' }), { type: 'type', draft: 'ab' });
+    const pending = inlineEditReducer(typed, { type: 'save' });
+    expect(inlineEditReducer(pending, { type: 'reject', keepEditing: true })).toEqual({ mode: 'edit', draft: 'ab', failed: true });
+  });
+  it('편집 중 실패 표시는 다시 저장하거나 취소하면 지운다', () => {
+    const failedEdit: InlineEditState = { mode: 'edit', draft: 'ab', failed: true };
+    expect(inlineEditReducer(failedEdit, { type: 'save' })).toMatchObject({ mode: 'pending', failed: false });
+    expect(inlineEditReducer(failedEdit, { type: 'cancel' })).toMatchObject({ mode: 'read', failed: false });
+  });
 });
 
 describe('InlineEdit — 서버 그림', () => {
@@ -49,5 +59,23 @@ describe('InlineEdit — 서버 그림', () => {
   });
   it('넘긴 placeholder 가 이긴다', () => {
     expect(renderToStaticMarkup(h(InlineEdit, { label: '메모', placeholder: '메모 없음' }))).toContain('메모 없음');
+  });
+  it('제어 editing 이 true 면 서버에서도 입력칸으로 그린다 (값이 초안)', () => {
+    const out = renderToStaticMarkup(h(InlineEdit, { label: '대화 이름', defaultValue: '편의점에서', editing: true }));
+    expect(out).toMatch(/<input[^>]*value="편의점에서"/);
+    expect(out).not.toContain('<button');
+  });
+  it('제어 editing 이 false 면 defaultEditing 보다 이긴다', () => {
+    const out = renderToStaticMarkup(h(InlineEdit, { label: '이름', defaultValue: '하루', defaultEditing: true, editing: false }));
+    expect(out).toContain('<button');
+    expect(out).not.toContain('<input');
+  });
+  // 이슈 #10(editing · onEditingChange) 을 더하기 전에 찍은 스냅숏 — 새 속성을 안 쓰면 글자 하나까지 같아야 한다
+  it('새 속성 없이 그리면 전과 같다', () => {
+    expect(renderToStaticMarkup(h(InlineEdit, { label: '장면 제목', defaultValue: '봄 소풍' }))).toMatchSnapshot();
+    expect(renderToStaticMarkup(h(InlineEdit, { label: '메모', help: '도움말', reserveHelp: true }))).toMatchSnapshot();
+    expect(renderToStaticMarkup(h(InlineEdit, { label: '이름', defaultValue: '하루', defaultEditing: true, focusVisual: true, maxLength: 20 }))).toMatchSnapshot();
+    expect(renderToStaticMarkup(h(InlineEdit, { label: '닉네임', showLabel: true, defaultValue: 'さくら', status: 'success' }))).toMatchSnapshot();
+    expect(renderToStaticMarkup(h(InlineEdit, { label: '이름', defaultValue: '하루', disabled: true }))).toMatchSnapshot();
   });
 });

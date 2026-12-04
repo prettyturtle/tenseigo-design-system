@@ -50,10 +50,18 @@ export interface SpeakerBubbleProps extends Omit<HTMLAttributes<HTMLDivElement>,
   side?: 'other' | 'me';
   /** 얼굴 · 이름 줄 — show 그림(기본) · continued 같은 사람이 이어 말함(얼굴 자리는 빈 칸으로 줄을 맞추고 이름 줄 · 꼬리 없음) · hidden 얼굴 · 이름 줄 없음. 읽어 주는 이름은 늘 그대로 */
   identity?: 'show' | 'continued' | 'hidden';
+  /** 확정 전(보내는 중 · 받아 적는 중) — 말풍선 바탕과 대사 글자만 state.pending 만큼 옅게. 얼굴 · 이름 · 후리가나 · 발음 · 뜻 · footer 는 그대로. false 면 옅지 않되 색 전환을 걸어 두어 true → false 에 스르륵 또렷해진다 */
+  faded?: boolean;
 }
 
 // 펼칠 때 대사 → 발음 → 뜻 순서로 stagger 간격을 두고 올라온다
 const enter = (step: number) => ({ transitionDelay: `calc(var(--motion-stagger) * ${step})` });
+
+// 확정 전 — 투명도가 아니라 색을 state.pending 비율로 섞는다. 투명도면 제 색을 가진 후리가나 · 뜻까지 옅어져 대비가 4.5 밑으로 떨어진다
+const fadedFace = { me: 'bg-[color-mix(in_srgb,var(--color-accent-soft)_calc(var(--state-pending)*100%),transparent)]', other: 'bg-[color-mix(in_srgb,var(--color-surface)_calc(var(--state-pending)*100%),transparent)]' };
+const fadedInk = 'text-[color-mix(in_srgb,var(--color-text)_calc(var(--state-pending)*100%),transparent)]';
+// 색 바뀜은 움직임이 아니라 동작 줄이기에서도 그대로 (state.dimmed 와 같은 base · standard)
+const colorShift = 'transition-colors duration-base ease-standard';
 
 /**
  * 인물 얼굴 + 말풍선. 기본은 글자를 가리고 "글자로 보기" 로 연다.
@@ -80,6 +88,7 @@ export function SpeakerBubble({
   footer,
   side = 'other',
   identity = 'show',
+  faded,
   className,
   ...rest
 }: SpeakerBubbleProps) {
@@ -98,6 +107,8 @@ export function SpeakerBubble({
     'block transition-[opacity,translate] duration-slow ease-standard',
     shown ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0 reduced:translate-y-0',
   );
+  // 대사 글자 — faded 를 주었을 때만 감싼다(안 주면 DOM 이 예전 그대로). piece 의 전환(투명도 · 이동)과 섞이지 않게 안쪽 칸에 색을 건다
+  const ink = (content: ReactNode) => (faded === undefined ? content : <span className={cn(faded && fadedInk, colorShift)}>{content}</span>);
 
   return (
     <div role="group" aria-label={fill(L.bubbleOf, { name })} className={cn('flex min-w-0 items-start gap-3', me && 'flex-row-reverse', className)} {...rest}>
@@ -119,7 +130,8 @@ export function SpeakerBubble({
         <div
           className={cn(
             'grid grid-cols-[minmax(0,1fr)]',
-            me ? 'bg-accent-soft' : 'bg-surface',
+            faded ? fadedFace[side] : me ? 'bg-accent-soft' : 'bg-surface',
+            faded !== undefined && colorShift,
             'px-4 py-4 shadow-[inset_0_0_0_1px_var(--color-border)]',
             // 꼬리(작은 모서리)는 얼굴 쪽 위 — 이어 말한 말풍선은 앞 말풍선에 붙어 있으니 꼬리 없이
             'rounded-(--speaker-bubble-radius)',
@@ -148,7 +160,7 @@ export function SpeakerBubble({
             {plain ? (
               <>
                 <span className={cn(piece, 'text-body whitespace-pre-wrap wrap-break-word')} style={enter(1)}>
-                  {line}
+                  {ink(line)}
                 </span>
                 {pron && (
                   <span className={cn(piece, 'pron')} style={enter(3)}>
@@ -170,7 +182,7 @@ export function SpeakerBubble({
             ) : (
               <>
                 <span className={cn(piece, 'text-ja-line')} style={enter(1)}>
-                  <RubyText progress={progress}>{line}</RubyText>
+                  {ink(<RubyText progress={progress}>{line}</RubyText>)}
                 </span>
                 {pron && (
                   <span className={cn(piece, 'pron')} style={enter(3)}>

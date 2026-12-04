@@ -1,8 +1,10 @@
 // ChatThread — 맨 아래 붙어 있는지 · 서버 그림
+import { combos, motion as tokens } from '@tenseigo/design-tokens';
+import { readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { canAskOlder, ChatThread, isNearBottom, isNearTop, listChange, nextLiveFrom } from '../src/learning/ChatThread.tsx';
+import { canAskOlder, ChatThread, freshIds, isNearBottom, isNearTop, listChange, nextLiveFrom, rowDataAttrs, staggerDelay } from '../src/learning/ChatThread.tsx';
 import { UiTextProvider } from '../src/theme/UiTextProvider.tsx';
 
 describe('isNearBottom — 맨 아래 근처면 새 메시지에 따라 내려간다', () => {
@@ -195,4 +197,124 @@ describe('리뷰 2차', () => {
     expect(render({ messages: [other('1')], onLoadOlder: () => {} })).toContain('<p role="status" class="sr-only"></p>');
   });
   it('onLoadOlder 가 없으면 그 칸도 없다', () => expect(render({ messages: [other('1')] })).not.toContain('<p role="status" class="sr-only">'));
+});
+
+// ── 개선 요청 #11 — 줄 표시 자리 · 새 말 등장 · 확정 전 말 옅게 ──
+describe('#11 freshIds — 화면이 뜬 뒤 뒤에 붙은 말만 새 말', () => {
+  const ids = (...xs: string[]) => xs.map((id) => ({ id }));
+  const known = (...xs: string[]) => new Set(xs);
+  it('처음 그림(서버 그림을 이어받는 때)은 새 말이 없다', () => expect(freshIds(null, ids('a', 'b'))).toEqual([]));
+  it('뒤에 붙인 말', () => expect(freshIds(known('a', 'b'), ids('a', 'b', 'c', 'd'))).toEqual(['c', 'd']));
+  it('앞에 붙인 말(앞쪽 불러오기)은 새 말이 아니다', () => expect(freshIds(known('c', 'd'), ids('a', 'b', 'c', 'd'))).toEqual([]));
+  it('앞뒤 같이 → 뒤에 붙은 말만', () => expect(freshIds(known('c', 'd'), ids('a', 'b', 'c', 'd', 'e'))).toEqual(['e']));
+  it('상태만 바뀜 → 없음', () => expect(freshIds(known('a', 'b'), ids('a', 'b'))).toEqual([]));
+  it('사이에 끼운 말은 새 말이 아니다', () => expect(freshIds(known('a', 'c'), ids('a', 'b', 'c'))).toEqual([]));
+  it('목록을 통째로 바꿈(아는 말이 하나도 없음) → 없음', () => expect(freshIds(known('a', 'b'), ids('x', 'y'))).toEqual([]));
+  it('빈 대화로 시작해 처음 온 말은 새 말', () => expect(freshIds(known(), ids('a'))).toEqual(['a']));
+  it('마지막 말이 빠지고 새 말이 오면 남은 마지막 아는 말 뒤', () => expect(freshIds(known('a', 'b', 'tmp'), ids('a', 'b', 's1', 's2'))).toEqual(['s1', 's2']));
+});
+
+describe('#11 staggerDelay — 차례로 늦게, 상한은 base', () => {
+  it('첫 말은 바로', () => expect(staggerDelay(0)).toBe(0));
+  it('다음 말은 motion.stagger 씩', () => expect(staggerDelay(2)).toBe(2 * tokens.stagger));
+  it('아무리 많아도 base 를 넘지 않는다', () => expect(staggerDelay(100)).toBe(tokens.duration.base));
+});
+
+describe('#11 rowDataAttrs — 줄에 앱이 다는 data 속성', () => {
+  it('키는 data- 를 붙이고, 값이 없는 키는 빼고, 이름으로 쓸 수 없는 키는 버린다', () =>
+    expect(rowDataAttrs({ fresh: '1', sending: '', gone: undefined, 'Bad Key': 'x', 'on click': 'y' })).toEqual({ 'data-fresh': '1', 'data-sending': '' }));
+  it('없으면 빈 묶음', () => expect(rowDataAttrs(undefined)).toEqual({}));
+});
+
+describe('#11 줄 표시 자리 (className · data)', () => {
+  const out = render({ messages: [mine('1', { className: 'my-row', data: { fresh: '2', role: 'x' } })] });
+  it('말 한 줄 요소에 앱의 class 와 data- 속성이 붙는다', () => expect(out).toMatch(/<div class="[^"]*items-end[^"]*\bmy-row" data-fresh="2" data-role="x">/));
+  it('role · aria 는 열지 않는다 — data 의 role 은 data-role 일 뿐', () => expect(out).not.toMatch(/<div[^>]*\srole="x"/));
+  it('주지 않으면 줄 요소는 예전 그대로', () => expect(render({ messages: [mine('1')] })).toMatch(/<div class="flex min-w-0 flex-col gap-1 items-end">/));
+});
+
+describe('#11 새 말 등장 (animateNew)', () => {
+  const messages = [other('1'), mine('2'), other('3', { time: '오후 3:03' })];
+  it('서버 그림은 animateNew 가 없을 때와 글자 하나까지 같다 — 처음 그림은 움직이지 않는다', () =>
+    expect(render({ messages, animateNew: true })).toBe(render({ messages })));
+  it('앞쪽 불러오기와 함께여도 같다', () => expect(render({ messages, animateNew: true, onLoadOlder: () => {} })).toBe(render({ messages, onLoadOlder: () => {} })));
+});
+
+describe('#11 확정 전 말 옅게 (pending)', () => {
+  const group = (out: string, name = '나') => out.match(new RegExp(`aria-label="${name}의 대사" class="([^"]*)"`))?.[1]?.split(' ') ?? [];
+  const sending = render({ messages: [mine('1', { pending: 'sending', time: '오후 3:03', meaning: '뜻' })] });
+  it('말풍선 묶음(얼굴 · 이름) 전체는 옅게 하지 않는다', () => expect(group(sending).join(' ')).not.toContain('opacity'));
+  it('말풍선 면 · 대사 글자만 state.pending 으로 (SpeakerBubble faded)', () => {
+    expect(sending).toContain('bg-[color-mix(in_srgb,var(--color-accent-soft)_calc(var(--state-pending)*100%),transparent)]');
+    expect(sending).toContain('text-[color-mix(in_srgb,var(--color-text)_calc(var(--state-pending)*100%),transparent)]');
+    expect(sending).toContain('<span class="block transition-[opacity,translate] duration-slow ease-standard translate-y-0 opacity-100 mt-1 text-caption text-text-muted" style="transition-delay:calc(var(--motion-stagger) * 5)">뜻</span>');
+  });
+  it('보이는 글자 줄은 없다 — 시각만 그대로', () => {
+    expect(sending).not.toContain('lucide-clock');
+    expect(sending).toContain('오후 3:03');
+  });
+  it('화면 읽기는 숨은 글자로 「보내는 중」', () => expect(sending).toContain('<span class="sr-only">보내는 중</span>'));
+  it('보내는 중은 aria-busy 없음 — 받아 적는 중만', () => expect(sending).not.toContain('aria-busy'));
+  it('받아 적는 중이면 「듣는 중」 + 줄에 aria-busy (조각마다 다시 읽지 않게)', () => {
+    const out = render({ messages: [mine('1', { pending: 'listening' })] });
+    expect(out).toContain('<span class="sr-only">듣는 중</span>');
+    expect(out).toMatch(/<div class="flex min-w-0 flex-col gap-1 items-end" aria-busy="true">/);
+  });
+  it('앱 data 로 aria-busy 를 덮을 수 없다 — data-aria-busy 일 뿐', () => {
+    const out = render({ messages: [mine('1', { data: { 'aria-busy': 'false' } })] });
+    expect(out).toContain('data-aria-busy="false"');
+    expect(out).not.toMatch(/\saria-busy=/);
+  });
+  it('일본어 화면', () => {
+    const ja = renderToStaticMarkup(h(UiTextProvider, { locale: 'ja', children: h(ChatThread, { messages: [mine('1', { pending: 'listening' })] }) }));
+    expect(ja).toContain('<span class="sr-only">聞き取り中</span>');
+  });
+  it('글 문단(otherStyle="text")의 상대 말은 대사 글자만 옅게', () => {
+    const out = render({ otherStyle: 'text', messages: [other('1', { pending: 'listening', meaning: '뜻' })] });
+    expect(group(out, '하루').join(' ')).not.toContain('opacity');
+    expect(out).toMatch(/whitespace-pre-wrap wrap-break-word"><span class="text-\[color-mix/);
+    expect(out).toContain('<span class="mt-1 block text-caption text-text-muted">뜻</span>');
+  });
+  it('주지 않으면 옅지 않고 숨은 글자도 없다', () => {
+    const out = render({ messages: [mine('1')] });
+    expect(out).not.toContain('state-pending');
+    expect(out).not.toContain('<span class="sr-only">보내는 중</span>');
+  });
+  it('기존 status="sending" 은 그대로 시계 아이콘 + 「보내는 중」 글자 줄', () => {
+    const out = render({ messages: [mine('1', { status: 'sending' })] });
+    expect(out).toContain('lucide-clock');
+    expect(out).not.toContain('state-pending');
+  });
+});
+
+describe('#11 state.pending — 옅게 해도 말풍선 안 글자 대비 4.5 이상', () => {
+  const semantic = JSON.parse(readFileSync(new URL('../../../tokens/tokens/semantic.json', import.meta.url), 'utf8')) as { state: { pending?: { $value: number } } };
+  const alpha = semantic.state.pending?.$value ?? 1;
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const lum = (c: number[]) => {
+    const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const over = (fg: number[], bg: number[]) => fg.map((v, i) => v * alpha + bg[i]! * (1 - alpha));
+  const ratio = (a: number[], b: number[]) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number];
+    return (x + 0.05) / (y + 0.05);
+  };
+  // 옅어진 말풍선 바탕(내 말 accentSoft · 상대 surface, 글 문단은 바탕 없음) — 화면 바탕(bg · surface) 위에 비친다
+  const worst = (fg: string, faded: boolean) =>
+    Math.min(
+      ...combos.flatMap(({ values: v }) =>
+        (['color.bg', 'color.surface'] as const).flatMap((page) =>
+          (['color.accentSoft', 'color.surface', null] as const).map((bubble) => {
+            const back = bubble ? over(rgb(v[bubble] as string), rgb(v[page] as string)) : rgb(v[page] as string);
+            const ink = rgb(v[fg] as string);
+            return ratio(faded ? over(ink, back) : ink, back);
+          }),
+        ),
+      ),
+    );
+  it('토큰이 있고 1 보다 작다', () => expect(alpha).toBeLessThan(1));
+  it('옅게 하는 글자 — 대사 color.text', () => expect(worst('color.text', true)).toBeGreaterThanOrEqual(4.5));
+  // 옅게 하지 않는 글자도 바탕이 옅어진 위에서 다시 잰다 — 후리가나 · 발음 · 뜻 · 「글자로 보기」
+  for (const fg of ['color.furigana', 'color.pron', 'color.textMuted', 'color.accentStrong']) it(`그대로인 글자 — ${fg}`, () => expect(worst(fg, false)).toBeGreaterThanOrEqual(4.5));
 });

@@ -1,4 +1,4 @@
-import { Mic } from 'lucide-react';
+import { ImagePlus, Languages, Lightbulb, Mic, Paperclip } from 'lucide-react';
 import { Button } from '@tenseigo/ui/actions/Button';
 import { IconButton } from '@tenseigo/ui/actions/IconButton';
 import { List, ListItem } from '@tenseigo/ui/data-display/List';
@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   title: 'ChatComposer',
   category: 'learning',
   order: 30.2,
-  description: 'AI 회화 연습의 입력 줄입니다. 위에 답변 예시 칩, 아래에 마이크 · 여러 줄 칸 · 보내기가 있습니다. Enter 로 보내고 Shift+Enter 로 줄을 바꾸며, 일본어 변환 중 Enter 는 보내지 않습니다.',
+  description: 'AI 회화 연습의 입력 줄입니다. 위에 답변 예시 칩, 아래에 마이크 · 여러 줄 칸 · 보내기가 있습니다. Enter 로 보내고 Shift+Enter 로 줄을 바꾸며, 일본어 변환 중 Enter 는 보내지 않습니다. box 변형은 테두리 상자 하나가 도구와 주 버튼까지 품습니다.',
   status: 'beta',
 };
 
@@ -97,6 +97,67 @@ function FocusDemo() {
           setLines((cur) => [...cur, text]);
           if (finePointer) setBusy(true);
           else setLines((cur) => [...cur, 'そうなんだ！']);
+        }}
+      />
+    </div>
+  );
+}
+
+const noop = () => {};
+const LONG = '昨日は友だちと新しくできたカフェに行って、抹茶のケーキを食べました。とてもおいしかったです！';
+const attach = <IconButton label="사진 추가" icon={ImagePlus} />;
+const micTool = <IconButton label="말하기" icon={Mic} />;
+
+type Line = { who: 'me' | 'other' | 'note'; text: string };
+
+/** 상자 모양 — 비어 있으면 주 버튼이 음성 모드(voice 일 때), 보내면 상대가 1.5초 답하는 동안 정지. 글이 줄을 바꾸면 위 칸 / 아래 도구 줄로 나뉜다 */
+function BoxDemo({ voice = true }: { voice?: boolean }) {
+  const [draft, setDraft] = useState('');
+  const [lines, setLines] = useState<Line[]>([]);
+  const [responding, setResponding] = useState(false);
+  const [listening, setListening] = useState(false);
+  useEffect(() => {
+    if (!responding) return;
+    const id = setTimeout(() => {
+      setResponding(false);
+      setLines((cur) => [...cur, { who: 'other', text: 'そうなんだ！' }]);
+    }, 1500);
+    return () => clearTimeout(id);
+  }, [responding]);
+  return (
+    <div data-smoke-dynamic className="flex w-full max-w-md flex-col overflow-hidden rounded-lg border border-border bg-bg">
+      <ul className="flex min-h-24 flex-col gap-2 p-4 text-body">
+        {lines.length === 0 ? (
+          <li className="self-center text-caption text-text-subtle">길게 쓰면 칸이 위로 올라가고 도구는 아래 줄로 내려가요</li>
+        ) : (
+          lines.map((l, i) =>
+            l.who === 'note' ? (
+              <li key={i} className="self-center text-caption text-text-subtle">
+                {l.text}
+              </li>
+            ) : (
+              <li key={i} lang="ja" className={`jp rounded-lg px-3 py-2 ${l.who === 'me' ? 'self-end bg-accent-soft' : 'self-start bg-surface-2'}`}>
+                {l.text}
+              </li>
+            ),
+          )
+        )}
+      </ul>
+      <ChatComposer
+        variant="box"
+        sticky={false}
+        className="border-t border-border"
+        value={draft}
+        onValueChange={setDraft}
+        placeholder="日本語で話してみよう"
+        leading={attach}
+        mic={<IconButton label={listening ? '말하기 멈춤' : '말하기'} icon={Mic} pressed={listening} onPressedChange={setListening} />}
+        responding={responding}
+        onStop={() => setResponding(false)}
+        onVoiceMode={voice ? () => setLines((cur) => [...cur, { who: 'note', text: '음성 모드로 넘어가요' }]) : undefined}
+        onSend={(text) => {
+          setLines((cur) => [...cur, { who: 'me', text }]);
+          setResponding(true);
         }}
       />
     </div>
@@ -202,6 +263,118 @@ composing.requestFocus()`,
         </Example>
       </Section>
 
+      <Section title="버튼을 품는 상자 — variant=&quot;box&quot;">
+        <Example
+          title="버튼을 품는 상자"
+          description="테두리 상자 하나가 앞 도구(leading) · 칸 · 마이크와 뒤 도구(mic · trailing) · 주 버튼을 모두 품습니다. 글이 짧으면 한 줄에 늘어서고 양 끝이 둥급니다. 글이 줄을 바꾸거나 도구가 상자 폭의 2/3 를 넘으면 위에 칸, 아래에 도구 줄로 나뉘고 높이가 스프링으로 이어집니다. 두 줄이 된 뒤에는 글을 다 지우거나 보낼 때 한 줄로 돌아옵니다. 주 버튼은 비어 있으면 「음성 모드 시작」(onVoiceMode 를 줄 때만), 글이 있으면 「보내기」, 상대가 답하는 중이면 「답변 정지」(responding · onStop)이고, 바뀌어도 같은 버튼이라 키보드 포커스가 그대로 남습니다. 이 예제는 보내면 상대가 1.5초 동안 답합니다."
+          code={{
+            web: `<ChatComposer
+  variant="box"
+  value={draft}
+  onValueChange={setDraft}
+  onSend={send}
+  placeholder="日本語で話してみよう"
+  leading={<IconButton label="사진 추가" icon={ImagePlus} />}
+  mic={<IconButton label="말하기" icon={Mic} pressed={listening} onPressedChange={setListening} />}
+  onVoiceMode={enterVoice}
+  responding={replying}
+  onStop={stopReply}
+/>`,
+            swift: `TChatComposer(
+  text: $draft,
+  variant: .box,
+  placeholder: "日本語で話してみよう",
+  responding: replying,
+  onVoiceMode: enterVoice,
+  onStop: stopReply,
+  onSend: send,
+  leading: { TIconButton(label: "사진 추가", icon: .imagePlus) },
+  mic: { TIconButton(label: "말하기", icon: .mic, pressed: $listening) }
+)`,
+            kotlin: `TChatComposer(
+  value = draft,
+  onValueChange = { draft = it },
+  onSend = ::send,
+  variant = ComposerVariant.Box,
+  placeholder = "日本語で話してみよう",
+  leading = { TIconButton(label = "사진 추가", icon = TIcons.ImagePlus) },
+  mic = { TIconButton(label = "말하기", icon = TIcons.Mic, pressed = listening, onPressedChange = { listening = it }) },
+  onVoiceMode = ::enterVoice,
+  responding = replying,
+  onStop = ::stopReply,
+)`,
+          }}
+        >
+          <BoxDemo />
+        </Example>
+        <Example
+          title="음성 모드 없이 — 답이 끝나면 칸으로"
+          description="onVoiceMode 를 주지 않으면 빈 칸의 주 버튼은 꺼진 보내기입니다. 정지 버튼에 포커스가 있는 채로 답이 끝나 버튼이 꺼지면 포커스가 칸으로 옮겨 갑니다. 답하는 중에도 칸은 켜져 있어 다음 말을 미리 쓸 수 있지만, Enter 로는 보내지 않습니다."
+          code={{
+            web: `<ChatComposer variant="box" value={draft} onValueChange={setDraft} onSend={send} responding={replying} onStop={stopReply} />`,
+            swift: `TChatComposer(text: $draft, variant: .box, responding: replying, onStop: stopReply, onSend: send)`,
+            kotlin: `TChatComposer(value = draft, onValueChange = { draft = it }, onSend = ::send, variant = ComposerVariant.Box, responding = replying, onStop = ::stopReply)`,
+          }}
+        >
+          <BoxDemo voice={false} />
+        </Example>
+        <VariantGrid columns={2}>
+          <Variant label="한 줄" note="글이 짧고 도구가 적을 때 — 양 끝이 둥근 상자">
+            <div className="w-full">
+              <ChatComposer variant="box" sticky={false} value="元気だよ！" onValueChange={noop} leading={attach} mic={micTool} onSend={noop} />
+            </div>
+          </Variant>
+          <Variant label="두 줄 — 글이 줄을 바꿀 때" note="위 칸 · 아래 도구 줄 (화면이 뜬 뒤에 잼)">
+            <div className="w-full">
+              <ChatComposer variant="box" sticky={false} value={LONG} onValueChange={noop} leading={attach} mic={micTool} onSend={noop} />
+            </div>
+          </Variant>
+          <Variant label="두 줄 — 도구가 많을 때" note="휴대폰 폭에서 도구가 상자 안쪽 폭의 2/3 를 넘으면 글이 짧아도">
+            <div className="w-full max-w-sm">
+              <ChatComposer
+                variant="box"
+                sticky={false}
+                placeholder="日本語で話してみよう"
+                leading={attach}
+                mic={micTool}
+                trailing={[
+                  <IconButton key="hint" label="힌트 보기" icon={Lightbulb} />,
+                  <IconButton key="translate" label="번역 보기" icon={Languages} />,
+                  <IconButton key="file" label="파일 추가" icon={Paperclip} />,
+                ]}
+                onVoiceMode={noop}
+                onSend={noop}
+              />
+            </div>
+          </Variant>
+          <Variant label="disabled" note="칸 · 주 버튼 꺼짐(도구 자리는 앱이 끈다)">
+            <div className="w-full">
+              <ChatComposer variant="box" sticky={false} disabled placeholder="日本語で話してみよう" onVoiceMode={noop} onSend={noop} />
+            </div>
+          </Variant>
+        </VariantGrid>
+      </Section>
+
+      <Section title="주 버튼 세 상태">
+        <VariantGrid columns={3}>
+          <Variant label="음성 모드 시작" note="비어 있고 onVoiceMode 가 있을 때">
+            <div className="w-full">
+              <ChatComposer variant="box" sticky={false} placeholder="日本語で話してみよう" onVoiceMode={noop} onSend={noop} />
+            </div>
+          </Variant>
+          <Variant label="보내기" note="글이 있을 때">
+            <div className="w-full">
+              <ChatComposer variant="box" sticky={false} value="はい！" onValueChange={noop} onVoiceMode={noop} onSend={noop} />
+            </div>
+          </Variant>
+          <Variant label="답변 정지" note="responding · onStop — 칸은 켜 둠">
+            <div className="w-full">
+              <ChatComposer variant="box" sticky={false} placeholder="日本語で話してみよう" responding onStop={noop} onVoiceMode={noop} onSend={noop} />
+            </div>
+          </Variant>
+        </VariantGrid>
+      </Section>
+
       <Section title="만들어 쓰는 예">
         <Example
           title="일반 댓글 입력"
@@ -248,6 +421,9 @@ TChatComposer(value = draft, onValueChange = { draft = it }, label = "댓글", p
             '보낸 뒤에는 포커스가 칸으로 돌아옵니다. 보내기 버튼은 눌러도 칸의 포커스를 빼앗지 않아 휴대폰 키보드가 내려가지 않습니다.',
             'autoFocus 는 화면이 뜬 뒤에 포커스를 주고 스크롤하지 않습니다. 이미 다른 칸 · 버튼에 있는 포커스는 처음에도 가져오지 않습니다.',
             '칩 줄은 「답변 예시」 묶음으로 읽히고, 넘치면 옆으로 밀어 봅니다(ScrollFog).',
+            '주 버튼은 상태에 따라 「보내기」 · 「음성 모드 시작」 · 「답변 정지」로 읽힙니다. 상태가 바뀌어도 같은 버튼이라 키보드 포커스가 그 자리에 남고, 꺼진 보내기로 바뀌면 포커스가 칸으로 갑니다.',
+            '상대가 답하는 중(responding)에는 Enter 로도 보내지 않지만 칸은 켜 둬서 다음 말을 미리 쓸 수 있습니다.',
+            'box 가 두 줄이 되어 칸이 위로 올라가도 요소 순서는 그대로라 Tab 순서는 앞 도구 · 칸 · 뒤 도구 · 주 버튼이고, 쓰던 글과 입력기 변환이 끊기지 않습니다.',
             '화면 아래에 붙을 때는 홈 막대 같은 안전 영역만큼 띄웁니다.',
           ]}
         />
