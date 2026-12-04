@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.2.0',
+    date: '2026-12-04',
     upgrade: [
       '한국어 화면에서도 AudioButton 천천히 버튼 글자를 「ゆっくり」로 두려면 UiTextProvider 에 messages={{ learn: { audioSlow: \'ゆっくり\' } }} 를 넘깁니다 — 내장 일본어 글과 같으면 예전처럼 일본어 글꼴 · lang="ja" 로 그립니다',
     ],
