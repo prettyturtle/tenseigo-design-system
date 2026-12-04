@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.4.0',
+    date: '2026-12-04',
     items: [
       { type: 'added', text: 'ChatThread 메시지에 임시 줄 표시(transient)를 더했습니다 — 기다리는 동안 맨 끝에 두는 뼈대 말풍선에 붙이면 새 말 판정의 기준점이 되지 않아, 뼈대가 떠 있는 동안 그 앞에 붙는 말도 아래에서 올라옵니다. 위로 올려 읽는 중이면 그 말이나, 같은 id 로 결과가 된 뼈대에 「새 메시지 보기」가 뜹니다. 임시 줄만 있는 대화는 빈 대화로 봅니다. 임시 줄은 화면 읽기에 바쁨(aria-busy)으로 표시됩니다', page: '/learning/chat-thread' },
     ],
