@@ -318,3 +318,85 @@ describe('#11 state.pending — 옅게 해도 말풍선 안 글자 대비 4.5 �
   // 옅게 하지 않는 글자도 바탕이 옅어진 위에서 다시 잰다 — 후리가나 · 발음 · 뜻 · 「글자로 보기」
   for (const fg of ['color.furigana', 'color.pron', 'color.textMuted', 'color.accentStrong']) it(`그대로인 글자 — ${fg}`, () => expect(worst(fg, false)).toBeGreaterThanOrEqual(4.5));
 });
+
+// ── 개선 요청 #12 — 맨 끝 임시 줄(transient)은 새 말 판정의 기준점이 아니다 ──
+describe('#12 freshIds — 임시 줄(transient)', () => {
+  // 'a w*' — 별표는 임시 줄. step(지난 그림, 이번 그림) 은 컴포넌트처럼 지난 그림의 id 전부(known)와 그때 보통 말이던 id(knownNormal)로 판정한다
+  const rows = (s: string) => s.split(' ').filter(Boolean).map((t) => (t.endsWith('*') ? { id: t.slice(0, -1), transient: true } : { id: t }));
+  const step = (prev: string, next: string) => {
+    const p = rows(prev);
+    return freshIds(new Set(p.map((x) => x.id)), rows(next), new Set(p.filter((x) => !x.transient).map((x) => x.id)));
+  };
+  it('임시 줄 앞에 붙은 말은 새 말', () => expect(step('a b w*', 'a b c w*')).toEqual(['c']));
+  it('여럿이 한 번에 붙어도 모두 차례로', () => expect(step('a w*', 'a c d w*')).toEqual(['c', 'd']));
+  it('임시 줄 뒤에 붙은 말도 새 말, 이미 본 임시 줄은 다시 움직이지 않는다', () => expect(step('a w*', 'a w* c')).toEqual(['c']));
+  it('임시 줄이 사라지며 그 자리에 온 말은 새 말', () => expect(step('a w*', 'a c')).toEqual(['c']));
+  it('임시 줄만 사라짐 → 없음', () => expect(step('a w*', 'a')).toEqual([]));
+  it('임시 줄만 있던 대화에 앞으로 붙은 말 — 빈 대화로 보아 새 말', () => expect(step('w*', 'c w*')).toEqual(['c']));
+  it('임시 줄만 있다가 그 줄이 빠지고 말이 옴 → 새 말', () => expect(step('w*', 'c')).toEqual(['c']));
+  it('처음 나타난 임시 줄은 지금 규칙대로 새 말(움직임)', () => expect(step('a', 'a w*')).toEqual(['w']));
+  it('임시 줄과 그 앞 말이 함께 오면 둘 다, 차례대로', () => expect(step('a', 'a c w*')).toEqual(['c', 'w']));
+  it('사이에 끼운 말은 여전히 새 말이 아니다', () => expect(step('a c w*', 'a b c w*')).toEqual([]));
+  it('통째 교체(아는 보통 말이 하나도 안 남음)는 여전히 없음', () => expect(step('a w*', 'x y')).toEqual([]));
+  it('그 자리에서 풀림(같은 id 가 보통 말이 됨)과 그 앞 말 — 앞 말은 새 말, 풀린 줄은 이미 본 줄', () => expect(step('a w*', 'a c w')).toEqual(['c']));
+  it('그 자리에서 풀리기만 함 → 없음', () => expect(step('a w*', 'a w')).toEqual([]));
+  it('풀린 뒤 통째 교체 → 없음 (지난 그림에서 보통 말이던 w 가 기준)', () => {
+    expect(step('a w*', 'w')).toEqual([]);
+    expect(step('w', 'x y')).toEqual([]);
+  });
+  it('임시 줄 여러 개 앞에 붙은 말', () => expect(step('a w1* w2*', 'a c w1* w2*')).toEqual(['c']));
+  it('가운데 임시 줄 — 뒤에 붙은 말은 새 말, 임시 줄 앞에 끼운 말은 사이 끼움', () => {
+    expect(step('a w* b', 'a w* b c')).toEqual(['c']);
+    expect(step('a w* b c', 'a x w* b c')).toEqual([]);
+  });
+  it('앞쪽 불러오기와 함께 — 앞에 붙인 말은 새 말이 아니다', () => expect(step('a w*', 'o1 o2 a w*')).toEqual([]));
+  it('표시하지 않으면 지금 그대로 — 맨 끝 줄이 기준점이라 그 앞은 사이 끼움', () => expect(freshIds(new Set(['a', 'w']), [{ id: 'a' }, { id: 'c' }, { id: 'w' }])).toEqual([]));
+});
+
+describe('#12 listChange — 임시 줄을 뺀 목록으로 견줌(「새 메시지 보기」)', () => {
+  // ChatThread 의 호출과 같게 — 지난 그림 · 이번 그림 모두 임시 줄을 빼고 { first, last, length } 로 견준다
+  const real = (s: string) => s.split(' ').filter((t) => t && !t.endsWith('*')).map((id) => ({ id }));
+  const step = (prev: string, next: string) => {
+    const p = real(prev);
+    return listChange({ first: p[0]?.id, last: p.at(-1)?.id, length: p.length }, real(next)).appended;
+  };
+  it('뼈대만 생김 → 아님', () => expect(step('a', 'a w*')).toBe(false));
+  it('뼈대만 사라짐 → 아님', () => expect(step('a w*', 'a')).toBe(false));
+  it('뼈대 앞에 말이 붙음 → 새 말', () => expect(step('a w*', 'a c w*')).toBe(true));
+  it('같은 id 로 그 자리에서 풀림 → 새 말(결과가 옴)', () => expect(step('a w*', 'a w')).toBe(true));
+});
+
+describe('#12 transient 가 없으면 main(0.3.0) 의 freshIds 와 같은 결과', () => {
+  // 0.3.0 의 규칙 그대로 — 지난 그림에서 본 말 중 지금도 남은 마지막 말 뒤
+  const main = (known: ReadonlySet<string> | null, next: readonly { id: string }[]) => {
+    if (!known) return [];
+    let last = -1;
+    next.forEach((x, i) => {
+      if (known.has(x.id)) last = i;
+    });
+    if (last < 0 && known.size > 0) return [];
+    return next.slice(last + 1).map((x) => x.id);
+  };
+  const ids = (s: string) => s.split(' ').filter(Boolean).map((id) => ({ id }));
+  const pairs: [string | null, string][] = [
+    [null, 'a b'], ['a b', 'a b c d'], ['c d', 'a b c d'], ['c d', 'a b c d e'], ['a b', 'a b'], ['a c', 'a b c'],
+    ['a b', 'x y'], ['', 'a'], ['a b tmp', 'a b s1 s2'], ['a', ''], ['a b c', 'b c'], ['a b', 'b a c'],
+  ];
+  for (const [prev, next] of pairs) {
+    it(`${prev ?? 'null'} → ${next || '(빈 목록)'}`, () => {
+      const known = prev === null ? null : new Set(ids(prev).map((x) => x.id));
+      expect(freshIds(known, ids(next))).toEqual(main(known, ids(next)));
+      if (known) expect(freshIds(known, ids(next), known)).toEqual(main(known, ids(next)));
+    });
+  }
+});
+
+describe('#12 임시 줄의 서버 그림', () => {
+  it('임시 줄에는 aria-busy — 뼈대가 차 있는 동안 읽지 않게', () =>
+    expect(render({ messages: [other('1'), other('wait', { transient: true, line: '' })] })).toMatch(/<div class="flex min-w-0 flex-col gap-1 items-start" aria-busy="true">/));
+  it('표시하지 않은 줄은 aria-busy 없음', () => expect(render({ messages: [other('1'), other('2')] })).not.toMatch(/\saria-busy=/));
+  it('animateNew 와 함께여도 서버 그림은 animateNew 없을 때와 같다', () => {
+    const messages = [other('1'), other('wait', { transient: true, line: '' })];
+    expect(render({ messages, animateNew: true })).toBe(render({ messages }));
+  });
+});

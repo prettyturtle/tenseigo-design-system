@@ -11,13 +11,14 @@
  *   - 누르는 동안 미리보기 안 요소의 레이아웃 상자가 0.5px 넘게 움직이지 않음 (모든 페이지의 버튼)
  *   - 대화창·옆 시트 안의 Select·Combobox·DatePicker·Menu 가 겹침 위에 떠서 눌림 (밝게·어둡게)
  *   - 대화: ChatThread 앞쪽 불러오기(보던 자리 ±1px · 한 번만 · 「새 메시지 보기」 없음 · 칸이 줄어도 맨 아래), ChatComposer 는 답 뒤 칸으로 포커스를 돌리되 남의 포커스는 빼앗지 않음 (Chromium · WebKit)
- *   - 새 말 등장(animateNew): 뒤에 붙은 말만 아래에서 차례로 올라오고(첫 프레임부터 옅음 · 끝나면 인라인 값 없음) 처음 그림 · 앞에 붙인 말은 그대로, 동작 줄이기면 이동 없이 투명도만, 맨 아래 유지 · 「새 메시지 보기」 없음. pending 은 빼도 줄 높이 그대로 (Chromium · WebKit)
+ *   - 새 말 등장(animateNew): 맨 끝 임시 줄(transient) 앞에 붙은 말을 포함해 뒤에 붙은 말만 아래에서 차례로 올라오고(첫 프레임부터 옅음 · 끝나면 인라인 값 없음) 처음 그림 · 앞에 붙인 말은 그대로, 동작 줄이기면 이동 없이 투명도만, 맨 아래 유지 · 「새 메시지 보기」 없음. pending 은 빼도 줄 높이 그대로 (Chromium · WebKit)
  *   - ChatComposer box: 한 줄 ↔ 두 줄이 직전 높이에서 튐 없이 이어지고 칸 · 포커스 · 글이 그대로, 동작 줄이기면 즉시, 주 버튼이 바뀌어도 포커스가 그 버튼에 남음 (Chromium · WebKit)
  *   - 후리가나 규칙 (Chromium · WebKit)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { motion as motionTokens } from '@tenseigo/design-tokens';
 import { chromium, webkit, type Browser, type Page } from 'playwright-core';
 
 const BASE = process.env.SMOKE_URL ?? 'http://localhost:5190';
@@ -631,10 +632,10 @@ async function chatAnimateChecks(browser: Browser, label: string) {
       const demo = page.locator('[data-smoke-animate]');
       await demo.evaluate((d) => d.parentElement!.closest('figure')!.scrollIntoView({ block: 'center' }));
       await page.waitForTimeout(300);
-      // 줄마다 { 첫 본 시각, 투명도들, 세로 이동들, 레이아웃 높이들 } — data-smoke-row 로 줄을 구별한다
+      // 줄마다 { 첫 본 시각, 투명도들, 세로 이동들, 레이아웃 높이들, 처음 볼 때 걸린 움직임 } — data-smoke-row 로 줄을 구별한다
       const sample = (root: string) =>
         page.evaluate((sel) => {
-          const w = window as unknown as { __rows: Record<string, { t0: number; op: number[]; ty: number[]; h: number[]; seenAt: number[] }>; __stop: boolean; __gap: number[] };
+          const w = window as unknown as { __rows: Record<string, { t0: number; op: number[]; ty: number[]; h: number[]; seenAt: number[]; busy?: boolean; anim?: { fill: string; delay: number; op0: number; tf0: string; ct0: number } | null }>; __stop: boolean; __gap: number[] };
           w.__rows = {};
           w.__gap = [];
           w.__stop = false;
@@ -649,11 +650,19 @@ async function chatAnimateChecks(browser: Browser, label: string) {
               const id = (row.dataset.smokeRow ??= String(n++));
               const cs = getComputedStyle(row);
               const ty = cs.transform === 'none' ? 0 : new DOMMatrixReadOnly(cs.transform).m42;
-              const r = (w.__rows[id] ??= { t0: now, op: [], ty: [], h: [], seenAt: [] });
+              let r = w.__rows[id];
+              if (!r) {
+                // 프레임 시각과 무관하게 판정하려고 처음 볼 때 걸린 움직임의 설정과 그때의 진행 시각(아직 시작 전이면 null → 0)을 읽는다
+                const a = row.getAnimations()[0];
+                const t = a?.effect?.getTiming();
+                const k0 = a ? (a.effect as KeyframeEffect).getKeyframes()[0] : undefined;
+                r = w.__rows[id] = { t0: now, op: [], ty: [], h: [], seenAt: [], anim: a && t && k0 ? { fill: String(t.fill), delay: Number(t.delay), op0: Number(k0.opacity), tf0: String(k0.transform ?? 'none'), ct0: Number(a.currentTime ?? 0) } : null };
+              }
               r.op.push(+cs.opacity);
               r.ty.push(ty);
               r.h.push(row.offsetHeight);
               r.seenAt.push(now);
+              if (row.getAttribute('aria-busy') === 'true') r.busy = true;
             }
             w.__gap.push(sc.scrollHeight - sc.scrollTop - sc.clientHeight);
             if (!w.__stop) requestAnimationFrame(tick);
@@ -662,7 +671,7 @@ async function chatAnimateChecks(browser: Browser, label: string) {
         }, root);
       const collect = () =>
         page.evaluate(() => {
-          const w = window as unknown as { __rows: Record<string, { t0: number; op: number[]; ty: number[]; h: number[]; seenAt: number[] }>; __stop: boolean; __gap: number[] };
+          const w = window as unknown as { __rows: Record<string, { t0: number; op: number[]; ty: number[]; h: number[]; seenAt: number[]; busy?: boolean; anim?: { fill: string; delay: number; op0: number; tf0: string; ct0: number } | null }>; __stop: boolean; __gap: number[] };
           w.__stop = true;
           return { rows: w.__rows, gap: w.__gap };
         });
@@ -683,14 +692,24 @@ async function chatAnimateChecks(browser: Browser, label: string) {
       const moved = (r: (typeof rows)[number]) => r.op.some((x) => x < 0.99) || r.ty.some((y) => Math.abs(y) > 0.1);
       if (first.some(moved)) problems.push(`${tag}: 처음 그린 말이 움직임`);
       if (added.length !== 3) problems.push(`${tag}: 새로 붙은 말이 ${added.length}개 (3개여야 함)`);
+      // 보낸 말은 혼자 온 묶음(차례 0), 두 답은 한 묶음(차례 0 · 1)
+      const order = [0, 0, 1];
       for (const [i, r] of added.entries()) {
-        if (r.op[0]! > 0.5) problems.push(`${tag}: 새 말 ${i + 1} 이 첫 프레임에 이미 보임(번쩍임, 투명도 ${r.op[0]})`);
+        // 첫 모양 · 기다림은 프레임 시각과 무관하게 걸린 움직임의 설정으로 본다 — fill backwards 라야 늦게 들어오는 줄이 기다리는 동안 옅은 채 아래에 있다
+        const want = { fill: 'backwards', delay: Math.min((order[i] ?? 0) * motionTokens.stagger, motionTokens.duration.base), op0: 0, tf0: reduced ? 'none' : 'translateY(8px)' };
+        if (!r.anim) problems.push(`${tag}: 새 말 ${i + 1} 에 등장 움직임이 걸리지 않음`);
+        else if (r.anim.fill !== want.fill || r.anim.delay !== want.delay || r.anim.op0 !== want.op0 || r.anim.tf0.replace(/\s/g, '') !== want.tf0) problems.push(`${tag}: 새 말 ${i + 1} 의 움직임 설정이 다름 (${JSON.stringify({ ...r.anim, ct0: undefined })}, 기대 ${JSON.stringify(want)})`);
+        // 번쩍임 = 첫 프레임에 이미 다 보임. 처음 본 때가 기다림 안(진행 시각 < delay)이면 fill backwards 로 투명 · 8px 아래가 정해져 있으니 엄격히, 이미 지났으면(느린 첫 프레임) 「덜 보임」이면 통과
+        const waiting = r.anim !== null && r.anim !== undefined && want.delay > 0 && r.anim.ct0 < want.delay;
+        if (r.op[0]! >= 0.99) problems.push(`${tag}: 새 말 ${i + 1} 이 첫 프레임에 이미 보임(번쩍임, 투명도 ${r.op[0]})`);
+        if (waiting && r.op[0]! > 0.01) problems.push(`${tag}: 늦게 들어오는 새 말 ${i + 1} 이 기다리는 동안 보임(첫 프레임 투명도 ${r.op[0]})`);
+        if (waiting && !reduced && r.ty[0]! < 7.5) problems.push(`${tag}: 늦게 들어오는 새 말 ${i + 1} 이 기다리는 동안 8px 아래에 있지 않음 (${r.ty[0]!.toFixed(1)})`);
         if (!r.op.some((x) => x < 0.99)) problems.push(`${tag}: 새 말 ${i + 1} 이 옅었다 나타나지 않음`);
         if (Math.abs(r.op.at(-1)! - 1) > 0.01 || Math.abs(r.ty.at(-1)!) > 0.1) problems.push(`${tag}: 새 말 ${i + 1} 이 제자리 · 또렷함에서 멈추지 않음`);
         if (new Set(r.h).size > 1) problems.push(`${tag}: 새 말 ${i + 1} 의 줄 높이가 움직이는 동안 바뀜 (${[...new Set(r.h)].join(',')})`);
         const maxTy = Math.max(...r.ty);
         if (reduced && r.ty.some((y) => Math.abs(y) > 0.1)) problems.push(`${tag}: 새 말 ${i + 1} 이 이동함 (투명도만이어야 함)`);
-        if (!reduced && (maxTy < 4 || maxTy > 8.5)) problems.push(`${tag}: 새 말 ${i + 1} 이 아래에서 8px 올라오지 않음 (최대 ${maxTy.toFixed(1)})`);
+        if (!reduced && (maxTy < 0.5 || maxTy > 8.5)) problems.push(`${tag}: 새 말 ${i + 1} 이 아래에서 8px 안쪽으로 올라오지 않음 (최대 ${maxTy.toFixed(1)})`);
       }
       // 한 번에 온 두 답 — 같은 프레임끼리 견주어 둘째가 첫째를 앞서지 않고, 뒤처진 프레임이 있다(30ms 차이라 「반쯤 보인 시각」 비교는 느린 프레임 하나에 같아질 수 있다)
       if (added.length === 3) {
@@ -716,7 +735,64 @@ async function chatAnimateChecks(browser: Browser, label: string) {
       const preMoved = Object.values(pre.rows).filter((r) => r.op.some((x) => x < 0.99) || r.ty.some((y) => Math.abs(y) > 0.1)).length;
       if (preMoved) problems.push(`${tag}: 앞에 붙인 말 ${preMoved}개가 움직임`);
 
-      // 3) pending — 말풍선 바탕 · 대사 글자만 옅고(얼굴 · 이름 묶음은 그대로) 숨은 글자로 읽으며, 빼도 줄 높이가 그대로(들썩임 없음). 받아 적는 동안은 aria-busy
+      // 3) 임시 줄(transient) — 맨 끝 뼈대가 떠 있는 동안 그 앞에 한 줄씩 붙는 말도 올라오고, 이미 뜬 뼈대는 같은 id 로 결과가 되어도 다시 움직이지 않는다
+      const tr = page.locator('[data-smoke-transient]');
+      await tr.evaluate((d) => d.parentElement!.closest('figure')!.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(300);
+      await sample('[data-smoke-transient]');
+      await tr.locator('textarea').fill('窓を開けてもいいですか？');
+      await tr.locator('textarea').press('Enter');
+      await tr.locator('textarea:disabled').waitFor({ timeout: 3000 });
+      await tr.locator('textarea:enabled').waitFor({ timeout: 6000 });
+      await page.waitForTimeout(700);
+      const tg = Object.values((await collect()).rows).sort((a, b) => a.t0 - b.t0);
+      const tAdded = tg.filter((r) => r.t0 !== tg[0]!.t0);
+      const skel = tAdded.filter((r) => r.busy);
+      const real = tAdded.filter((r) => !r.busy);
+      const dips = (r: (typeof tg)[number]) => r.op.filter((x, k) => x < 0.99 && (k === 0 || r.op[k - 1]! >= 0.99)).length;
+      if (skel.length !== 1) problems.push(`${tag}: 임시 줄(aria-busy)이 ${skel.length}개 (1개여야 함)`);
+      else if (dips(skel[0]!) > 1) problems.push(`${tag}: 이미 뜬 임시 줄이 결과로 풀리며 다시 움직임 (${dips(skel[0]!)}번)`);
+      if (real.length !== 4) problems.push(`${tag}: 임시 줄 예제에서 새로 붙은 말이 ${real.length}개 (보낸 말 + 채점 말 셋 = 4개여야 함)`);
+      const still = real.filter((r) => r.op[0]! >= 0.99 || !r.op.some((x) => x < 0.99)).length;
+      if (still) problems.push(`${tag}: 임시 줄 앞에 붙은 말 ${still}개가 올라오지 않고 툭 나타남`);
+      if (await tr.locator('[role=log] > div[aria-busy]').count()) problems.push(`${tag}: 결과로 풀린 뒤에도 aria-busy 가 남음`);
+
+      // 3-1) 위로 올려 둔 채 — 아무것도 안 붙으면 「새 메시지 보기」가 없고, 뼈대 앞에 말이 붙거나 그 자리에서 결과로 풀리면 뜬다. 뼈대만 생기고 사라질 때는 chatThread.test.ts 의 listChange 단위 테스트가 본다(보내기는 내 말과 뼈대를 맨 아래에서 함께 붙여 여기선 그 장면을 못 만든다)
+      if (!reduced) {
+        const unread = tr.getByRole('button', { name: '새 메시지 보기' });
+        const up = () =>
+          tr.evaluate((d) => {
+            const sc = d.querySelector('[role=log]')!.parentElement!;
+            sc.scrollTop = 0;
+            return sc.scrollHeight - sc.clientHeight;
+          });
+        const plain = () => tr.evaluate((d) => d.querySelectorAll('[role=log] > div:not([aria-busy])').length);
+        // 뼈대 앞에 붙은 말
+        await tr.locator('textarea').fill('もう一度');
+        await tr.locator('textarea').press('Enter');
+        await tr.locator('textarea:disabled').waitFor({ timeout: 3000 });
+        if ((await up()) < 50) problems.push(`${tag}: 임시 줄 예제가 위로 올릴 만큼 길지 않음`);
+        await page.waitForTimeout(250);
+        if (await unread.count()) problems.push(`${tag}: 보낸 뒤 위로 올렸을 뿐 아무것도 안 붙었는데 「새 메시지 보기」가 뜸`);
+        if (!(await unread.waitFor({ timeout: 2000 }).then(() => true, () => false))) problems.push(`${tag}: 위로 올려 둔 채 뼈대 앞에 붙은 말에 「새 메시지 보기」가 안 뜸`);
+        await tr.locator('textarea:enabled').waitFor({ timeout: 6000 });
+        if (await unread.count()) await unread.click();
+        await page.waitForTimeout(500);
+        // 그 자리에서 풀린 결과 — 줄 수 · 끝 id 가 그대로라 임시 줄을 뺀 목록으로만 알 수 있다
+        const base = await plain();
+        await tr.locator('textarea').fill('もう一度');
+        await tr.locator('textarea').press('Enter');
+        await tr.locator('textarea:disabled').waitFor({ timeout: 3000 });
+        await page.waitForFunction((n) => document.querySelectorAll('[data-smoke-transient] [role=log] > div:not([aria-busy])').length >= n, base + 4, { timeout: 4000 });
+        await up();
+        await page.waitForTimeout(250);
+        if (await unread.count()) problems.push(`${tag}: 새로 붙은 것 없이 위로 올렸는데 「새 메시지 보기」가 뜸`);
+        await tr.locator('textarea:enabled').waitFor({ timeout: 3000 });
+        await page.waitForTimeout(300);
+        if (!(await unread.count())) problems.push(`${tag}: 위로 올려 둔 채 그 자리에서 결과로 풀렸는데 「새 메시지 보기」가 안 뜸`);
+      }
+
+      // 4) pending — 말풍선 바탕 · 대사 글자만 옅고(얼굴 · 이름 묶음은 그대로) 숨은 글자로 읽으며, 빼도 줄 높이가 그대로(들썩임 없음). 받아 적는 동안은 aria-busy
       if (reduced) {
         const pend = page.locator('main figure').filter({ hasText: '보내는 중 · 받아 적는 중 옅게' }).first();
         await pend.scrollIntoViewIfNeeded();
@@ -758,7 +834,7 @@ async function chatAnimateChecks(browser: Browser, label: string) {
     await close();
   }
   if (problems.length) fail(`${label} 새 말 등장: ${problems.join(', ')}`);
-  else ok(`${label} 새 말 등장: 뒤에 붙은 말만 아래에서 차례로 · 첫 프레임부터 옅음 · 줄 높이 그대로 · 처음 그림 · 앞에 붙인 말은 그대로 · 동작 줄이기는 투명도만 · 맨 아래 유지 · pending 은 바탕 · 대사만 옅고 빼도 높이 그대로 · 받아 적는 동안 aria-busy`);
+  else ok(`${label} 새 말 등장: 뒤에 붙은 말만 아래에서 차례로 · 첫 프레임부터 옅음 · 줄 높이 그대로 · 처음 그림 · 앞에 붙인 말은 그대로 · 동작 줄이기는 투명도만 · 맨 아래 유지 · pending 은 바탕 · 대사만 옅고 빼도 높이 그대로 · 받아 적는 동안 aria-busy · 임시 줄 앞에 붙은 말도 올라오고 결과로 풀린 뼈대는 다시 움직이지 않음 · 위로 올려 둔 채 뼈대 앞에 붙은 말 · 그 자리에서 풀린 결과에 「새 메시지 보기」(아무것도 안 붙으면 없음)`);
 }
 
 // ChatComposer box — 한 줄 ↔ 두 줄 높이 스프링(튐 · 넘침 · 남은 높이 없음, 칸 · 포커스 · 글 그대로), 동작 줄이기면 즉시, 주 버튼 상태가 바뀌어도 포커스 유지
