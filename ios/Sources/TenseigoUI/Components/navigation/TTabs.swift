@@ -32,10 +32,17 @@ public struct TTabItem: Identifiable {
 
 /// 같은 화면 안 구역 바꾸기. 표시가 고른 탭으로 미끄러지고, 패널은 한 칸에 겹쳐 두어 탭을 바꿔도 아래가 들썩이지 않는다(높이는 가장 큰 패널).
 /// 탭 줄이 넘치면 가로로 굴러간다. `swipeable` 이면 패널을 옆으로 밀어 넘기고 넘긴 패널의 탭이 골라진다 — 이때 패널 높이는 부르는 쪽이 `.frame` 으로 준다.
+/// 패널 길이 차이가 크면 `panelHeight: .selected` 로 고른 패널 높이만 차지한다.
 public struct TTabs: View {
   /// underline = 화면 구역(밑줄 표시) · soft = 카드 안 좁은 곳(옅은 알약)
   public enum Variant: Sendable, CaseIterable {
     case underline, soft
+  }
+
+  /// 패널 자리 높이 — tallest = 가장 큰 패널(탭을 바꿔도 아래가 그대로) · selected = 고른 패널만(바꿀 때 높이가 gentle 스프링).
+  /// selected 는 고른 패널 하나만 그리므로 패널 안 상태(입력 · 펼침)는 패널 밖(@State · 모델)에 둔다. swipeable 이면 쓰지 않는다
+  public enum PanelHeight: Sendable, CaseIterable {
+    case tallest, selected
   }
 
   private let variant: Variant
@@ -44,37 +51,48 @@ public struct TTabs: View {
   private let binding: Binding<String>?
   private let fill: Bool
   private let swipeable: Bool
+  private let panelHeight: PanelHeight
   private let onChange: ((String) -> Void)?
   /// 화면에 보이는 탭 — 제어형이면 앱 값을 따라간다(움직임은 이 값에만)
   @State private var own: String
   @State private var tick = 0
   /// 탭 줄이 넘쳐 굴리는 중인가 — 안 넘치면 포커스 고리가 양옆으로도 삐져나와도 되게 자르지 않는다
   @State private var overflows = false
+  /// panelHeight .selected 에서 그리는 패널 — 탭 표시(snappy)와 따로 gentle 로 바꿔 아래 내용도 같은 스프링으로 따라오게. 모드와 상관없이 늘 고른 탭을 따라간다
+  @State private var panel: String
+  /// 높이가 움직이는 동안만 패널 아래를 자른다 — 멈춰 있으면 그림자 · 툴팁이 잘리지 않게
+  @State private var resizing = false
+  /// 연달아 바꾸면 앞 움직임의 끝 알림이 뒤 움직임 도중에 오므로, 마지막 움직임만 자르기를 끈다
+  @State private var resizeRun = 0
   @Namespace private var mark
   @Environment(\.tenseigo) private var ts
 
   /// 지금 탭을 부르는 쪽이 가진다. `label` 은 탭 줄의 읽어 주는 이름, `fill` 은 탭을 같은 너비로 줄을 채운다
-  public init(variant: Variant = .underline, label: String, value: Binding<String>, items: [TTabItem], fill: Bool = false, swipeable: Bool = false) {
+  public init(variant: Variant = .underline, label: String, value: Binding<String>, items: [TTabItem], fill: Bool = false, swipeable: Bool = false, panelHeight: PanelHeight = .tallest) {
     self.variant = variant
     self.label = label
     self.items = items
     binding = value
     self.fill = fill
     self.swipeable = swipeable
+    self.panelHeight = panelHeight
     onChange = nil
     _own = State(initialValue: value.wrappedValue)
+    _panel = State(initialValue: TTabsRules.resolved(value.wrappedValue, items) ?? "")
   }
 
   /// 탭이 스스로 기억한다 — 처음은 `defaultValue`(비우면 첫 탭), 바뀔 때 `onChange`
-  public init(variant: Variant = .underline, label: String, defaultValue: String? = nil, items: [TTabItem], fill: Bool = false, swipeable: Bool = false, onChange: ((String) -> Void)? = nil) {
+  public init(variant: Variant = .underline, label: String, defaultValue: String? = nil, items: [TTabItem], fill: Bool = false, swipeable: Bool = false, panelHeight: PanelHeight = .tallest, onChange: ((String) -> Void)? = nil) {
     self.variant = variant
     self.label = label
     self.items = items
     binding = nil
     self.fill = fill
     self.swipeable = swipeable
+    self.panelHeight = panelHeight
     self.onChange = onChange
     _own = State(initialValue: defaultValue ?? items.first?.id ?? "")
+    _panel = State(initialValue: TTabsRules.resolved(defaultValue ?? items.first?.id, items) ?? "")
   }
 
   /// 고른 탭 — 없는 id · 꺼진 탭 · 빈 값이면 첫 켜진 탭(웹 resolveTabValue)
@@ -90,6 +108,23 @@ public struct TTabs: View {
     .onChange(of: binding?.wrappedValue) { _, next in
       guard let next, next != own else { return }
       withAnimation(motion) { own = next }
+    }
+    .onChange(of: current) { _, next in
+      var still = Transaction()
+      still.disablesAnimations = true
+      // 다른 모드에서도 따라가 두어야 나중에 .selected 로 바뀌었을 때 엉뚱한 패널을 그리지 않는다
+      guard panelHeight == .selected, !swipeable else {
+        withTransaction(still) { panel = next }
+        return
+      }
+      resizeRun += 1
+      let run = resizeRun
+      withTransaction(still) { resizing = !ts.reduceMotion }
+      // 동작 줄이기면 높이는 바로, 새 패널의 투명도만 움직인다
+      withAnimation(TTabsRules.panelResize(reduceMotion: ts.reduceMotion, springs: ts.springs)) { panel = next } completion: {
+        guard run == resizeRun else { return }
+        withTransaction(still) { resizing = false }
+      }
     }
   }
 
@@ -200,6 +235,20 @@ public struct TTabs: View {
       }
       .tabViewStyle(.page(indexDisplayMode: .never))
       .padding(.top, TenseigoSpace.s3)
+    } else if panelHeight == .selected {
+      // 고른 패널 하나만 — 자리가 그 패널 높이로 줄고 늘며, 새 패널은 투명도로 나타난다(나가는 패널은 바로 빠진다, 웹 invisible)
+      ZStack(alignment: .topLeading) {
+        if let item = items.first(where: { $0.id == panel }) {
+          (item.content ?? AnyView(EmptyView()))
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .id(item.id)
+            .transition(.asymmetric(insertion: .opacity.animation(TenseigoEase.standard(TenseigoDuration.base)), removal: .identity))
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .topLeading)
+      // 높이가 자라는 동안 새 패널이 아래 내용 위로 삐져나오지 않게. mask 를 붙였다 떼면 패널 상태가 날아가므로 늘 걸고 모양만 바꾼다
+      .mask { PanelClip(resizing: resizing) }
+      .padding(.top, TenseigoSpace.s4)
     } else {
       // 패널을 한 칸에 겹쳐 높이를 가장 큰 것으로 — 탭을 바꿔도 아래가 들썩이지 않는다
       ZStack(alignment: .topLeading) {
@@ -218,8 +267,25 @@ public struct TTabs: View {
   }
 }
 
+/// panelHeight .selected 의 자르기 — 멈춰 있으면 사실상 자르지 않고, 움직이는 동안만 아래를 칸에 맞춘다
+private struct PanelClip: Shape {
+  let resizing: Bool
+
+  func path(in rect: CGRect) -> Path {
+    Path(TTabsRules.panelClip(rect, resizing: resizing))
+  }
+}
+
 /// 화면과 테스트가 같이 쓰는 규칙
 enum TTabsRules {
+  /// 움직이는 동안은 좌우 · 위를 포커스 고리만큼(space.2) 열고 아래는 칸에 맞춘다.
+  /// hako-debt: 멈춰 있을 때는 칸 크기만큼만 넓혀 둔다 — 패널보다 큰 툴팁이 패널 밖으로 나가면 잘린다. 그런 화면이 생기면 mask 대신 잘리지 않는 겹(overlay)으로
+  static func panelClip(_ rect: CGRect, resizing: Bool) -> CGRect {
+    guard resizing else { return rect.insetBy(dx: -rect.width, dy: -rect.height) }
+    let o = TenseigoSpace.s2
+    return CGRect(x: rect.minX - o, y: rect.minY - o, width: rect.width + o * 2, height: rect.height + o)
+  }
+
   /// 탭 줄이 칸보다 넓은가 — 반올림 오차(0.5pt)는 넘침으로 보지 않는다
   static func overflows(content: CGFloat, container: CGFloat) -> Bool {
     content > container + 0.5
@@ -234,6 +300,11 @@ enum TTabsRules {
   /// 고른 탭 id — 켜진 탭에 있으면 그대로, 아니면 첫 켜진 탭. 켜진 탭이 없으면 nil(웹 resolveTabValue)
   static func resolved(_ value: String?, _ items: [TTabItem]) -> String? {
     items.contains { $0.id == value && !$0.disabled } ? value : items.first { !$0.disabled }?.id
+  }
+
+  /// panelHeight .selected 의 높이 움직임 — gentle 스프링, 동작 줄이기면 없음(바로)
+  static func panelResize(reduceMotion: Bool, springs: TenseigoSprings) -> Animation? {
+    reduceMotion ? nil : springs.gentle
   }
 
   /// 읽어 주는 이름 — 라벨 + 개수

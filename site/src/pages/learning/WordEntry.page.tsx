@@ -41,6 +41,35 @@ function LearnedDemo() {
   );
 }
 
+// 영어 학습 앱의 「익힌 표현」 — 낱말보다 구 · 문장이 많다
+const PHRASES = [
+  { id: 'commit', word: "I'd have to check with my team before I could commit to that.", meaning: '팀과 확인해 봐야 약속드릴 수 있을 것 같아요.', pos: '문장', example: 'Let me get back to you by Friday.' },
+  { id: 'ice', word: 'break the ice', meaning: '어색한 분위기를 깨다', pos: '관용구', pron: '[브레이크 디 아이스]', example: 'He told a joke to break the ice.' },
+];
+
+function PhraseDemo() {
+  const [playing, setPlaying] = useState<{ id: string; p: AudioPlayback }>({ id: '', p: false });
+  return (
+    <List header={`표현 ${PHRASES.length}개`} className="w-full max-w-md">
+      {PHRASES.map(({ id, example, ...p }, i) => (
+        <WordEntry
+          key={id}
+          {...p}
+          lang="en"
+          playing={playing.id === id ? playing.p : false}
+          onPlayingChange={(next) => setPlaying({ id, p: next })}
+          badge={i === 0 ? <Badge tone="accent">새 표현</Badge> : undefined}
+          footer={
+            <span lang="en" className="block">
+              {example}
+            </span>
+          }
+        />
+      ))}
+    </List>
+  );
+}
+
 export default function WordEntryPage() {
   return (
     <>
@@ -90,6 +119,34 @@ TList(header: "이번 학기") {
           <LearnedDemo />
         </Example>
         <Example
+          title="일본어가 아닌 표현 — 영어 구 · 문장"
+          description="lang 에 표현의 언어(예: en)를 주면 후리가나 표기를 읽지 않고 글자 그대로 그립니다. 표현 아래에 뜻과 설명이 쌓여, 한 줄을 넘는 문장도 뜻을 밀어내지 않습니다. 새 표시와 품사는 표현 위 한 줄로 옮기고 뒤에는 듣기 버튼만 남겨, 좁은 폰에서도 글 칸이 좁아지지 않습니다. 예문은 footer 에 그 언어를 달아 넣습니다. 음성 합성으로 읽을 때는 부르는 쪽이 같은 언어 목소리를 고릅니다."
+          code={{
+            web: `<List header={\`표현 \${cards.length}개\`}>
+  {cards.map((c) => (
+    <WordEntry key={c.id} lang="en" word={c.front} meaning={c.back} pos={c.pos}
+      playing={speech.stateOf(c.id)} onPlayingChange={(p) => (p ? speech.play(c.id, c.front, p, 'en-US') : speech.stop())}
+      footer={c.example && <span lang="en" className="block">{c.example}</span>} />
+  ))}
+</List>`,
+            swift: `// 표현 · 예문의 VoiceOver 언어는 AttributedString 의 languageIdentifier 로 단다 (.environment(\\.locale) 로는 바뀌지 않는다)
+func english(_ s: String) -> AttributedString { var a = AttributedString(s); a.languageIdentifier = "en"; return a }
+
+TWordEntry(word: "break the ice", meaning: "어색한 분위기를 깨다", pron: "[브레이크 디 아이스]", pos: "관용구", lang: "en",
+  playing: Binding(get: { speech.state(of: id) }, set: { speech.play(id, "break the ice", $0, voice: "en-US") }),
+  footer: { Text(english("He told a joke to break the ice.")) })`,
+            kotlin: `TList(header = "표현 \${cards.size}개") {
+  cards.forEach { c ->
+    TWordEntry(word = c.front, meaning = c.back, pos = c.pos, lang = "en",
+      playing = speech.stateOf(c.id), onPlayingChange = { speech.play(c.id, c.front, it, Locale.US) },
+      footer = { c.example?.let { Text(buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList("en"))) { append(it) } }) } })
+  }
+}`,
+          }}
+        >
+          <PhraseDemo />
+        </Example>
+        <Example
           title="문장 속 낱말"
           description="점선 밑줄이 있는 낱말을 누르면 그 자리에 뜻이 열립니다. Esc 나 바깥을 누르면 닫힙니다."
           code={{
@@ -123,6 +180,9 @@ TList(header: "이번 학기") {
           items={[
             '낱말 버튼은 「今日 뜻 보기」로 읽히고, 대화상자를 연다는 것(aria-haspopup)과 열림 상태를 알립니다. 패널 제목은 그 낱말입니다.',
             '듣기 버튼은 「今日 듣기」처럼 낱말 이름을 붙여 읽습니다.',
+            '일본어가 아닌 표현은 표현 칸에 lang 이 붙어, 화면 읽기가 표현 칸을 읽을 때 그 언어로 읽을 수 있습니다.',
+            '듣기 버튼 이름은 일본어 줄과 같은 「break the ice 듣기」 문구이고, 문서 언어로 읽힙니다.',
+            '예문처럼 footer 에 넣는 다른 언어 글에는 부르는 쪽이 lang 을 답니다.',
             '문장 속 낱말 버튼은 글자 흐름을 깨지 않도록 글자 크기 그대로 둡니다(문장 속 링크와 같은 예외).',
           ]}
         />

@@ -1,9 +1,14 @@
 import SwiftUI
 import TenseigoUI
 
-/// WordEntry — 단어장 줄 · 낱말 팝오버
+/// WordEntry — 단어장 줄 · 일본어가 아닌 표현(lang) · 낱말 팝오버
 struct WordEntryPage: View {
   @State private var speech = CatalogSpeech()
+  /// 영어 표현 — 웹 문서의 PHRASES 와 같은 자료
+  private let phrases = [
+    (data: TWordData(id: "commit", word: "I'd have to check with my team before I could commit to that.", meaning: "팀과 확인해 봐야 약속드릴 수 있을 것 같아요.", pos: "문장"), pron: String?.none, example: "Let me get back to you by Friday."),
+    (data: TWordData(id: "ice", word: "break the ice", meaning: "어색한 분위기를 깨다", pos: "관용구"), pron: "[브레이크 디 아이스]", example: "He told a joke to break the ice."),
+  ]
   private let words = [
     TWordData(word: "{先輩|せんぱい}", meaning: "선배", pos: "명사", firstScene: "입학식 날"),
     TWordData(word: "{一緒|いっしょ}", meaning: "함께", pos: "부사", firstScene: "점심시간"),
@@ -19,6 +24,17 @@ struct WordEntryPage: View {
           TWordEntry(word: "{一緒|いっしょ}", meaning: "함께", pron: "[잇쇼]", playing: speech.binding("{一緒|いっしょ}", key: "together-tip"), badge: { TBadge("새 어휘", tone: .accent) }, footer: { Text("친구에게 같이 가자고 할 때 써요.") })
         }
       }
+      CatalogSection(title: "일본어가 아닌 표현(lang)", note: "영어 구 · 문장은 후리가나 없이 글자 그대로 그리고, 표현 아래에 뜻과 예문을 쌓습니다. 새 표시와 품사는 표현 위 한 줄, 뒤에는 듣기만 둡니다. 예문은 부르는 쪽이 언어를 달아 넣습니다.") {
+        TList(header: "표현 \(phrases.count)개") {
+          ForEach(Array(phrases.enumerated()), id: \.element.data.id) { i, p in
+            TWordEntry(p.data, pron: p.pron, lang: "en", playing: speech.binding(p.data.word, key: p.data.id, voice: "en-US")) {
+              if i == 0 { TBadge("새 표현", tone: .accent) }
+            } footer: {
+              Text(english(p.example))
+            }
+          }
+        }
+      }
       CatalogSection(title: "낱말 팝오버", note: "문장 속 낱말을 누르면 그 자리에 뜻이 열립니다.") {
         HStack(alignment: .lastTextBaseline, spacing: 0) {
           TWordPopover(today, playing: speech.binding(today.word))
@@ -29,5 +45,12 @@ struct WordEntryPage: View {
       }
     }
     .onDisappear { speech.stop() }
+  }
+
+  /// 예문의 화면 읽기 언어 — 부르는 쪽이 단다
+  private func english(_ s: String) -> AttributedString {
+    var a = AttributedString(s)
+    a.languageIdentifier = "en"
+    return a
   }
 }

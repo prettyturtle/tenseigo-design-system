@@ -26,35 +26,48 @@ public struct TWordData: Identifiable, Sendable, Equatable {
 }
 
 /// 단어장의 한 줄 — TList 안에 둔다. 앞에 글자(후리가나 + 발음 줄), 가운데 뜻과 처음 만난 장면, 뒤에 품사 태그와 발음 듣기.
-/// 줄 자체는 누르지 않는다(안에 듣기 버튼이 있다). `playing` 을 주면 듣기 버튼이 그 상태를 그리고, 재생(AVSpeechSynthesizer 등)은 부르는 쪽이 한다
+/// 줄 자체는 누르지 않는다(안에 듣기 버튼이 있다). `playing` 을 주면 듣기 버튼이 그 상태를 그리고, 재생(AVSpeechSynthesizer 등)은 부르는 쪽이 한다.
+/// `lang` 이 일본어가 아니면(영어 구 · 문장 등) 앞 칸 없이 글 칸에 표시 · 품사, 표현, 뜻, 설명을 쌓고 뒤 칸에는 듣기만 둔다
 public struct TWordEntry<Badge: View, Footer: View>: View {
   private let data: TWordData
   private let pron: String?
+  private let lang: String
   private let playing: Binding<TAudioButtonPlaying>?
   private let badge: Badge
   private let footer: Footer
   @Environment(\.tenseigo) private var ts
 
-  /// `badge` 는 뒤 칸 맨 앞 작은 표시(예: 「새 어휘」 TBadge), `footer` 는 장면 아래 덧붙는 줄(팁 · 자라난 말)
-  public init(_ data: TWordData, pron: String? = nil, playing: Binding<TAudioButtonPlaying>? = nil, @ViewBuilder badge: () -> Badge = { EmptyView() }, @ViewBuilder footer: () -> Footer = { EmptyView() }) {
+  /// `badge` 는 뒤 칸 맨 앞 작은 표시(예: 「새 어휘」 TBadge), `footer` 는 장면 아래 덧붙는 줄(팁 · 자라난 말).
+  /// `lang` 은 표현의 언어(BCP 47, 예: "en") — "ja" 로 시작하거나 비면 일본어 모양. footer(예문)의 언어는 부르는 쪽이 단다
+  public init(_ data: TWordData, pron: String? = nil, lang: String = "ja", playing: Binding<TAudioButtonPlaying>? = nil, @ViewBuilder badge: () -> Badge = { EmptyView() }, @ViewBuilder footer: () -> Footer = { EmptyView() }) {
     self.data = data
     self.pron = pron
+    self.lang = lang
     self.playing = playing
     self.badge = badge()
     self.footer = footer()
   }
 
   /// 자료를 낱낱이 넘길 때
-  public init(word: String, meaning: String, pron: String? = nil, pos: String? = nil, audioSrc: URL? = nil, playing: Binding<TAudioButtonPlaying>? = nil, firstScene: String? = nil, @ViewBuilder badge: () -> Badge = { EmptyView() }, @ViewBuilder footer: () -> Footer = { EmptyView() }) {
-    self.init(TWordData(word: word, meaning: meaning, pos: pos, audioSrc: audioSrc, firstScene: firstScene), pron: pron, playing: playing, badge: badge, footer: footer)
+  public init(word: String, meaning: String, pron: String? = nil, pos: String? = nil, lang: String = "ja", audioSrc: URL? = nil, playing: Binding<TAudioButtonPlaying>? = nil, firstScene: String? = nil, @ViewBuilder badge: () -> Badge = { EmptyView() }, @ViewBuilder footer: () -> Footer = { EmptyView() }) {
+    self.init(TWordData(word: word, meaning: meaning, pos: pos, audioSrc: audioSrc, firstScene: firstScene), pron: pron, lang: lang, playing: playing, badge: badge, footer: footer)
   }
 
   // 빈 칸은 넘기지 않는다 — TListItem 이 빈 설명 · 뒤 칸 몫의 간격을 두지 않게(웹은 있을 때만 넘김)
   private var hasDescription: Bool { data.firstScene != nil || Footer.self != EmptyView.self }
-  private var hasTrailing: Bool { Badge.self != EmptyView.self || data.pos != nil || data.audioSrc != nil || playing != nil }
+  private var hasAudio: Bool { data.audioSrc != nil || playing != nil }
+  private var hasTrailing: Bool { Badge.self != EmptyView.self || data.pos != nil || hasAudio }
+  private var japanese: Bool { WordEntryRules.isJapanese(lang) }
 
   @ViewBuilder public var body: some View {
-    if hasTrailing {
+    if !japanese {
+      // 일본어가 아닌 표현 — 뒤 칸에는 듣기만 남겨 좁은 폰에서도 글 칸 폭을 지킨다
+      if hasAudio {
+        stacked { WordAudio(data: data, playing: playing, ja: false) }
+      } else {
+        stacked { EmptyView() }
+      }
+    } else if hasTrailing {
       row {
         HStack(spacing: TenseigoSpace.s3) {
           badge
@@ -84,6 +97,59 @@ public struct TWordEntry<Badge: View, Footer: View>: View {
     } else {
       TListItem(data.meaning, leading: { leading }, trailing: trailing)
     }
+  }
+
+  /// 일본어가 아닌 표현의 줄 — 앞 칸 없이 제목 칸에 표시 · 품사 / 표현 / 발음 / 뜻을 쌓는다(웹 title)
+  @ViewBuilder
+  private func stacked(@ViewBuilder trailing: () -> some View) -> some View {
+    let title = VStack(alignment: .leading, spacing: 0) {
+      // 표시 · 품사 줄은 실제로 그릴 것이 있을 때만 — `if` 로 넘긴 표시는 형만 보면 늘 있는 것처럼 보인다(웹은 값으로 판단)
+      Group(subviews: Group {
+        badge
+        if let pos = data.pos { TTag(pos, size: .sm) }
+      }) { marks in
+        if !marks.isEmpty {
+          TFlowLayout(spacing: TenseigoSpace.s2) { marks }
+            .padding(.bottom, TenseigoSpace.s1)
+        }
+      }
+      // 후리가나 표기를 읽지 않고 글자 그대로 — 화면 읽기가 표현의 언어로 읽게 언어를 단다
+      Text(WordEntryRules.expression(data.word, lang: lang)).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text)
+      if let pron { Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron) }
+      Text(data.meaning).tenseigoText(ts.type.body).foregroundStyle(ts.colors.textMuted)
+    }
+    if hasDescription {
+      TListItem(data.meaning, description: {
+        VStack(alignment: .leading, spacing: 0) {
+          if let scene = data.firstScene { Text(TenseigoMessages.fill(ts.messages.ui.wordFirstScene, ["scene": scene])) }
+          footer
+        }
+      }, trailing: trailing)
+      .titleContent(title)
+    } else {
+      TListItem(data.meaning, trailing: trailing).titleContent(title)
+    }
+  }
+}
+
+/// 화면과 테스트가 같이 쓰는 규칙
+enum WordEntryRules {
+  /// 일본어 모양인가 — "ja" 로 시작하는 태그(ja-JP · ja-Latn)와 빈 값(웹 /^ja(-|$)/i). Locale.identifier 꼴(ja_JP)도 일본어로 본다
+  nonisolated static func isJapanese(_ lang: String) -> Bool {
+    let l = lang.lowercased()
+    return l.isEmpty || l == "ja" || l.hasPrefix("ja-") || l.hasPrefix("ja_")
+  }
+
+  /// 듣기 버튼 이름의 낱말 — 일본어는 후리가나를 뺀 글자, 아니면 표기를 풀지 않고 그대로
+  static func listenWord(_ word: String, ja: Bool) -> String {
+    ja ? Ruby.plain(word) : word
+  }
+
+  /// 표현 글 — 표기를 풀지 않고, 화면 읽기가 그 언어로 읽게 언어를 단다
+  nonisolated static func expression(_ word: String, lang: String) -> AttributedString {
+    var out = AttributedString(word)
+    out.languageIdentifier = lang
+    return out
   }
 }
 
@@ -165,12 +231,19 @@ private struct Line: Shape {
 private struct WordAudio: View {
   let data: TWordData
   let playing: Binding<TAudioButtonPlaying>?
+  /// 일본어가 아닌 표현은 표기를 풀지 않고, 이름 전체를 문서 언어로 읽는다(웹과 같다)
+  var ja = true
   @Environment(\.tenseigo) private var ts
 
   var body: some View {
     if data.audioSrc != nil || playing != nil {
-      TAudioButton(src: data.audioSrc, playing: playing, size: .sm, slow: false, wave: false, label: TenseigoMessages.fill(ts.messages.ui.wordListen, ["word": Ruby.plain(data.word)]))
-        .spokenLabel(Ruby.fill(ts.messages.ui.wordListen, ja: "word", Ruby.plain(data.word)))
+      let word = WordEntryRules.listenWord(data.word, ja: ja)
+      let button = TAudioButton(src: data.audioSrc, playing: playing, size: .sm, slow: false, wave: false, label: TenseigoMessages.fill(ts.messages.ui.wordListen, ["word": word]))
+      if ja {
+        button.spokenLabel(Ruby.fill(ts.messages.ui.wordListen, ja: "word", word))
+      } else {
+        button
+      }
     }
   }
 }

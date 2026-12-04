@@ -2,7 +2,7 @@
 
 /// 감싼 조각 수 · 건너뛴(// snippet: partial) 조각 — DocSnippetsTests 가 출력한다
 enum DocSnippetsManifest {
-  static let compiled = 398
+  static let compiled = 400
   static let skipped: [String] = [
     "site/src/pages/actions/BottomCTA.page.tsx:138",
     "site/src/pages/actions/Button.page.tsx:179",
@@ -39,7 +39,7 @@ enum DocSnippetsManifest {
     "site/src/pages/learning/ChoiceCard.page.tsx:92",
     "site/src/pages/learning/MicButton.page.tsx:59",
     "site/src/pages/learning/SentenceDemo.tsx:74",
-    "site/src/pages/learning/WordEntry.page.tsx:57",
+    "site/src/pages/learning/WordEntry.page.tsx:86",
     "site/src/pages/learning/WordTile.page.tsx:96",
     "site/src/pages/marketing/Marquee.page.tsx:62",
     "site/src/pages/marketing/PricingCard.page.tsx:120",

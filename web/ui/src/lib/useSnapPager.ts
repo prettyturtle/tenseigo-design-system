@@ -83,6 +83,7 @@ export function useSnapPager({ count, index, onPage, enabled = true, behavior = 
     // hako-debt: 가로 자리를 왼쪽→오른쪽 화면으로만 잰다, 오른쪽→왼쪽 언어를 더하면 scrollLeft 음수를 처리
     const left = el.offsetLeft - (Number.parseFloat(getComputedStyle(root).scrollPaddingLeft) || 0);
     if (guard) target.current = instant ? null : index;
+    // hako-debt: WebKit 첫 로드에 레이아웃이 잡히기 전 offsetLeft 로 굴려 defaultIndex 가 0 으로 돌아감 — 레이아웃 확정 뒤 한 번 더 맞추면 해결
     root.scrollTo({ left, behavior: instant ? 'instant' : behavior });
     // 바로 간 자리는 이미 잰 것으로 친다 — 첫 관찰이 onPage 를 괜히 부르지 않게
     if (instant) observed.current = index;

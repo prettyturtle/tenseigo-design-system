@@ -1,5 +1,6 @@
 import { Tabs, type TabItem } from '@tenseigo/ui/navigation/Tabs';
 import contract from '@tenseigo/ui/navigation/Tabs.contract.json';
+import { Carousel } from '@tenseigo/ui/data-display/Carousel';
 import { RubyText } from '@tenseigo/ui/learning/RubyText';
 import { BookOpen, Headphones, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
@@ -48,10 +49,69 @@ const PANELS: TabItem[] = [
   },
 ];
 
+// 길이 차이가 큰 패널 — 요약은 길고 목록은 짧다
+const RECORD: TabItem[] = [
+  {
+    id: 'summary',
+    label: '요약',
+    content: (
+      <ul className="grid gap-2 text-[15px]">
+        {[
+          ['이번 주 학습', '5일'],
+          ['푼 문제', '84개'],
+          ['정답률', '82%'],
+          ['새로 익힌 단어', '31개'],
+          ['복습할 단어', '12개'],
+          ['들은 대사', '46개'],
+        ].map(([k, v]) => (
+          <li key={k} className="flex justify-between rounded-md bg-surface-2 px-3 py-2">
+            <span className="text-text-muted">{k}</span>
+            <span className="font-medium tabular-nums">{v}</span>
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    id: 'lessons',
+    label: '목록',
+    count: 2,
+    content: (
+      <ul className="grid gap-2 text-[15px]">
+        <li>3과 회사에서 인사하기</li>
+        <li>4과 카페에서 주문하기</li>
+      </ul>
+    ),
+  },
+  {
+    id: 'cards',
+    label: '카드',
+    // 처음부터 세 번째 장 — 고르지 않은 패널 안에서도 넘긴 자리가 그대로인지 스모크가 본다
+    content: (
+      <Carousel
+        label="복습할 단어"
+        defaultIndex={2}
+        slides={[
+          ['先輩', '선배'],
+          ['疲れる', '지치다'],
+          ['様', '님 (높임)'],
+          ['注文', '주문'],
+        ].map(([word, meaning]) => (
+          <div key={word} className="flex flex-col gap-1 rounded-lg bg-surface-2 p-4">
+            <span className="jp text-title">{word}</span>
+            <span className="text-[15px] text-text-muted">{meaning}</span>
+          </div>
+        ))}
+      />
+    ),
+  },
+];
+
 export default function TabsPage() {
   const [tab, setTab] = useState('line');
   const [soft, setSoft] = useState('all');
   const [swiped, setSwiped] = useState('line');
+  const [record, setRecord] = useState('summary');
   return (
     <>
       <PageHeader meta={meta} importLine="import { Tabs } from '@tenseigo/ui/navigation/Tabs';" />
@@ -100,6 +160,55 @@ TTabs(
         >
           <Tabs label="장면 보기" items={PANELS} value={tab} onChange={setTab} />
           <p className="border-t border-dashed border-border pt-3 text-[13px] text-text-subtle">패널 아래 내용 — 탭을 바꿔도 제자리</p>
+        </Example>
+
+        <Example
+          align="stretch"
+          title="고른 패널 높이만 — panelHeight"
+          description="패널 길이 차이가 클 때 씁니다. 짧은 탭으로 바꾸면 패널 자리가 줄어들고 아래 내용이 따라 올라옵니다. 높이는 스프링으로 바뀌고, 동작 줄이기에서는 바로 바뀝니다. 고르지 않은 패널도 접어 둘 뿐이라 패널 안에 입력한 값이나 넘긴 카드 자리가 남습니다."
+          code={{
+            web: `<Tabs
+  panelHeight="selected"
+  label="학습 기록"
+  value={tab}
+  onChange={setTab}
+  items={[
+    { id: 'summary', label: '요약', content: <Summary /> },
+    { id: 'lessons', label: '목록', count: 2, content: <Lessons /> },
+    { id: 'cards', label: '카드', content: <Carousel label="복습할 단어" defaultIndex={2} slides={cards} /> },
+  ]}
+/>`,
+            swift: `TTabs(
+  label: "학습 기록",
+  value: $tab,
+  items: [
+    TTabItem(id: "summary", label: "요약") { Summary() },
+    TTabItem(id: "lessons", label: "목록", count: 2) { Lessons() },
+    TTabItem(id: "cards", label: "카드") { TCarousel("복습할 단어", index: $card) { WordCards() } },
+  ],
+  panelHeight: .selected
+)
+// 고른 패널 하나만 그린다 — 패널 안 상태(넘긴 장 등)는 이렇게 패널 밖 @State 에 둔다
+// 새 패널은 투명도(duration.base · ease.standard)로 나타나고, 자리 높이는 gentle 스프링으로 따라간다`,
+            kotlin: `TTabs(
+  label = "학습 기록",
+  value = tab,
+  onChange = { tab = it },
+  items = listOf(
+    TTabItem(id = "summary", label = "요약", content = { Summary() }),
+    TTabItem(id = "lessons", label = "목록", count = 2, content = { Lessons() }),
+    TTabItem(id = "cards", label = "카드", content = { TCarousel(label = "복습할 단어", count = cards.size, index = card, onIndexChange = { card = it }) { page -> WordCard(cards[page]) } }),
+  ),
+  panelHeight = TTabsPanelHeight.Selected,
+)
+// 안쪽: AnimatedContent(tab, transitionSpec = { fadeIn(tween(base, standard)) togetherWith fadeOut() using SizeTransform { _, _ -> spring(1f, 158f) } })`,
+          }}
+        >
+          {/* 탭을 바꾸면 아래가 따라 움직이는 것이 이 예제의 일이라 「누를 때 들썩임」 스모크에서 뺀다 — 탭 줄 제자리는 Tabs 패널 높이 스모크가 본다 */}
+          <Tabs data-smoke-dynamic panelHeight="selected" label="학습 기록" items={RECORD} value={record} onChange={setRecord} />
+          <p data-smoke-dynamic className="border-t border-dashed border-border pt-3 text-[13px] text-text-subtle">
+            패널 아래 내용 — 짧은 탭으로 바꾸면 따라 올라옴
+          </p>
         </Example>
 
         <Example

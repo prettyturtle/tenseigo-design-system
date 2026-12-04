@@ -12,19 +12,19 @@ final class CatalogSpeech {
   @ObservationIgnored private var watch: Task<Void, Never>?
 
   /// 그 줄의 듣기 버튼에 줄 상태 — 누르면 읽고, 다 읽으면 멈춤으로 돌아온다. `key` 를 비우면 글이 key 다
-  func binding(_ text: String, key: String? = nil) -> Binding<TAudioButtonPlaying> {
+  func binding(_ text: String, key: String? = nil, voice: String = "ja-JP") -> Binding<TAudioButtonPlaying> {
     let k = key ?? text
-    return Binding(get: { self.key == k ? self.playing : .stopped }, set: { self.play(text, $0, key: k) })
+    return Binding(get: { self.key == k ? self.playing : .stopped }, set: { self.play(text, $0, key: k, voice: voice) })
   }
 
-  /// `text` 는 `{漢字|かんじ}` 표기여도 된다 — 후리가나를 빼고 읽는다
-  func play(_ text: String, _ p: TAudioButtonPlaying = .normal, key: String? = nil) {
+  /// `text` 는 `{漢字|かんじ}` 표기여도 된다 — 후리가나를 빼고 읽는다. `voice` 는 읽을 목소리의 언어(일본어가 아닌 표현이면 en-US 등)
+  func play(_ text: String, _ p: TAudioButtonPlaying = .normal, key: String? = nil, voice: String = "ja-JP") {
     stop()
     guard p != .stopped else { return }
     self.key = key ?? text
     playing = p
     let u = AVSpeechUtterance(string: text.replacing(#/\{([^|}]*)\|[^}]*\}/#, with: { $0.1 }))
-    u.voice = AVSpeechSynthesisVoice(language: "ja-JP")
+    u.voice = AVSpeechSynthesisVoice(language: voice)
     u.rate = AVSpeechUtteranceDefaultSpeechRate * (p == .slow ? Self.slowRate : Self.normalRate)
     synth.speak(u)
     // 끝 알림 대신 읽는 중인지 살핀다 — 음성이 없는 기기는 글 길이만큼 기다렸다 멈춤으로(웹 speech.ts 의 fallback)

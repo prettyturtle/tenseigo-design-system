@@ -1,10 +1,13 @@
 import SwiftUI
 import TenseigoUI
 
-/// 탭 — underline · soft, 아이콘 · 개수, 채우기, 비활성, 패널 겹침, 밀어 넘기기
+/// 탭 — underline · soft, 아이콘 · 개수, 채우기, 비활성, 패널 겹침, 고른 패널 높이, 밀어 넘기기
 struct TabsPage: View {
   @Environment(\.tenseigo) private var ts
   @State private var tab = "line"
+  @State private var record = "summary"
+  /// 고른 패널만 그리므로 패널 안 상태(넘긴 장)는 패널 밖에 둔다
+  @State private var card = 0
   @State private var swipe = "line"
   @State private var filter = "all"
 
@@ -45,6 +48,31 @@ struct TabsPage: View {
         TTabs(label: "학년", defaultValue: "m1", items: ["유치원", "초1", "초2", "초3", "초4", "초5", "초6", "중1", "중2", "중3"].enumerated().map { i, l in
           TTabItem(id: i == 7 ? "m1" : l, label: l)
         })
+      }
+      CatalogSection(title: "고른 패널 높이(panelHeight: .selected)", note: "패널 길이 차이가 크면 고른 패널 높이만 차지합니다. 탭을 바꾸면 높이가 스프링으로 따라가고 새 패널이 서서히 나타납니다. 고른 패널 하나만 그리므로 패널 안 상태(넘긴 장)는 밖에 둡니다.") {
+        VStack(alignment: .leading, spacing: TenseigoSpace.s4) {
+          TTabs(label: "학습 기록", value: $record, items: [
+            TTabItem(id: "summary", label: "요약") {
+              VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
+                ForEach(["이번 주 12일 연속 공부했어요.", "새 단어 48개 · 복습 120개", "가장 많이 틀린 말: 挨拶", "다음 목표: 7일 더 이어 가기", "듣기 정확도 82%"], id: \.self) {
+                  Text($0).tenseigoText(ts.type.body)
+                }
+              }
+            },
+            TTabItem(id: "lessons", label: "목록", count: 2) {
+              VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
+                Text("1과 입학식").tenseigoText(ts.type.body)
+                Text("2과 동아리").tenseigoText(ts.type.body)
+              }
+            },
+            TTabItem(id: "cards", label: "카드") {
+              TCarousel("복습할 단어", index: $card) {
+                ForEach(["先輩", "挨拶", "部活"], id: \.self) { Text($0).tenseigoText(ts.type.title) }
+              }
+            },
+          ], panelHeight: .selected)
+          Text("탭 아래 내용").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+        }
       }
       CatalogSection(title: "밀어 넘기기(swipeable)", note: "패널을 옆으로 밀면 넘긴 패널의 탭이 골라집니다. 패널 높이는 부르는 쪽이 정합니다.") {
         TTabs(label: "장면 보기", value: $swipe, items: items, swipeable: true)

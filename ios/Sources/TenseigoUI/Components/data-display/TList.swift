@@ -74,6 +74,8 @@ extension EnvironmentValues {
 /// 줄 높이 48 은 최소라 큰 글자에서 늘어난다. 비활성은 `disabled: true` 또는 `.disabled(true)`.
 public struct TListItem<Leading: View, Description: View, Trailing: View, TrailingAction: View>: View {
   private let title: String
+  /// 글자 하나로 안 되는 제목(쌓인 줄 등) — 패키지 안 부품만 쓴다
+  private var titleView: AnyView?
   private let description: Description?
   private let leading: Leading
   private let trailing: Trailing
@@ -165,6 +167,13 @@ public struct TListItem<Leading: View, Description: View, Trailing: View, Traili
     self.action = action
   }
 
+  /// 제목 칸을 직접 그린다 — TWordEntry 의 일본어가 아닌 표현처럼 제목이 여러 줄로 쌓일 때. 이때 첫 인자 글자는 그리지 않는다
+  func titleContent(_ view: some View) -> Self {
+    var copy = self
+    copy.titleView = AnyView(view)
+    return copy
+  }
+
   private var hasLeading: Bool { Leading.self != EmptyView.self }
   private var hasTrailing: Bool { Trailing.self != EmptyView.self }
   private var hasAction: Bool { TrailingAction.self != EmptyView.self }
@@ -214,8 +223,12 @@ public struct TListItem<Leading: View, Description: View, Trailing: View, Traili
       }
       HStack(spacing: TenseigoSpace.s3) {
         VStack(alignment: .leading, spacing: TenseigoSpace.s1) {
-          Text(title).tenseigoText(ts.type.body)
-            .foregroundStyle(destructive ? ts.colors.danger : ts.colors.text)
+          if let titleView {
+            titleView
+          } else {
+            Text(title).tenseigoText(ts.type.body)
+              .foregroundStyle(destructive ? ts.colors.danger : ts.colors.text)
+          }
           if let description {
             description.modifier(InheritedText(style: ts.type.caption, color: ts.colors.textMuted))
           }

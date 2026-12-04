@@ -14,6 +14,8 @@
  *   - 새 말 등장(animateNew): 맨 끝 임시 줄(transient) 앞에 붙은 말을 포함해 뒤에 붙은 말만 아래에서 차례로 올라오고(첫 프레임부터 옅음 · 끝나면 인라인 값 없음) 처음 그림 · 앞에 붙인 말은 그대로, 동작 줄이기면 이동 없이 투명도만, 맨 아래 유지 · 「새 메시지 보기」 없음. pending 은 빼도 줄 높이 그대로 (Chromium · WebKit)
  *   - ChatComposer box: 한 줄 ↔ 두 줄이 직전 높이에서 튐 없이 이어지고 칸 · 포커스 · 글이 그대로, 동작 줄이기면 즉시, 주 버튼이 바뀌어도 포커스가 그 버튼에 남음 (Chromium · WebKit)
  *   - 후리가나 규칙 (Chromium · WebKit)
+ *   - Tabs panelHeight: 기본은 탭을 바꿔도 패널 자리 높이 그대로, selected 는 짧은 탭에서 자리가 줄고(직전 높이에서 이어서, 동작 줄이기면 즉시) 탭 줄은 화면에서 제자리 (Chromium · WebKit)
+ *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -1203,6 +1205,65 @@ async function inlineEditChecks(browser: Browser, label: string) {
   await close();
 }
 
+// WordEntry 일본어가 아닌 표현(이슈 #14) — 좁은 폰에서 긴 영어 문장이 줄바꿈되고, 뜻이 표현 아래에 놓이며, 글 칸이 뒤 칸에 밀리지 않고, 줄 밖으로 나가는 것이 없다
+async function wordEntryLangChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  for (const width of [320, 390]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+    try {
+      await go(page, '/learning/word-entry');
+      const fig = page.locator('main figure').filter({ hasText: '일본어가 아닌 표현' }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const rows = await fig.locator('li').evaluateAll((lis) =>
+        lis.map((li) => {
+          const L = li.getBoundingClientRect();
+          const expr = li.querySelector('[lang="en"]')!;
+          const meaning = expr.parentElement!.lastElementChild!;
+          const E = expr.getBoundingClientRect();
+          const M = meaning.getBoundingClientRect();
+          const out = [...li.querySelectorAll('*')].filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && (r.right > L.right + 1 || r.left < L.left - 1);
+          }).length;
+          // 글 칸(표현 · 뜻이 든 칸)의 폭 — 뒤 칸이 넓으면 여기가 줄어 한 낱말씩 꺾인다
+          const col = expr.parentElement!.parentElement!.getBoundingClientRect();
+          return { text: expr.textContent ?? '', lines: Math.round(E.height / parseFloat(getComputedStyle(expr).lineHeight)), exprBottom: E.bottom, meaningTop: M.top, colShare: col.width / L.width, out };
+        }),
+      );
+      if (rows.length < 2) problems.push(`${width}px 영어 표현 줄을 찾지 못함 (${rows.length})`);
+      for (const r of rows) {
+        const name = `${width}px «${r.text.slice(0, 16)}»`;
+        if (r.out) problems.push(`${name} 줄 밖으로 나간 요소 ${r.out}개`);
+        if (r.meaningTop < r.exprBottom - 0.5) problems.push(`${name} 뜻이 표현 아래에 있지 않음 (뜻 위 ${Math.round(r.meaningTop)} < 표현 아래 ${Math.round(r.exprBottom)})`);
+        // 50%: 320 에서 듣기 버튼만 남은 지금 모양은 약 67%, 뒤 칸에 badge · 품사까지 두면 약 17% — 그 가운데쯤에서 가른다
+        if (r.colShare < 0.5) problems.push(`${name} 글 칸이 줄 폭의 ${Math.round(r.colShare * 100)}% — 뒤 칸에 밀림`);
+      }
+      const long = rows.find((r) => r.text.length > 40);
+      if (long && long.lines < 2) problems.push(`${width}px 긴 문장이 줄바꿈되지 않음 (${long.lines}줄)`);
+    } catch (e) {
+      problems.push(`${width}px 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${width}px 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} WordEntry 영어 표현: ${problems.join(', ')}`);
+  else ok(`${label} WordEntry 영어 표현: 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래 · 글 칸이 줄 폭의 50% 이상 · 줄 밖으로 나간 것 없음`);
+}
+
+if (targets.includes('/learning/word-entry')) {
+  console.log('▸ WordEntry 영어 표현 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await wordEntryLangChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await wordEntryLangChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
 console.log('▸ 제자리 편집 (Chromium · WebKit)');
 {
   const c = await chromium.launch({ channel: 'chrome' });
@@ -1211,6 +1272,119 @@ console.log('▸ 제자리 편집 (Chromium · WebKit)');
   try {
     const wk = await webkit.launch();
     await inlineEditChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+async function tabsPanelHeightChecks(browser: Browser, label: string, reducedMotion: boolean) {
+  const { page, errors, close } = await open(browser, 1280, 800, { theme: 'light', season: 'spring', density: 'app', reducedMotion });
+  page.setDefaultTimeout(8000);
+  const problems: string[] = [];
+  const mode = reducedMotion ? '동작 줄이기' : '보통';
+  let measured = '';
+  try {
+    await go(page, '/navigation/tabs');
+    // 패널 자리 = 탭 줄 바로 다음 칸
+    const area = (name: string) =>
+      page.getByRole('tablist', { name, exact: true }).evaluate((l) => {
+        const a = l.nextElementSibling as HTMLElement;
+        // style 속성 통째로 — overflow 축약은 X · Y 가 둘 다 있어야 값이 나와 overflow-y 하나만 남은 것을 놓친다
+        return { h: a.getBoundingClientRect().height, style: a.getAttribute('style') ?? '', panels: a.querySelectorAll('[role="tabpanel"]').length };
+      });
+    // 기본(tallest) — 탭을 바꿔도 패널 자리 높이가 그대로
+    const base = page.getByRole('tablist', { name: '장면 보기', exact: true });
+    await base.scrollIntoViewIfNeeded();
+    const b0 = (await area('장면 보기')).h;
+    await base.getByRole('tab', { name: /듣기/ }).click();
+    await page.waitForTimeout(700);
+    const b1 = (await area('장면 보기')).h;
+    if (Math.abs(b1 - b0) > 0.5) problems.push(`기본 탭의 패널 자리 높이가 바뀜 (${b0.toFixed(1)} → ${b1.toFixed(1)})`);
+
+    // selected — 짧은 탭으로 바꾸면 자리가 줄고, 탭 줄은 화면에서 제자리
+    const rec = page.getByRole('tablist', { name: '학습 기록', exact: true });
+    await rec.evaluate((l) => window.scrollTo(0, window.scrollY + l.getBoundingClientRect().top - 120));
+    await page.waitForTimeout(150);
+    const tall = await area('학습 기록');
+    const top0 = await rec.evaluate((l) => l.getBoundingClientRect().top);
+    // 누른 뒤 두 프레임 — 높이는 아직 움직이는 중(동작 줄이기면 이미 끝), 새 패널은 아직 옅다
+    const first = await rec.getByRole('tab', { name: /목록/ }).evaluate(async (t) => {
+      (t as HTMLElement).click();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const a = t.closest('[role="tablist"]')!.nextElementSibling as HTMLElement;
+      const shown = document.getElementById(t.getAttribute('aria-controls')!)!;
+      // 고르지 않은 패널은 높이 0 으로 접혀 있어야 한다
+      const open = [...a.querySelectorAll<HTMLElement>('[role="tabpanel"]')].filter((x) => x.offsetHeight > 0).map((x) => x.id);
+      const cs = getComputedStyle(a);
+      return { h: a.getBoundingClientRect().height, opacity: Number(getComputedStyle(shown).opacity), open, id: shown.id, ox: cs.overflowX, oy: cs.overflowY };
+    });
+    await page.waitForTimeout(900);
+    const short = await area('학습 기록');
+    const top1 = await rec.evaluate((l) => l.getBoundingClientRect().top);
+    if (first.open.length !== 1 || first.open[0] !== first.id) problems.push(`높이를 차지한 패널이 고른 패널 하나가 아님 (${first.open.join(' ')})`);
+    if (short.h > tall.h - 40) problems.push(`짧은 탭으로 바꿔도 패널 자리가 줄지 않음 (${tall.h.toFixed(1)} → ${short.h.toFixed(1)})`);
+    if (Math.abs(top1 - top0) > 0.5) problems.push(`자리가 줄며 탭 줄이 화면에서 ${(top1 - top0).toFixed(1)}px 움직임`);
+    if (short.panels !== 3) problems.push(`고르지 않은 패널이 DOM 에서 빠짐 (패널 ${short.panels}개)`);
+    if (short.style) problems.push(`움직임이 끝난 뒤 인라인 높이가 남음 (${short.style})`);
+    if (reducedMotion ? Math.abs(first.h - short.h) > 0.5 : !(first.h > short.h + 1 && first.h <= tall.h + 0.5))
+      problems.push(`${reducedMotion ? '높이가 바로 바뀌지 않음' : '높이가 직전 높이에서 이어 줄지 않음'} (첫 프레임 ${first.h.toFixed(1)}, 직전 ${tall.h.toFixed(1)}, 끝 ${short.h.toFixed(1)})`);
+    // 움직이는 동안 세로만 자른다 — 좌우를 자르면 패널 가장자리 그림자 · 포커스 테두리가 잘린다
+    if (!reducedMotion && (first.ox !== 'visible' || first.oy !== 'clip')) problems.push(`움직이는 동안 자르기가 세로만이 아님 (x ${first.ox}, y ${first.oy})`);
+    if (!(first.opacity < 0.95)) problems.push(`새 패널이 투명도로 나타나지 않음 (첫 프레임 opacity ${first.opacity})`);
+    // 다시 긴 탭 — 원래 높이로 돌아온다
+    await rec.getByRole('tab', { name: /요약/ }).click();
+    await page.waitForTimeout(900);
+    const back = await area('학습 기록');
+    measured = `${tall.h.toFixed(0)} → ${short.h.toFixed(0)}px, 첫 프레임 높이 ${first.h.toFixed(0)} · opacity ${first.opacity.toFixed(2)}`;
+    if (Math.abs(back.h - tall.h) > 0.5) problems.push(`긴 탭으로 돌아와도 높이가 다름 (${tall.h.toFixed(1)} → ${back.h.toFixed(1)})`);
+    if (back.style) problems.push(`긴 탭으로 돌아온 뒤 인라인 높이가 남음 (${back.style})`);
+    // 움직이는 도중에 되돌리기 — 끝나면 인라인 값 없이 원래 높이
+    await rec.getByRole('tab', { name: /목록/ }).evaluate(async (t) => {
+      (t as HTMLElement).click();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      t.closest('[role="tablist"]')!.querySelector<HTMLElement>('[aria-controls$="-panel-summary"]')!.click();
+    });
+    await page.waitForTimeout(900);
+    const mid = await area('학습 기록');
+    if (mid.style) problems.push(`도중에 되돌린 뒤 인라인 높이가 남음 (${mid.style})`);
+    if (Math.abs(mid.h - tall.h) > 0.5) problems.push(`도중에 되돌린 뒤 높이가 다름 (${tall.h.toFixed(1)} → ${mid.h.toFixed(1)})`);
+    // 고르지 않은 패널 안의 부품도 크기 재기 · scrollTo 가 돈다 — 세 번째 장(defaultIndex 2)에서 시작한 Carousel 은 탭을 열어도 그 장.
+    // Chrome 은 처음 로드 그대로 본다. WebKit 만 다른 페이지에서 옮겨 와 연다 — 첫 로드 때 레이아웃이 잡히기 전에 Carousel 이 굴려
+    // 0번으로 돌아가는 Carousel 자체의 한계(useSnapPager 의 hako-debt, Tabs 와 무관 — Carousel 단독 · tallest 에서도 같다)
+    if (label === 'WebKit') {
+      await go(page, '/navigation/breadcrumb');
+      await page.locator('a[href="/navigation/tabs"]').first().click();
+      await rec.waitFor();
+      await page.waitForTimeout(400);
+    }
+    await rec.scrollIntoViewIfNeeded();
+    await rec.getByRole('tab', { name: /카드/ }).click();
+    await page.waitForTimeout(900);
+    const card = await page.locator('section[aria-label="복습할 단어"]').evaluate((sec) => {
+      const scroller = sec.querySelector<HTMLElement>('[data-index]')!.parentElement!;
+      const slide = scroller.querySelector<HTMLElement>('[data-index="2"]')!;
+      const dots = [...sec.querySelectorAll('span[aria-hidden="true"] > span')];
+      return { dot: dots.findIndex((d) => d.classList.contains('bg-text')), off: slide.offsetLeft - scroller.scrollLeft };
+    });
+    if (card.dot !== 2 || Math.abs(card.off) > 2) problems.push(`숨어 있던 패널의 Carousel 이 세 번째 장이 아님 (점 ${card.dot}, 장 자리 어긋남 ${card.off}px)`);
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  if (problems.length) fail(`${label} ${mode} Tabs panelHeight: ${problems.join(', ')}`);
+  else ok(`${label} ${mode} Tabs panelHeight: 기본은 높이 그대로 · selected 는 짧은 탭에서 자리가 줄고 탭 줄 제자리 · ${reducedMotion ? '높이 즉시' : '높이 이어서'} · 투명도로 나타남 · 패널 DOM 유지 · 도중에 되돌려도 원래 높이 · 숨어 있던 Carousel 장 유지 (${measured})`);
+  await close();
+}
+
+if (targets.includes('/navigation/tabs')) {
+  console.log('▸ Tabs 패널 높이 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  for (const r of [false, true]) await tabsPanelHeightChecks(c, 'Chrome', r);
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    for (const r of [false, true]) await tabsPanelHeightChecks(wk, 'WebKit', r);
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

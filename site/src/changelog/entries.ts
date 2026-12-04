@@ -36,6 +36,9 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI Tabs 에 panelHeight: .selected 를 더했습니다 — 고른 패널 높이만 차지하고, 높이는 스프링으로 따라갑니다. 고른 패널 하나만 그리므로 패널 안 상태는 패널 밖에 둡니다', page: '/navigation/tabs' },
+      { type: 'added', text: 'SwiftUI WordEntry 에 lang 을 더했습니다 — 영어 구 · 문장 같은 일본어가 아닌 표현을 후리가나 없이 쌓인 모양으로 그리고, 화면 읽기가 표현을 그 언어로 읽습니다', page: '/learning/word-entry' },
+      { type: 'fixed', text: 'WordEntry 페이지의 일본어가 아닌 표현 SwiftUI 예제가 실제로 컴파일되는 꼴(한 줄 예)로 바뀌었습니다', page: '/learning/word-entry' },
       { type: 'added', text: 'SwiftUI ChatThread 에 임시 줄 표시(TChatMessage transient)를 더했습니다 — 웹 0.4.0 과 같은 규칙으로 뼈대 앞에 붙는 말도 새 말이고, 뼈대가 생기고 사라지는 것만으로는 「새 메시지 보기」가 뜨지 않습니다', page: '/learning/chat-thread' },
       { type: 'fixed', text: 'SwiftUI ChatThread 가 위 막대가 있는 화면에서 맨 아래에 있어도 새 말을 따라 내려가지 않고 「새 메시지 보기」를 띄우던 것을 고쳤습니다', page: '/learning/chat-thread' },
       { type: 'added', text: 'SwiftUI ChatComposer 에 버튼을 품는 입력 상자(variant: .box — 앞 · 뒤 도구, 한 줄 ↔ 두 줄)와 주 버튼의 음성 모드(onVoiceMode) · 정지(responding · onStop)를 더했습니다', page: '/learning/chat-composer' },
@@ -127,6 +130,15 @@ export const releases: Release[] = [
       'SwiftUI TAppScreen<…> 형을 직접 적었다면 새로 생긴 Aside 자리에 EmptyView 를 넣습니다',
       'SwiftUI TTopBar 에 뒤로 버튼(onBack)이 있으면 밀어서 뒤로가 켜집니다. 이 몸짓은 onBack 을 거치지 않고 시스템이 바로 이전 화면으로 돌아가므로, 나가기 전에 확인을 묻는 화면(편집 중 · 시험 중)에는 TTopBar(..., onBack: ..., swipeBack: false) 를 줍니다',
       'Compose 에서 Tokens.kt 의 TenseigoTextStyle 을 쓰던 코드는 Compose TextStyle 로 바꿉니다 — 칸 이름이 size → fontSize, weight → fontWeight 로 바뀌었고 lineHeight · letterSpacing 은 그대로입니다. Text(style = …) 에는 이제 그대로 넘깁니다.',
+    ],
+  },
+  {
+    version: '0.5.0',
+    date: '2026-12-04',
+    items: [
+      { type: 'fixed', text: 'ChatThread 계약의 임시 줄 접근성 메모를 고쳤습니다 — 네이티브도 같은 id 로 풀린 결과를 부품이 새 말로 읽어 주므로, 앱은 기다림만 알리고 결과를 따로 알리지 않습니다', page: '/learning/chat-thread' },
+      { type: 'added', text: 'Tabs 에 패널 자리 높이(panelHeight)를 더했습니다 — "selected" 면 고른 패널 높이만 차지해, 요약은 길고 목록은 짧은 화면에서 짧은 탭 아래가 비지 않습니다. 높이는 스프링으로 바뀌고 동작 줄이기에서는 바로 바뀝니다. 주지 않으면 지금처럼 가장 긴 패널 높이입니다', page: '/navigation/tabs' },
+      { type: 'added', text: 'WordEntry 에 표현 언어(lang)를 더했습니다 — 영어 구 · 문장처럼 일본어가 아닌 표현은 후리가나 없이 글자 그대로 그리고, 표현 · 뜻 · 예문을 위아래로 쌓아 긴 문장도 좁은 폰에서 줄바꿈됩니다. 주지 않으면 지금 그대로입니다', page: '/learning/word-entry' },
     ],
   },
   {

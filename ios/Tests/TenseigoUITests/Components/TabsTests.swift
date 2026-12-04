@@ -3,6 +3,24 @@ import Testing
 @testable import TenseigoUI
 
 @Suite struct TabsTests {
+  /// panelHeight .selected — 높이는 gentle 스프링, 동작 줄이기면 바로(투명도만)
+  @Test func selectedPanelResizesWithGentleUnlessReduced() {
+    let springs = TenseigoSprings.resolve(.app)
+    #expect(TTabsRules.panelResize(reduceMotion: false, springs: springs) == springs.gentle)
+    #expect(TTabsRules.panelResize(reduceMotion: true, springs: springs) == nil)
+  }
+
+  /// 자르기 — 움직이는 동안만 아래를 칸에 맞추고(좌우 · 위는 space.2 열림), 멈춰 있으면 칸 크기만큼 넓혀 그림자 · 툴팁을 살린다
+  @Test func panelClipOnlyCutsTheBottomWhileResizing() {
+    let rect = CGRect(x: 0, y: 0, width: 300, height: 120)
+    let moving = TTabsRules.panelClip(rect, resizing: true)
+    #expect(moving.maxY == rect.maxY)
+    #expect(moving.minY == rect.minY - TenseigoSpace.s2)
+    #expect(moving.minX == rect.minX - TenseigoSpace.s2 && moving.maxX == rect.maxX + TenseigoSpace.s2)
+    let resting = TTabsRules.panelClip(rect, resizing: false)
+    #expect(resting.contains(rect.insetBy(dx: -TenseigoSpace.s16, dy: -TenseigoSpace.s16)))
+  }
+
   /// 넘침 — 칸보다 넓을 때만(0.5pt 반올림 오차는 넘침이 아니다). 안 넘치면 고리가 양옆으로 보이게 자르지 않는다
   @Test func overflowIgnoresRoundingError() {
     #expect(TTabsRules.overflows(content: 400, container: 390))

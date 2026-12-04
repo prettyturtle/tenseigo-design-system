@@ -723,7 +723,7 @@
           "components": [
             {
               "name": "Tabs",
-              "summary": "같은 화면 안 구역 바꾸기. 표시가 고른 탭으로 미끄러지고, 패널은 한 칸에 겹쳐 두어 탭을 바꿔도 아래가 들썩이지 않는다. swipeable 이면 패널을 옆으로 밀어 넘기고, 넘긴 패널의 탭이 골라진다.",
+              "summary": "같은 화면 안 구역 바꾸기. 표시가 고른 탭으로 미끄러지고, 패널은 한 칸에 겹쳐 두어 탭을 바꿔도 아래가 들썩이지 않는다. 패널 길이 차이가 크면 panelHeight='selected' 로 고른 패널 높이만 차지한다. swipeable 이면 패널을 옆으로 밀어 넘기고, 넘긴 패널의 탭이 골라진다.",
               "step": "D13",
               "status": "있음",
               "swift": "TTabs",
@@ -1315,7 +1315,7 @@
           "components": [
             {
               "name": "WordEntry",
-              "summary": "단어장의 어휘 하나 — 글자(후리가나) · 뜻 · 품사 · 발음 듣기 · 처음 만난 장면. 같은 자료로 목록 한 줄(WordEntry, List 안)과 문장 속 낱말에 붙는 팝오버(WordPopover)를 그린다.",
+              "summary": "단어장의 어휘 하나 — 글자(후리가나) · 뜻 · 품사 · 발음 듣기 · 처음 만난 장면. 같은 자료로 목록 한 줄(WordEntry, List 안)과 문장 속 낱말에 붙는 팝오버(WordPopover)를 그린다. WordEntry 는 일본어가 아닌 표현(lang)도 쌓인 모양으로 그린다.",
               "step": "G4",
               "status": "있음",
               "swift": "TWordEntry",

@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/WordEntry.page.tsx:80
+// site/src/pages/learning/WordEntry.page.tsx:109
 struct DocSnippet_Learning_WordEntry_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -14,8 +14,21 @@ struct DocSnippet_Learning_WordEntry_2: View {
   }
 }
 
-// site/src/pages/learning/WordEntry.page.tsx:100
+// site/src/pages/learning/WordEntry.page.tsx:132
 struct DocSnippet_Learning_WordEntry_3: View {
+  @Environment(\.tenseigo) private var ts
+  func english(_ s: String) -> AttributedString { var a = AttributedString(s); a.languageIdentifier = "en"; return a }
+  var body: some View {
+    // 표현 · 예문의 VoiceOver 언어는 AttributedString 의 languageIdentifier 로 단다 (.environment(\.locale) 로는 바뀌지 않는다)
+
+    TWordEntry(word: "break the ice", meaning: "어색한 분위기를 깨다", pron: "[브레이크 디 아이스]", pos: "관용구", lang: "en",
+      playing: Binding(get: { <#speech.state(of: id)#> }, set: { (<#speech.play(id, "break the ice", $0, voice: "en-US")#>, $0).0 }),
+      footer: { Text(english("He told a joke to break the ice.")) })
+  }
+}
+
+// site/src/pages/learning/WordEntry.page.tsx:157
+struct DocSnippet_Learning_WordEntry_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     HStack(spacing: 0) {
