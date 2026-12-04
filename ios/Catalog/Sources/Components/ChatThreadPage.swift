@@ -40,7 +40,7 @@ struct ChatThreadPage: View {
     }
   }
 
-  /// 위로 올리면 앞쪽 묶음 — 두 번째는 실패해 「다시 시도」, 세 번째로 끝
+  /// 위로 올리면 앞쪽 묶음 — 두 번째는 실패해 「다시 시도」, 세 번째(화면 한 장보다 큰 30개)로 끝
   private func loadOlder() {
     older = .loading
     Task {
@@ -51,7 +51,7 @@ struct ChatThreadPage: View {
         return
       }
       let page = olderPages
-      let batch = (1...6).map { i in
+      let batch = (1...(page == 3 ? 30 : 6)).map { i in
         TChatMessage(id: "old\(page)-\(i)", side: i.isMultiple(of: 2) ? .me : .other, name: i.isMultiple(of: 2) ? nil : "하루", line: "{昨日|きのう}の{話|はなし}", time: "어제 \(page)-\(i)", avatarText: i.isMultiple(of: 2) ? nil : "春", revealable: false)
       }
       messages.insert(contentsOf: batch, at: 0)

@@ -95,16 +95,17 @@ import Testing
     #expect(!T.scrollStep(old: top, new: top, atBottom: false, olderStatus: nil).ask)
   }
 
-  /// 보던 말 지키기 — 위끝에 걸친 줄이 밀린 만큼 굴리고, 막 붙은 줄 · 보이는 영역 안에서 자란 말풍선은 기준이 아니다
-  @Test func anchorShiftKeepsTheTopRow() {
+  /// 보던 말 지키기 — 위끝에 걸친 줄과 그 거리를 적어 두고, 그 줄이 어디로 밀리든 같은 거리로 되굴린다
+  @Test func anchorKeepsTheTopRow() {
     typealias T = TChatThread<EmptyView>
-    // 앞에 붙음: 보이는 줄이 모두 300 밀렸고 새 줄 n1 은 처음 그려졌다 — 맨 위 끝(0)이라 걸친 줄이 없으면 가장 위의 옛 줄
-    #expect(T.anchorShift(rows: ["n1": 16, "a": 400, "b": 550], shifts: ["a": 300, "b": 300], fresh: ["n1"], viewTop: 0) == 300)
-    // 위끝(200)에 걸친 줄 a(180)는 그대로, 그 아래 줄만 밀림(보이는 말풍선이 자람) — 굴리지 않는다
-    #expect(T.anchorShift(rows: ["a": 180, "b": 380], shifts: ["b": 40], fresh: [], viewTop: 200) == 0)
-    // 맨 위 줄 높이가 줄었다 — 걸친 줄도 같이 올라간 만큼
-    #expect(T.anchorShift(rows: ["a": 136, "b": 336], shifts: ["a": -44, "b": -44], fresh: [], viewTop: 200) == -44)
-    #expect(T.anchorShift(rows: [:], shifts: [:], fresh: [], viewTop: 0) == 0)
+    // 위끝(200)에 걸친 줄은 a(180) — 그 아래 b 가 아니라
+    #expect(T.anchor(rows: ["a": 180, "b": 380, "c": 40], viewTop: 200) == TChatAnchor(id: "a", gap: -20))
+    // 맨 위 끝(0)이라 걸친 줄이 없으면 가장 위 줄
+    #expect(T.anchor(rows: ["a": 120, "b": 300], viewTop: 0) == TChatAnchor(id: "a", gap: 120))
+    #expect(T.anchor(rows: [:], viewTop: 0) == nil)
+    // 앞에 묶음이 붙어 a 가 3900 으로 밀렸다(여러 번 나눠 밀려도 마지막 자리만 본다) — 위끝은 a 위로 같은 거리
+    #expect(T.keptY(rowY: 3900, gap: -20) == 3920)
+    #expect(T.keptY(rowY: 3900, gap: 120) == 3780)
   }
 
   @Test func olderAskRules() {
