@@ -154,6 +154,94 @@ console.log('▸ 전역 토글');
   await close();
 }
 
+/** 화면 모드 「시스템 설정」 — 기기 밝기(emulateMedia)를 첫 그림부터 따라가고, 테마 버튼 · 「라이트」로 고정하면 더는 따라가지 않는다. 예전 저장값은 그대로 */
+async function themeModeChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const base = { season: 'spring', density: 'app', reducedMotion: false };
+  const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tenseigo.theme') ?? '{}') as Record<string, unknown>);
+  // WebKit 은 emulateMedia 로 바꾼 기기 밝기를 0.4–0.6초 뒤에 알린다 — 바뀌어야 하면 그 값을 기다리고, 그대로여야 하면 넉넉히 기다린 뒤 본다
+  const themeBecomes = async (page: Page, want: string) => {
+    await page.waitForFunction((w) => document.documentElement.dataset.theme === w, want, { timeout: 2500 }).catch(() => {});
+    return html(page, 'data-theme');
+  };
+  const quiet = (page: Page) => page.waitForTimeout(1200);
+  {
+    // 저장된 theme 이 dark 여도 system 이면 기기(밝게)로 — 첫 화면 스크립트가 건 값을 앱 스크립트(module)가 돌기 전(interactive)에 붙잡는다
+    const { page, errors, close } = await open(browser, 1280, 900, { ...base, theme: 'dark', themeMode: 'system' });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.addInitScript(() =>
+      document.addEventListener('readystatechange', () => {
+        if (document.readyState === 'interactive') (window as unknown as { firstTheme: string }).firstTheme = document.documentElement.dataset.theme ?? '';
+      }),
+    );
+    await go(page, '/actions/icon-button');
+    const first = await page.evaluate(() => (window as unknown as { firstTheme: string }).firstTheme);
+    if (first !== 'light') problems.push(`system · 기기 밝게인데 첫 그림이 ${first}`);
+    const radio = (name: string) => page.locator('main').getByRole('radio', { name, exact: true });
+    if ((await radio('시스템 설정').getAttribute('aria-checked')) !== 'true') problems.push('「시스템 설정」이 골라져 있지 않음');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    if ((await themeBecomes(page, 'dark')) !== 'dark') problems.push(`기기를 어둡게 바꿨는데 ${await html(page, 'data-theme')}`);
+    const s1 = await stored(page);
+    if (s1.themeMode !== 'system' || s1.theme !== 'dark') problems.push(`따라간 뒤 저장값 ${JSON.stringify(s1)}`);
+    if ((await page.locator('main').getByRole('button', { name: '다크 모드' }).getAttribute('aria-pressed')) !== 'true') problems.push('기기를 따라 어두워졌는데 테마 버튼이 꺼짐');
+    // 테마 버튼 — 보이는 밝기(dark)의 반대로 고정
+    await page.locator('main').getByRole('button', { name: '다크 모드' }).click();
+    if ((await themeBecomes(page, 'light')) !== 'light' || (await radio('라이트').getAttribute('aria-checked')) !== 'true') problems.push(`system 중 테마 버튼 → ${await html(page, 'data-theme')} · 라이트 ${await radio('라이트').getAttribute('aria-checked')}`);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await quiet(page);
+    if ((await html(page, 'data-theme')) !== 'light') problems.push('고정한 뒤에도 기기를 따라감');
+    const s2 = await stored(page);
+    if ('themeMode' in s2 || s2.theme !== 'light') problems.push(`고정한 뒤 저장값 ${JSON.stringify(s2)}`);
+    // 다시 시스템 설정 — 지금 기기(어둡게)로
+    await radio('시스템 설정').click();
+    if ((await themeBecomes(page, 'dark')) !== 'dark') problems.push(`「시스템 설정」을 다시 골랐는데 ${await html(page, 'data-theme')}`);
+    await page.emulateMedia({ colorScheme: 'light' });
+    if ((await themeBecomes(page, 'light')) !== 'light') problems.push('다시 고른 시스템 설정이 기기를 따라가지 않음');
+    if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  {
+    // 예전 저장값(밝기만) — 기기가 어두워도, 바뀌어도 그대로
+    const { page, errors, close } = await open(browser, 1280, 900, { ...base, theme: 'light' });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await go(page, '/actions/icon-button');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await quiet(page);
+    if ((await html(page, 'data-theme')) !== 'light') problems.push(`예전 저장값 light 가 기기를 따라 ${await html(page, 'data-theme')}`);
+    const s = await stored(page);
+    if ('themeMode' in s || s.theme !== 'light') problems.push(`예전 저장값이 바뀜 ${JSON.stringify(s)}`);
+    if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  {
+    // 처음 연 사용자(저장값 없음) — 예전처럼 그때의 기기 밝기를 기억한다
+    const { page, close } = await open(browser, 1280, 900);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await go(page, '/actions/icon-button');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await quiet(page);
+    const s = await stored(page);
+    if ((await html(page, 'data-theme')) !== 'dark' || s.theme !== 'dark' || 'themeMode' in s) problems.push(`처음 연 사용자: ${await html(page, 'data-theme')} · 저장값 ${JSON.stringify(s)}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} 화면 모드: ${problems.join(', ')}`);
+  else ok(`${label} 화면 모드: system 은 첫 그림부터 기기 밝기 · 기기가 바뀌면 따라감 · 테마 버튼은 보이는 밝기의 반대로 고정 · 「시스템 설정」으로 되돌림 · 예전 저장값과 처음 연 사용자는 그대로`);
+}
+
+console.log('▸ 화면 모드 — 시스템 설정 (Chromium · WebKit)');
+{
+  await themeModeChecks(chrome, 'Chrome');
+  try {
+    const wk = await webkit.launch();
+    await themeModeChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
 console.log('▸ 전역 토스트');
 {
   const { page, close } = await open(chrome, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
