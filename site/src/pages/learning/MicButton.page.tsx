@@ -30,12 +30,12 @@ function useFakeLevel(on: boolean) {
   return level;
 }
 
-function LiveDemo() {
+function LiveDemo({ size }: { size?: 'sm' | 'md' | 'lg' }) {
   const [listening, setListening] = useState(false);
   const level = useFakeLevel(listening);
   return (
     <div className="flex flex-col items-center gap-4">
-      <MicButton listening={listening} onListeningChange={setListening} level={level} />
+      <MicButton size={size} listening={listening} onListeningChange={setListening} level={level} />
       <p aria-live="polite" className="text-caption text-text-muted tabular-nums">
         {listening ? `듣는 중 · 소리 크기 ${level.toFixed(2)}` : '멈춤'}
       </p>
@@ -81,7 +81,7 @@ TMicButton(listening = listening, onListeningChange = { listening = it }, level 
             kotlin: `TMicButton(listening = listening, onListeningChange = { listening = it }, level = level, size = TMicButtonSize.Md)`,
           }}
         >
-          <MicButton size="md" listening={false} onListeningChange={() => {}} />
+          <LiveDemo size="md" />
         </Example>
         <VariantGrid columns={3}>
           <Variant label="sm · 듣는 중 · level 1" note="micButton.sizeSm 40 · 누르는 영역 44">
