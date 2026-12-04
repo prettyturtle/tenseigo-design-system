@@ -189,7 +189,7 @@ field.current?.focus({ preventScroll: true });`,
 // 원하는 때에 직접
 @FocusState private var composing: Bool
 TChatComposer(text: $draft, focused: $composing, onSend: send)
-composing = true`,
+  .onAppear { composing = true }`,
             kotlin: `TChatComposer(value = draft, onValueChange = { draft = it }, onSend = ::send, autoFocus = !isPhone, disabled = replying)
 
 // 원하는 때에 직접

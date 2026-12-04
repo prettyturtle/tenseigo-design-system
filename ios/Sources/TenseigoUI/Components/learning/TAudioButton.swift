@@ -1,12 +1,12 @@
 import AVFoundation
 import SwiftUI
 
-/// 재생 상태 — stopped 멈춤 · normal 보통 빠르기 · slow ゆっくり
+/// 재생 상태 — stopped 멈춤 · normal 보통 빠르기 · slow 천천히
 public enum TAudioButtonPlaying: Sendable, CaseIterable {
   case stopped, normal, slow
 }
 
-/// ▶ 재생 + ゆっくり(천천히) + 파형. 재생 중엔 파형이 움직이고, 천천히일 때는 더 느리게 움직인다(동작 줄이기는 파형 전체가 숨 쉬기만).
+/// ▶ 재생 + 천천히 + 파형. 천천히 글자는 화면 언어(ko 「천천히」 · ja 「ゆっくり」). 재생 중엔 파형이 움직이고, 천천히일 때는 더 느리게 움직인다(동작 줄이기는 파형 전체가 숨 쉬기만).
 /// `src` 를 주면 부품이 AVPlayer 로 직접 재생하고(받는 중이면 기다림 고리, 실패하면 「다시 듣기」 모양), 없으면 `playing` 상태만 그린다 — 재생은 부모가.
 /// 소리 세션(AVAudioSession 범주 · 무음 스위치를 따를지)은 앱이 정한다.
 /// `src` · `slowSrc` 는 앱 저장소의 주소만 넘긴다 — https 와 기기 안 파일(file)만 재생하고, 그 밖의 주소는 불러오기 실패로 다룬다(「다시 듣기」 모양 · onError).
@@ -57,6 +57,18 @@ public struct TAudioButton: View {
     if let external { external.wrappedValue = p } else { own = p }
   }
 
+  /// 천천히 글자의 언어 — 내장 사전 글자 그대로면 그 사전 언어, 아니면 화면 언어(웹 slowLang)
+  nonisolated static func slowLanguage(_ text: String, screen: TenseigoLanguage) -> TenseigoLanguage {
+    TenseigoLanguage.allCases.first { TenseigoMessages.builtin($0).learn.audioSlow == text } ?? screen
+  }
+
+  /// 천천히 글자 — 그 글자의 언어를 붙여 VoiceOver 가 맞는 음성으로 읽게
+  nonisolated static func slowText(_ text: String, screen: TenseigoLanguage) -> AttributedString {
+    var a = AttributedString(text)
+    a.languageIdentifier = slowLanguage(text, screen: screen).rawValue
+    return a
+  }
+
   /// 이름을 언어 표시가 붙은 글로 — 부품 안에서만
   func spokenLabel(_ name: AttributedString) -> TAudioButton {
     var copy = self
@@ -99,8 +111,8 @@ public struct TAudioButton: View {
       .accessibilityAddTraits(playing != .stopped ? [.isToggle, .isSelected] : .isToggle)
       if slow {
         Button { set(playing == .slow ? .stopped : .slow) } label: {
-          Text(verbatim: "ゆっくり")
-            .tenseigoText(ts.type.label, family: .jp)
+          Text(Self.slowText(l.audioSlow, screen: ts.language))
+            .tenseigoText(ts.type.label, family: Self.slowLanguage(l.audioSlow, screen: ts.language) == .ja ? .jp : .sans)
             .fixedSize()
             .foregroundStyle(playing == .slow ? ts.colors.accentStrong : ts.colors.text)
             .padding(.horizontal, TenseigoSpace.s4)

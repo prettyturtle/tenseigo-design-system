@@ -21,6 +21,6 @@ struct DocSnippet_Learning_Flashcard_1: View {
 struct DocSnippet_Learning_Flashcard_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
-    TFlashcard(word: card.word, meaning: card.meaning, flipped: <#$flipped#>, onAnswer: { (<#next($0)#>, $0).0 }, swipeHint: true)
+    TFlashcard(word: <#card.word#>, meaning: <#card.meaning#>, flipped: <#$flipped#>, onAnswer: { (<#next($0)#>, $0).0 }, swipeHint: true)
   }
 }

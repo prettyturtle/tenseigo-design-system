@@ -53,6 +53,61 @@ import Testing
     let c = TenseigoColors.resolve(.light, .spring, .app), t = TenseigoMessages.builtin(.ko).ui
     #expect(TChatThread<EmptyView>.look(.read, c, t).icon == .checkCheck && TChatThread<EmptyView>.look(.failed, c, t).color == c.danger)
   }
+
+  // 앞에 붙인 옛 말은 새 말이 아니다 — 「새 메시지 보기」 · 읽어 주기를 띄우지 않고 붙은 수만 센다(웹 listChange)
+  @Test func olderMessagesAreNotNew() {
+    typealias T = TChatThread<EmptyView>
+    let prev = TChatTail(count: 2, first: "c", last: "d")
+    let prepended = T.listChange(previous: prev, ids: ["a", "b", "c", "d"])
+    #expect(prepended.prepended == 2 && !prepended.appended)
+    let appended = T.listChange(previous: prev, ids: ["c", "d", "e"])
+    #expect(appended.prepended == 0 && appended.appended)
+    // 지운 말 때문에 마지막이 바뀐 것도 새 말이 아니다
+    #expect(!T.listChange(previous: prev, ids: ["c"]).appended)
+    // 목록을 통째로 바꾸면 앞에 붙인 것이 아니다
+    #expect(T.listChange(previous: prev, ids: ["x", "y", "z"]).prepended == 0)
+  }
+
+  @Test func olderAskRules() {
+    typealias T = TChatThread<EmptyView>
+    #expect(T.isNearTop(offset: 300, visible: 400) && !T.isNearTop(offset: 401, visible: 400))
+    // 이번 차례에 한 번만 — 실패 뒤 「다시 시도」는 다시 먹는다
+    #expect(T.canAskOlder(asked: false, status: .idle))
+    #expect(!T.canAskOlder(asked: true, status: .idle))
+    #expect(T.canAskOlder(asked: true, status: .error))
+  }
+
+  @Test func continuedIgnoresFirstMessage() {
+    let a = TChatMessage(id: "a", side: .other, line: "x", continued: true)
+    let b = TChatMessage(id: "b", side: .other, line: "y", continued: true)
+    #expect(!TChatThread<EmptyView>.isContinued(a, first: "a"))
+    #expect(TChatThread<EmptyView>.isContinued(b, first: "a"))
+  }
+
+  // 글 문단(otherStyle .text)은 늘 보이므로 대사를 가리지 않고 읽는다
+  @Test func textStyleAnnouncesLine() {
+    let m = TChatMessage(id: "a", side: .other, name: "사쿠라", line: "{明日|あした}ね")
+    let hidden = TChatThread<EmptyView>.announcement(m, plain: false, bubbleOf: "{name}의 대사")
+    let shown = TChatThread<EmptyView>.announcement(m, plain: false, text: true, bubbleOf: "{name}의 대사")
+    #expect(hidden.map { String($0.characters) } == "사쿠라의 대사")
+    #expect(shown.map { String($0.characters) } == "明日ね")
+  }
+
+  // 천천히 글자는 화면 언어, 글자의 언어는 그 글자가 든 내장 사전의 언어(웹 slowLang)
+  @Test func slowButtonFollowsScreenLanguage() {
+    let ko = TenseigoMessages.builtin(.ko).learn.audioSlow, ja = TenseigoMessages.builtin(.ja).learn.audioSlow
+    #expect(ko == "천천히" && ja == "ゆっくり")
+    #expect(TAudioButton.slowLanguage(ko, screen: .ja) == .ko)
+    #expect(TAudioButton.slowLanguage(ja, screen: .ko) == .ja)
+    #expect(TAudioButton.slowLanguage("slow", screen: .ja) == .ja)
+    #expect(TAudioButton.slowText(ja, screen: .ko).languageIdentifier == "ja")
+  }
+
+  @Test func composerAutoFocusLeavesOtherFocus() {
+    #expect(TChatComposer<EmptyView>.shouldAutoFocus(disabled: false, otherFocused: false))
+    #expect(!TChatComposer<EmptyView>.shouldAutoFocus(disabled: false, otherFocused: true))
+    #expect(!TChatComposer<EmptyView>.shouldAutoFocus(disabled: true, otherFocused: false))
+  }
 }
 
 @Suite struct PitchAccent {

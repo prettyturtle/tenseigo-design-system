@@ -27,6 +27,11 @@ struct SpeakerBubblePage: View {
         TSpeakerBubble(name: "사쿠라", avatarText: "桜", line: "{今日|きょう}もお{疲|つか}れ。", pron: "[쿄-모 오츠카레]", revealable: false, progress: 0.5)
         TSpeakerBubble(name: "사쿠라", avatarText: "桜", emphasis: .sound, line: "{今日|きょう}もお{疲|つか}れ。", pron: "쿄-모 오츠카레", revealable: false)
       }
+      CatalogSection(title: "이어 말하기 · 이름 숨김", note: "같은 사람이 이어 말하면 얼굴 · 이름 줄을 한 번만 그립니다(얼굴 자리는 비워 줄을 맞춤). 이름 · 얼굴을 숨길 수도 있습니다.") {
+        TSpeakerBubble(name: "사쿠라", avatarText: "桜", line: "{明日|あした}ね！", revealable: false)
+        TSpeakerBubble(name: "사쿠라", avatarText: "桜", line: "{遅|おく}れないでよ。", revealable: false, identity: .continued)
+        TSpeakerBubble(name: "나", side: .me, line: "うん！", revealable: false, identity: .hidden)
+      }
       CatalogSection(title: "일반 채팅", note: "표기를 풀지 않고 글 그대로, 줄바꿈을 지킵니다. 맨 위에 답장 인용을 둘 수 있습니다.") {
         TSpeakerBubble(name: "민지", avatarText: "민", line: "3시 어때?\n역 앞에서 봐요", revealable: false, plain: true, quote: {
           Text("「내일 몇 시에 만나?」에 답장").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).padding(.bottom, TenseigoSpace.s2)

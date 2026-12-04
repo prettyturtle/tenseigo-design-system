@@ -16,6 +16,7 @@ public struct TFlashcard<Audio: View>: View {
   private let exampleMeaning: String?
   @Binding private var flipped: Bool
   private let onAnswer: ((TFlashcardAnswer) -> Void)?
+  private let swipeHint: Bool
   private let audio: Audio
   @State private var leaving: TFlashcardAnswer = .known
   @State private var drag: CGFloat = 0
@@ -27,8 +28,9 @@ public struct TFlashcard<Audio: View>: View {
   @State private var agains = 0
   @Environment(\.tenseigo) private var ts
 
-  /// `word` · `example` 은 `{先輩|せんぱい}` 표기. `onAnswer` 를 주면 밀기와 「다시 볼래요」 · 「알아요」 버튼이 생긴다. `audio` 는 앞면 오른쪽 위 칸(보통 TAudioButton(size: .sm))
-  public init(word: String, pron: String? = nil, meaning: String, example: String? = nil, exampleMeaning: String? = nil, flipped: Binding<Bool>, onAnswer: ((TFlashcardAnswer) -> Void)? = nil, @ViewBuilder audio: () -> Audio = { EmptyView() }) {
+  /// `word` · `example` 은 `{先輩|せんぱい}` 표기. `onAnswer` 를 주면 밀기와 「다시 볼래요」 · 「알아요」 버튼이 생긴다. `audio` 는 앞면 오른쪽 위 칸(보통 TAudioButton(size: .sm)).
+  /// `swipeHint` 는 카드 아래에 밀기 방향 안내(← 다시 · 알아요 →)를 늘 보인다 — onAnswer 가 있고 동작 줄이기가 아닐 때만
+  public init(word: String, pron: String? = nil, meaning: String, example: String? = nil, exampleMeaning: String? = nil, flipped: Binding<Bool>, onAnswer: ((TFlashcardAnswer) -> Void)? = nil, swipeHint: Bool = false, @ViewBuilder audio: () -> Audio = { EmptyView() }) {
     self.word = word
     self.pron = pron
     self.meaning = meaning
@@ -36,6 +38,7 @@ public struct TFlashcard<Audio: View>: View {
     self.exampleMeaning = exampleMeaning
     _flipped = flipped
     self.onAnswer = onAnswer
+    self.swipeHint = swipeHint
     self.audio = audio()
   }
 
@@ -48,6 +51,7 @@ public struct TFlashcard<Audio: View>: View {
           .transition(leave)
       }
       .animation(ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.gentle, value: word)
+      if swipeHint, onAnswer != nil, !ts.reduceMotion { directionHint }
       TFlowLayout(spacing: TenseigoSpace.s2, lineSpacing: TenseigoSpace.s2) {
         if onAnswer != nil {
           TButton(l.cardAgain, variant: .secondary, leadingIcon: TIcon(.rotateCcw)) { answer(.again) }
@@ -69,6 +73,20 @@ public struct TFlashcard<Audio: View>: View {
     }
     .tenseigoHaptic(.success, trigger: knowns)
     .tenseigoHaptic(.selection, trigger: agains)
+  }
+
+  /// 밀기 방향 안내 — 장식(아래 버튼이 같은 일을 알린다). 밀기 판정이 물리적 좌우라 오른쪽→왼쪽 화면에서도 순서를 뒤집지 않는다
+  private var directionHint: some View {
+    let l = ts.messages.learn
+    return HStack(spacing: TenseigoSpace.s4) {
+      HStack(spacing: TenseigoSpace.s1) { TIcon(.arrowLeft, size: .sm); Text(l.cardAgainHint) }
+      Spacer(minLength: 0)
+      HStack(spacing: TenseigoSpace.s1) { Text(l.cardKnown); TIcon(.arrowRight, size: .sm) }
+    }
+    .tenseigoText(ts.type.caption)
+    .foregroundStyle(ts.colors.textMuted)
+    .environment(\.layoutDirection, .leftToRight)
+    .accessibilityHidden(true)
   }
 
   private var leave: AnyTransition {

@@ -51,8 +51,8 @@ struct DocSnippet_Learning_ChatThread_4: View {
 struct DocSnippet_Learning_ChatThread_5: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
-    TChatThread(messages: <#messages#>, olderStatus: <#status#>, onLoadOlder: loadOlder) {
-      TChatComposer(text: <#$draft#>, suggestions: chips, onSend: <#send#>)
+    TChatThread(messages: <#messages#>, olderStatus: <#status#>, onLoadOlder: <#loadOlder#>) {
+      TChatComposer(text: <#$draft#>, suggestions: <#chips#>, onSend: <#send#>)
     }
   }
 }

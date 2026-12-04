@@ -10,11 +10,18 @@ public enum TSpeakerEmphasis: Sendable, CaseIterable {
   case ja, sound
 }
 
+/// 얼굴 · 이름 줄 — show 그림(기본) · continued 같은 사람이 이어 말함(얼굴 자리는 빈 칸으로 줄 맞춤, 이름 줄 · 꼬리 없음) · hidden 얼굴 · 이름 줄 없음.
+/// 읽어 주는 이름 「{name}의 대사」는 늘 그대로다
+public enum TSpeakerIdentity: Sendable, CaseIterable {
+  case show, continued, hidden
+}
+
 /// 인물 얼굴 + 말풍선. 기본은 글자를 가리고 「글자로 보기」 로 연다 — 가린 줄과 펼친 대사를 같은 칸에 겹쳐 두어 열고 닫아도 말풍선 높이가 그대로다.
 /// 펼칠 때 대사 → 발음 → 뜻 순서로 조금씩 늦게 올라온다(동작 줄이기는 투명도만). side: .me 는 좌우를 뒤집고 바탕이 accentSoft(대화의 내 말).
 public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
   public typealias Side = TSpeakerSide
   public typealias Emphasis = TSpeakerEmphasis
+  public typealias Identity = TSpeakerIdentity
 
   private let name: String
   private let role: String?
@@ -30,6 +37,7 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
   private let revealable: Bool
   private let plain: Bool
   private let progress: Double?
+  private let identity: Identity
   private let quote: Quote
   private let footer: Footer
   private let badge: Badge
@@ -38,7 +46,7 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
 
   /// `line` 은 `{漢字|かんじ}` 표기 대사(`plain` 이면 글 그대로 — 일반 채팅). `revealed` 를 주면 펼침을 부모가 가진다, `revealable: false` 면 늘 보인다.
   /// `avatarSrc` 는 얼굴 그림 주소(TAvatar 와 같은 규칙 — 없거나 못 받으면 avatarText 한 글자).
-  /// `progress` 는 노래방 강조(말한 비율), `quote` 는 대사 칸 맨 위 자리(답장 인용), `footer` 는 말풍선 아래 줄(보통 TAudioButton), `badge` 는 이름 줄 끝의 작은 표시(예: TBondHearts)
+  /// `identity` 는 얼굴 · 이름 줄(이어 말하면 .continued). `progress` 는 노래방 강조(말한 비율), `quote` 는 대사 칸 맨 위 자리(답장 인용), `footer` 는 말풍선 아래 줄(보통 TAudioButton), `badge` 는 이름 줄 끝의 작은 표시(예: TBondHearts)
   public init(
     name: String,
     role: String? = nil,
@@ -55,6 +63,7 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
     revealable: Bool = true,
     plain: Bool = false,
     progress: Double? = nil,
+    identity: Identity = .show,
     @ViewBuilder quote: () -> Quote = { EmptyView() },
     @ViewBuilder footer: () -> Footer = { EmptyView() },
     @ViewBuilder badge: () -> Badge = { EmptyView() }
@@ -74,6 +83,7 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
     self.revealable = revealable
     self.plain = plain
     self.progress = progress
+    self.identity = identity
     self.quote = quote()
     self.footer = footer()
     self.badge = badge()
@@ -86,18 +96,22 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
   public var body: some View {
     let l = ts.messages.learn
     let r = TenseigoComponent.SpeakerBubble.radius, tail = TenseigoComponent.SpeakerBubble.tailRadius
-    let shape = UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(topLeading: me ? r : tail, bottomLeading: r, bottomTrailing: r, topTrailing: me ? tail : r))
+    // 꼬리(작은 모서리)는 얼굴 쪽 위 — 이어 말한 말풍선은 앞 말풍선에 붙어 있으니 꼬리 없이
+    let corner = identity == .continued ? r : tail
+    let shape = UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(topLeading: me ? r : corner, bottomLeading: r, bottomTrailing: r, topTrailing: me ? corner : r))
     HStack(alignment: .top, spacing: TenseigoSpace.s3) {
       if !me { face }
       VStack(alignment: me ? .trailing : .leading, spacing: TenseigoSpace.s2) {
-        HStack(spacing: TenseigoSpace.s2) {
-          HStack(spacing: 0) {
-            Text(name).tenseigoText(ts.type.caption, weight: .semibold)
-            if let role { Text(" · \(role)").tenseigoText(ts.type.caption) }
+        if identity == .show {
+          HStack(spacing: TenseigoSpace.s2) {
+            HStack(spacing: 0) {
+              Text(name).tenseigoText(ts.type.caption, weight: .semibold)
+              if let role { Text(" · \(role)").tenseigoText(ts.type.caption) }
+            }
+            .foregroundStyle(ts.colors.textMuted)
+            .lineLimit(1)
+            badge
           }
-          .foregroundStyle(ts.colors.textMuted)
-          .lineLimit(1)
-          badge
         }
         VStack(alignment: .leading, spacing: TenseigoSpace.s3) {
           ZStack(alignment: .topLeading) {
@@ -136,9 +150,19 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
     .accessibilityLabel(TenseigoMessages.fill(l.bubbleOf, ["name": name]))
   }
 
+  @ViewBuilder
   private var face: some View {
-    TAvatar(name: name, size: .md, src: avatarSrc, initials: avatarText ?? String(name.prefix(1)), tone: tone, decorative: true)
-      .frame(width: TenseigoComponent.SpeakerBubble.avatar, height: TenseigoComponent.SpeakerBubble.avatar)
+    let side = TenseigoComponent.SpeakerBubble.avatar
+    switch identity {
+    case .show:
+      TAvatar(name: name, size: .md, src: avatarSrc, initials: avatarText ?? String(name.prefix(1)), tone: tone, decorative: true)
+        .frame(width: side, height: side)
+    case .continued:
+      // 앞 말풍선과 줄을 맞추는 빈 얼굴 자리
+      Color.clear.frame(width: side, height: side).accessibilityHidden(true)
+    case .hidden:
+      EmptyView()
+    }
   }
 
   /// 가린 줄 — 막대 셋

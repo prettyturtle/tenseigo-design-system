@@ -26,7 +26,7 @@ import Testing
 
   /// 가로 선은 한 줄 — 지금 단계 원까지 차오르고, 범위 밖 값은 끝에서 멈춘다
   @Test func horizontalLineFillsToTheCurrentStep() {
-    #expect([0, 1, 2, 3].map { TSteps.fill(current: $0, count: 4) } == [0, 1.0 / 3, 2.0 / 3, 1])
+    #expect([0, 1, 2, 3].map { TSteps.fill(current: $0, count: 4) } == [0, 1.0 / 3, 2.0 / 3, 1] as [CGFloat])
     #expect(TSteps.fill(current: 9, count: 4) == 1 && TSteps.fill(current: -1, count: 4) == 0)
     #expect(TSteps.fill(current: 0, count: 1) == 0)
   }

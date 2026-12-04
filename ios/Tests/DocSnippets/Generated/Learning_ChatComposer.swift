@@ -26,11 +26,11 @@ struct DocSnippet_Learning_ChatComposer_3: View {
   @Environment(\.tenseigo) private var ts
   @FocusState private var composing: Bool
   var body: some View {
-    TChatComposer(text: <#$draft#>, autoFocus: !isPhone, disabled: replying, onSend: <#send#>)
+    TChatComposer(text: <#$draft#>, autoFocus: !<#isPhone#>, disabled: <#replying#>, onSend: <#send#>)
 
     // 원하는 때에 직접
     TChatComposer(text: <#$draft#>, focused: $composing, onSend: <#send#>)
-    composing = true
+      .onAppear { composing = true }
   }
 }
 

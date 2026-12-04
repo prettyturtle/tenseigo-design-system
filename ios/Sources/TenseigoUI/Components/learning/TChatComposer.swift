@@ -23,6 +23,8 @@ public struct TChatComposer<Mic: View>: View {
   private let pickMode: PickMode
   private let lang: TenseigoLanguage
   private let maxRows: Int
+  private let autoFocus: Bool
+  private let external: FocusState<Bool>.Binding?
   private let disabled: Bool
   private let sendDisabled: Bool
   private let onPick: ((String) -> Void)?
@@ -34,8 +36,10 @@ public struct TChatComposer<Mic: View>: View {
 
   /// `onSend` 는 앞뒤 공백을 뺀 글로 부른다 — 보낸 뒤 칸은 비워진다. `mic` 은 칸 앞 자리(보통 마이크 버튼). `lang` 은 입력 언어(일본어면 자동 고침을 끈다).
   /// `suggestionsLabel` 은 칩 묶음의 읽어 주는 이름(기본 「답변 예시」). `disabled` 는 칸 · 칩까지 끄고, `sendDisabled` 는 보내기만 끈다 —
-  /// 상대가 답하는 동안 이어서 칠 수 있게(칸을 끄면 매 턴 키보드가 내려간다)
-  public init(text: Binding<String>, label: String? = nil, placeholder: String? = nil, sendLabel: String? = nil, suggestions: [String] = [], suggestionsLabel: String? = nil, pickMode: PickMode = .fill, lang: TenseigoLanguage = .ja, maxRows: Int = 5, disabled: Bool = false, sendDisabled: Bool = false, onPick: ((String) -> Void)? = nil, onSend: @escaping (String) -> Void, @ViewBuilder mic: () -> Mic = { EmptyView() }) {
+  /// 상대가 답하는 동안 이어서 칠 수 있게(칸을 끄면 매 턴 키보드가 내려간다).
+  /// `autoFocus` 는 처음 뜰 때(그리고 disabled 가 풀릴 때) 포커스가 아무 데도 없으면 칸에 커서를 둔다 — 다른 칸의 포커스는 빼앗지 않는다. 키보드가 화면을 가리는 아이폰에서는 앱이 끈다.
+  /// `focused` 는 앱이 칸에 포커스를 주고 읽는 자리(`@FocusState`)
+  public init(text: Binding<String>, label: String? = nil, placeholder: String? = nil, sendLabel: String? = nil, suggestions: [String] = [], suggestionsLabel: String? = nil, pickMode: PickMode = .fill, lang: TenseigoLanguage = .ja, maxRows: Int = 5, autoFocus: Bool = false, focused: FocusState<Bool>.Binding? = nil, disabled: Bool = false, sendDisabled: Bool = false, onPick: ((String) -> Void)? = nil, onSend: @escaping (String) -> Void, @ViewBuilder mic: () -> Mic = { EmptyView() }) {
     _text = text
     self.label = label
     self.placeholder = placeholder
@@ -45,6 +49,8 @@ public struct TChatComposer<Mic: View>: View {
     self.pickMode = pickMode
     self.lang = lang
     self.maxRows = Swift.max(1, maxRows)
+    self.autoFocus = autoFocus
+    external = focused
     self.disabled = disabled
     self.sendDisabled = sendDisabled
     self.onPick = onPick
@@ -94,7 +100,24 @@ public struct TChatComposer<Mic: View>: View {
     .background(ts.colors.bg.ignoresSafeArea(edges: .bottom))
     // 보내기 · 제안 칩 · 마이크를 눌러도 키보드가 그대로 — 이어서 친다
     .tenseigoKeepsKeyboard(!disabled)
+    // 앱의 FocusState 와 칸의 포커스를 서로 따라가게 한다
+    .onChange(of: external?.wrappedValue) { _, now in if let now, now != focused { focused = now } }
+    .onChange(of: focused) { _, now in if let external, external.wrappedValue != now { external.wrappedValue = now } }
+    .task { claimFocus() }
+    .onChange(of: disabled) { _, now in if !now { claimFocus() } }
   }
+
+  /// autoFocus — 켜져 있고 꺼지지 않았고 포커스가 아무 데도 없을 때만 칸에 둔다(웹 shouldAutoFocus)
+  private func claimFocus() {
+    guard autoFocus, !disabled else { return }
+    // 칸이 다시 켜진 다음 차례에 — 꺼진 칸은 포커스를 받지 않는다
+    Task { @MainActor in
+      if Self.shouldAutoFocus(disabled: disabled, otherFocused: FirstResponder.isElsewhere(than: probe.field)) { focused = true }
+    }
+  }
+
+  /// 칸에 커서를 둘 때인가 — 꺼지지 않았고 다른 칸 · 버튼에 포커스가 없을 때(웹 shouldAutoFocus)
+  nonisolated static func shouldAutoFocus(disabled: Bool, otherFocused: Bool) -> Bool { !disabled && !otherFocused }
 
   /// fill 은 고름을 칸 글에서 끌어낸다(칸 글이 그 예시와 같을 때만 고른 모양) · send 는 고름 없는 행동 칩
   @ViewBuilder private func chip(_ s: String) -> some View {
@@ -170,4 +193,22 @@ private struct ComposerText: ViewModifier {
   func body(content: Content) -> some View {
     content.tenseigoText(ts.type.body, family: lang == .ja ? .jp : .sans)
   }
+}
+
+/// 지금 포커스(first responder)가 다른 곳에 있나 — autoFocus 가 앱 · 다른 칸의 포커스를 빼앗지 않게
+@MainActor
+enum FirstResponder {
+  fileprivate static weak var found: UIResponder?
+
+  static func isElsewhere(than field: UIResponder?) -> Bool {
+    found = nil
+    // 대상 없이 보낸 동작은 first responder 가 먼저 받는다 — 지금 포커스를 찾는 공개 API 길
+    UIApplication.shared.sendAction(#selector(UIResponder.tenseigoCaptureFirstResponder), to: nil, from: nil, for: nil)
+    guard let found else { return false }
+    return found !== field
+  }
+}
+
+extension UIResponder {
+  @objc fileprivate func tenseigoCaptureFirstResponder() { FirstResponder.found = self }
 }
