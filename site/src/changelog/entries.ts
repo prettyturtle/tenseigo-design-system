@@ -34,6 +34,21 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    upgrade: [
+      'SwipeActions 로 감싼 ListItem 의 고른 바탕 · 올림 · 누름 바탕을 줄 전체로 넓히려고 SwipeActions 에 덧붙인 클래스(안쪽 단추를 투명하게 하거나 밀리는 줄에 바탕을 칠하는 것)가 있으면 지우고, 고른 줄에는 SwipeActions 에 selected 를 줍니다',
+      '화면 모드를 처음부터 시스템 설정으로 두려면 ThemeProvider 에 defaults={{ themeMode: \'system\' }} 를, 첫 화면 스크립트에 makeThemeInitScript({ themeMode: \'system\' }) 를 함께 줍니다. 이때 0.5.0 이하가 저장한 밝기는 고르지 않은 것으로 보고 기기를 따라가므로, 그때 테마 버튼으로 직접 다크 모드를 고른 사용자는 한 번 다시 골라야 합니다. 같은 주소의 다른 앱이 0.5.0 이하로 같은 저장 키에 적으면 고른 값이 지워지니 버전을 맞추거나 storageKey 를 나눕니다',
+      '첫 화면 스크립트(makeThemeInitScript · themeInitScript)의 글자가 바뀌었습니다. CSP 에서 인라인 스크립트를 해시(\'sha256-…\')로 허용하고 있으면 해시를 다시 계산해 바꿉니다',
+    ],
+    items: [
+      { type: 'added', text: 'ChatComposer 에 보낸 뒤 칸에 커서를 다시 둘지 고르는 refocusOnSend 를 더했습니다 — false 면 보낸 뒤 칸에서 커서를 빼 휴대폰 키보드를 내리고, \'auto\' 면 마우스 화면에서만 칸으로 돌아옵니다. 기본은 지금처럼 칸으로 돌아오고, 키보드로 보내기 버튼이나 칩을 눌렀으면 어느 값이든 칸으로 갑니다(앱이 onSend 에서 포커스를 옮겼으면 그대로). 답하는 동안 꺼졌던 칸이 다시 켜질 때의 autoFocus 도 이 값을 따릅니다', page: '/learning/chat-composer' },
+      { type: 'added', text: 'ThemeProvider 에 밝기를 기기에 맡기는 「시스템 설정」(themeMode: \'system\')을 더했습니다 — useTheme 의 themeMode · setThemeMode 로 고르고, 기기의 다크 모드가 바뀌면 화면도 바로 따라 바뀝니다. 사용자가 직접 고른 밝기는 저장값에 themeMode 로 함께 적힙니다. defaults={{ themeMode: \'system\' }} 를 주면 직접 고른 적 없는 사용자(0.5.0 이하가 자동으로 적은 저장값 포함)는 기기를 따라가고, 주지 않으면 예전처럼 처음 연 순간의 밝기를 기억합니다. 첫 화면 스크립트 · parseThemeCookie 도 같은 규칙입니다. theme 은 그대로 지금 보이는 \'light\' · \'dark\' 이고, ThemeToggle 은 시스템 설정 중에 누르면 보이는 밝기의 반대로 고정됩니다', page: '/actions/icon-button' },
+      { type: 'added', text: 'SwipeActions 에 고른 줄(selected)을 더했습니다 — 줄 끝 「더 보기」 칸까지 한 줄 전체가 옅은 강조 바탕이 되고, 안의 ListItem 은 지금 고른 줄로 읽힙니다. ListItem 에만 selected 를 줘도 같고, SwipeActions 에 selected 를 주면 ListItem 의 selected={false} 보다 먼저입니다', page: '/data-display/swipe-actions' },
+      { type: 'added', text: 'MicButton 에 크기(size — sm 40 · md 56 · lg 72)를 더했습니다 — 고리 둘레에 비워 두는 자리 · 아이콘 · 안내 글자 간격이 함께 바뀌고, sm 도 누를 수 있는 영역은 44 입니다. 주지 않으면 지금처럼 lg(72)입니다. 토큰 micButton.sizeMd · sizeSm · ringRoomMd · ringRoomSm 을 더했습니다', page: '/learning/mic-button' },
+      { type: 'fixed', text: 'SwipeActions 안의 ListItem 에 마우스를 올리거나 누른 바탕이 「더 보기」 칸 앞에서 끊기던 것을, 한 줄 전체에 깔리도록 고쳤습니다. 보통 줄의 올림 · 누름 색은 전과 같고 「더 보기」 칸까지 이어집니다. 고른 줄은 올려도 고른 바탕이 남고 그 위에 올림 색이 겹칩니다. 줄 안에서 뜬 Popover · Menu 속 목록은 제 바탕을 그대로 칠합니다', page: '/data-display/swipe-actions' },
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-12-04',
     items: [

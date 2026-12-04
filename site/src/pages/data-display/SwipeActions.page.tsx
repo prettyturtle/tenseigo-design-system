@@ -1,7 +1,8 @@
+import { List, ListItem } from '@tenseigo/ui/data-display/List';
 import { SwipeActions, SwipeGroup } from '@tenseigo/ui/data-display/SwipeActions';
 import contract from '@tenseigo/ui/data-display/SwipeActions.contract.json';
 import { toast } from '@tenseigo/ui/feedback/Toast';
-import { Archive, Pin, Trash2 } from 'lucide-react';
+import { Archive, Pencil, Pin, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ContractPanel, Example, PageHeader, PropsTable, Section, type PageMeta } from '../../kit';
 
@@ -49,6 +50,39 @@ function Demo() {
           </SwipeActions>
         ))}
       </ul>
+    </SwipeGroup>
+  );
+}
+
+const CONVOS = [
+  { id: 'c1', title: '편의점에서 길 묻기' },
+  { id: 'c2', title: '동아리 견학 약속' },
+  { id: 'c3', title: '자기소개 연습' },
+];
+
+/** 대화 목록 서랍 — 지금 연 대화가 고른 줄. 고른 바탕 · 올림 · 누름이 「더 보기」 칸까지 한 줄 전체 */
+function SelectedDemo() {
+  const [convos, setConvos] = useState(CONVOS);
+  const [current, setCurrent] = useState('c1');
+  return (
+    <SwipeGroup>
+      <List header="대화" className="w-full max-w-sm">
+        {convos.map((c) => (
+          <SwipeActions
+            key={c.id}
+            as="li"
+            label={c.title}
+            selected={c.id === current}
+            className="border-b border-border last:border-b-0"
+            trailing={[
+              { id: 'delete', label: '삭제', icon: Trash2, tone: 'danger', onAction: () => setConvos((cur) => cur.filter((x) => x.id !== c.id)) },
+              { id: 'rename', label: '이름 수정', icon: Pencil, onAction: () => toast(`${c.title} 이름 수정`) },
+            ]}
+          >
+            <ListItem as="div" title={c.title} onPress={() => setCurrent(c.id)} />
+          </SwipeActions>
+        ))}
+      </List>
     </SwipeGroup>
   );
 }
@@ -103,6 +137,55 @@ export default function SwipeActionsPage() {
           }}
         >
           <Demo />
+        </Example>
+        <Example
+          title="고른 줄"
+          description="지금 연 대화처럼 고른 줄은 selected 로 표시합니다. 고른 바탕과 마우스를 올리거나 누른 바탕이 줄 끝 「더 보기」 칸까지 한 줄 전체에 깔리고, 안의 ListItem 은 지금 고른 줄로 읽힙니다. 줄을 누르면 그 대화를 고릅니다."
+          code={{
+            web: `<SwipeGroup>
+  <List header="대화">
+    {convos.map((c) => (
+      <SwipeActions
+        key={c.id}
+        as="li"
+        label={c.title}
+        selected={c.id === current}
+        className="border-b border-border last:border-b-0"
+        trailing={[
+          { id: 'delete', label: '삭제', icon: Trash2, tone: 'danger', onAction: () => remove(c) },
+          { id: 'rename', label: '이름 수정', icon: Pencil, onAction: () => rename(c) },
+        ]}
+      >
+        <ListItem as="div" title={c.title} onPress={() => open(c)} />
+      </SwipeActions>
+    ))}
+  </List>
+</SwipeGroup>`,
+            swift: `List(convos) { c in
+  TListItem(c.title) { open(c) }
+    .listRowBackground(c.id == current ? TenseigoColor.accentSoft : TenseigoColor.surface)
+    .accessibilityAddTraits(c.id == current ? .isSelected : [])
+    .swipeActions(edge: .trailing) {
+      Button("삭제", systemImage: "trash", role: .destructive) { remove(c) }
+      Button("이름 수정", systemImage: "pencil") { rename(c) }
+    }
+    .contextMenu { Button("삭제", role: .destructive) { remove(c) }; Button("이름 수정") { rename(c) } }
+}`,
+            kotlin: `LazyColumn {
+  items(convos, key = { it.id }) { c ->
+    TSwipeActions(
+      label = c.title,
+      selected = c.id == current,
+      trailing = listOf(
+        SwipeAction("delete", "삭제", Icons.Trash, tone = Danger) { remove(c) },
+        SwipeAction("rename", "이름 수정", Icons.Pencil) { rename(c) },
+      ),
+    ) { TListItem(title = c.title, onPress = { open(c) }) }
+  }
+}`,
+          }}
+        >
+          <SelectedDemo />
         </Example>
       </Section>
       <Section title="속성">

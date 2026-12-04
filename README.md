@@ -124,7 +124,7 @@ export function App() {
 
 | 모드 | 값 | 기본값 |
 |---|---|---|
-| 밝기 | `light` · `dark` | OS 설정 |
+| 밝기 | `light` · `dark` — `themeMode` 가 `'system'` 이면 OS 밝기를 따라가며 OS 가 바뀔 때 함께 바뀝니다 | 처음 연 순간의 OS 설정(그 뒤로 기억). `defaults={{ themeMode: 'system' }}` 면 사용자가 직접 고르기 전까지 OS 를 따라갑니다(아래) |
 | 계절 | `spring` · `summer` · `autumn` · `winter` — 강조색과 바탕 색감이 바뀝니다 | 오늘 날짜의 계절 |
 | 밀도 | `app`(앱) · `site`(소개 사이트) · `admin`(관리 화면 — 촘촘하고 튕김 없음) | `app` |
 | 동작 줄이기 | `reducedMotion: true` 면 이동 · 확대 대신 투명도만 | OS 설정 |
@@ -134,10 +134,12 @@ import { ThemeToggle } from '@tenseigo/ui/actions/ThemeToggle';
 import { useTheme } from '@tenseigo/ui/theme/ThemeProvider';
 
 function Settings() {
-  const { season, setSeason } = useTheme();
+  // themeMode: 'system' · 'light' · 'dark' (고른 방법), theme: 지금 보이는 'light' · 'dark'
+  const { season, setSeason, themeMode, setThemeMode } = useTheme();
   return (
     <>
       <ThemeToggle />
+      <button onClick={() => setThemeMode('system')}>시스템 설정 ({themeMode})</button>
       <button onClick={() => setSeason('winter')}>겨울로 ({season})</button>
     </>
   );
@@ -156,6 +158,12 @@ const themeInitScript = makeThemeInitScript({ density: 'site' });
 - 첫 화면 스크립트(`makeThemeInitScript({ density: 'admin' })`)와 `ThemeProvider defaults={{ density: 'admin' }}` 를 함께 줍니다. 한쪽만 주면 스크립트가 건 값이 이깁니다. 스크립트를 기본(`themeInitScript`)으로 두고 `ThemeProvider` 에만 `admin` 을 주면 스크립트의 `app` 이 이겨서 `app` 으로 그려집니다.
 - 한 번 열린 브라우저에는 저장된 밀도가 남아 있어 기본값보다 먼저 쓰입니다. `storageKey` 를 바꾸거나 브라우저 저장소를 지웁니다.
 - 둘이 어긋나면 개발 모드에서 콘솔에 경고가 한 번 나옵니다.
+
+화면 모드를 처음부터 「시스템 설정」으로 두려면 이것도 **둘 다** 줍니다 — `makeThemeInitScript({ themeMode: 'system' })` 와 `ThemeProvider defaults={{ themeMode: 'system' }}`.
+
+- 사용자가 직접 고른 화면 모드(테마 버튼 · `setTheme` · `setThemeMode`)는 0.6.0 부터 저장값에 `themeMode` 로 함께 적혀 `defaults` 보다 먼저입니다.
+- 0.5.0 까지는 고르지 않아도 처음 본 밝기를 `{ theme, season, density }` 로 저장했습니다. `themeMode` 가 없는 이 예전 저장값은 `defaults.themeMode` 가 `'system'` 이면 고르지 않은 것으로 보고 기기를 따라갑니다. 그래서 0.5.0 까지 테마 버튼으로 직접 다크 모드를 고른 사용자도 한 번 다시 골라야 합니다. `defaults` 를 주지 않으면 예전처럼 저장된 밝기를 씁니다.
+- 한계: 같은 주소(origin)에서 0.5.0 이하를 쓰는 다른 앱이 같은 `storageKey` 에 다시 저장하면 `themeMode` 가 지워져 직접 고른 값이 예전 저장값으로 돌아갑니다. 버전을 맞추거나 `storageKey` 를 나눕니다. 0.6.0 부터는 저장할 때 모르는 키를 지우지 않습니다.
 
 앱 화면의 클래스도 `dark:` · `reduced:` · `admin:` 변형으로 모드를 따라갑니다.
 

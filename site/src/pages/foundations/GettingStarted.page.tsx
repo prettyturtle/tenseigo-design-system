@@ -1,3 +1,4 @@
+import { Link as RouterLink } from '@tanstack/react-router';
 import { Link } from '@tenseigo/ui/actions/Link';
 import { CodeBlock, CodeTabs, PageHeader, Section, type PageMeta } from '../../kit';
 
@@ -5,7 +6,7 @@ export const meta: PageMeta = {
   title: '시작하기',
   category: 'foundations',
   order: 0,
-  description: '처음 쓰는 앱에서 설치부터 첫 화면까지 한 번에 끝내요. 설치, CSS 세 줄, Vite · Next.js 설정, 밀도 고르기, 글꼴, AI 에이전트 지침, 요구 사항을 다뤄요.',
+  description: '처음 쓰는 앱에서 설치부터 첫 화면까지 한 번에 끝내요. 설치, CSS 세 줄, Vite · Next.js 설정, 밀도 고르기, 화면 모드 시스템 설정, 글꼴, AI 에이전트 지침, 요구 사항을 다뤄요.',
   status: 'stable',
 };
 
@@ -221,6 +222,33 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <p className="mt-4 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">
           서버가 첫 그림부터 사용자의 밝기 · 계절로 그리게 하려면 ThemeProvider 의 cookie(상태를 쿠키에 적기)와 initial(서버가 parseThemeCookie 로 읽은 값)을 함께 써요.
+        </p>
+      </Section>
+
+      <Section
+        title="화면 모드 — 시스템 설정"
+        description="기본은 처음 연 순간 기기의 화면 모드(라이트 · 다크)를 기억해요. 설정 화면에 「시스템 설정」을 두고 기기에서 다크 모드를 켜고 끌 때마다 따라 바뀌게 하려면 ThemeProvider 의 defaults.themeMode 를 'system' 으로 줘요. 첫 화면 스크립트에도 같은 값을 줘야 첫 화면이 깜빡이지 않아요."
+      >
+        <CodeBlock
+          lang="tsx"
+          code={`// 사용자가 직접 고르기 전에는 기기의 화면 모드를 따라간다
+<ThemeProvider defaults={{ themeMode: 'system' }}>…</ThemeProvider>
+
+// 첫 화면 스크립트도 같은 값으로 (밀도 등 다른 값과 함께)
+const themeInitScript = makeThemeInitScript({ themeMode: 'system' });
+
+// 설정 화면 — themeMode 는 'system' · 'light' · 'dark', theme 은 지금 보이는 밝기('light' · 'dark')
+const { theme, themeMode, setThemeMode } = useTheme();`}
+        />
+        <p className="mt-4 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">
+          고르는 화면은{' '}
+          <RouterLink to="/$category/$slug" params={{ category: 'actions', slug: 'icon-button' }} className="font-semibold text-accent-strong underline underline-offset-4">
+            IconButton
+          </RouterLink>{' '}
+          페이지의 「화면 모드」 예제처럼 SegmentedControl 로 만들어요.
+        </p>
+        <p className="mt-4 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">
+          0.5.0 까지는 사용자가 고르지 않아도 처음 본 화면 모드를 저장했어요. 그래서 defaults.themeMode 를 'system' 으로 주면, 0.5.0 까지 저장된 값은 고르지 않은 것으로 보고 기기를 따라가요. 그때 테마 버튼으로 직접 다크 모드를 고른 사용자도 한 번 다시 골라야 해요. 0.6.0 부터 직접 고른 값은 따로 저장돼 그대로 남아요.
         </p>
       </Section>
 

@@ -25,8 +25,38 @@ export function isSendKey(e: { key: string; shiftKey: boolean } & Parameters<typ
  * autoFocus 로 칸에 커서를 둘 때인가 — 켜져 있고, 포커스가 아무 데도 없거나 이 칸에 있을 때만 (브라우저 기본 autofocus 와 같은 규칙).
  * 칸이 꺼질 때 포커스는 브라우저에 따라 body 로 가거나 꺼진 칸에 남으므로, 다시 켜질 때도 같은 판정으로 돌아온다. 다른 칸 · 버튼의 포커스는 빼앗지 않는다
  */
-export const shouldAutoFocus = (disabled: boolean | undefined, active: Element | null, body: Element | null, field: Element | null): boolean =>
-  !disabled && (active === null || active === body || active === field);
+export const shouldAutoFocus = (disabled: boolean | undefined, active: Element | null, body: Element | null, field: Element | null, reenabled = false, refocus = true): boolean =>
+  !disabled && (!reenabled || refocus) && (active === null || active === body || active === field);
+
+/** 보낸 뒤 칸에 커서를 다시 둘지 — 'auto' 는 마우스처럼 정밀한 포인터가 주 입력인 화면에서만 (화면 키보드가 대화를 가리지 않는 곳) */
+export type RefocusOnSend = boolean | 'auto';
+
+/** 'auto' 는 보내는 순간에 판별한다 — 렌더 중에 보면 서버 그림과 어긋난다. matchMedia 가 없는 곳은 기본(돌려줌) */
+export const resolveRefocus = (v: RefocusOnSend): boolean => (v === 'auto' ? typeof matchMedia !== 'function' || matchMedia('(pointer: fine)').matches : v);
+
+export type SendOrigin = 'field' | 'keyboard' | 'pointer' | 'other';
+
+/**
+ * 보낸 뒤 포커스 — field = 칸으로 · blur = 칸에서 빼 화면 키보드를 내림 · keep = 그대로.
+ * from: field = 포커스가 칸에 있었다(Enter, 또는 손가락 · 마우스로 보내기 — 보내기 버튼은 포커스를 가져가지 않는다) · keyboard = 키보드로 주 버튼 · 칩을 눌렀다 · pointer = 손가락 · 마우스로 칩을 눌렀다 · other = 앱이 onSend 에서 포커스를 옮겼거나 포커스가 어디에도 없었다.
+ * 돌려주지 않을 때도 키보드로 누른 것은 칸으로 — 누른 버튼은 보낸 뒤 꺼지거나 뜻이 바뀌어 포커스를 잃고, 그때 화면 키보드는 떠 있지 않다
+ */
+export function focusAfterSend(refocus: boolean, from: SendOrigin): 'field' | 'blur' | 'keep' {
+  if (refocus || from === 'keyboard') return 'field';
+  return from === 'field' ? 'blur' : 'keep';
+}
+
+/**
+ * 어디서 보냈는지 — onSend 앞뒤의 포커스(before · after)로 정한다. 둘이 다르면 앱이 onSend 에서 옮긴 것이라 other(돌려주지 않을 때는 그대로 둔다).
+ * pressed 는 누른 칩과 키보드로 눌렀는지 — 키보드 칩이라도 포커스가 그 칩(또는 그 안)에 남아 있을 때만 keyboard
+ */
+export function sendOrigin(before: Element | null, after: Element | null, field: Element | null, action: Element | null, pressed?: { el: Element; keyboard: boolean }): SendOrigin {
+  if (after !== before || !after) return 'other';
+  if (after === field) return 'field';
+  if (after === action) return 'keyboard';
+  if (pressed?.el.contains(after)) return pressed.keyboard ? 'keyboard' : 'pointer';
+  return 'other';
+}
 
 export type ComposerAction = 'send' | 'voice' | 'stop';
 
@@ -112,11 +142,17 @@ export interface ChatComposerProps {
   sticky?: boolean;
   disabled?: boolean;
   /**
-   * 처음 뜰 때 칸에 커서를 둔다. disabled 가 풀릴 때도 포커스가 아무 데도 없으면(꺼지며 잃은 것) 다시 둔다. 화면은 스크롤하지 않는다.
+   * 처음 뜰 때 칸에 커서를 둔다. disabled 가 풀릴 때도 포커스가 아무 데도 없으면(꺼지며 잃은 것) 다시 둔다 — 이때는 refocusOnSend 가 칸을 돌려줄 때만(false · 손가락 화면의 'auto' 면 두지 않는다). 화면은 스크롤하지 않는다.
    * 이미 다른 칸 · 버튼에 포커스가 있으면 처음에도 가져오지 않는다.
    * 휴대폰처럼 키보드가 화면을 가리는 곳에서는 앱이 끈다 — 포인터 판별은 앱이 화면이 뜬 뒤에 한다
    */
   autoFocus?: boolean;
+  /**
+   * 보낸 뒤 칸에 커서를 다시 둔다 (기본 true). false 면 칸에서 빼 휴대폰 키보드를 내린다. 'auto' 면 마우스 화면((pointer: fine))에서만 다시 둔다 — 보내는 순간에 판별한다.
+   * 키보드로 주 버튼 · 칩을 눌러 보냈으면 어느 값이든 칸으로 간다 (누른 버튼이 꺼지며 포커스를 잃지 않게). 단 앱이 onSend 에서 포커스를 다른 곳으로 옮겼으면 그대로 둔다(기본 true 는 전처럼 칸으로).
+   * 답하는 동안 꺼졌던 칸이 풀릴 때의 autoFocus 도 이 값을 따른다
+   */
+  refocusOnSend?: RefocusOnSend;
   /** 여러 줄 입력칸(textarea) — 앱이 직접 포커스를 줄 때. 화면이 튀지 않게 focus({ preventScroll: true }) 로 */
   ref?: Ref<HTMLTextAreaElement>;
   className?: string;
@@ -153,6 +189,7 @@ export function ChatComposer({
   sticky = true,
   disabled,
   autoFocus,
+  refocusOnSend = true,
   ref,
   className,
 }: ChatComposerProps) {
@@ -270,9 +307,15 @@ export function ChatComposer({
     if (was !== st.action && (was === 'stop' || st.action === 'stop')) setSaid(actionLabel);
   }, [st.action, actionLabel]);
 
-  // 서버 그림에는 autofocus 가 없고, 화면이 뜬 뒤에 포커스를 준다 (네이티브 autoFocus 는 칸까지 스크롤한다)
+  // 서버 그림에는 autofocus 가 없고, 화면이 뜬 뒤에 포커스를 준다 (네이티브 autoFocus 는 칸까지 스크롤한다).
+  // 답하는 동안 꺼졌다 풀릴 때는 보낸 뒤와 같은 규칙 — refocusOnSend 가 칸을 돌려주지 않으면 화면 키보드를 다시 띄우지 않는다
+  const wasDisabled = useRef(disabled);
   useEffect(() => {
-    if (autoFocus && shouldAutoFocus(disabled, document.activeElement, document.body, field.current)) field.current?.focus({ preventScroll: true });
+    const reenabled = !!wasDisabled.current && !disabled;
+    wasDisabled.current = disabled;
+    if (autoFocus && shouldAutoFocus(disabled, document.activeElement, document.body, field.current, reenabled, !reenabled || resolveRefocus(refocusOnSend))) field.current?.focus({ preventScroll: true });
+    // refocusOnSend 는 풀리는 순간에만 읽는다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoFocus, disabled]);
 
   // 앱의 ref 가 정리 함수를 돌려주면(React 19) 그것을 그대로 이어 준다 — 그때 React 는 null 로 다시 부르지 않는다
@@ -293,17 +336,22 @@ export function ChatComposer({
     [ref],
   );
 
-  const send = (text: string) => {
+  const send = (text: string, pressed?: { el: Element; keyboard: boolean }) => {
     if (!canSend(text) || disabled || responding) return;
+    const before = document.activeElement;
     onSend(text.trim());
     if (text === value) setValue('');
-    // 보내기 버튼이 꺼지며 포커스를 잃지 않게, 그리고 이어서 칠 수 있게 칸으로 돌린다
-    field.current?.focus();
+    // 기본은 보내기 버튼이 꺼지며 포커스를 잃지 않게, 그리고 이어서 칠 수 있게 칸으로 돌린다.
+    // 돌려주지 않을 때 앱이 onSend 에서 다른 곳으로 옮긴 포커스는 그대로 둔다 (키보드로 누른 칩 · 버튼이어도)
+    const el = field.current;
+    const to = focusAfterSend(resolveRefocus(refocusOnSend), sendOrigin(before, document.activeElement, el, actionRef.current, pressed));
+    if (to === 'field') el?.focus();
+    else if (to === 'blur') el?.blur();
   };
 
-  const pick = (s: string) => {
+  const pick = (s: string, pressed: { el: Element; keyboard: boolean }) => {
     onPick?.(s);
-    if (pickMode === 'send') return send(s);
+    if (pickMode === 'send') return send(s, pressed);
     setValue(s);
     const el = field.current;
     el?.focus();
@@ -387,7 +435,7 @@ export function ChatComposer({
         <ScrollFog hideScrollbar className="mb-3">
           <div role="group" aria-label={suggestionsLabel ?? t.composerSuggestions} className="flex w-max gap-2">
             {suggestions.map((s) => (
-              <Chip key={s} variant="choice" lang={lang} toggle={pickMode === 'fill'} selected={pickMode === 'fill' && value === s} disabled={disabled || (pickMode === 'send' && responding)} onClick={() => pick(s)}>
+              <Chip key={s} variant="choice" lang={lang} toggle={pickMode === 'fill'} selected={pickMode === 'fill' && value === s} disabled={disabled || (pickMode === 'send' && responding)} onClick={(e) => pick(s, { el: e.currentTarget, keyboard: e.detail === 0 })}>
                 {s}
               </Chip>
             ))}
