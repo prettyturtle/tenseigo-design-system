@@ -34,6 +34,16 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    upgrade: [
+      'SwipeActions 로 감싼 ListItem 의 고른 바탕 · 올림 · 누름 바탕을 줄 전체로 넓히려고 SwipeActions 에 덧붙인 클래스(안쪽 단추를 투명하게 하거나 밀리는 줄에 바탕을 칠하는 것)가 있으면 지우고, 고른 줄에는 SwipeActions 에 selected 를 줍니다',
+    ],
+    items: [
+      { type: 'added', text: 'SwipeActions 에 고른 줄(selected)을 더했습니다 — 줄 끝 「더 보기」 칸까지 한 줄 전체가 옅은 강조 바탕이 되고, 안의 ListItem 은 지금 고른 줄로 읽힙니다. ListItem 에만 selected 를 줘도 같습니다', page: '/data-display/swipe-actions' },
+      { type: 'fixed', text: 'SwipeActions 안의 ListItem 에 마우스를 올리거나 누른 바탕이 「더 보기」 칸 앞에서 끊기던 것을, 한 줄 전체에 깔리도록 고쳤습니다. 색은 전과 같습니다', page: '/data-display/swipe-actions' },
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-04',
     items: [

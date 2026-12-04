@@ -14,10 +14,12 @@
  *   - 새 말 등장(animateNew): 맨 끝 임시 줄(transient) 앞에 붙은 말을 포함해 뒤에 붙은 말만 아래에서 차례로 올라오고(첫 프레임부터 옅음 · 끝나면 인라인 값 없음) 처음 그림 · 앞에 붙인 말은 그대로, 동작 줄이기면 이동 없이 투명도만, 맨 아래 유지 · 「새 메시지 보기」 없음. pending 은 빼도 줄 높이 그대로 (Chromium · WebKit)
  *   - ChatComposer box: 한 줄 ↔ 두 줄이 직전 높이에서 튐 없이 이어지고 칸 · 포커스 · 글이 그대로, 동작 줄이기면 즉시, 주 버튼이 바뀌어도 포커스가 그 버튼에 남음 (Chromium · WebKit)
  *   - 후리가나 규칙 (Chromium · WebKit)
+ *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { motion as motionTokens } from '@tenseigo/design-tokens';
 import { chromium, webkit, type Browser, type Page } from 'playwright-core';
 
@@ -1211,6 +1213,95 @@ console.log('▸ 제자리 편집 (Chromium · WebKit)');
   try {
     const wk = await webkit.launch();
     await inlineEditChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+/** 화면에 실제로 그려진 한 점의 색 [r, g, b] — 겹(::before)과 반투명 바탕까지 합친 결과라 계산된 스타일로는 볼 수 없다 */
+async function pixelAt(page: Page, x: number, y: number) {
+  const png = await page.screenshot({ clip: { x: Math.round(x), y: Math.round(y), width: 1, height: 1 } });
+  // 1×1 PNG: IHDR 의 색 형식(2=RGB · 6=RGBA) + IDAT 를 풀면 [거르기 1바이트, 첫 점]. 이웃이 없어 어느 거르기든 첫 점은 날것 그대로다
+  const colorType = png[25]!;
+  const chunks: Buffer[] = [];
+  for (let i = 8; i < png.length; ) {
+    const len = png.readUInt32BE(i);
+    if (png.toString('ascii', i + 4, i + 8) === 'IDAT') chunks.push(png.subarray(i + 8, i + 8 + len));
+    i += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(chunks));
+  if (colorType !== 2 && colorType !== 6) throw new Error(`PNG 색 형식 ${colorType}`);
+  return [raw[1]!, raw[2]!, raw[3]!] as const;
+}
+const sameColor = (a: readonly number[], b: readonly number[]) => a.every((v, i) => Math.abs(v - b[i]!) <= 2);
+
+async function swipeSelectedChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  for (const theme of ['light', 'dark'] as const) {
+    const { page, errors, close } = await open(browser, 1280, 900, { theme, season: 'spring', density: 'app', reducedMotion: false });
+    page.setDefaultTimeout(8000);
+    try {
+      await go(page, '/data-display/swipe-actions');
+      const fig = page.locator('main figure').filter({ hasText: '고른 줄' }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const rows = fig.locator('li');
+      // 줄 가운데 높이에서 ListItem 칸의 빈 곳(글자 오른쪽)과 「더 보기」 단추 오른쪽 여백 — 둘 다 글자 · 아이콘 · 둥근 모서리가 없는 바탕만
+      const sample = async (i: number) => {
+        const row = (await rows.nth(i).boundingBox())!;
+        const more = (await rows.nth(i).getByRole('button', { name: /더 보기$/ }).boundingBox())!;
+        const y = row.y + row.height / 2;
+        return { item: await pixelAt(page, row.x + (more.x - row.x) * 0.75, y), more: await pixelAt(page, row.x + row.width - 3, y) };
+      };
+      const fmt = (c: readonly number[]) => `rgb(${c.join(',')})`;
+      const check = (what: string, s: { item: readonly number[]; more: readonly number[] }) => {
+        if (!sameColor(s.item, s.more)) problems.push(`${theme} ${what}: ListItem 칸 ${fmt(s.item)} · 더 보기 칸 ${fmt(s.more)} 이 다름`);
+      };
+      if ((await rows.nth(0).locator('[aria-current]').count()) !== 1) problems.push(`${theme} 고른 줄의 ListItem 에 aria-current 가 없음`);
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(200);
+      const selected = await sample(0);
+      const rest = await sample(1);
+      check('고른 줄', selected);
+      check('보통 줄', rest);
+      if (sameColor(selected.item, rest.item)) problems.push(`${theme} 고른 줄 바탕이 보통 줄과 같음 (${fmt(selected.item)})`);
+      // 올림 · 누름 — 보통 줄 · 고른 줄 모두 한 줄 전체가 한 색이고, 쉴 때와 다르다
+      // 보통 줄을 누르면 그 줄이 골라지므로 고른 줄부터 본다
+      for (const [i, name, restColor] of [[0, '고른 줄', selected.item], [1, '보통 줄', rest.item]] as const) {
+        const box = (await rows.nth(i).boundingBox())!;
+        await page.mouse.move(box.x + 24, box.y + box.height / 2);
+        await page.waitForTimeout(200);
+        const hover = await sample(i);
+        check(`${name} 올림`, hover);
+        if (sameColor(hover.item, restColor)) problems.push(`${theme} ${name} 올림 바탕이 쉴 때와 같음`);
+        await page.mouse.down();
+        await page.waitForTimeout(200);
+        const pressed = await sample(i);
+        check(`${name} 누름`, pressed);
+        if (sameColor(pressed.item, hover.item)) problems.push(`${theme} ${name} 누름 바탕이 올림과 같음`);
+        await page.mouse.up();
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(200);
+      }
+      if ((await rows.nth(1).locator('[aria-current]').count()) !== 1 || (await rows.nth(0).locator('[aria-current]').count()) !== 0) problems.push(`${theme} 보통 줄을 눌렀는데 고른 줄이 옮겨 가지 않음`);
+    } catch (e) {
+      problems.push(`${theme} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${theme} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} SwipeActions 고른 줄: ${problems.join(', ')}`);
+  else ok(`${label} SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 (밝게 · 어둡게), aria-current`);
+}
+
+if (targets.some((p) => p.includes('/data-display/swipe-actions'))) {
+  console.log('▸ SwipeActions 고른 줄 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await swipeSelectedChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await swipeSelectedChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

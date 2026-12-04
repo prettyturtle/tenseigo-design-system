@@ -1,6 +1,6 @@
 'use client';
 import { ChevronRight } from 'lucide-react';
-import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import { createContext, use, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { usePress } from '../lib/usePress.ts';
@@ -51,8 +51,15 @@ export interface ListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'titl
   as?: 'li' | 'div';
 }
 
+/** SwipeActions 가 깐다 — 안의 ListItem 은 바탕을 칠하지 않고 밀리는 줄이 「더 보기」 칸까지 한 번에 칠한다 */
+export const SwipeRowContext = createContext<{ selected: boolean } | null>(null);
+
 /** 목록 한 줄 — 앞 칸 · 제목 · 설명 · 뒤 칸. 눌리면 바탕이 옅게 어두워진다 (크기는 그대로). */
-export function ListItem({ title, description, leading, trailing, trailingAction, chevron, onPress, href, selected, destructive, disabled, as: Row = 'li', className, ...rest }: ListItemProps) {
+export function ListItem({ title, description, leading, trailing, trailingAction, chevron, onPress, href, selected: selectedProp, destructive, disabled, as: Row = 'li', className, ...rest }: ListItemProps) {
+  const swipeRow = use(SwipeRowContext);
+  const selected = selectedProp ?? swipeRow?.selected;
+  // SwipeActions 안이면 올림 · 누름 · 고른 바탕을 밀리는 줄이 칠한다 — 여기서 칠하면 「더 보기」 칸 앞에서 끊긴다
+  const paints = !swipeRow;
   const interactive = !!(onPress || href) && !disabled;
   const hasAction = !!trailingAction;
   // 줄 사이 선은 목록의 줄(li)이 긋는다 — div 로 다른 줄 안에 들어가면 감싼 줄이 긋는다
@@ -81,19 +88,23 @@ export function ListItem({ title, description, leading, trailing, trailingAction
   const cls = cn(
     'flex w-full min-w-0 items-stretch text-left',
     hasAction && 'flex-1',
-    interactive && 'cursor-pointer transition-colors duration-instant ease-standard -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus data-[pressed]:bg-surface-2 hover:bg-[color-mix(in_srgb,var(--color-surface-2)_50%,transparent)]',
-    selected && !hasAction && 'bg-accent-soft',
+    interactive &&
+      (paints
+        ? 'cursor-pointer transition-colors duration-instant ease-standard -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus data-[pressed]:bg-surface-2 hover:bg-[color-mix(in_srgb,var(--color-surface-2)_50%,transparent)]'
+        : 'cursor-pointer -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus'),
+    // 누르지 않는 줄은 밀리는 줄이 알아챌 표시(data-swipe-target)가 없으니 고른 바탕을 제 칸에 깐다 (전과 같음)
+    (paints || !interactive) && selected && !hasAction && 'bg-accent-soft',
     disabled && 'opacity-38',
   );
   return (
     // 뒤 동작이 있으면 줄과 나란히 놓는다 — 버튼 안에 버튼을 넣지 않고, 고른 줄 바탕은 두 칸에 함께 깐다
-    <Row className={cn('min-w-0', hasAction && 'flex items-stretch', hasAction && selected && 'bg-accent-soft', className)} {...(rest as HTMLAttributes<HTMLElement>)}>
+    <Row className={cn('min-w-0', hasAction && 'flex items-stretch', (paints || !interactive) && hasAction && selected && 'bg-accent-soft', className)} {...(rest as HTMLAttributes<HTMLElement>)}>
       {href && interactive ? (
-        <a href={href} aria-current={selected ? 'page' : undefined} onClick={onPress} {...pressProps} className={cls}>
+        <a href={href} aria-current={selected ? 'page' : undefined} data-swipe-target={swipeRow ? '' : undefined} onClick={onPress} {...pressProps} className={cls}>
           {row}
         </a>
       ) : onPress ? (
-        <button type="button" aria-current={selected || undefined} disabled={disabled} onClick={onPress} {...pressProps} className={cls}>
+        <button type="button" aria-current={selected || undefined} data-swipe-target={swipeRow && interactive ? '' : undefined} disabled={disabled} onClick={onPress} {...pressProps} className={cls}>
           {row}
         </button>
       ) : (
