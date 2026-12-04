@@ -59,13 +59,40 @@ import Testing
     typealias T = TChatThread<EmptyView>
     let prev = TChatTail(count: 2, first: "c", last: "d")
     let prepended = T.listChange(previous: prev, ids: ["a", "b", "c", "d"])
-    #expect(prepended.prepended == 2 && !prepended.appended)
+    #expect(prepended.prepended == 2 && !prepended.appended && !prepended.replaced)
     let appended = T.listChange(previous: prev, ids: ["c", "d", "e"])
     #expect(appended.prepended == 0 && appended.appended)
     // 지운 말 때문에 마지막이 바뀐 것도 새 말이 아니다
     #expect(!T.listChange(previous: prev, ids: ["c"]).appended)
-    // 목록을 통째로 바꾸면 앞에 붙인 것이 아니다
-    #expect(T.listChange(previous: prev, ids: ["x", "y", "z"]).prepended == 0)
+    // 목록을 통째로 바꾸면 앞에 붙인 것이 아니다 — 앞쪽 수를 처음부터
+    let replaced = T.listChange(previous: prev, ids: ["x", "y", "z"])
+    #expect(replaced.prepended == 0 && replaced.replaced)
+  }
+
+  // 이어 말하면 간격 space.2, 구분선이 끼면 그대로 space.4, 맨 앞은 0
+  @Test func rowGaps() {
+    typealias T = TChatThread<EmptyView>
+    #expect(T.rowGap(index: 0, continued: false, divider: true) == 0)
+    #expect(T.rowGap(index: 3, continued: true, divider: false) == TenseigoSpace.s2)
+    #expect(T.rowGap(index: 3, continued: true, divider: true) == TenseigoSpace.s4)
+    #expect(T.rowGap(index: 3, continued: false, divider: false) == TenseigoSpace.s4)
+  }
+
+  // 굴림 자리 변화 — 맨 아래면 내용이 자라거나 칸이 줄 때 따라가고, 위 끝 근처면 기다리는 앞쪽 묶음을 부른다(실패 · 끝 · 없음이면 안 부름)
+  @Test func scrollSteps() {
+    typealias T = TChatThread<EmptyView>
+    let base = TChatScrollSpot(near: true, top: false, height: 1000, room: 500)
+    #expect(T.scrollStep(old: base, new: TChatScrollSpot(near: false, top: false, height: 1100, room: 500), atBottom: true, olderStatus: .idle).follow)
+    // 입력 줄이 자라 보이는 칸이 줄었다
+    #expect(T.scrollStep(old: base, new: TChatScrollSpot(near: false, top: false, height: 1000, room: 460), atBottom: true, olderStatus: nil).follow)
+    // 위에서 읽는 중이면 내용이 자라도 따라가지 않는다
+    #expect(!T.scrollStep(old: base, new: TChatScrollSpot(near: false, top: false, height: 1100, room: 500), atBottom: false, olderStatus: .idle).follow)
+    let top = TChatScrollSpot(near: false, top: true, height: 1000, room: 500)
+    // 위 끝 근처에 머무는 동안에도 차례마다 묻는다(한 차례 한 번은 canAskOlder 가 막음)
+    #expect(T.scrollStep(old: top, new: top, atBottom: false, olderStatus: .idle).ask)
+    #expect(!T.scrollStep(old: top, new: top, atBottom: false, olderStatus: .error).ask)
+    #expect(!T.scrollStep(old: top, new: top, atBottom: false, olderStatus: .end).ask)
+    #expect(!T.scrollStep(old: top, new: top, atBottom: false, olderStatus: nil).ask)
   }
 
   @Test func olderAskRules() {
@@ -100,13 +127,24 @@ import Testing
     #expect(TAudioButton.slowLanguage(ko, screen: .ja) == .ko)
     #expect(TAudioButton.slowLanguage(ja, screen: .ko) == .ja)
     #expect(TAudioButton.slowLanguage("slow", screen: .ja) == .ja)
-    #expect(TAudioButton.slowText(ja, screen: .ko).languageIdentifier == "ja")
+    #expect(TAudioButton.slowText(ja, language: .ja).languageIdentifier == "ja")
   }
 
   @Test func composerAutoFocusLeavesOtherFocus() {
     #expect(TChatComposer<EmptyView>.shouldAutoFocus(disabled: false, otherFocused: false))
     #expect(!TChatComposer<EmptyView>.shouldAutoFocus(disabled: false, otherFocused: true))
     #expect(!TChatComposer<EmptyView>.shouldAutoFocus(disabled: true, otherFocused: false))
+    // 하드웨어 키보드로 화면 · 창이 first responder 인 것은 다른 칸이 아니다
+    #expect(!FirstResponder.otherInput(isTextInput: false, isField: false))
+    #expect(!FirstResponder.otherInput(isTextInput: true, isField: true))
+    #expect(FirstResponder.otherInput(isTextInput: true, isField: false))
+  }
+
+  @Test func swipeHintOnlyWhenSwipeable() {
+    #expect(TFlashcardRules.showsSwipeHint(true, answers: true, reduceMotion: false))
+    #expect(!TFlashcardRules.showsSwipeHint(true, answers: false, reduceMotion: false))
+    #expect(!TFlashcardRules.showsSwipeHint(true, answers: true, reduceMotion: true))
+    #expect(!TFlashcardRules.showsSwipeHint(false, answers: true, reduceMotion: false))
   }
 }
 

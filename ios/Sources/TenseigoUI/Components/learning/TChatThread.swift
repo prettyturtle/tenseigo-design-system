@@ -85,11 +85,10 @@ public struct TChatThread<Composer: View>: View {
   private let composer: Composer
   @State private var atBottom = true
   @State private var unread = false
-  @State private var position = ScrollPosition()
-  /// 앞에 붙은 말 수 — 앞쪽 묶음을 읽어 줄 때(「N개를 더 불러왔어요」)
+  /// 보이는 맨 위 말 — 위쪽에 말이 붙거나 맨 위 줄 높이가 바뀌어도 이 말을 제자리에 둔다(scrollTargetLayout 이 따라 적는다)
+  @State private var position = ScrollPosition(idType: String.self)
+  /// 지금 앞에 붙어 있는 말 수 — 앞쪽 묶음을 읽어 줄 때(「N개를 더 불러왔어요」)
   @State private var olderCount = 0
-  /// 앞에 붙였다 — 다음 내용 높이 변화만큼 굴려 보던 말을 제자리에 둔다
-  @State private var keepOnGrow = false
   /// 이번 차례(상태 · 첫 말이 바뀌기 전)에 앞쪽 묶음을 이미 불렀나 — 위 끝 근처 굴림과 맨 위 줄이 같이 불러도 한 번만
   @State private var olderAsked = false
   @Environment(\.tenseigo) private var ts
@@ -117,52 +116,53 @@ public struct TChatThread<Composer: View>: View {
     let t = ts.messages.ui
     ScrollViewReader { proxy in
       ScrollView {
-        LazyVStack(alignment: .leading, spacing: TenseigoSpace.s4) {
+        VStack(spacing: 0) {
+          // 지연 목록 밖에 둔다 — 화면 밖에서 미리 불러도 「불러오는 중」 · 늘어난 수를 읽어 준다
           if onLoadOlder != nil, olderStatus != .end {
             TLoadMore(status: olderStatus, count: olderCount, errorLabel: t.chatOlderError) { askOlder() }
           }
-          ForEach(messages) { m in row(m) }
-          if let typing { typingRow(typing) }
-          Color.clear.frame(height: 1).id(Self.bottomID)
+          LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(messages.enumerated()), id: \.element.id) { i, m in
+              row(m).padding(.top, Self.rowGap(index: i, continued: Self.isContinued(m, first: messages.first?.id), divider: m.divider != nil))
+            }
+            if let typing { typingRow(typing).padding(.top, messages.isEmpty ? 0 : TenseigoSpace.s4) }
+            Color.clear.frame(height: 1).padding(.top, messages.isEmpty && typing == nil ? 0 : TenseigoSpace.s4).id(Self.bottomID)
+          }
+          .scrollTargetLayout()
+          .accessibilityElement(children: .contain)
+          .accessibilityLabel(label ?? t.chatLog)
         }
         .padding(TenseigoSpace.s4)
         // 넓은 화면(아이패드)에서는 가운데 열(sheet.maxWidth) — 말풍선이 화면 폭을 따라 끝없이 늘지 않게
         .frame(maxWidth: TenseigoComponent.Sheet.maxWidth)
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(label ?? t.chatLog)
       }
       // 처음에만 맨 아래에서 시작한다 — 내용이 자랄 때의 기준점으로 쓰면 위로 올려 읽던 자리가 밀린다
       .defaultScrollAnchor(.bottom, for: .initialOffset)
       .scrollPosition($position)
-      .onScrollGeometryChange(for: ScrollSpot.self) { g in
-        ScrollSpot(
+      .onScrollGeometryChange(for: TChatScrollSpot.self) { g in
+        TChatScrollSpot(
           near: Self.isNearBottom(contentHeight: g.contentSize.height, offset: g.contentOffset.y, visible: g.containerSize.height),
           top: Self.isNearTop(offset: g.contentOffset.y, visible: g.containerSize.height),
-          height: g.contentSize.height, offset: g.contentOffset.y, visible: g.containerSize.height
+          height: g.contentSize.height,
+          room: g.containerSize.height - g.contentInsets.top - g.contentInsets.bottom
         )
       } action: { old, new in
-        // 앞에 말이 붙어 내용이 자랐으면 그만큼 굴려 보던 말을 제자리에 둔다(맨 아래에서의 거리를 지킨다)
-        if keepOnGrow, new.height != old.height, !atBottom {
-          keepOnGrow = false
-          position.scrollTo(y: new.offset + new.height - old.height)
-          return
-        }
-        // 맨 아래에 붙어 있을 때 말풍선이 길어지거나(받아 쓰는 중) 입력 줄이 자라 칸이 줄어도 따라 내려간다(웹 ResizeObserver)
-        if atBottom, new.height > old.height || new.visible < old.visible {
+        let step = Self.scrollStep(old: old, new: new, atBottom: atBottom, olderStatus: onLoadOlder == nil ? nil : olderStatus)
+        if step.follow {
           proxy.scrollTo(Self.bottomID, anchor: .bottom)
           return
         }
         atBottom = new.near
         if new.near { unread = false }
-        // 실패한 뒤에는 저절로 다시 부르지 않는다 — 「다시 시도」로만
-        if new.top, !old.top, olderStatus == .idle { askOlder() }
+        if step.ask { askOlder() }
       }
       .onChange(of: TChatTail(count: messages.count, first: messages.first?.id, last: messages.last?.id)) { old, new in
         let change = Self.listChange(previous: old, ids: messages.map(\.id))
+        // 목록을 통째로 바꿨으면(대화 전환) 앞쪽 수도 처음부터
+        if change.replaced { olderCount = 0 }
         if change.prepended > 0 {
           olderCount += change.prepended
-          if !atBottom { keepOnGrow = true }
           // 늘어난 수는 맨 위 줄(TLoadMore)이 읽는다 — 끝이면 그 줄이 없으니 여기서
           if olderStatus == .end { AccessibilityNotification.Announcement(TenseigoMessages.fill(ts.messages.ui.loadMoreLoaded, ["n": change.prepended])).post() }
         }
@@ -172,7 +172,8 @@ public struct TChatThread<Composer: View>: View {
           AccessibilityNotification.Announcement(text).post()
         }
       }
-      .onChange(of: OlderTurn(status: olderStatus, first: messages.first?.id)) { _, _ in olderAsked = false }
+      // 상태나 첫 말이 바뀌면 다음 차례 — 앱이 loading 으로 바꾼 것은 아직 같은 차례(늦게 온 부름이 두 번째로 통과하지 않게)
+      .onChange(of: OlderTurn(status: olderStatus, first: messages.first?.id)) { _, new in if new.status != .loading { olderAsked = false } }
       .onChange(of: typing) { _, _ in follow(proxy, grew: false) }
       .overlay(alignment: .bottom) {
         if unread {
@@ -195,7 +196,7 @@ public struct TChatThread<Composer: View>: View {
     }
   }
 
-  /// 앞쪽 묶음을 부른다 — 이번 차례에 아직 안 불렀거나, 실패한 뒤의 「다시 시도」(앱이 loading 으로 안 바꿔도 다시 먹게)
+  /// 앞쪽 묶음을 부른다 — 이번 차례에 아직 안 불렀거나, 실패한 뒤의 「다시 시도」(앱이 상태를 안 바꿔도 다시 먹게 — TLoadMore 다시 시도도 막지 않는다)
   private func askOlder() {
     guard let onLoadOlder, Self.canAskOlder(asked: olderAsked, status: olderStatus) else { return }
     olderAsked = true
@@ -234,8 +235,6 @@ public struct TChatThread<Composer: View>: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: me ? .trailing : .leading)
-    // 이어 말하면 간격을 반으로(space.4 → space.2) — 구분선이 끼면 그대로
-    .padding(.top, continued && m.divider == nil ? -TenseigoSpace.s2 : 0)
   }
 
   /// 상대 말을 글 문단으로 — 말풍선 · 얼굴 · 이름 없이 늘 보인다(otherStyle .text)
@@ -384,10 +383,23 @@ public struct TChatThread<Composer: View>: View {
     m.continued && m.id != first
   }
 
-  /// 말 목록이 어떻게 바뀌었나 — 앞에 붙은 말 수(prepended)는 새 말이 아니다. 새 말(appended)은 늘어났고 마지막 말이 바뀐 것(웹 `listChange`)
-  nonisolated static func listChange(previous: TChatTail, ids: [String]) -> (prepended: Int, appended: Bool) {
-    let prepended = previous.first.flatMap { ids.firstIndex(of: $0) } ?? 0
-    return (prepended, ids.count > previous.count && ids.last != previous.last)
+  /// 말 목록이 어떻게 바뀌었나 — 앞에 붙은 말 수(prepended)는 새 말이 아니다. 새 말(appended)은 늘어났고 마지막 말이 바뀐 것(웹 `listChange`).
+  /// replaced 는 지난 첫 말이 사라졌다(목록을 통째로 바꿈)
+  nonisolated static func listChange(previous: TChatTail, ids: [String]) -> (prepended: Int, appended: Bool, replaced: Bool) {
+    let at = previous.first.flatMap { ids.firstIndex(of: $0) }
+    return (at ?? 0, ids.count > previous.count && ids.last != previous.last, previous.first != nil && at == nil)
+  }
+
+  /// 말 사이 간격 — 맨 앞은 0, 이어 말하면 space.2(구분선이 끼면 그대로 space.4)
+  nonisolated static func rowGap(index: Int, continued: Bool, divider: Bool) -> CGFloat {
+    index == 0 ? 0 : continued && !divider ? TenseigoSpace.s2 : TenseigoSpace.s4
+  }
+
+  /// 굴림 자리가 바뀔 때 할 일 — follow 맨 아래에 붙어 있는데 내용이 자라거나(받아 쓰는 중) 보이는 칸이 줄면(입력 줄이 자람 · 키보드) 맨 아래로,
+  /// ask 위 끝에서 칸 한 장 안이고 앞쪽 묶음이 기다리는 중이면 부른다(실패 뒤에는 「다시 시도」로만). `olderStatus` 가 nil 이면 앞쪽 불러오기가 없다
+  nonisolated static func scrollStep(old: TChatScrollSpot, new: TChatScrollSpot, atBottom: Bool, olderStatus: TLoadMore.Status?) -> (follow: Bool, ask: Bool) {
+    if atBottom, new.height > old.height || new.room < old.room { return (true, false) }
+    return (false, new.top && olderStatus == .idle)
   }
 
   /// 앞쪽 묶음을 지금 불러도 되나 — 이번 차례에 아직 안 불렀거나, 실패한 뒤의 「다시 시도」(웹 `canAskOlder`)
@@ -419,13 +431,12 @@ private struct TypingDot: ViewModifier {
   static let dim = 0.3 // tokens-only: 웹 입력 중 점의 옅은 투명도
 }
 
-/// 스크롤 자리 — 맨 아래 근처인지와 내용 높이
-private struct ScrollSpot: Equatable {
+/// 굴림 자리 — 맨 아래 · 위 끝 근처인지, 내용 높이, 안쪽 여백(입력 줄 · 키보드)을 뺀 보이는 칸 높이
+struct TChatScrollSpot: Equatable {
   let near: Bool
   let top: Bool
   let height: CGFloat
-  let offset: CGFloat
-  let visible: CGFloat
+  let room: CGFloat
 }
 
 /// 앞쪽 묶음 차례 — 상태나 첫 말이 바뀌면 다시 부를 수 있다

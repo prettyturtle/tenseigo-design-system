@@ -69,10 +69,8 @@ public struct TLoadMore: View {
         }
       case .error:
         statusText(errorLabel ?? ui.loadMoreError)
-        TButton(retryLabel ?? ui.loadMoreRetry, variant: .secondary, size: .sm, leadingIcon: TIcon(.rotateCw)) {
-          guard !requested else { return }
-          call()
-        }
+        // 다시 시도는 누를 때마다 부른다(웹 retry 와 같다) — 앱이 상태를 바꾸기 전에 다시 눌러도 먹게
+        TButton(retryLabel ?? ui.loadMoreRetry, variant: .secondary, size: .sm, leadingIcon: TIcon(.rotateCw)) { call() }
       case .end:
         statusText(endLabel ?? ui.loadMoreEnd)
       default:

@@ -31,7 +31,9 @@ public struct TChatComposer<Mic: View>: View {
   private let onSend: (String) -> Void
   private let mic: Mic
   @State private var probe = EditProbe()
-  @FocusState private var focused: Bool
+  @FocusState private var own: Bool
+  /// autoFocus 를 이미 시도했나 — 다른 화면에서 돌아올 때마다 키보드를 다시 올리지 않게(웹은 처음 붙을 때만)
+  @State private var autoFocused = false
   @Environment(\.tenseigo) private var ts
 
   /// `onSend` 는 앞뒤 공백을 뺀 글로 부른다 — 보낸 뒤 칸은 비워진다. `mic` 은 칸 앞 자리(보통 마이크 버튼). `lang` 은 입력 언어(일본어면 자동 고침을 끈다).
@@ -61,6 +63,7 @@ public struct TChatComposer<Mic: View>: View {
   public var body: some View {
     let t = ts.messages.ui
     let ready = Self.canSend(text) && !disabled && !sendDisabled
+    let focused = focus.wrappedValue
     VStack(alignment: .leading, spacing: TenseigoSpace.s3) {
       if !suggestions.isEmpty {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -83,9 +86,9 @@ public struct TChatComposer<Mic: View>: View {
           .accessibilityLabel(label ?? t.composerLabel)
           .lineLimit(1...maxRows)
           .modifier(ComposerText(lang: lang))
-          .focused($focused)
+          .focused(focus)
           .autocorrectionDisabled(lang == .ja)
-          .watchesComposition(probe, focused: { focused })
+          .watchesComposition(probe, focused: { focus.wrappedValue })
           .onChange(of: text) { old, now in returnTyped(old: old, now: now) }
           .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
           .padding(.vertical, TenseigoSpace.s3)
@@ -100,19 +103,25 @@ public struct TChatComposer<Mic: View>: View {
     .background(ts.colors.bg.ignoresSafeArea(edges: .bottom))
     // 보내기 · 제안 칩 · 마이크를 눌러도 키보드가 그대로 — 이어서 친다
     .tenseigoKeepsKeyboard(!disabled)
-    // 앱의 FocusState 와 칸의 포커스를 서로 따라가게 한다
-    .onChange(of: external?.wrappedValue) { _, now in if let now, now != focused { focused = now } }
-    .onChange(of: focused) { _, now in if let external, external.wrappedValue != now { external.wrappedValue = now } }
-    .task { claimFocus() }
-    .onChange(of: disabled) { _, now in if !now { claimFocus() } }
+    // 처음 붙을 때 · autoFocus 가 켜질 때 · disabled 가 풀릴 때(웹 effect [autoFocus, disabled])
+    .onAppear {
+      guard !autoFocused else { return }
+      autoFocused = true
+      claimFocus()
+    }
+    .onChange(of: autoFocus) { _, _ in claimFocus() }
+    .onChange(of: disabled) { _, _ in claimFocus() }
   }
 
-  /// autoFocus — 켜져 있고 꺼지지 않았고 포커스가 아무 데도 없을 때만 칸에 둔다(웹 shouldAutoFocus)
+  /// 칸의 포커스 — 앱이 준 FocusState 가 있으면 그것에 바로 묶는다(두 값을 맞추면 처음 값 · 묶이지 않은 값이 새어 나간다)
+  private var focus: FocusState<Bool>.Binding { external ?? $own }
+
+  /// autoFocus — 켜져 있고 꺼지지 않았고 다른 입력칸에 포커스가 없을 때만 칸에 둔다(웹 shouldAutoFocus)
   private func claimFocus() {
     guard autoFocus, !disabled else { return }
     // 칸이 다시 켜진 다음 차례에 — 꺼진 칸은 포커스를 받지 않는다
     Task { @MainActor in
-      if Self.shouldAutoFocus(disabled: disabled, otherFocused: FirstResponder.isElsewhere(than: probe.field)) { focused = true }
+      if Self.shouldAutoFocus(disabled: disabled, otherFocused: FirstResponder.isOtherInput(than: probe.field)) { focus.wrappedValue = true }
     }
   }
 
@@ -200,13 +209,17 @@ private struct ComposerText: ViewModifier {
 enum FirstResponder {
   fileprivate static weak var found: UIResponder?
 
-  static func isElsewhere(than field: UIResponder?) -> Bool {
+  /// 다른 입력칸이 포커스를 갖고 있나 — 하드웨어 키보드 때문에 화면 · 창이 first responder 인 것은 「다른 칸」이 아니다
+  static func isOtherInput(than field: UIResponder?) -> Bool {
     found = nil
     // 대상 없이 보낸 동작은 first responder 가 먼저 받는다 — 지금 포커스를 찾는 공개 API 길
     UIApplication.shared.sendAction(#selector(UIResponder.tenseigoCaptureFirstResponder), to: nil, from: nil, for: nil)
     guard let found else { return false }
-    return found !== field
+    return otherInput(isTextInput: found is UITextInput, isField: found === field)
   }
+
+  /// first responder 가 이 칸이 아닌 입력칸인가
+  nonisolated static func otherInput(isTextInput: Bool, isField: Bool) -> Bool { isTextInput && !isField }
 }
 
 extension UIResponder {

@@ -63,9 +63,9 @@ public struct TAudioButton: View {
   }
 
   /// 천천히 글자 — 그 글자의 언어를 붙여 VoiceOver 가 맞는 음성으로 읽게
-  nonisolated static func slowText(_ text: String, screen: TenseigoLanguage) -> AttributedString {
+  nonisolated static func slowText(_ text: String, language: TenseigoLanguage) -> AttributedString {
     var a = AttributedString(text)
-    a.languageIdentifier = slowLanguage(text, screen: screen).rawValue
+    a.languageIdentifier = language.rawValue
     return a
   }
 
@@ -83,6 +83,7 @@ public struct TAudioButton: View {
     let live = playing != .stopped && !waiting
     let failed = engine.failed
     let side = Self.side(size)
+    let slowLang = Self.slowLanguage(l.audioSlow, screen: ts.language)
     HStack(spacing: TenseigoSpace.s3) {
       Button { set(playing == .stopped ? .normal : .stopped) } label: {
         ZStack {
@@ -111,8 +112,8 @@ public struct TAudioButton: View {
       .accessibilityAddTraits(playing != .stopped ? [.isToggle, .isSelected] : .isToggle)
       if slow {
         Button { set(playing == .slow ? .stopped : .slow) } label: {
-          Text(Self.slowText(l.audioSlow, screen: ts.language))
-            .tenseigoText(ts.type.label, family: Self.slowLanguage(l.audioSlow, screen: ts.language) == .ja ? .jp : .sans)
+          Text(Self.slowText(l.audioSlow, language: slowLang))
+            .tenseigoText(ts.type.label, family: slowLang == .ja ? .jp : .sans)
             .fixedSize()
             .foregroundStyle(playing == .slow ? ts.colors.accentStrong : ts.colors.text)
             .padding(.horizontal, TenseigoSpace.s4)

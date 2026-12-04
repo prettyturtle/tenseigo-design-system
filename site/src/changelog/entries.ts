@@ -39,6 +39,7 @@ export const releases: Release[] = [
       { type: 'added', text: 'SwiftUI ChatThread 가 웹을 따라왔습니다 — 상대 말 글 문단(otherStyle: .text), 내 이름 · 얼굴 숨기기, 내 말풍선 글 길이 맞춤, 이어 말하기(TChatMessage continued), 위로 올려 앞쪽 대화 불러오기(onLoadOlder · olderStatus, 보던 자리를 지킴)', page: '/learning/chat-thread' },
       { type: 'added', text: 'SwiftUI SpeakerBubble 에 identity(.continued · .hidden), Flashcard 에 swipeHint(카드 아래 방향 안내), ChatComposer 에 autoFocus · focused(앱이 칸에 포커스를 줌)를 더했습니다', page: '/learning/speaker-bubble' },
       { type: 'fixed', text: 'SwiftUI AudioButton 천천히 버튼 글자가 화면 언어를 따릅니다(한국어 「천천히」 · 일본어 「ゆっくり」) — 화면 읽기도 그 글자의 언어로 읽습니다', page: '/learning/audio-button' },
+      { type: 'fixed', text: 'SwiftUI LoadMore 의 「다시 시도」를 누를 때마다 다시 부릅니다(웹과 같음) — 앱이 상태를 바꾸기 전에 다시 눌러도 먹지 않던 것을 고쳤습니다', page: '/data-display/load-more' },
       { type: 'fixed', text: 'ChatComposer 페이지의 SwiftUI 포커스 예제가 실제로 컴파일되는 꼴(.onAppear 안에서 포커스)로 바뀌었습니다', page: '/learning/chat-composer' },
       { type: 'added', text: 'SwiftUI TAppScreen 에 옆 패널(aside)을 더했습니다 — 틀 폭이 1024 이상이면 본문 오른쪽 칸에 붙어 따라오고, 좁으면 본문 아래로 내려갑니다. 아이폰을 가로로 돌리면 위 막대와 아래 칸도 본문과 함께 흘러갑니다', page: '/navigation/app-screen' },
       { type: 'fixed', text: 'SwiftUI 부품이 시스템 「굵은 글씨」 설정을 따르고, 아이패드 포인터를 올리면 누르는 부품이 옅게 덮입니다(웹 hover 와 같습니다)', page: '/foundations/getting-started' },

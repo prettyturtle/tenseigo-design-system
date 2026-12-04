@@ -51,7 +51,7 @@ public struct TFlashcard<Audio: View>: View {
           .transition(leave)
       }
       .animation(ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.gentle, value: word)
-      if swipeHint, onAnswer != nil, !ts.reduceMotion { directionHint }
+      if TFlashcardRules.showsSwipeHint(swipeHint, answers: onAnswer != nil, reduceMotion: ts.reduceMotion) { directionHint }
       TFlowLayout(spacing: TenseigoSpace.s2, lineSpacing: TenseigoSpace.s2) {
         if onAnswer != nil {
           TButton(l.cardAgain, variant: .secondary, leadingIcon: TIcon(.rotateCcw)) { answer(.again) }
@@ -232,6 +232,9 @@ private extension EnvironmentValues {
 
 /// 카드의 규칙 — 웹 Flashcard 와 같은 값
 enum TFlashcardRules {
+  /// 방향 안내를 보일까 — 켰고, 답할 수 있고(밀기가 있고), 동작 줄이기가 아닐 때만(웹 `swipeHint && onAnswer && !reduced`)
+  nonisolated static func showsSwipeHint(_ on: Bool, answers: Bool, reduceMotion: Bool) -> Bool { on && answers && !reduceMotion }
+
   static let enterScale: CGFloat = 0.96 // tokens-only: 웹 새 카드가 들어올 때 크기
   static let perspective: CGFloat = 0.5 // tokens-only: 웹 perspective-distant 에 가까운 원근(SwiftUI 기본 1 은 너무 가깝다)
 

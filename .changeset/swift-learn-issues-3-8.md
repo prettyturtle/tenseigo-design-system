@@ -10,3 +10,4 @@ SwiftUI 학습 부품이 웹의 개선 요청 #3–#8 반영분을 따라왔습�
 - `TAudioButton` 천천히 버튼 글자가 화면 언어를 따릅니다(한국어 「천천히」 · 일본어 「ゆっくり」). 화면 읽기도 그 글자의 언어로 읽습니다.
 - `TChatComposer(autoFocus:, focused:)` — 앱이 입력칸에 포커스를 줍니다. autoFocus 는 다른 칸의 포커스를 빼앗지 않습니다.
 - `TFlashcard(swipeHint:)` — 카드 아래 밀기 방향 안내(기본 꺼짐, 장식).
+- `TLoadMore` 의 「다시 시도」가 누를 때마다 다시 부릅니다(웹과 같음).
