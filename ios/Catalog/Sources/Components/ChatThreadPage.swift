@@ -1,13 +1,18 @@
 import SwiftUI
 import TenseigoUI
 
-/// ChatThread — 대화 쌓기 · 입력 중 · 보냄 상태 · 입력 줄 · 이어 말하기 · 앞쪽 대화 불러오기 · 글 문단 모양
+/// ChatThread — 대화 쌓기 · 입력 중 · 보냄 상태 · 입력 줄 · 이어 말하기 · 앞쪽 대화 불러오기 · 글 문단 모양 · 확정 전 옅게(pending) · 줄 꾸미기(rowModifier)
 struct ChatThreadPage: View {
+  @Environment(\.tenseigo) private var ts
   @State private var draft = ""
   @State private var waiting = false
   @State private var tutor = false
   @State private var older: TLoadMore.Status = .idle
   @State private var olderPages = 0
+  /// 받아 적는 중 — 같은 말이 늘다가 확정된다
+  @State private var listening = false
+  /// 찾은 말 칠하기 — 앱이 rowModifier 로 줄을 꾸미는 예
+  @State private var found = false
   @State private var messages: [TChatMessage] = [
     TChatMessage(id: "1", side: .other, name: "하루", line: "おはよう！{今日|きょう}は{何|なに}するの？", pron: "[오하요-! 쿄-와 나니스루노?]", meaning: "안녕! 오늘은 뭐 해?", avatarText: "春", divider: "11월 27일 목요일"),
     TChatMessage(id: "2", side: .other, name: "하루", line: "{私|わたし}は{図書館|としょかん}に{行|い}くよ。", meaning: "나는 도서관에 가.", avatarText: "春", continued: true),
@@ -18,7 +23,13 @@ struct ChatThreadPage: View {
     TChatThread(
       messages: messages, typing: waiting ? "하루" : nil,
       otherStyle: tutor ? .text : .bubble, showMeIdentity: !tutor, fitMine: tutor,
-      olderStatus: older, onLoadOlder: loadOlder
+      olderStatus: older, onLoadOlder: loadOlder, animateNew: true,
+      rowModifier: { message, row in
+        // 칠하기는 줄 높이를 바꾸지 않게 바탕만 바깥으로 넓힌다 — 기본 간격도 그대로 보이고, 보던 자리 지키기도 흔들리지 않는다
+        row.background {
+          RoundedRectangle(cornerRadius: TenseigoRadius.md).fill(found && message.id == "3" ? ts.colors.surface2 : .clear).padding(-TenseigoSpace.s2)
+        }
+      }
     ) {
       TChatComposer(text: $draft, suggestions: ["楽しかった！", "まあまあかな。"], sendDisabled: waiting, onSend: send)
     }
@@ -26,18 +37,47 @@ struct ChatThreadPage: View {
     .toolbar {
       // 상대가 한 명뿐인 AI 튜터 화면 — 상대 말은 글 문단, 내 말풍선은 이름 · 얼굴 없이 글 길이만큼
       Toggle("튜터 모양", isOn: $tutor)
+      Menu("더 보기") {
+        // 받아 적는 말이 옅은 채 늘다가 확정되면 또렷해진다
+        Button("받아 적기", action: listen).disabled(listening)
+        Toggle("찾은 말 칠하기", isOn: $found)
+      }
     }
   }
 
   private func send(_ text: String) {
     let id = "m\(messages.count + 1)"
-    messages.append(TChatMessage(id: id, side: .me, line: text, time: "오전 8:06", status: .sent))
+    // 보내는 동안은 옅게 — 받으면 같은 id 로 pending 을 빼 색이 돌아온다
+    messages.append(TChatMessage(id: id, side: .me, line: text, time: "오전 8:06", pending: .sending))
     waiting = true
     Task {
+      try? await Task.sleep(for: .seconds(0.6))
+      replace(id) { TChatMessage(id: id, side: .me, line: text, time: "오전 8:06", status: .sent) }
       try? await Task.sleep(for: .seconds(1.2))
       waiting = false
       messages.append(TChatMessage(id: "r\(messages.count + 1)", side: .other, name: "하루", line: "いいね！", avatarText: "春", revealable: false))
     }
+  }
+
+  /// 음성 입력 흉내 — 받아 적는 글이 조금씩 늘다가 확정된다(같은 id)
+  private func listen() {
+    let id = "v\(messages.count + 1)"
+    let words = ["{明日|あした}", "{明日|あした}は", "{明日|あした}は{雨|あめ}", "{明日|あした}は{雨|あめ}かな。"]
+    listening = true
+    messages.append(TChatMessage(id: id, side: .me, line: words[0], pending: .listening))
+    Task {
+      for w in words.dropFirst() {
+        try? await Task.sleep(for: .seconds(0.7))
+        replace(id) { TChatMessage(id: id, side: .me, line: w, pending: .listening) }
+      }
+      try? await Task.sleep(for: .seconds(0.7))
+      replace(id) { TChatMessage(id: id, side: .me, line: words[words.count - 1], time: "오전 8:07", status: .sent) }
+      listening = false
+    }
+  }
+
+  private func replace(_ id: String, with make: () -> TChatMessage) {
+    if let i = messages.firstIndex(where: { $0.id == id }) { messages[i] = make() }
   }
 
   /// 위로 올리면 앞쪽 묶음 — 두 번째는 실패해 「다시 시도」, 세 번째(화면 한 장보다 큰 30개)로 끝

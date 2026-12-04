@@ -1,9 +1,15 @@
 import SwiftUI
 import TenseigoUI
 
-/// ChatComposer — 답변 예시 · 마이크 · 바로 보내기 · 댓글
+/// ChatComposer — 답변 예시 · 마이크 · 바로 보내기 · 댓글 · 상자
 struct ChatComposerPage: View {
   @State private var draft = ""
+  @State private var boxDraft = ""
+  @State private var toolsDraft = ""
+  @State private var plainDraft = ""
+  @State private var boxListening = false
+  @State private var replying = false
+  @State private var plainReplying = false
   @State private var quick = ""
   @State private var comment = ""
   @State private var listening = false
@@ -27,6 +33,45 @@ struct ChatComposerPage: View {
       CatalogSection(title: "포커스 주기", note: "앱이 FocusState 로 칸에 포커스를 줍니다. autoFocus 는 다른 칸에 포커스가 없을 때만 커서를 둡니다(키보드가 화면을 가리는 아이폰에서는 앱이 끕니다).") {
         TChatComposer(text: $focusDraft, focused: $composing, onSend: { sent.append($0) })
         TButton("입력칸에 포커스", variant: .secondary, size: .sm) { composing = true }
+      }
+      CatalogSection(title: "상자", note: "variant: .box — 상자 하나가 도구와 주 버튼까지 품습니다. 글이 줄을 바꾸면 위 칸 / 아래 도구 줄로 나뉘고, 글을 다 지우거나 보내면 한 줄로 돌아옵니다. 비어 있으면 음성 모드, 글이 있으면 보내기, 보내면 1.5초 동안 상대가 답하며 주 버튼이 정지가 됩니다.") {
+        TChatComposer(
+          text: $boxDraft,
+          variant: .box,
+          label: "상자에 보낼 말",
+          placeholder: "日本語で話してみよう",
+          responding: replying,
+          onVoiceMode: { sent.append("음성 모드로 넘어가요") },
+          onStop: { replying = false },
+          onSend: { sent.append($0); replying = true }
+        ) {
+          TIconButton(boxListening ? "말하기 멈춤" : "말하기", icon: .mic, pressed: $boxListening)
+        } leading: {
+          TIconButton("사진 추가", icon: .imagePlus) { sent.append("사진 추가") }
+        }
+        .task(id: replying) {
+          guard replying, (try? await Task.sleep(for: .seconds(1.5))) != nil else { return }
+          replying = false
+        }
+      }
+      CatalogSection(title: "상자 — 도구가 많을 때", note: "도구가 상자 안쪽 폭의 2/3 를 넘으면 글이 짧아도 두 줄입니다.") {
+        TChatComposer(text: $toolsDraft, variant: .box, placeholder: "日本語で話してみよう", onVoiceMode: {}, onSend: { sent.append($0) }) {
+          TIconButton("말하기", icon: .mic) {}
+        } leading: {
+          TIconButton("사진 추가", icon: .imagePlus) {}
+        } trailing: {
+          TIconButton("힌트 보기", icon: .lightbulb) {}
+          TIconButton("번역 보기", icon: .languages) {}
+          TIconButton("파일 추가", icon: .paperclip) {}
+        }
+      }
+      CatalogSection(title: "상자 — 음성 모드 없이", note: "빈 칸의 주 버튼은 꺼진 보내기입니다. 답하는 중에도 칸은 켜져 있어 다음 말을 미리 쓸 수 있지만 보내지는 않습니다.") {
+        TChatComposer(text: $plainDraft, variant: .box, responding: plainReplying, onStop: { plainReplying = false }, onSend: { sent.append($0); plainReplying = true })
+          .task(id: plainReplying) {
+            guard plainReplying, (try? await Task.sleep(for: .seconds(1.5))) != nil else { return }
+            plainReplying = false
+          }
+        TChatComposer(text: .constant(""), variant: .box, placeholder: "日本語で話してみよう", disabled: true, onVoiceMode: {}, onSend: { _ in })
       }
       CatalogSection(title: "보낸 글") {
         ForEach(Array(sent.enumerated()), id: \.offset) { _, s in TokenLabel(name: s) }

@@ -32,16 +32,16 @@ struct DocSnippet_Inputs_InlineEdit_3: View {
     Group {
       if renaming {
         // 끝날 때 부품이 renaming 을 false 로 쓴다 (제어 중 저장이 실패하면 쓰지 않고 편집 유지)
-        TInlineEdit("대화 이름", text: $chat.title, isEditing: $renaming) { next in
+        TInlineEdit("대화 이름", text: <#$chat.title#>, isEditing: $renaming) { next in
           try await <#api.renameChat(chat.id, next)#>
         } onEditingChange: { editing, reason in
           if !editing { back = reason != .blur } // Enter · Esc 면 「더 보기」로
         }
       } else {
-        TListItem(chat.title, trailingAction: {
+        TListItem(<#T##chat.title##String#>, trailingAction: {
           TMenu(label: "더 보기", items: [.item(value: "rename", label: "이름 수정", icon: TIcon.pencil)],
             onSelect: { _ in renaming = true },
-            trigger: { toggle in TIconButton(TIcon.ellipsis, label: "\(chat.title) 더 보기") { toggle() } })
+            trigger: { toggle in TIconButton("\(<#T##chat.title##String#>) 더 보기", icon: TIcon.ellipsis) { toggle() } })
             .focused($moreFocused)
         })
       }

@@ -36,6 +36,9 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI ChatComposer 에 버튼을 품는 입력 상자(variant: .box — 앞 · 뒤 도구, 한 줄 ↔ 두 줄)와 주 버튼의 음성 모드(onVoiceMode) · 정지(responding · onStop)를 더했습니다', page: '/learning/chat-composer' },
+      { type: 'added', text: 'SwiftUI InlineEdit 을 앱이 열고 닫는 isEditing · onEditingChange(끝난 방법 start · save · cancel · blur)를 더했습니다', page: '/inputs/inline-edit' },
+      { type: 'added', text: 'SwiftUI ChatThread 에 새 말 등장(animateNew), 확정 전 말 옅게(TChatMessage pending — 보내는 중 · 듣는 중), 줄 꾸미기(rowModifier)를, SpeakerBubble 에 faded 를 더했습니다', page: '/learning/chat-thread' },
       { type: 'added', text: 'SwiftUI ChatThread 가 웹을 따라왔습니다 — 상대 말 글 문단(otherStyle: .text), 내 이름 · 얼굴 숨기기, 내 말풍선 글 길이 맞춤, 이어 말하기(TChatMessage continued), 위로 올려 앞쪽 대화 불러오기(onLoadOlder · olderStatus, 보던 자리를 지킴)', page: '/learning/chat-thread' },
       { type: 'added', text: 'SwiftUI SpeakerBubble 에 identity(.continued · .hidden), Flashcard 에 swipeHint(카드 아래 방향 안내), ChatComposer 에 autoFocus · focused(앱이 칸에 포커스를 줌)를 더했습니다', page: '/learning/speaker-bubble' },
       { type: 'fixed', text: 'SwiftUI AudioButton 천천히 버튼 글자가 화면 언어를 따릅니다(한국어 「천천히」 · 일본어 「ゆっくり」) — 화면 읽기도 그 글자의 언어로 읽습니다', page: '/learning/audio-button' },

@@ -287,10 +287,12 @@ composing.requestFocus()`,
   responding: replying,
   onVoiceMode: enterVoice,
   onStop: stopReply,
-  onSend: send,
-  leading: { TIconButton(label: "사진 추가", icon: .imagePlus) },
-  mic: { TIconButton(label: "말하기", icon: .mic, pressed: $listening) }
-)`,
+  onSend: send
+) {
+  TIconButton("말하기", icon: .mic, pressed: $listening)
+} leading: {
+  TIconButton("사진 추가", icon: .imagePlus) { … }
+}`,
             kotlin: `TChatComposer(
   value = draft,
   onValueChange = { draft = it },

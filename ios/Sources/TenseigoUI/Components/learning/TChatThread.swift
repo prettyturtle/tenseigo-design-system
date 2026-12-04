@@ -38,11 +38,13 @@ public struct TChatMessage: Identifiable {
   public let divider: String?
   /// 바로 앞 말과 같은 사람이 이어 말함 — 얼굴 자리는 비워 줄을 맞추고 이름 줄을 그리지 않으며 간격을 좁힌다(맨 앞 말이면 무시)
   public let continued: Bool
+  /// 아직 확정되지 않은 말 — 글자 줄 없이 말풍선 바탕과 대사 글자만 옅게(TSpeakerBubble faded). 확정할 때 id 를 바꾸지 않는다
+  public let pending: TChatPending?
   public let footer: AnyView?
 
   /// `line` 은 `{漢字|かんじ}` 표기(plain 대화면 글 그대로). `revealable` 은 상대 대사를 가려 둘지(기본: 일반 대화가 아니면 가림, 내 말은 늘 보임).
-  /// `avatarSrc` 는 얼굴 그림 주소. `onRetry` 는 status 가 failed 일 때 「다시 시도」. `footer` 는 말풍선 아래 줄(보통 `AnyView(TAudioButton(src:, size: .sm))` — 다시 듣기)
-  public init(id: String, side: Side, name: String? = nil, line: String, pron: String? = nil, meaning: String? = nil, time: String? = nil, avatarText: String? = nil, avatarSrc: String? = nil, tone: TAvatarTone? = nil, revealable: Bool? = nil, status: Status? = nil, onRetry: (() -> Void)? = nil, quote: Quote? = nil, divider: String? = nil, continued: Bool = false, footer: AnyView? = nil) {
+  /// `avatarSrc` 는 얼굴 그림 주소. `onRetry` 는 status 가 failed 일 때 「다시 시도」. `pending` 은 보내는 중 · 받아 적는 중(status 와 따로 — 글자 줄 없이 옅게만). `footer` 는 말풍선 아래 줄(보통 `AnyView(TAudioButton(src:, size: .sm))` — 다시 듣기)
+  public init(id: String, side: Side, name: String? = nil, line: String, pron: String? = nil, meaning: String? = nil, time: String? = nil, avatarText: String? = nil, avatarSrc: String? = nil, tone: TAvatarTone? = nil, revealable: Bool? = nil, status: Status? = nil, onRetry: (() -> Void)? = nil, quote: Quote? = nil, divider: String? = nil, continued: Bool = false, pending: TChatPending? = nil, footer: AnyView? = nil) {
     self.id = id
     self.side = side
     self.name = name
@@ -59,8 +61,14 @@ public struct TChatMessage: Identifiable {
     self.quote = quote
     self.divider = divider
     self.continued = continued
+    self.pending = pending
     self.footer = footer
   }
+}
+
+/// 확정 전 말 — sending 보내는 중 · listening 음성 입력으로 받아 적는 중. 화면 읽기는 대사 줄의 값으로 「보내는 중」 · 「듣는 중」을 읽는다
+public enum TChatPending: Sendable, CaseIterable {
+  case sending, listening
 }
 
 /// 상대 말 모양 — bubble 말풍선 · 얼굴 · 이름 · text 말풍선 · 얼굴 · 이름 없이 글 문단(늘 보임)
@@ -82,7 +90,10 @@ public struct TChatThread<Composer: View>: View {
   private let fitMine: Bool
   private let olderStatus: TLoadMore.Status
   private let onLoadOlder: (() -> Void)?
+  private let animateNew: Bool
   private let composer: Composer
+  /// 앱이 말 한 줄을 꾸미는 자리(웹 className · data) — 없으면 줄을 감싸지 않는다
+  private var rowModifier: ((TChatMessage, AnyView) -> AnyView)?
   @State private var atBottom = true
   @State private var unread = false
   @State private var position = ScrollPosition()
@@ -92,14 +103,17 @@ public struct TChatThread<Composer: View>: View {
   @State private var olderCount = 0
   /// 이번 차례(상태 · 첫 말이 바뀌기 전)에 앞쪽 묶음을 이미 불렀나 — 위 끝 근처 굴림과 맨 위 줄이 같이 불러도 한 번만
   @State private var olderAsked = false
+  /// 지난 차례에 본 말 — 처음 그림 전에는 nil(처음 그린 말은 새 말이 아니다). animateNew 를 나중에 켜도 이미 있던 말이 올라오지 않게 늘 적는다
+  @State private var seen: Set<String>?
   @Environment(\.tenseigo) private var ts
 
   private static var bottomID: String { "tenseigo-chat-bottom" }
 
   /// `typing` 을 주면 그 사람이 입력 중인 점 세 개가 맨 아래에. `plain` 은 일반 채팅(대사를 풀지 않고 상대 말도 가리지 않는다). `composer` 는 아래 입력 자리.
   /// `otherStyle: .text` 는 상대 말을 말풍선 없는 글 문단으로(상대가 한 명뿐인 AI 튜터처럼), `showMeIdentity: false` 는 내 이름 · 얼굴을 숨기고, `fitMine` 은 내 말풍선을 글 길이만큼(최대 88%).
-  /// `onLoadOlder` 는 위 끝 근처까지 올리면 부른다 — 받은 말은 messages 앞에 붙이고, 더 없으면 빼지 말고 `olderStatus: .end`
-  public init(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
+  /// `onLoadOlder` 는 위 끝 근처까지 올리면 부른다 — 받은 말은 messages 앞에 붙이고, 더 없으면 빼지 말고 `olderStatus: .end`.
+  /// `animateNew` 는 화면이 뜬 뒤 뒤에 붙은 말이 아래에서 올라오며 나타난다(한 번에 여럿이면 차례로). 처음 그린 말 · 앞에 붙인 말은 움직이지 않는다
+  public init(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
     self.messages = messages
     self.typing = typing
     self.meName = meName
@@ -110,11 +124,21 @@ public struct TChatThread<Composer: View>: View {
     self.fitMine = fitMine
     self.olderStatus = olderStatus
     self.onLoadOlder = onLoadOlder
+    self.animateNew = animateNew
     self.composer = composer()
+  }
+
+  /// `rowModifier` 는 말 한 줄(구분선 · 말풍선 · 시각 줄)을 앱이 꾸미는 자리 — 웹의 className · data 대신. 검색으로 찾은 말 칠하기 등.
+  /// 줄 높이를 바꾸는 꾸밈(여백 · 테두리)은 그 말이 처음 그려질 때부터 주고, 투명도 · 이동은 쓰지 않는다(옅음 · 보던 자리 지키기와 겹친다)
+  public init<Row: View>(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, @ViewBuilder rowModifier: @escaping (_ message: TChatMessage, _ row: AnyView) -> Row, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
+    self.init(messages: messages, typing: typing, meName: meName, label: label, plain: plain, otherStyle: otherStyle, showMeIdentity: showMeIdentity, fitMine: fitMine, olderStatus: olderStatus, onLoadOlder: onLoadOlder, animateNew: animateNew, composer: composer)
+    self.rowModifier = { AnyView(rowModifier($0, $1)) }
   }
 
   public var body: some View {
     let t = ts.messages.ui
+    // 렌더 중에 가른다 — 새 말의 첫 그림부터 숨긴 모양이어야 번쩍이지 않는다. seen 이 바뀐 다음 차례에는 비지만 줄의 등장 상태는 남는다
+    let fresh = animateNew ? Self.freshIDs(seen: seen, ids: messages.map(\.id)) : []
     ScrollViewReader { proxy in
       ScrollView {
         VStack(spacing: 0) {
@@ -124,7 +148,10 @@ public struct TChatThread<Composer: View>: View {
           }
           LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(Array(messages.enumerated()), id: \.element.id) { i, m in
-              row(m)
+              // 앱의 꾸밈은 줄 안쪽에 — 자리 재기가 꾸민 줄 전체(앱이 더한 여백 포함)를 재야 보던 자리를 지킨다
+              decoratedRow(m)
+                // 등장의 이동 · 투명도는 자리 재기 안쪽에 — offset 은 배치를 바꾸지 않고, 그 바깥에서 재는 위치(onGeometryChange)는 offset 전 자리라 보던 자리 지키기를 흔들지 않는다
+                .modifier(ChatArrival(order: fresh.firstIndex(of: m.id), reduceMotion: ts.reduceMotion))
                 // 내용 속 위치는 굴려도 그대로고, 위쪽이 바뀔 때만 움직인다 — 그만큼 되굴려 보던 말을 제자리에(간격을 빼고 재야 첫 줄 간격이 생겨도 같이 밀린다)
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(chatContentSpace)).minY } action: { y in rowMoved(m.id, y, proxy) }
                 .onDisappear { memo.rows[m.id] = nil }
@@ -178,13 +205,14 @@ public struct TChatThread<Composer: View>: View {
         }
         follow(proxy, grew: change.appended)
         // 앞에 붙인 옛 말 · 지운 말 때문에 마지막이 바뀐 것은 새 말이 아니다
-        if change.appended, let m = messages.last, let text = Self.announcement(m, plain: plain, text: otherStyle == .text, bubbleOf: ts.messages.learn.bubbleOf) {
+        if change.appended, let m = messages.last, let text = Self.announcement(m, plain: plain, text: otherStyle == .text, bubbleOf: ts.messages.learn.bubbleOf, note: Self.pendingNote(m.pending, ts.messages.ui)) {
           AccessibilityNotification.Announcement(text).post()
         }
       }
       // 상태나 첫 말이 바뀌면 다음 차례 — 앱이 loading 으로 바꾼 것은 아직 같은 차례(늦게 온 부름이 두 번째로 통과하지 않게)
       .onChange(of: OlderTurn(status: olderStatus, first: messages.first?.id)) { _, new in if new.status != .loading { olderAsked = false } }
       .onChange(of: typing) { _, _ in follow(proxy, grew: false) }
+      .onChange(of: messages.map(\.id), initial: true) { _, ids in seen = Set(ids) }
       .overlay(alignment: .bottom) {
         if unread {
           TButton(t.chatJump, variant: .secondary, size: .sm) { jump(proxy) }
@@ -257,6 +285,11 @@ public struct TChatThread<Composer: View>: View {
   }
 
   @ViewBuilder
+  private func decoratedRow(_ m: TChatMessage) -> some View {
+    if let rowModifier { rowModifier(m, AnyView(row(m))) } else { row(m) }
+  }
+
+  @ViewBuilder
   private func row(_ m: TChatMessage) -> some View {
     let me = m.side == .me
     let text = !me && otherStyle == .text
@@ -288,13 +321,20 @@ public struct TChatThread<Composer: View>: View {
   /// 상대 말을 글 문단으로 — 말풍선 · 얼굴 · 이름 없이 늘 보인다(otherStyle .text)
   @ViewBuilder
   private func textLine(_ m: TChatMessage) -> some View {
+    // 대화 안에서는 늘 Bool — false 여야 확정 때 색 전환이 걸린다(nil 이면 움직임 없음)
+    let faded = m.pending != nil
     let paragraph = VStack(alignment: .leading, spacing: 0) {
       if let q = m.quote { quote(q, me: false) }
-      if plain {
-        Text(m.line).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text).fixedSize(horizontal: false, vertical: true)
-      } else {
-        TRubyText(m.line).foregroundStyle(ts.colors.text)
+      // 확정 전이면 대사 글자 색만 옅게 — 바탕이 없으니 글자만(TSpeakerBubble faded 와 같은 규칙)
+      Group {
+        if plain {
+          Text(m.line).tenseigoText(ts.type.body).fixedSize(horizontal: false, vertical: true)
+        } else {
+          TRubyText(m.line)
+        }
       }
+      .animation(SpeakerFade.shift(faded)) { $0.foregroundStyle(SpeakerFade.ink(faded: faded, ts.colors)) }
+      .modifier(ChatLineState(note: Self.pendingNote(m.pending, ts.messages.ui), busy: m.pending == .listening))
       if let pron = m.pron { Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron) }
       if let meaning = m.meaning { Text(meaning).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).padding(.top, TenseigoSpace.s1) }
       if let f = m.footer { TFlowLayout(spacing: TenseigoSpace.s2, lineSpacing: TenseigoSpace.s2) { f }.padding(.top, TenseigoSpace.s3) }
@@ -312,12 +352,14 @@ public struct TChatThread<Composer: View>: View {
     return TSpeakerBubble(
       name: m.name ?? (me ? meName ?? t.chatMe : ""), avatarText: m.avatarText, avatarSrc: m.avatarSrc, tone: Self.tone(m), side: me ? .me : .other,
       line: m.line, pron: m.pron, meaning: m.meaning, revealable: Self.hides(m, plain: plain), plain: plain,
-      identity: me && !showMeIdentity ? .hidden : continued ? .continued : .show
+      identity: me && !showMeIdentity ? .hidden : continued ? .continued : .show,
+      faded: m.pending != nil
     ) {
       if let q = m.quote { quote(q, me: me) }
     } footer: {
       footer()
     }
+    .linePending(Self.pendingNote(m.pending, t), busy: m.pending == .listening)
   }
 
   private func quote(_ q: TChatMessage.Quote, me: Bool) -> some View {
@@ -412,13 +454,41 @@ public struct TChatThread<Composer: View>: View {
   }
 
   /// 상대의 새 말을 읽어 줄 글 — 가린 대사는 「누구의 대사」 만(먼저 소리로 듣게), 보이는 대사는 일본어 음성으로(plain 은 언어를 정하지 않음). 내 말은 없음
-  /// `text` 는 otherStyle .text — 글 문단은 늘 보이므로 가리지 않는다
-  nonisolated static func announcement(_ m: TChatMessage, plain: Bool, text: Bool = false, bubbleOf: String) -> AttributedString? {
+  /// `text` 는 otherStyle .text — 글 문단은 늘 보이므로 가리지 않는다. `note` 는 확정 전 상태(pendingNote) — 뒤에 붙여 함께 읽는다
+  nonisolated static func announcement(_ m: TChatMessage, plain: Bool, text: Bool = false, bubbleOf: String, note: String? = nil) -> AttributedString? {
     guard m.side == .other else { return nil }
-    if !text, hides(m, plain: plain) { return AttributedString(TenseigoMessages.fill(bubbleOf, ["name": m.name ?? ""])) }
-    var text = AttributedString(plain ? m.line : Ruby.plain(m.line))
-    if !plain { text.languageIdentifier = "ja" }
-    return text
+    var out: AttributedString
+    if !text, hides(m, plain: plain) {
+      out = AttributedString(TenseigoMessages.fill(bubbleOf, ["name": m.name ?? ""]))
+    } else {
+      out = AttributedString(plain ? m.line : Ruby.plain(m.line))
+      if !plain { out.languageIdentifier = "ja" }
+    }
+    if let note { out += AttributedString(", \(note)") }
+    return out
+  }
+
+  /// 확정 전 말이 읽어 줄 상태 — 옅음만으로는 알 수 없으니 글로. 확정되면(nil) 따로 읽지 않는다
+  nonisolated static func pendingNote(_ p: TChatPending?, _ t: TenseigoMessages.UI) -> String? {
+    switch p {
+    case .sending: t.chatSending
+    case .listening: t.chatListening
+    case nil: nil
+    }
+  }
+
+  /// 새로 나타날 말(웹 `freshIds`) — 지난 차례에 본 말 중 지금도 남은 마지막 말보다 뒤의 말. seen 이 nil 이면 처음 그림이라 없다.
+  /// 앞에 붙인 말 · 사이에 끼운 말 · 통째 교체(본 말이 하나도 안 남음)는 아니고, 빈 대화로 시작했으면 처음 온 말부터 새 말이다
+  // 웹 #12 의 잠깐 붙는 뒤 줄(transient)을 기준에서 빼는 규칙이 오면 여기 한 곳에 더한다
+  nonisolated static func freshIDs(seen: Set<String>?, ids: [String]) -> [String] {
+    guard let seen else { return [] }
+    guard let lastSeen = ids.lastIndex(where: seen.contains) else { return seen.isEmpty ? ids : [] }
+    return Array(ids[(lastSeen + 1)...])
+  }
+
+  /// 한 번에 온 말의 n번째가 기다릴 시간 — motion.stagger 간격, 많아도 base 안에 움직이기 시작한다(웹 `staggerDelay`)
+  nonisolated static func staggerDelay(order: Int) -> Double {
+    Swift.min(Double(order) * TenseigoMotion.stagger, TenseigoDuration.base)
   }
 
   /// 위 끝에서 칸 한 장 높이 안인가 — 그렇다면 앞쪽 묶음을 미리 부른다(웹 `isNearTop`)
@@ -468,6 +538,32 @@ public struct TChatThread<Composer: View>: View {
   /// 맨 아래에서 space.12 안이면 붙어 있다고 본다 — 새 말이 오면 따라 내려간다(웹 `isNearBottom`)
   nonisolated static func isNearBottom(contentHeight: CGFloat, offset: CGFloat, visible: CGFloat) -> Bool {
     contentHeight - offset - visible <= TenseigoSpace.s12
+  }
+}
+
+/// 새 말 등장(animateNew) — 첫 그림부터 숨긴 모양으로 시작해 차례로 아래에서 space.2 올라온다(동작 줄이기는 투명도만, standard).
+/// 새 말이 아니면(order nil) 처음부터 보이는 모양이고, 등장 상태는 줄마다 남아 다음 차례에 새 말이 아니게 되어도 이어서 움직인다
+private struct ChatArrival: ViewModifier {
+  let order: Int?
+  let reduceMotion: Bool
+  @State private var shown: Bool
+
+  init(order: Int?, reduceMotion: Bool) {
+    self.order = order
+    self.reduceMotion = reduceMotion
+    _shown = State(initialValue: order == nil)
+  }
+
+  func body(content: Content) -> some View {
+    let state = AppearState.at(shown: shown, reduceMotion: reduceMotion)
+    content
+      .opacity(state.opacity)
+      .offset(y: state.offsetY)
+      .onAppear {
+        guard !shown else { return }
+        let ease = reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : TenseigoEase.enter(TenseigoDuration.base)
+        withAnimation(ease.delay(TChatThread<EmptyView>.staggerDelay(order: order ?? 0))) { shown = true }
+      }
   }
 }
 

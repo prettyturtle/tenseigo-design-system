@@ -1,10 +1,11 @@
 import SwiftUI
 import TenseigoUI
 
-/// SpeakerBubble — 가려 두기 · 내 말 · 노래방 · 소리 중심 · 일반 채팅
+/// SpeakerBubble — 가려 두기 · 내 말 · 노래방 · 소리 중심 · 일반 채팅 · 확정 전(faded)
 struct SpeakerBubblePage: View {
   @Environment(\.tenseigo) private var ts
   @State private var revealed = false
+  @State private var sending = true
   @State private var speech = CatalogSpeech()
   private let line = "では、{教科書|きょうかしょ}の{十|じゅっ}ページを{開|ひら}いてください。"
 
@@ -36,6 +37,11 @@ struct SpeakerBubblePage: View {
         TSpeakerBubble(name: "민지", avatarText: "민", line: "3시 어때?\n역 앞에서 봐요", revealable: false, plain: true, quote: {
           Text("「내일 몇 시에 만나?」에 답장").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).padding(.bottom, TenseigoSpace.s2)
         })
+      }
+      CatalogSection(title: "확정 전", note: "보내는 중 · 받아 적는 중인 말은 말풍선 바탕과 대사 글자만 옅게 둡니다. 이름 · 후리가나 · 발음 · 뜻은 제 색 그대로이고, 확정하면 색이 스르륵 돌아옵니다.") {
+        TSpeakerBubble(name: "나", side: .me, line: "{明日|あした}は{図書館|としょかん}で", meaning: "내일은 도서관에서", revealable: false, faded: sending)
+        TSpeakerBubble(name: "하루", avatarText: "春", line: "いいね、{一緒|いっしょ}に{行|い}こう！", pron: "[이이네, 잇쇼니 이코-]", meaning: "좋아, 같이 가자!", revealable: false, faded: sending)
+        TButton(sending ? "확정하기" : "다시 옅게", variant: .secondary, size: .sm) { sending.toggle() }
       }
     }
     .onDisappear { speech.stop() }

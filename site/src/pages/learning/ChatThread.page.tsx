@@ -486,15 +486,24 @@ export default function ChatThreadPage() {
 }`,
             swift: `// className · data 는 웹 전용 — 네이티브는 행을 꾸미는 자리
 TChatThread(messages: messages, plain: true, rowModifier: { message, row in
-  row.padding(message.id == foundID ? TenseigoSpace.s2 : 0)
-     .background(message.id == foundID ? ts.colors.surface2 : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
+  // 줄 높이를 바꾸지 않게 바탕만 바깥으로 넓힌다(높이를 바꾸는 꾸밈은 처음 그릴 때부터 줄 것)
+  row.background {
+    RoundedRectangle(cornerRadius: TenseigoRadius.md).fill(message.id == foundID ? ts.colors.surface2 : .clear).padding(-TenseigoSpace.s2)
+  }
 })`,
             kotlin: `// className · data 는 웹 전용 — 네이티브는 행을 꾸미는 자리
+val found = Tenseigo.colors.surface2
 TChatThread(
   messages = messages,
   plain = true,
   rowModifier = { message ->
-    if (message.id == foundId) Modifier.background(Tenseigo.colors.surface2, RoundedCornerShape(TenseigoRadius.md)).padding(TenseigoSpace.s2) else Modifier
+    // 줄 높이를 바꾸지 않게 바탕만 바깥으로 넓혀 그린다(높이를 바꾸는 꾸밈은 처음 그릴 때부터 줄 것)
+    Modifier.drawBehind {
+      if (message.id == foundId) {
+        val out = TenseigoSpace.s2.toPx()
+        drawRoundRect(found, Offset(-out, -out), Size(size.width + out * 2, size.height + out * 2), CornerRadius(TenseigoRadius.md.toPx()))
+      }
+    }
   },
 )`,
           }}

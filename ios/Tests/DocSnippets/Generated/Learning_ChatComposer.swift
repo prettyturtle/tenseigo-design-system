@@ -43,24 +43,26 @@ struct DocSnippet_Learning_ChatComposer_4: View {
       variant: .box,
       placeholder: "日本語で話してみよう",
       responding: <#replying#>,
-      onVoiceMode: enterVoice,
-      onStop: stopReply,
-      onSend: <#send#>,
-      leading: { TIconButton(label: "사진 추가", icon: .imagePlus) },
-      mic: { TIconButton(label: "말하기", icon: .mic, pressed: <#$listening#>) }
-    )
+      onVoiceMode: <#enterVoice#>,
+      onStop: <#stopReply#>,
+      onSend: <#send#>
+    ) {
+      TIconButton("말하기", icon: .mic, pressed: <#$listening#>)
+    } leading: {
+      TIconButton("사진 추가", icon: .imagePlus) { <#T##…##EmptyView#> }
+    }
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:315
+// site/src/pages/learning/ChatComposer.page.tsx:317
 struct DocSnippet_Learning_ChatComposer_5: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
-    TChatComposer(text: <#$draft#>, variant: .box, responding: <#replying#>, onStop: stopReply, onSend: <#send#>)
+    TChatComposer(text: <#$draft#>, variant: .box, responding: <#replying#>, onStop: <#stopReply#>, onSend: <#send#>)
   }
 }
 
-// site/src/pages/learning/ChatComposer.page.tsx:387
+// site/src/pages/learning/ChatComposer.page.tsx:389
 struct DocSnippet_Learning_ChatComposer_6: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {

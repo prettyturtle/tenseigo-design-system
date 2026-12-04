@@ -171,12 +171,14 @@ struct FieldBox: ViewModifier {
   var round = false
   /// 높이를 정하지 않는다(여러 줄)
   var autoHeight = false
+  /// 모서리를 직접 정한다(ChatComposer box 의 한 줄 · 두 줄) — 주지 않으면 round · 밀도대로
+  var cornerRadius: CGFloat? = nil
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
 
   func body(content: Content) -> some View {
     let look = FieldBoxLook.resolve(status: status, result: result, disabled: !isEnabled, readOnly: readOnly, focused: focused, round: round)
-    let radius = round ? TenseigoRadius.full : ts.density == .admin ? TenseigoRadius.sm : TenseigoRadius.md
+    let radius = cornerRadius ?? (round ? TenseigoRadius.full : ts.density == .admin ? TenseigoRadius.sm : TenseigoRadius.md)
     let shape = RoundedRectangle(cornerRadius: radius)
     let fade = TenseigoEase.standard(TenseigoDuration.fast)
     // 움직임은 상자 칠(바탕 · 테두리 · 고리 · 윤곽)에만(웹 transition-[box-shadow,background-color]) — 칸 전체에 걸면 같은 순간 바뀐 내용(고른 값 · 태그 · 숫자)과 높이까지 움직여 바깥 이웃과 어긋나 들썩인다.

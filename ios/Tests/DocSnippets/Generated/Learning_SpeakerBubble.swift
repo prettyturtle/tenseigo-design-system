@@ -68,6 +68,6 @@ struct DocSnippet_Learning_SpeakerBubble_5: View {
 struct DocSnippet_Learning_SpeakerBubble_6: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
-    TSpeakerBubble(name: "나", side: .me, line: "{明日|あした}は{図書館|としょかん}で", meaning: "내일은 도서관에서", revealable: false, faded: sending)
+    TSpeakerBubble(name: "나", side: .me, line: "{明日|あした}は{図書館|としょかん}で", meaning: "내일은 도서관에서", revealable: false, faded: <#sending#>)
   }
 }

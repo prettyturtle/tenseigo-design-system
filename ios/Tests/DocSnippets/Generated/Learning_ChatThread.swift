@@ -83,8 +83,10 @@ struct DocSnippet_Learning_ChatThread_8: View {
   var body: some View {
     // className · data 는 웹 전용 — 네이티브는 행을 꾸미는 자리
     TChatThread(messages: <#messages#>, plain: true, rowModifier: { message, row in
-      row.padding(message.id == foundID ? TenseigoSpace.s2 : 0)
-         .background(message.id == foundID ? ts.colors.surface2 : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
+      // 줄 높이를 바꾸지 않게 바탕만 바깥으로 넓힌다(높이를 바꾸는 꾸밈은 처음 그릴 때부터 줄 것)
+      row.background {
+        RoundedRectangle(cornerRadius: TenseigoRadius.md).fill(message.id == <#foundID#> ? ts.colors.surface2 : .clear).padding(-TenseigoSpace.s2)
+      }
     })
   }
 }
