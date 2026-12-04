@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.6.0',
+    date: '2026-12-04',
     upgrade: [
       'SwipeActions 로 감싼 ListItem 의 고른 바탕 · 올림 · 누름 바탕을 줄 전체로 넓히려고 SwipeActions 에 덧붙인 클래스(안쪽 단추를 투명하게 하거나 밀리는 줄에 바탕을 칠하는 것)가 있으면 지우고, 고른 줄에는 SwipeActions 에 selected 를 줍니다',
       '화면 모드를 처음부터 시스템 설정으로 두려면 ThemeProvider 에 defaults={{ themeMode: \'system\' }} 를, 첫 화면 스크립트에 makeThemeInitScript({ themeMode: \'system\' }) 를 함께 줍니다. 이때 0.5.0 이하가 저장한 밝기는 고르지 않은 것으로 보고 기기를 따라가므로, 그때 테마 버튼으로 직접 다크 모드를 고른 사용자는 한 번 다시 골라야 합니다. 같은 주소의 다른 앱이 0.5.0 이하로 같은 저장 키에 적으면 고른 값이 지워지니 버전을 맞추거나 storageKey 를 나눕니다',
