@@ -40,11 +40,13 @@ public struct TChatMessage: Identifiable {
   public let continued: Bool
   /// 아직 확정되지 않은 말 — 글자 줄 없이 말풍선 바탕과 대사 글자만 옅게(TSpeakerBubble faded). 확정할 때 id 를 바꾸지 않는다
   public let pending: TChatPending?
+  /// 임시 줄 — 기다리는 동안 맨 끝에 두는 뼈대 말풍선처럼 곧 사라지거나 같은 id 로 풀릴 줄. 새 말 판정(animateNew) · 「새 메시지 보기」의 기준점으로 삼지 않고, 화면 읽기에서 숨긴다
+  public let transient: Bool
   public let footer: AnyView?
 
   /// `line` 은 `{漢字|かんじ}` 표기(plain 대화면 글 그대로). `revealable` 은 상대 대사를 가려 둘지(기본: 일반 대화가 아니면 가림, 내 말은 늘 보임).
   /// `avatarSrc` 는 얼굴 그림 주소. `onRetry` 는 status 가 failed 일 때 「다시 시도」. `pending` 은 보내는 중 · 받아 적는 중(status 와 따로 — 글자 줄 없이 옅게만). `footer` 는 말풍선 아래 줄(보통 `AnyView(TAudioButton(src:, size: .sm))` — 다시 듣기)
-  public init(id: String, side: Side, name: String? = nil, line: String, pron: String? = nil, meaning: String? = nil, time: String? = nil, avatarText: String? = nil, avatarSrc: String? = nil, tone: TAvatarTone? = nil, revealable: Bool? = nil, status: Status? = nil, onRetry: (() -> Void)? = nil, quote: Quote? = nil, divider: String? = nil, continued: Bool = false, pending: TChatPending? = nil, footer: AnyView? = nil) {
+  public init(id: String, side: Side, name: String? = nil, line: String, pron: String? = nil, meaning: String? = nil, time: String? = nil, avatarText: String? = nil, avatarSrc: String? = nil, tone: TAvatarTone? = nil, revealable: Bool? = nil, status: Status? = nil, onRetry: (() -> Void)? = nil, quote: Quote? = nil, divider: String? = nil, continued: Bool = false, pending: TChatPending? = nil, transient: Bool = false, footer: AnyView? = nil) {
     self.id = id
     self.side = side
     self.name = name
@@ -62,6 +64,7 @@ public struct TChatMessage: Identifiable {
     self.divider = divider
     self.continued = continued
     self.pending = pending
+    self.transient = transient
     self.footer = footer
   }
 }
@@ -104,7 +107,7 @@ public struct TChatThread<Composer: View>: View {
   /// 이번 차례(상태 · 첫 말이 바뀌기 전)에 앞쪽 묶음을 이미 불렀나 — 위 끝 근처 굴림과 맨 위 줄이 같이 불러도 한 번만
   @State private var olderAsked = false
   /// 지난 차례에 본 말 — 처음 그림 전에는 nil(처음 그린 말은 새 말이 아니다). animateNew 를 나중에 켜도 이미 있던 말이 올라오지 않게 늘 적는다
-  @State private var seen: Set<String>?
+  @State private var seen: TChatSeen?
   @Environment(\.tenseigo) private var ts
 
   private static var bottomID: String { "tenseigo-chat-bottom" }
@@ -138,7 +141,7 @@ public struct TChatThread<Composer: View>: View {
   public var body: some View {
     let t = ts.messages.ui
     // 렌더 중에 가른다 — 새 말의 첫 그림부터 숨긴 모양이어야 번쩍이지 않는다. seen 이 바뀐 다음 차례에는 비지만 줄의 등장 상태는 남는다
-    let fresh = animateNew ? Self.freshIDs(seen: seen, ids: messages.map(\.id)) : []
+    let fresh = animateNew ? Self.freshIDs(seen: seen?.all, ids: messages.map(\.id), normal: seen?.normal) : []
     ScrollViewReader { proxy in
       ScrollView {
         VStack(spacing: 0) {
@@ -150,6 +153,8 @@ public struct TChatThread<Composer: View>: View {
             ForEach(Array(messages.enumerated()), id: \.element.id) { i, m in
               // 앱의 꾸밈은 줄 안쪽에 — 자리 재기가 꾸민 줄 전체(앱이 더한 여백 포함)를 재야 보던 자리를 지킨다
               decoratedRow(m)
+                // 뼈대는 기다리는 동안 읽지 않는다(앱의 꾸밈까지) — 기다림은 앱이 typing 이나 자기 상태 글로 알리고, 같은 id 로 풀린 결과는 새 말로 부품이 읽는다(상대 말만)
+                .accessibilityHidden(m.transient)
                 // 등장의 이동 · 투명도는 자리 재기 안쪽에 — offset 은 배치를 바꾸지 않고, 그 바깥에서 재는 위치(onGeometryChange)는 offset 전 자리라 보던 자리 지키기를 흔들지 않는다
                 .modifier(ChatArrival(order: fresh.firstIndex(of: m.id), reduceMotion: ts.reduceMotion))
                 // 내용 속 위치는 굴려도 그대로고, 위쪽이 바뀔 때만 움직인다 — 그만큼 되굴려 보던 말을 제자리에(간격을 빼고 재야 첫 줄 간격이 생겨도 같이 밀린다)
@@ -173,12 +178,7 @@ public struct TChatThread<Composer: View>: View {
       .defaultScrollAnchor(.bottom, for: .initialOffset)
       .scrollPosition($position)
       .onScrollGeometryChange(for: TChatScrollSpot.self) { g in
-        TChatScrollSpot(
-          near: Self.isNearBottom(contentHeight: g.contentSize.height, offset: g.contentOffset.y, visible: g.containerSize.height),
-          top: Self.isNearTop(offset: g.contentOffset.y, visible: g.containerSize.height),
-          height: g.contentSize.height,
-          room: g.containerSize.height - g.contentInsets.top - g.contentInsets.bottom
-        )
+        Self.scrollSpot(contentHeight: g.contentSize.height, offsetY: g.contentOffset.y, insetTop: g.contentInsets.top, container: g.containerSize.height)
       } action: { old, new in
         let step = Self.scrollStep(old: old, new: new, atBottom: atBottom, olderStatus: onLoadOlder == nil ? nil : olderStatus)
         if step.follow {
@@ -194,8 +194,9 @@ public struct TChatThread<Composer: View>: View {
         memo.viewTop = top
         if !memo.flushQueued, memo.pending == nil { memo.anchor = Self.anchor(rows: memo.rows, viewTop: top) }
       }
-      .onChange(of: TChatTail(count: messages.count, first: messages.first?.id, last: messages.last?.id)) { old, new in
-        let change = Self.listChange(previous: old, ids: messages.map(\.id))
+      // 임시 줄은 빼고 견준다 — 뼈대 앞에 붙은 말 · 같은 id 로 풀린 결과는 새 말이고, 뼈대가 생기고 사라지는 것은 아니다
+      .onChange(of: Self.realTail(messages)) { old, _ in
+        let change = Self.newMessages(previous: old, messages: messages)
         // 목록을 통째로 바꿨으면(대화 전환) 앞쪽 수도 처음부터
         if change.replaced { olderCount = 0 }
         if change.prepended > 0 {
@@ -205,14 +206,17 @@ public struct TChatThread<Composer: View>: View {
         }
         follow(proxy, grew: change.appended)
         // 앞에 붙인 옛 말 · 지운 말 때문에 마지막이 바뀐 것은 새 말이 아니다
-        if change.appended, let m = messages.last, let text = Self.announcement(m, plain: plain, text: otherStyle == .text, bubbleOf: ts.messages.learn.bubbleOf, note: Self.pendingNote(m.pending, ts.messages.ui)) {
+        if change.appended, let m = messages.last(where: { !$0.transient }), let text = Self.announcement(m, plain: plain, text: otherStyle == .text, bubbleOf: ts.messages.learn.bubbleOf, note: Self.pendingNote(m.pending, ts.messages.ui)) {
           AccessibilityNotification.Announcement(text).post()
         }
       }
       // 상태나 첫 말이 바뀌면 다음 차례 — 앱이 loading 으로 바꾼 것은 아직 같은 차례(늦게 온 부름이 두 번째로 통과하지 않게)
       .onChange(of: OlderTurn(status: olderStatus, first: messages.first?.id)) { _, new in if new.status != .loading { olderAsked = false } }
       .onChange(of: typing) { _, _ in follow(proxy, grew: false) }
-      .onChange(of: messages.map(\.id), initial: true) { _, ids in seen = Set(ids) }
+      // 뼈대만 생기거나 사라져도 맨 아래에 붙어 있으면 따라간다(새 말은 아니다)
+      .onChange(of: TChatTail(count: messages.count, first: messages.first?.id, last: messages.last?.id)) { _, _ in follow(proxy, grew: false) }
+      // 보통 말 id 는 매 차례 새로 — 누적하면 같은 id 로 풀린 줄을 잘못 센다
+      .onChange(of: TChatSeen(messages), initial: true) { _, now in seen = now }
       .overlay(alignment: .bottom) {
         if unread {
           TButton(t.chatJump, variant: .secondary, size: .sm) { jump(proxy) }
@@ -477,13 +481,27 @@ public struct TChatThread<Composer: View>: View {
     }
   }
 
-  /// 새로 나타날 말(웹 `freshIds`) — 지난 차례에 본 말 중 지금도 남은 마지막 말보다 뒤의 말. seen 이 nil 이면 처음 그림이라 없다.
-  /// 앞에 붙인 말 · 사이에 끼운 말 · 통째 교체(본 말이 하나도 안 남음)는 아니고, 빈 대화로 시작했으면 처음 온 말부터 새 말이다
-  // 웹 #12 의 잠깐 붙는 뒤 줄(transient)을 기준에서 빼는 규칙이 오면 여기 한 곳에 더한다
-  nonisolated static func freshIDs(seen: Set<String>?, ids: [String]) -> [String] {
+  /// 새로 나타날 말(웹 `freshIds`) — 기준점(지난 차례에 보통 말이던 말 중 지금도 남은 마지막 말)보다 뒤의 처음 보는 말. seen 이 nil 이면 처음 그림이라 없다.
+  /// 앞에 붙인 말 · 사이에 끼운 말 · 통째 교체(지난 보통 말이 하나도 안 남음)는 아니고, 보통 말 없이 시작했으면(빈 대화 · 임시 줄만) 처음 온 말부터 새 말이다.
+  /// `normal` 은 지난 차례에 임시 줄(transient)이 아니던 id — 안 주면 seen 과 같아 임시 줄 없는 규칙 그대로
+  nonisolated static func freshIDs(seen: Set<String>?, ids: [String], normal: Set<String>? = nil) -> [String] {
     guard let seen else { return [] }
-    guard let lastSeen = ids.lastIndex(where: seen.contains) else { return seen.isEmpty ? ids : [] }
-    return Array(ids[(lastSeen + 1)...])
+    let normal = normal ?? seen
+    let anchor = ids.lastIndex(where: normal.contains)
+    if anchor == nil, !normal.isEmpty { return [] }
+    return ids[(anchor.map { $0 + 1 } ?? 0)...].filter { !seen.contains($0) }
+  }
+
+  /// 「새 메시지 보기」 · 새 말 읽기의 판정 — 임시 줄을 뺀 목록으로 견준다(웹 ChatThread 의 listChange(real) 호출).
+  /// 뼈대만 생기거나 사라지면 아니고, 뼈대 앞에 붙은 말 · 같은 id 로 그 자리에서 풀린 결과는 새 말이다
+  nonisolated static func newMessages(previous: TChatTail, messages: [TChatMessage]) -> (prepended: Int, appended: Bool, replaced: Bool) {
+    listChange(previous: previous, ids: messages.filter { !$0.transient }.map(\.id))
+  }
+
+  /// 임시 줄을 뺀 목록의 말 수와 첫 · 마지막 말
+  nonisolated static func realTail(_ messages: [TChatMessage]) -> TChatTail {
+    let real = messages.filter { !$0.transient }
+    return TChatTail(count: real.count, first: real.first?.id, last: real.last?.id)
   }
 
   /// 한 번에 온 말의 n번째가 기다릴 시간 — motion.stagger 간격, 많아도 base 안에 움직이기 시작한다(웹 `staggerDelay`)
@@ -533,6 +551,18 @@ public struct TChatThread<Composer: View>: View {
   /// 앞쪽 묶음을 지금 불러도 되나 — 이번 차례에 아직 안 불렀거나, 실패한 뒤의 「다시 시도」(웹 `canAskOlder`)
   nonisolated static func canAskOlder(asked: Bool, status: TLoadMore.Status) -> Bool {
     !asked || status == .error
+  }
+
+  /// 굴림 자리 — containerSize 는 위 막대 · 입력 줄(contentInsets)을 이미 뺀 보이는 칸이고, 보이는 칸 위끝은 contentOffset + 위 inset 이다.
+  /// 위 inset 을 빼먹으면 막대가 있는 화면에서 맨 아래인데도 멀다고 본다
+  nonisolated static func scrollSpot(contentHeight: CGFloat, offsetY: CGFloat, insetTop: CGFloat, container: CGFloat) -> TChatScrollSpot {
+    let top = offsetY + insetTop
+    return TChatScrollSpot(
+      near: isNearBottom(contentHeight: contentHeight, offset: top, visible: container),
+      top: isNearTop(offset: top, visible: container),
+      height: contentHeight,
+      room: container
+    )
   }
 
   /// 맨 아래에서 space.12 안이면 붙어 있다고 본다 — 새 말이 오면 따라 내려간다(웹 `isNearBottom`)
@@ -585,7 +615,7 @@ private struct TypingDot: ViewModifier {
   static let dim = 0.3 // tokens-only: 웹 입력 중 점의 옅은 투명도
 }
 
-/// 굴림 자리 — 맨 아래 · 위 끝 근처인지, 내용 높이, 안쪽 여백(입력 줄 · 키보드)을 뺀 보이는 칸 높이
+/// 굴림 자리 — 맨 아래 · 위 끝 근처인지, 내용 높이, 안쪽 여백(위 막대 · 입력 줄 · 키보드)을 뺀 보이는 칸 높이
 struct TChatScrollSpot: Equatable {
   let near: Bool
   let top: Bool
@@ -643,6 +673,17 @@ private struct FitWidthLayout: Layout {
 
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
     subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+  }
+}
+
+/// 지난 차례에 본 말 — 전부와 그중 보통 말(임시 줄 아님). 같은 id 가 임시 줄에서 보통 말로 풀려도 바뀐다
+struct TChatSeen: Equatable {
+  let all: Set<String>
+  let normal: Set<String>
+
+  init(_ messages: [TChatMessage]) {
+    all = Set(messages.map(\.id))
+    normal = Set(messages.filter { !$0.transient }.map(\.id))
   }
 }
 

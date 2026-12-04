@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/ChatThread.page.tsx:311
+// site/src/pages/learning/ChatThread.page.tsx:352
 struct DocSnippet_Learning_ChatThread_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -13,7 +13,7 @@ struct DocSnippet_Learning_ChatThread_1: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:332
+// site/src/pages/learning/ChatThread.page.tsx:373
 struct DocSnippet_Learning_ChatThread_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -23,7 +23,7 @@ struct DocSnippet_Learning_ChatThread_2: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:358
+// site/src/pages/learning/ChatThread.page.tsx:399
 struct DocSnippet_Learning_ChatThread_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -36,7 +36,7 @@ struct DocSnippet_Learning_ChatThread_3: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:392
+// site/src/pages/learning/ChatThread.page.tsx:433
 struct DocSnippet_Learning_ChatThread_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -47,7 +47,7 @@ struct DocSnippet_Learning_ChatThread_4: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:419
+// site/src/pages/learning/ChatThread.page.tsx:460
 struct DocSnippet_Learning_ChatThread_5: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -57,7 +57,7 @@ struct DocSnippet_Learning_ChatThread_5: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:442
+// site/src/pages/learning/ChatThread.page.tsx:483
 struct DocSnippet_Learning_ChatThread_6: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -67,7 +67,7 @@ struct DocSnippet_Learning_ChatThread_6: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:468
+// site/src/pages/learning/ChatThread.page.tsx:509
 struct DocSnippet_Learning_ChatThread_7: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -77,7 +77,7 @@ struct DocSnippet_Learning_ChatThread_7: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:487
+// site/src/pages/learning/ChatThread.page.tsx:528
 struct DocSnippet_Learning_ChatThread_8: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -88,5 +88,17 @@ struct DocSnippet_Learning_ChatThread_8: View {
         RoundedRectangle(cornerRadius: TenseigoRadius.md).fill(message.id == <#foundID#> ? ts.colors.surface2 : .clear).padding(-TenseigoSpace.s2)
       }
     })
+  }
+}
+
+// site/src/pages/learning/ChatThread.page.tsx:568
+struct DocSnippet_Learning_ChatThread_9: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TChatThread(messages: <#messages#> + [
+      // 기다리는 동안 맨 끝 뼈대 줄 — 받아 쓴 말은 그 앞(messages)에 붙인다
+      TChatMessage(id: <#job.id#>, side: .other, name: "튜터", line: "", transient: true, footer: AnyView(TSkeleton(lines: 3))),
+    ], otherStyle: .text, animateNew: true)
+    // 끝나면 같은 id 로 transient 없이 결과를 넣는다 — TChatMessage(id: job.id, side: .other, name: "튜터", line: result)
   }
 }

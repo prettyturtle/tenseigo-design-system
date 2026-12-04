@@ -36,6 +36,8 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI ChatThread 에 임시 줄 표시(TChatMessage transient)를 더했습니다 — 웹 0.4.0 과 같은 규칙으로 뼈대 앞에 붙는 말도 새 말이고, 뼈대가 생기고 사라지는 것만으로는 「새 메시지 보기」가 뜨지 않습니다', page: '/learning/chat-thread' },
+      { type: 'fixed', text: 'SwiftUI ChatThread 가 위 막대가 있는 화면에서 맨 아래에 있어도 새 말을 따라 내려가지 않고 「새 메시지 보기」를 띄우던 것을 고쳤습니다', page: '/learning/chat-thread' },
       { type: 'added', text: 'SwiftUI ChatComposer 에 버튼을 품는 입력 상자(variant: .box — 앞 · 뒤 도구, 한 줄 ↔ 두 줄)와 주 버튼의 음성 모드(onVoiceMode) · 정지(responding · onStop)를 더했습니다', page: '/learning/chat-composer' },
       { type: 'added', text: 'SwiftUI InlineEdit 을 앱이 열고 닫는 isEditing · onEditingChange(끝난 방법 start · save · cancel · blur)를 더했습니다', page: '/inputs/inline-edit' },
       { type: 'added', text: 'SwiftUI ChatThread 에 새 말 등장(animateNew), 확정 전 말 옅게(TChatMessage pending — 보내는 중 · 듣는 중), 줄 꾸미기(rowModifier)를, SpeakerBubble 에 faded 를 더했습니다', page: '/learning/chat-thread' },
@@ -125,6 +127,13 @@ export const releases: Release[] = [
       'SwiftUI TAppScreen<…> 형을 직접 적었다면 새로 생긴 Aside 자리에 EmptyView 를 넣습니다',
       'SwiftUI TTopBar 에 뒤로 버튼(onBack)이 있으면 밀어서 뒤로가 켜집니다. 이 몸짓은 onBack 을 거치지 않고 시스템이 바로 이전 화면으로 돌아가므로, 나가기 전에 확인을 묻는 화면(편집 중 · 시험 중)에는 TTopBar(..., onBack: ..., swipeBack: false) 를 줍니다',
       'Compose 에서 Tokens.kt 의 TenseigoTextStyle 을 쓰던 코드는 Compose TextStyle 로 바꿉니다 — 칸 이름이 size → fontSize, weight → fontWeight 로 바뀌었고 lineHeight · letterSpacing 은 그대로입니다. Text(style = …) 에는 이제 그대로 넘깁니다.',
+    ],
+  },
+  {
+    version: '0.4.0',
+    date: '2026-12-04',
+    items: [
+      { type: 'added', text: 'ChatThread 메시지에 임시 줄 표시(transient)를 더했습니다 — 기다리는 동안 맨 끝에 두는 뼈대 말풍선에 붙이면 새 말 판정의 기준점이 되지 않아, 뼈대가 떠 있는 동안 그 앞에 붙는 말도 아래에서 올라옵니다. 위로 올려 읽는 중이면 그 말이나, 같은 id 로 결과가 된 뼈대에 「새 메시지 보기」가 뜹니다. 임시 줄만 있는 대화는 빈 대화로 봅니다. 임시 줄은 화면 읽기에 바쁨(aria-busy)으로 표시됩니다', page: '/learning/chat-thread' },
     ],
   },
   {

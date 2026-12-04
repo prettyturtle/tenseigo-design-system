@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// ChatThread — 대화 쌓기 · 입력 중 · 보냄 상태 · 입력 줄 · 이어 말하기 · 앞쪽 대화 불러오기 · 글 문단 모양 · 확정 전 옅게(pending) · 줄 꾸미기(rowModifier)
+/// ChatThread — 대화 쌓기 · 입력 중 · 보냄 상태 · 입력 줄 · 이어 말하기 · 앞쪽 대화 불러오기 · 글 문단 모양 · 확정 전 옅게(pending) · 줄 꾸미기(rowModifier) · 뼈대로 기다리기(transient)
 struct ChatThreadPage: View {
   @Environment(\.tenseigo) private var ts
   @State private var draft = ""
@@ -13,6 +13,9 @@ struct ChatThreadPage: View {
   @State private var listening = false
   /// 찾은 말 칠하기 — 앱이 rowModifier 로 줄을 꾸미는 예
   @State private var found = false
+  /// 맨 끝 뼈대 줄로 기다리는 중 — 같은 id 로 결과가 되어 풀린다
+  @State private var skeleton = false
+  @State private var skeletonID = ""
   @State private var messages: [TChatMessage] = [
     TChatMessage(id: "1", side: .other, name: "하루", line: "おはよう！{今日|きょう}は{何|なに}するの？", pron: "[오하요-! 쿄-와 나니스루노?]", meaning: "안녕! 오늘은 뭐 해?", avatarText: "春", divider: "11월 27일 목요일"),
     TChatMessage(id: "2", side: .other, name: "하루", line: "{私|わたし}は{図書館|としょかん}に{行|い}くよ。", meaning: "나는 도서관에 가.", avatarText: "春", continued: true),
@@ -41,6 +44,8 @@ struct ChatThreadPage: View {
         // 받아 적는 말이 옅은 채 늘다가 확정되면 또렷해진다
         Button("받아 적기", action: listen).disabled(listening)
         Toggle("찾은 말 칠하기", isOn: $found)
+        Button("뼈대로 기다리기", action: waitWithSkeleton).disabled(skeleton)
+        Button("결과로 풀기", action: resolveSkeleton).disabled(!skeleton)
       }
     }
   }
@@ -74,6 +79,20 @@ struct ChatThreadPage: View {
       replace(id) { TChatMessage(id: id, side: .me, line: words[words.count - 1], time: "오전 8:07", status: .sent) }
       listening = false
     }
+  }
+
+  /// 맨 끝에 임시 뼈대 줄을 둔다 — 뼈대가 생기고 사라지는 것만으로는 「새 메시지 보기」가 뜨지 않는다
+  private func waitWithSkeleton() {
+    skeletonID = "job\(messages.count + 1)"
+    skeleton = true
+    messages.append(TChatMessage(id: skeletonID, side: .other, name: "하루", line: "", avatarText: "春", revealable: false, transient: true, footer: AnyView(TSkeleton(lines: 3))))
+  }
+
+  /// 같은 id 로 결과를 넣는다 — 위로 올려 읽는 중이면 새 말이라 「새 메시지 보기」가 뜬다(시간이 아니라 메뉴로 풀어 UI 테스트가 때를 정한다)
+  private func resolveSkeleton() {
+    let id = skeletonID
+    replace(id) { TChatMessage(id: id, side: .other, name: "하루", line: "{結果|けっか}が{出|で}たよ。", avatarText: "春", revealable: false) }
+    skeleton = false
   }
 
   private func replace(_ id: String, with make: () -> TChatMessage) {
