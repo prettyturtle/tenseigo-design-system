@@ -14,7 +14,7 @@ import { RubyText } from './RubyText.tsx';
 
 /** 어휘 하나 — 목록 줄(WordEntry)과 낱말 팝오버(WordPopover)가 같은 모양을 받는다 */
 export interface WordData {
-  /** 쓰는 글자 — `{今日|きょう}` 표기 (후리가나가 읽는 법) */
+  /** 쓰는 글자 — `{今日|きょう}` 표기 (후리가나가 읽는 법). WordEntry 의 lang 이 일본어가 아니면 표기를 읽지 않고 글자 그대로 */
   word: string;
   /** 한국어 뜻 */
   meaning: string;
@@ -33,38 +33,67 @@ export interface WordData {
 /** 후리가나를 뺀 글자 — 읽어 주는 이름에 쓴다 */
 export const plainWord = rubyPlain;
 
-function WordAudio({ word, audioSrc, playing, onPlayingChange }: Pick<WordData, 'word' | 'audioSrc' | 'playing' | 'onPlayingChange'>) {
+function WordAudio({ word, audioSrc, playing, onPlayingChange, ja = true }: Pick<WordData, 'word' | 'audioSrc' | 'playing' | 'onPlayingChange'> & { ja?: boolean }) {
   const t = useUiText();
   if (!audioSrc && !onPlayingChange) return null;
-  return <AudioButton size="sm" src={audioSrc} playing={playing} onPlayingChange={onPlayingChange} slow={false} wave={false} label={fill(t.wordListen, { word: plainWord(word) })} />;
+  return <AudioButton size="sm" src={audioSrc} playing={playing} onPlayingChange={onPlayingChange} slow={false} wave={false} label={fill(t.wordListen, { word: ja ? plainWord(word) : word })} />;
 }
 
 export interface WordEntryProps extends WordData {
   /** 글자 아래 한국어 발음 줄 */
   pron?: string;
-  /** 뒤 칸 맨 앞 작은 표시 (예: 「새 어휘」 Badge) */
+  /** 뒤 칸 맨 앞 작은 표시 (예: 「새 어휘」 Badge). lang 이 일본어가 아니면 표현 위 줄(품사와 함께) */
   badge?: ReactNode;
   /** 설명 칸(처음 만난 장면) 아래 덧붙는 줄 — 팁 · 자라난 말. 설명 칸 글자(caption · 흐림)를 물려받고, 줄은 span(block)으로 */
   footer?: ReactNode;
+  /**
+   * 표현의 언어(BCP 47, 예: en). 기본 ja(빈 값 · ja-JP 등 ja 로 시작하는 태그도) — 후리가나 표기를 읽고 앞 칸에 일본어 줄로 둔다.
+   * 일본어가 아니면 word 를 글자 그대로(후리가나 표기를 읽지 않음) 기본 글꼴로 글 칸에 두고, 뜻 · 설명을 그 아래에 쌓는다 — 긴 구 · 문장도 줄바꿈된다.
+   * 이때 badge · 품사는 표현 위 한 줄로 옮기고 뒤 칸에는 듣기만 남긴다. 표현 칸에는 lang 이 붙고, 듣기 버튼 이름(「{표현} 듣기」)은 문서 언어로 읽힌다.
+   * 띄어쓰기 언어 기준이다 — zh 같은 다른 CJK 는 글꼴 · 줄바꿈 토큰이 아직 없다. footer(예문)의 lang 은 부르는 쪽이 단다
+   */
+  lang?: string;
   className?: string;
 }
 
 /**
  * 단어장의 한 줄 — List 안에 둔다. 앞에 글자(후리가나), 가운데 뜻과 처음 만난 장면, 뒤에 품사 태그와 발음 듣기.
+ * 일본어가 아닌 표현(lang)은 앞 칸 없이 글 칸에 표시(badge · 품사) · 표현 · 뜻 · 설명을 차례로 쌓고, 뒤 칸에는 듣기만 둔다 — 좁은 폰에서도 글 칸 폭을 지킨다.
  * 줄 자체는 누르지 않는다 (안에 듣기 버튼이 있다 — ListItem 규칙).
  */
-export function WordEntry({ word, meaning, pos, audioSrc, playing, onPlayingChange, firstScene, pron, badge, footer, className }: WordEntryProps) {
+export function WordEntry({ word, meaning, pos, audioSrc, playing, onPlayingChange, firstScene, pron, badge, footer, lang = 'ja', className }: WordEntryProps) {
   const t = useUiText();
   const scene = firstScene ? fill(t.wordFirstScene, { scene: firstScene }) : undefined;
+  const ja = !lang || /^ja(-|$)/i.test(lang);
   return (
     <ListItem
       className={className}
       leading={
-        <RubyText className="text-ja-line text-text" pron={pron}>
-          {word}
-        </RubyText>
+        ja && (
+          <RubyText className="text-ja-line text-text" pron={pron}>
+            {word}
+          </RubyText>
+        )
       }
-      title={meaning}
+      title={
+        ja ? (
+          meaning
+        ) : (
+          <>
+            {(badge || pos) && (
+              <span className="mb-1 flex flex-wrap items-center gap-2">
+                {badge}
+                {pos && <Tag size="sm">{pos}</Tag>}
+              </span>
+            )}
+            <span lang={lang} className="block wrap-break-word">
+              {word}
+            </span>
+            {pron && <span className="pron">{pron}</span>}
+            <span className="block text-text-muted">{meaning}</span>
+          </>
+        )
+      }
       description={
         footer ? (
           <>
@@ -76,12 +105,16 @@ export function WordEntry({ word, meaning, pos, audioSrc, playing, onPlayingChan
         )
       }
       trailing={
-        (badge || pos || audioSrc || onPlayingChange) && (
-          <span className="flex items-center gap-3">
-            {badge}
-            {pos && <Tag size="sm">{pos}</Tag>}
-            <WordAudio word={word} audioSrc={audioSrc} playing={playing} onPlayingChange={onPlayingChange} />
-          </span>
+        ja ? (
+          (badge || pos || audioSrc || onPlayingChange) && (
+            <span className="flex items-center gap-3">
+              {badge}
+              {pos && <Tag size="sm">{pos}</Tag>}
+              <WordAudio word={word} audioSrc={audioSrc} playing={playing} onPlayingChange={onPlayingChange} />
+            </span>
+          )
+        ) : (
+          (audioSrc || onPlayingChange) && <WordAudio word={word} audioSrc={audioSrc} playing={playing} onPlayingChange={onPlayingChange} ja={false} />
         )
       }
     />
