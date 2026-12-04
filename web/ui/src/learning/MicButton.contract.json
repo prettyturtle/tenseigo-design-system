@@ -6,15 +6,15 @@
   "anatomy": [
     {
       "name": "button",
-      "description": "72pt 원 — 마이크 / 멈춤(■) 아이콘"
+      "description": "원 — 지름 40 · 56 · 72(size), 마이크 / 멈춤(■) 아이콘"
     },
     {
       "name": "levelRing",
-      "description": "바깥 고리 — 1배(조용) ~ micButton.ringScale 배(가장 큼)"
+      "description": "바깥 고리 — 1배(조용) ~ micButton.ringScale 배(가장 큼). 크기와 상관없이 원 밖 4pt · 선 2pt, 배율 식은 같다"
     },
     {
       "name": "hint",
-      "description": "아래 안내 글자 — 두 문구를 겹쳐 두어 크기 고정"
+      "description": "아래 안내 글자 — 두 문구를 겹쳐 두어 크기 고정. 원과의 간격은 고리 자리 + sm · md 8 / lg 12"
     }
   ],
   "props": [
@@ -49,6 +49,12 @@
       "description": "듣는 중 안내"
     },
     {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "'lg'",
+      "description": "지름 40 · 56 · 72. 고리 자리 · 아이콘(16 · 20 · 24) · 안내 글자 간격이 함께 바뀐다"
+    },
+    {
       "name": "label",
       "type": "string",
       "default": "'말하기'",
@@ -59,6 +65,17 @@
       "type": "boolean",
       "default": "false",
       "description": "비활성"
+    }
+  ],
+  "variants": [
+    {
+      "name": "size",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "description": "lg 는 화면 가운데 한 개(기본), md 는 화면 아래 줄, sm 은 카드 · 목록 안"
     }
   ],
   "states": [
@@ -101,18 +118,30 @@
   ],
   "sizes": [
     {
-      "name": "default",
+      "name": "lg",
       "height": 72,
-      "description": "micButton.size"
+      "description": "micButton.size (기본). 고리 자리 micButton.ringRoom 20 · 아이콘 icon.size.lg 24 · 안내 간격 space.3"
+    },
+    {
+      "name": "md",
+      "height": 56,
+      "description": "micButton.sizeMd. 고리 자리 micButton.ringRoomMd 16 · 아이콘 icon.size.md 20 · 안내 간격 space.2"
+    },
+    {
+      "name": "sm",
+      "height": 40,
+      "description": "micButton.sizeSm. 고리 자리 micButton.ringRoomSm 12 · 아이콘 icon.size.sm 16 · 안내 간격 space.2. 누를 수 있는 영역은 44(size.touch)"
     },
     {
       "name": "ringRoom",
       "height": 20,
-      "description": "버튼 둘레에 늘 비워 두는 자리. 고리가 가장 커져도(ringScale 1.5) 아래 안내 글자와 이웃을 덮지 않는다"
+      "description": "버튼 둘레에 늘 비워 두는 자리 (lg 20 · md 16 · sm 12 = (지름 + 8) × (ringScale − 1) / 2). 고리가 가장 커져도(ringScale 1.5) 아래 안내 글자와 이웃을 덮지 않는다"
     }
   ],
   "tokens": [
     "micButton.size",
+    "micButton.sizeMd",
+    "micButton.sizeSm",
     "micButton.ringScale",
     "color.primary",
     "color.onPrimary",
@@ -129,7 +158,14 @@
     "motion.duration.fast",
     "motion.duration.slow",
     "motion.ease.standard",
-    "micButton.ringRoom"
+    "micButton.ringRoom",
+    "micButton.ringRoomMd",
+    "micButton.ringRoomSm",
+    "icon.size.sm",
+    "icon.size.md",
+    "space.2",
+    "space.3",
+    "size.touch"
   ],
   "motion": [
     {
@@ -170,15 +206,16 @@
       "Space · Enter 로 켜기·끄기 (토글)"
     ],
     "minTouch": 44,
-    "largeText": "버튼 72 고정, 안내 글자는 배율대로 커지고 두 문구 중 긴 쪽이 높이.",
+    "largeText": "버튼 지름은 size 대로 고정(40 · 56 · 72), 안내 글자는 배율대로 커지고 두 문구 중 긴 쪽이 높이.",
     "notes": [
       "길게 누르기(누르는 동안 녹음)의 대체 동작: 짧게 누르면 켜지고 다시 누르면 꺼진다 — 기준은 motion.duration.slow(400ms)",
-      "스위치 제어·음성 제어도 토글로 끝까지 쓸 수 있다"
+      "스위치 제어·음성 제어도 토글로 끝까지 쓸 수 있다",
+      "sm(40)도 누를 수 있는 영역은 44 — 보이는 원보다 넓게 잡는다. md · lg 는 원이 곧 누르는 영역"
     ]
   },
   "platform": {
-    "web": "pointerdown 에서 켜고 pointerup 시각으로 길게/짧게 판정. 고리는 CSS scale 변수",
-    "swiftui": "Button 대신 .onLongPressGesture(minimumDuration: 0, pressing:) 로 누름 추적 + 짧은 탭이면 토글. 고리 Circle().stroke().scaleEffect(1 + (ringScale-1)*level).animation(.snappy). AVAudioRecorder.averagePower → level",
-    "compose": "Modifier.pointerInput { detectTapGestures(onPress = { … tryAwaitRelease() … }) } 로 길게/짧게 판정, semantics { onClick(toggle) }. graphicsLayer { scaleX = scaleY = ring } (animateFloatAsState snappy). AudioRecord RMS → level"
+    "web": "pointerdown 에서 켜고 pointerup 시각으로 길게/짧게 판정. 고리는 CSS scale 변수. size 는 지름 · 고리 자리(padding) · 아이콘 · 안내 간격을 한 표에서 고르고, sm 은 hit-area 로 44",
+    "swiftui": "Button 대신 .onLongPressGesture(minimumDuration: 0, pressing:) 로 누름 추적 + 짧은 탭이면 토글. 고리 Circle().stroke().scaleEffect(1 + (ringScale-1)*level).animation(.snappy). AVAudioRecorder.averagePower → level. size: TMicButtonSize(.sm · .md · .lg, 기본 .lg) → frame(width: d, height: d) 와 고리 자리 .padding(ringRoom) · 아이콘 크기를 함께 고른다. sm 은 44 frame 에 .contentShape(Circle()) · 제스처를 걸고 그 안에 40 원을 그리며, 고리 자리 padding 은 그 44 칸 바깥으로 ringRoomSm − 2 = 10(전체 64 — 웹과 같음)",
+    "compose": "Modifier.pointerInput { detectTapGestures(onPress = { … tryAwaitRelease() … }) } 로 길게/짧게 판정, semantics { onClick(toggle) }. graphicsLayer { scaleX = scaleY = ring } (animateFloatAsState snappy). AudioRecord RMS → level. size: TMicButtonSize(Sm · Md · Lg, 기본 Lg) → Modifier.size(d) 와 고리 자리 padding(ringRoom) · 아이콘 크기를 함께 고른다. sm 은 Modifier.size(44) 칸에 pointerInput · semantics 를 걸고 그 안에 40 원을 그리며, 고리 자리 padding 은 그 44 칸 바깥으로 ringRoomSm − 2 = 10(전체 64 — 웹과 같음). minimumInteractiveComponentSize() 는 레이아웃을 48 로 키워 웹과 어긋나므로 쓰지 않는다"
   }
 }

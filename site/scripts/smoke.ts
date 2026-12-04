@@ -19,6 +19,7 @@
  *   - ChatComposer box: 한 줄 ↔ 두 줄이 직전 높이에서 튐 없이 이어지고 칸 · 포커스 · 글이 그대로, 동작 줄이기면 즉시, 주 버튼이 바뀌어도 포커스가 그 버튼에 남음 (Chromium · WebKit)
  *   - 후리가나 규칙 (Chromium · WebKit)
  *   - Tabs panelHeight: 기본은 탭을 바꿔도 패널 자리 높이 그대로, selected 는 짧은 탭에서 자리가 줄고(직전 높이에서 이어서, 동작 줄이기면 즉시) 탭 줄은 화면에서 제자리 (Chromium · WebKit)
+ *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
@@ -1432,6 +1433,62 @@ console.log('▸ 제자리 편집 (Chromium · WebKit)');
   try {
     const wk = await webkit.launch();
     await inlineEditChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+async function micButtonSizeChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const { page, errors, close } = await open(browser, 390, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+  try {
+    await go(page, '/learning/mic-button');
+    await page.locator('[data-smoke-mic="sm"]').scrollIntoViewIfNeeded();
+    // 고리가 level 1 로 커지는 snappy 스프링이 끝날 때까지
+    await page.waitForTimeout(600);
+    const want = { sm: { d: 40, icon: 16 }, md: { d: 56, icon: 20 }, lg: { d: 72, icon: 24 } } as const;
+    for (const size of ['sm', 'md', 'lg'] as const) {
+      const mic = page.locator(`[data-smoke-mic="${size}"]`);
+      // 390 에서는 칸이 세로로 쌓인다 — elementFromPoint 는 화면 안 점만 보므로 재기 전에 화면 안으로
+      await mic.scrollIntoViewIfNeeded();
+      const m = await mic.evaluate((b) => {
+        const B = b.getBoundingClientRect();
+        const room = b.parentElement!.getBoundingClientRect();
+        const ring = b.querySelector('span')!.getBoundingClientRect();
+        const hint = b.parentElement!.nextElementSibling!.getBoundingClientRect();
+        const icon = b.querySelector('svg')!.getBoundingClientRect();
+        const cx = B.left + B.width / 2;
+        const cy = B.top + B.height / 2;
+        // 지름 44 의 가장자리 바로 안쪽(중심에서 21) 네 점이 버튼을 누르는지
+        const touch = [[21, 0], [-21, 0], [0, 21], [0, -21]].every(([dx, dy]) => b.contains(document.elementFromPoint(cx + dx!, cy + dy!)));
+        return { w: B.width, h: B.height, ringOut: Math.max(room.top - ring.top, ring.bottom - room.bottom, room.left - ring.left, ring.right - room.right), ringBottom: ring.bottom, hintTop: hint.top, icon: icon.width, touch };
+      });
+      const name = `${size}`;
+      if (Math.abs(m.w - want[size].d) > 0.5 || Math.abs(m.h - want[size].d) > 0.5) problems.push(`${name} 지름 ${m.w}×${m.h} (기대 ${want[size].d})`);
+      if (Math.abs(m.icon - want[size].icon) > 0.5) problems.push(`${name} 아이콘 ${m.icon} (기대 ${want[size].icon})`);
+      // 고리는 원 밖 4(-inset-1)에서 시작하고 ringRoom 은 그 바깥으로 커지는 몫이라, 비워 둔 자리 밖으로는 4 까지만 나간다 (lg 도 같다)
+      if (m.ringOut > 4.5) problems.push(`${name} 가장 큰 고리가 비워 둔 자리 밖으로 ${m.ringOut.toFixed(1)}px 나감`);
+      if (m.ringBottom > m.hintTop + 0.5) problems.push(`${name} 고리가 안내 글자를 덮음`);
+      if (!m.touch) problems.push(`${name} 누를 수 있는 영역이 44 보다 작음`);
+    }
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  await close();
+  if (problems.length) fail(`${label} MicButton 크기: ${problems.join(', ')}`);
+  else ok(`${label} MicButton 크기: sm 40 · md 56 · lg 72 지름과 아이콘 16 · 20 · 24, 가장 큰 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상`);
+}
+
+if (targets.includes('/learning/mic-button')) {
+  console.log('▸ MicButton 크기 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await micButtonSizeChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await micButtonSizeChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
