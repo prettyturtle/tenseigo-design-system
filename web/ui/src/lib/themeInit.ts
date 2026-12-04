@@ -17,21 +17,48 @@ export const COOKIE_VALUES = {
   density: ['app', 'site', 'admin'],
 } as const;
 
+/** 밝기를 고르는 방법 — 'system' 이면 기기(OS)의 밝기를 따라가고, 'light' · 'dark' 면 그 밝기로 고정한다 */
+export type ThemeMode = 'system' | 'light' | 'dark';
+export const THEME_MODES = ['system', 'light', 'dark'] as const satisfies readonly ThemeMode[];
+
+export interface FirstThemeInput {
+  /** 저장소(또는 쿠키)에 적힌 값 */
+  stored?: { theme?: unknown; themeMode?: unknown };
+  /** 첫 화면 스크립트가 <html data-theme> 에 건 값 */
+  html?: string;
+  /** ThemeProvider defaults */
+  defaults?: { theme?: string; themeMode?: string };
+  /** 지금 기기가 어두운 화면인지 (prefers-color-scheme: dark) */
+  osDark: boolean;
+}
+
+/** 첫 밝기와 고른 방법. 저장값 > defaults.themeMode 'system' > (예전 규칙) html > defaults.theme > 기기 밝기 */
+export function firstTheme({ stored, html, defaults, osDark }: FirstThemeInput): { theme: (typeof COOKIE_VALUES.theme)[number]; themeMode: ThemeMode } {
+  const ok = (v: unknown) => COOKIE_VALUES.theme.find((t) => t === v);
+  const os = osDark ? 'dark' : 'light';
+  const stored_ = ok(stored?.theme);
+  // system 일 때 저장된 theme 은 마지막으로 본 밝기일 뿐이라 쓰지 않는다
+  if (stored?.themeMode === 'system' || (!stored_ && defaults?.themeMode === 'system')) return { theme: os, themeMode: 'system' };
+  const theme = stored_ ?? ok(html) ?? ok(defaults?.theme) ?? os;
+  return { theme, themeMode: theme };
+}
+
 /** 스크립트 안에 넣는 값 — `</script>` 로 태그를 닫아 버리지 않게 < 를 이스케이프한다 */
 const js = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
 
 /**
  * <head> 에 그대로 넣는 스크립트를 만든다. 첫 화면이 그려지기 전에 저장된 모드를 <html> 에 걸어 밝기가 번쩍 바뀌지 않게 한다.
- * 기본값은 ThemeProvider 와 같다: OS 밝기, 달로 정한 계절, app 밀도, OS 동작 줄이기.
+ * 기본값은 ThemeProvider 와 같다: OS 밝기, 달로 정한 계절, app 밀도, OS 동작 줄이기. 저장된 themeMode 가 'system' 이면 저장된 밝기 대신 지금 OS 밝기.
  */
 export function makeThemeInitScript({ storageKey = STORAGE_KEY, density = 'app', cookie }: ThemeInitOptions = {}): string {
+  // 쿠키가 밝기를 적었으면 themeMode 도 쿠키 것으로 바꾼다 — 쿠키의 light 가 저장소의 system 에 지지 않게
   const fromCookie = cookie
-    ? `var c=(document.cookie.match(/(?:^|; )${cookie.replace(/[^\w-]/g, '')}=([^;]*)/)||[])[1];if(c){try{var k=JSON.parse(decodeURIComponent(c));for(var p in k)s[p]=k[p];}catch(e){}}`
+    ? `var c=(document.cookie.match(/(?:^|; )${cookie.replace(/[^\w-]/g, '')}=([^;]*)/)||[])[1];if(c){try{var k=JSON.parse(decodeURIComponent(c));if(k&&(k.theme||k.themeMode))s.themeMode=k.themeMode;for(var p in k)s[p]=k[p];}catch(e){}}`
     : '';
   // 계절 규칙은 modeVars 의 seasonOfMonth 와 같아야 한다 (스크립트 글자라 함수를 부를 수 없어 테스트가 맞춰 본다)
   // 저장소·쿠키는 누구나 고칠 수 있으므로 parseThemeCookie 와 같은 허용 목록에 있는 값만 건다
   return `(function(){try{var d=document.documentElement,s=JSON.parse(localStorage.getItem(${js(storageKey)})||'{}'),m=new Date().getMonth()+1,mq=function(q){return matchMedia(q).matches};if(!s||typeof s!=='object')s={};var A=${js(COOKIE_VALUES)},ok=function(k){var v=s[k];return typeof v==='string'&&A[k].indexOf(v)>=0?v:''};${fromCookie}
-d.dataset.theme=ok('theme')||(mq('(prefers-color-scheme: dark)')?'dark':'light');
+d.dataset.theme=(s.themeMode==='system'?'':ok('theme'))||(mq('(prefers-color-scheme: dark)')?'dark':'light');
 d.dataset.season=ok('season')||(m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter');
 d.dataset.density=ok('density')||${js(density)};
 d.dataset.motion=(typeof s.reducedMotion==='boolean'?s.reducedMotion:mq('(prefers-reduced-motion: reduce)'))?'reduce':'full';}catch(e){}})();`;
@@ -42,7 +69,10 @@ export const themeInitScript = makeThemeInitScript();
 
 /** 쿠키에 담는 밝기 상태 — 서버에서 그리는 앱(Next)이 첫 그림을 브라우저와 같게 그리려고 읽는다 */
 export interface ThemeCookieState {
+  /** 마지막으로 그린 밝기. themeMode 가 'system' 이면 서버가 첫 그림에 쓰는 짐작일 뿐이고 브라우저는 기기 밝기로 맞춘다 */
   theme?: 'light' | 'dark';
+  /** 'system' 이면 기기 밝기를 따라간다. 없으면 theme 을 고른 것 */
+  themeMode?: 'system';
   season?: 'spring' | 'summer' | 'autumn' | 'winter';
   density?: 'app' | 'site' | 'admin';
   reducedMotion?: boolean;
@@ -68,6 +98,7 @@ export function parseThemeCookie(value: string | undefined): ThemeCookieState {
     const v = raw[k];
     if (typeof v === 'string' && (COOKIE_VALUES[k] as readonly string[]).includes(v)) (out as Record<string, string>)[k] = v;
   }
+  if (raw.themeMode === 'system') out.themeMode = 'system';
   if (typeof raw.reducedMotion === 'boolean') out.reducedMotion = raw.reducedMotion;
   return out;
 }

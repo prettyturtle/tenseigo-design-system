@@ -124,7 +124,7 @@ export function App() {
 
 | 모드 | 값 | 기본값 |
 |---|---|---|
-| 밝기 | `light` · `dark` | OS 설정 |
+| 밝기 | `light` · `dark` — `themeMode` 가 `'system'` 이면 OS 밝기를 따라가며 OS 가 바뀔 때 함께 바뀝니다 | 처음 연 순간의 OS 설정(그 뒤로 기억). `defaults={{ themeMode: 'system' }}` 면 사용자가 고르기 전까지 OS 를 따라갑니다 |
 | 계절 | `spring` · `summer` · `autumn` · `winter` — 강조색과 바탕 색감이 바뀝니다 | 오늘 날짜의 계절 |
 | 밀도 | `app`(앱) · `site`(소개 사이트) · `admin`(관리 화면 — 촘촘하고 튕김 없음) | `app` |
 | 동작 줄이기 | `reducedMotion: true` 면 이동 · 확대 대신 투명도만 | OS 설정 |
@@ -134,10 +134,12 @@ import { ThemeToggle } from '@tenseigo/ui/actions/ThemeToggle';
 import { useTheme } from '@tenseigo/ui/theme/ThemeProvider';
 
 function Settings() {
-  const { season, setSeason } = useTheme();
+  // themeMode: 'system' · 'light' · 'dark' (고른 방법), theme: 지금 보이는 'light' · 'dark'
+  const { season, setSeason, themeMode, setThemeMode } = useTheme();
   return (
     <>
       <ThemeToggle />
+      <button onClick={() => setThemeMode('system')}>시스템 설정 ({themeMode})</button>
       <button onClick={() => setSeason('winter')}>겨울로 ({season})</button>
     </>
   );
