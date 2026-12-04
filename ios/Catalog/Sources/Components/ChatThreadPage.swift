@@ -52,7 +52,7 @@ struct ChatThreadPage: View {
       }
       let page = olderPages
       let batch = (1...6).map { i in
-        TChatMessage(id: "old\(page)-\(i)", side: i.isMultiple(of: 2) ? .me : .other, name: i.isMultiple(of: 2) ? nil : "하루", line: "{昨日|きのう}の{話|はなし} \(page)-\(i)", avatarText: "春", revealable: false)
+        TChatMessage(id: "old\(page)-\(i)", side: i.isMultiple(of: 2) ? .me : .other, name: i.isMultiple(of: 2) ? nil : "하루", line: "{昨日|きのう}の{話|はなし}", time: "어제 \(page)-\(i)", avatarText: i.isMultiple(of: 2) ? nil : "春", revealable: false)
       }
       messages.insert(contentsOf: batch, at: 0)
       older = olderPages >= 3 ? .end : .idle

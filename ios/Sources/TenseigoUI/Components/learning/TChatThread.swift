@@ -85,8 +85,9 @@ public struct TChatThread<Composer: View>: View {
   private let composer: Composer
   @State private var atBottom = true
   @State private var unread = false
-  /// 보이는 맨 위 말 — 위쪽에 말이 붙거나 맨 위 줄 높이가 바뀌어도 이 말을 제자리에 둔다(scrollTargetLayout 이 따라 적는다)
-  @State private var position = ScrollPosition(idType: String.self)
+  @State private var position = ScrollPosition()
+  /// 줄마다의 내용 속 위치와 보이는 영역 위끝 — 굴릴 때마다 적지만 화면을 다시 그리지 않게 관찰하지 않는 상자에 둔다
+  @State private var memo = ScrollMemo()
   /// 지금 앞에 붙어 있는 말 수 — 앞쪽 묶음을 읽어 줄 때(「N개를 더 불러왔어요」)
   @State private var olderCount = 0
   /// 이번 차례(상태 · 첫 말이 바뀌기 전)에 앞쪽 묶음을 이미 불렀나 — 위 끝 근처 굴림과 맨 위 줄이 같이 불러도 한 번만
@@ -94,6 +95,7 @@ public struct TChatThread<Composer: View>: View {
   @Environment(\.tenseigo) private var ts
 
   private static var bottomID: String { "tenseigo-chat-bottom" }
+  private static var contentSpace: String { "tenseigo-chat-content" }
 
   /// `typing` 을 주면 그 사람이 입력 중인 점 세 개가 맨 아래에. `plain` 은 일반 채팅(대사를 풀지 않고 상대 말도 가리지 않는다). `composer` 는 아래 입력 자리.
   /// `otherStyle: .text` 는 상대 말을 말풍선 없는 글 문단으로(상대가 한 명뿐인 AI 튜터처럼), `showMeIdentity: false` 는 내 이름 · 얼굴을 숨기고, `fitMine` 은 내 말풍선을 글 길이만큼(최대 88%).
@@ -123,12 +125,15 @@ public struct TChatThread<Composer: View>: View {
           }
           LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(Array(messages.enumerated()), id: \.element.id) { i, m in
-              row(m).padding(.top, Self.rowGap(index: i, continued: Self.isContinued(m, first: messages.first?.id), divider: m.divider != nil))
+              row(m)
+                // 내용 속 위치는 굴려도 그대로고, 위쪽이 바뀔 때만 움직인다 — 그만큼 되굴려 보던 말을 제자리에(간격을 빼고 재야 첫 줄 간격이 생겨도 같이 밀린다)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.contentSpace)).minY } action: { y in rowMoved(m.id, y) }
+                .onDisappear { memo.rows[m.id] = nil }
+                .padding(.top, Self.rowGap(index: i, continued: Self.isContinued(m, first: messages.first?.id), divider: m.divider != nil))
             }
             if let typing { typingRow(typing).padding(.top, messages.isEmpty ? 0 : TenseigoSpace.s4) }
             Color.clear.frame(height: 1).padding(.top, messages.isEmpty && typing == nil ? 0 : TenseigoSpace.s4).id(Self.bottomID)
           }
-          .scrollTargetLayout()
           .accessibilityElement(children: .contain)
           .accessibilityLabel(label ?? t.chatLog)
         }
@@ -136,6 +141,7 @@ public struct TChatThread<Composer: View>: View {
         // 넓은 화면(아이패드)에서는 가운데 열(sheet.maxWidth) — 말풍선이 화면 폭을 따라 끝없이 늘지 않게
         .frame(maxWidth: TenseigoComponent.Sheet.maxWidth)
         .frame(maxWidth: .infinity)
+        .coordinateSpace(.named(Self.contentSpace))
       }
       // 처음에만 맨 아래에서 시작한다 — 내용이 자랄 때의 기준점으로 쓰면 위로 올려 읽던 자리가 밀린다
       .defaultScrollAnchor(.bottom, for: .initialOffset)
@@ -145,9 +151,11 @@ public struct TChatThread<Composer: View>: View {
           near: Self.isNearBottom(contentHeight: g.contentSize.height, offset: g.contentOffset.y, visible: g.containerSize.height),
           top: Self.isNearTop(offset: g.contentOffset.y, visible: g.containerSize.height),
           height: g.contentSize.height,
-          room: g.containerSize.height - g.contentInsets.top - g.contentInsets.bottom
+          room: g.containerSize.height - g.contentInsets.top - g.contentInsets.bottom,
+          viewTop: g.contentOffset.y + g.contentInsets.top
         )
       } action: { old, new in
+        memo.viewTop = new.viewTop
         let step = Self.scrollStep(old: old, new: new, atBottom: atBottom, olderStatus: onLoadOlder == nil ? nil : olderStatus)
         if step.follow {
           proxy.scrollTo(Self.bottomID, anchor: .bottom)
@@ -187,6 +195,26 @@ public struct TChatThread<Composer: View>: View {
   }
 
   /// 맨 아래면 바로 따라가고(웹처럼 움직임 없이), 위에서 읽는 중이면 새 말이 늘었을 때만 「새 메시지 보기」
+  /// 줄의 내용 속 위치가 바뀌었다 — 같은 차례에 바뀐 줄을 모아 한 번에 맞춘다
+  private func rowMoved(_ id: String, _ y: CGFloat) {
+    if let was = memo.rows[id] {
+      if was != y { memo.shifts[id] = y - was }
+    } else {
+      memo.fresh.insert(id)
+    }
+    memo.rows[id] = y
+    guard !memo.flushQueued else { return }
+    memo.flushQueued = true
+    Task { @MainActor in
+      memo.flushQueued = false
+      let shift = Self.anchorShift(rows: memo.rows, shifts: memo.shifts, fresh: memo.fresh, viewTop: memo.viewTop)
+      memo.shifts = [:]
+      memo.fresh = []
+      // 맨 아래를 따라가는 중이면 아래 붙이기가 맡는다
+      if shift != 0, !atBottom { position.scrollTo(y: memo.viewTop + shift) }
+    }
+  }
+
   private func follow(_ proxy: ScrollViewProxy, grew: Bool) {
     if atBottom {
       proxy.scrollTo(Self.bottomID, anchor: .bottom)
@@ -390,6 +418,19 @@ public struct TChatThread<Composer: View>: View {
     return (at ?? 0, ids.count > previous.count && ids.last != previous.last, previous.first != nil && at == nil)
   }
 
+  /// 보이는 영역 위끝에 걸친 줄(없으면 맨 위 줄)이 내용 속에서 움직인 만큼 — 이만큼 굴리면 그 줄이 화면에서 제자리다.
+  /// 위쪽에 말이 붙거나 맨 위 줄 높이가 바뀌면 보이는 줄이 모두 같이 밀리고, 보이는 영역 안의 말풍선이 자란 것은 위끝 줄을 밀지 않는다.
+  /// 맨 아래에서의 거리(웹)는 쓰지 않는다 — 지연 목록은 아직 그리지 않은 아래 줄 높이를 어림해 전체 높이가 함께 흔들린다
+  nonisolated static func anchorShift(rows: [String: CGFloat], shifts: [String: CGFloat], fresh: Set<String>, viewTop: CGFloat) -> CGFloat {
+    // 바뀌기 전 자리로 비교한다 — 이번에 처음 그려진 줄(앞에 막 붙은 말)은 이전 자리가 없어 기준이 될 수 없다
+    let before = rows.compactMap { id, y -> (String, CGFloat)? in
+      fresh.contains(id) ? nil : (id, y - (shifts[id] ?? 0))
+    }
+    let anchor = before.filter { $0.1 <= viewTop }.max { $0.1 < $1.1 } ?? before.min { $0.1 < $1.1 }
+    guard let anchor else { return 0 }
+    return shifts[anchor.0] ?? 0
+  }
+
   /// 말 사이 간격 — 맨 앞은 0, 이어 말하면 space.2(구분선이 끼면 그대로 space.4)
   nonisolated static func rowGap(index: Int, continued: Bool, divider: Bool) -> CGFloat {
     index == 0 ? 0 : continued && !divider ? TenseigoSpace.s2 : TenseigoSpace.s4
@@ -437,6 +478,17 @@ struct TChatScrollSpot: Equatable {
   let top: Bool
   let height: CGFloat
   let room: CGFloat
+  /// 보이는 영역 위끝의 내용 속 위치(ScrollPosition 의 y 와 같은 기준)
+  var viewTop: CGFloat = 0
+}
+
+/// 굴림 기록 — 관찰하지 않는 상자라 굴릴 때마다 적어도 화면을 다시 그리지 않는다
+private final class ScrollMemo {
+  var rows: [String: CGFloat] = [:]
+  var shifts: [String: CGFloat] = [:]
+  var fresh: Set<String> = []
+  var viewTop: CGFloat = 0
+  var flushQueued = false
 }
 
 /// 앞쪽 묶음 차례 — 상태나 첫 말이 바뀌면 다시 부를 수 있다

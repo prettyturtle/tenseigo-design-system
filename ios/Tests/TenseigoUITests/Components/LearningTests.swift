@@ -95,6 +95,18 @@ import Testing
     #expect(!T.scrollStep(old: top, new: top, atBottom: false, olderStatus: nil).ask)
   }
 
+  /// 보던 말 지키기 — 위끝에 걸친 줄이 밀린 만큼 굴리고, 막 붙은 줄 · 보이는 영역 안에서 자란 말풍선은 기준이 아니다
+  @Test func anchorShiftKeepsTheTopRow() {
+    typealias T = TChatThread<EmptyView>
+    // 앞에 붙음: 보이는 줄이 모두 300 밀렸고 새 줄 n1 은 처음 그려졌다 — 맨 위 끝(0)이라 걸친 줄이 없으면 가장 위의 옛 줄
+    #expect(T.anchorShift(rows: ["n1": 16, "a": 400, "b": 550], shifts: ["a": 300, "b": 300], fresh: ["n1"], viewTop: 0) == 300)
+    // 위끝(200)에 걸친 줄 a(180)는 그대로, 그 아래 줄만 밀림(보이는 말풍선이 자람) — 굴리지 않는다
+    #expect(T.anchorShift(rows: ["a": 180, "b": 380], shifts: ["b": 40], fresh: [], viewTop: 200) == 0)
+    // 맨 위 줄 높이가 줄었다 — 걸친 줄도 같이 올라간 만큼
+    #expect(T.anchorShift(rows: ["a": 136, "b": 336], shifts: ["a": -44, "b": -44], fresh: [], viewTop: 200) == -44)
+    #expect(T.anchorShift(rows: [:], shifts: [:], fresh: [], viewTop: 0) == 0)
+  }
+
   @Test func olderAskRules() {
     typealias T = TChatThread<EmptyView>
     #expect(T.isNearTop(offset: 300, visible: 400) && !T.isNearTop(offset: 401, visible: 400))
