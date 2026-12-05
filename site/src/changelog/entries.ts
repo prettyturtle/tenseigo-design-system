@@ -34,6 +34,13 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'SpeechResult 에 낱말의 언어 wordLang 을 더했습니다 — 일본어가 아닌 문장이면 언어를 넘깁니다(예: en). 낱말과 받아 적는 중인 글에만 그 언어가 붙어 화면 읽기가 그 언어 발음으로 읽고, 판정 글자 · 「인식된 말 없음」 · 묶음 이름은 화면 언어 그대로입니다. 후리가나 표기를 읽지 않고 글자 그대로 기본 글꼴로 그리며, 기본 모양 · 글자만 모양 둘 다 됩니다. 주지 않으면 지금처럼 일본어입니다', page: '/learning/speech-result' },
+      { type: 'fixed', text: 'Resizable 의 stackBelow 를 주면 넓은 나란히 배치에서도 목록 패널에 Tab 이 한 번 더 멈추던 것을 고쳤습니다 — 높이를 묶어 스크롤하는 패널(첫 패널 · stackedHeight 를 준 패널)은 실제로 위아래로 쌓인 동안에만 Tab 으로 갑니다. 서버 첫 화면에는 Tab 멈춤이 없고, 쌓였는지는 화면이 뜬 뒤에 읽습니다', page: '/backoffice/resizable' },
+    ],
+  },
+  {
     version: '0.7.0',
     date: '2026-12-05',
     upgrade: ['SpeechJudge 로 Record<SpeechJudge, …> 표나 빠짐없는 switch 를 만든 코드가 있으면 새 판정 \'missing\' 의 칸을 더합니다'],
