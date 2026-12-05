@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'SaveBar 에 저장만 막는 saveDisabled 를 더했습니다 — 검사에 걸린 칸이 있어 아직 저장할 수 없으면 저장 버튼만 꺼지고, 막대 · 「취소」 · 막대 글 · guardUnload · 편집 잠금 띠는 그대로입니다. 꺼진 저장 버튼은 막대 글을 설명으로 읽으므로 무엇을 고치면 되는지 message 에 적습니다. 주지 않으면 지금 그대로입니다', page: '/backoffice/save-bar' },
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-04',
     upgrade: [

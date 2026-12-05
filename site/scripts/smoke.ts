@@ -22,6 +22,7 @@
  *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -362,8 +363,9 @@ for (const width of [1440, 1024, 768, 390, 320]) {
   if (bad.length) fail(`${width}px 가로 넘침: ${bad.join(', ')}`);
   else ok(`${width}px — ${list.length}페이지 넘침 없음`);
   if (width === 320) {
-    // 미리보기 칸을 하나도 못 찾으면 검사가 아무것도 안 본 것이다 — 통과로 치지 않는다
-    if (!previewRoots) fail('320px 미리보기 칸([data-preview])을 하나도 찾지 못함 — kit 의 Example · VariantGrid 표시가 빠졌는지 확인');
+    // 미리보기 칸을 하나도 못 찾으면 검사가 아무것도 안 본 것이다 — 통과로 치지 않는다. SMOKE_ONLY 가 백오피스만 고르면 볼 페이지가 없다
+    if (list.length === 1) ok('320px — SMOKE_ONLY 가 고른 페이지가 모두 백오피스라 미리보기 안 넘침은 보지 않음');
+    else if (!previewRoots) fail('320px 미리보기 칸([data-preview])을 하나도 찾지 못함 — kit 의 Example · VariantGrid 표시가 빠졌는지 확인');
     else if (inside.length) fail(`320px 미리보기 안 넘침 ${inside.length}건: ${inside.slice(0, 8).join(' | ')}`);
     else ok(`320px — 미리보기 칸 ${previewRoots}개 안에서 상자 밖으로 나간 요소·글자 없음 (${list.length - 1}페이지)`);
     // 달력은 칸보다 넓다 — 여는 순간부터(첫 프레임 포함) 화면 안 [8, 폭−8] 에 그려져야 한다
@@ -1691,6 +1693,88 @@ if (targets.some((p) => p.includes('/data-display/swipe-actions'))) {
   try {
     const wk = await webkit.launch();
     await swipeSelectedChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// SaveBar 저장만 막기(이슈 #21) — 「아직 저장할 수 없는 변경」 예제에서 제목을 지워 저장을 막고, 어떤 길로도 onSave 가 불리지 않는지(예제가 data-smoke-saves 로 센다) 본다
+async function saveBarBlockedChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: true });
+  page.setDefaultTimeout(8000);
+  try {
+    await go(page, '/backoffice/save-bar');
+    const fig = page.locator('main figure').filter({ hasText: '아직 저장할 수 없는 변경' }).first();
+    await fig.scrollIntoViewIfNeeded();
+    const saves = () => fig.locator('[data-smoke-saves]').getAttribute('data-smoke-saves');
+    const field = fig.getByRole('textbox', { name: '장면 제목' });
+    const bar = fig.getByRole('region', { name: '저장하지 않은 변경' });
+    const save = bar.getByRole('button', { name: '저장', exact: true });
+    const unloadAsks = () =>
+      page.evaluate(() => {
+        const e = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(e);
+        return e.defaultPrevented;
+      });
+    if (await unloadAsks()) problems.push('변경이 없는데 beforeunload 를 막음');
+
+    await field.fill('');
+    await bar.waitFor();
+    if (!(await save.isDisabled())) problems.push('제목을 지웠는데 저장 버튼이 켜져 있음');
+    const described = await save.evaluate((b) => document.getElementById(b.getAttribute('aria-describedby') ?? '')?.textContent ?? '');
+    if (!described.includes('제목이 비어 있어요')) problems.push(`꺼진 저장 버튼의 설명이 막대 글이 아님 (${described || '없음'})`);
+    // 누르기 — 강제로 누르기 · 화면 점 누르기 · 스크립트 click()
+    await save.click({ force: true });
+    const box = (await save.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await save.evaluate((b: HTMLButtonElement) => b.click());
+    // 키보드 — 칸에서 Enter, Tab 으로 지나가며 저장 버튼에 포커스가 가지 않음, 포커스를 줘도 받지 않음
+    await field.focus();
+    await page.keyboard.press('Enter');
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab');
+      if (await save.evaluate((b) => b === document.activeElement)) problems.push(`Tab ${i + 1}번째에 꺼진 저장 버튼이 포커스를 받음`);
+    }
+    await save.evaluate((b: HTMLButtonElement) => b.focus());
+    if (await save.evaluate((b) => b === document.activeElement)) problems.push('꺼진 저장 버튼이 focus() 로 포커스를 받음');
+    await page.waitForTimeout(150);
+    if ((await saves()) !== '0') problems.push(`꺼진 저장으로 onSave 가 ${await saves()}번 불림`);
+    if (!(await bar.isVisible())) problems.push('저장을 막았는데 막대가 사라짐');
+    if (!(await unloadAsks())) problems.push('저장을 막은 동안 guardUnload 가 묻지 않음');
+
+    // 「취소」로 되돌리면 막대가 사라지고 저장은 여전히 0번
+    await bar.getByRole('button', { name: '취소', exact: true }).click();
+    await bar.waitFor({ state: 'detached' });
+    if ((await field.inputValue()) !== '첫 등교') problems.push(`취소했는데 제목이 「${await field.inputValue()}」`);
+    if ((await saves()) !== '0') problems.push('취소했는데 onSave 가 불림');
+
+    // 대조 — 올바른 값이면 같은 버튼이 저장한다(세는 장치가 살아 있는지)
+    await field.fill('두 번째 등교');
+    await bar.waitFor();
+    if (await save.isDisabled()) problems.push('올바른 제목인데 저장 버튼이 꺼져 있음');
+    if (await save.getAttribute('aria-describedby')) problems.push('켜진 저장 버튼에 설명이 남음');
+    await save.click();
+    await page.waitForTimeout(150);
+    if ((await saves()) !== '1') problems.push(`올바른 제목으로 저장했는데 onSave 횟수 ${await saves()}`);
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  await close();
+  if (problems.length) fail(`${label} SaveBar saveDisabled: ${problems.join(', ')}`);
+  else ok(`${label} SaveBar saveDisabled: 꺼진 저장은 누르기 · Tab · focus() · 칸에서 Enter 로 저장되지 않고 막대 글을 설명으로 읽음, 막대 · guardUnload 그대로, 「취소」로 되돌림`);
+}
+
+if (targets.some((p) => p.includes('/backoffice/save-bar'))) {
+  console.log('▸ SaveBar saveDisabled (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await saveBarBlockedChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await saveBarBlockedChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
