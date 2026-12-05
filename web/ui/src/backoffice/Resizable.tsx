@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useControllable } from '../inputs/hooks.ts';
 import { cn } from '../lib/cn.ts';
 import { useUiText } from '../theme/UiTextProvider.tsx';
@@ -13,6 +13,11 @@ export interface ResizablePanel {
   maxSize?: number;
   /** 패널의 읽어 주는 이름 (예: 장면 목록) */
   label?: string;
+  /**
+   * stackBelow 로 위아래로 쌓였을 때의 높이 (숫자는 px, 문자열은 CSS 길이 — 예: '70dvh'). 주면 그 높이에 맞추고 안에서 스크롤한다.
+   * 칸 높이에 맞춰 채우거나 안에서 스크롤하는 내용(맨 아래로 스크롤하는 ChatThread · 보이는 행만 그리는 표 · h-full 로 채우는 내용)에 준다 — 없으면 쌓였을 때 높이가 내용 길이라 무너지거나 행을 다 그린다. 없으면 첫 패널은 화면 높이의 40% 까지, 나머지는 내용 길이대로
+   */
+  stackedHeight?: number | string;
 }
 
 export interface ResizableProps {
@@ -28,6 +33,12 @@ export interface ResizableProps {
   storageKey?: string;
   /** 가르는 손잡이의 읽어 주는 이름 */
   handleLabel?: string;
+  /**
+   * 좌우 배치(horizontal)를, 가장 가까운 @container 칸(AdminShell 의 틀 등)의 폭이 이 breakpoint 보다 좁으면 위아래로 쌓는다.
+   * 쌓이면 손잡이를 숨기고(Tab · 읽어 주기에서도 빠짐), 첫 패널은 높이를 묶어 안에서 스크롤, 나머지는 내용 길이대로 이어진다. 크기(%)는 그대로 두었다가 넓어지면 돌아온다.
+   * 없으면 쌓지 않는다. 위에 @container 칸이 없으면 쌓이지 않고, 사이에 다른 @container 칸(FormSection · DataTable 등)이 있으면 그 칸 폭으로 잰다
+   */
+  stackBelow?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 }
 
@@ -35,6 +46,16 @@ const MIN = 10;
 const MAX = 90;
 const STEP = 2;
 const BIG_STEP = 10;
+
+// 기준 폭은 breakpoint 토큰 값 — px 라 글자 크기 설정과 무관하게 AdminShell(@min-[1024px]) 과 같은 폭에서 바뀐다.
+// Tailwind 가 소스에서 클래스를 찾으므로 폭마다 글자 그대로 적는다. !important 는 className 의 높이와 패널의 inline flex 를 이기기 위해서다.
+// min-h-auto 는 flex-1 로 놓인 틀(기본 min-h-0)이 남은 높이로 줄어 쌓인 패널이 틀 밖으로 넘치지 않게 한다
+const STACK = {
+  sm: { root: '@max-[640px]:h-auto! @max-[640px]:min-h-auto @max-[640px]:flex-col', handle: '@max-[640px]:hidden', panel: '@max-[640px]:flex-none!', first: '@max-[640px]:max-h-[40dvh]', fixed: '@max-[640px]:h-(--stacked-height)', rest: '@max-[640px]:border-t @max-[640px]:border-border' },
+  md: { root: '@max-[768px]:h-auto! @max-[768px]:min-h-auto @max-[768px]:flex-col', handle: '@max-[768px]:hidden', panel: '@max-[768px]:flex-none!', first: '@max-[768px]:max-h-[40dvh]', fixed: '@max-[768px]:h-(--stacked-height)', rest: '@max-[768px]:border-t @max-[768px]:border-border' },
+  lg: { root: '@max-[1024px]:h-auto! @max-[1024px]:min-h-auto @max-[1024px]:flex-col', handle: '@max-[1024px]:hidden', panel: '@max-[1024px]:flex-none!', first: '@max-[1024px]:max-h-[40dvh]', fixed: '@max-[1024px]:h-(--stacked-height)', rest: '@max-[1024px]:border-t @max-[1024px]:border-border' },
+  xl: { root: '@max-[1280px]:h-auto! @max-[1280px]:min-h-auto @max-[1280px]:flex-col', handle: '@max-[1280px]:hidden', panel: '@max-[1280px]:flex-none!', first: '@max-[1280px]:max-h-[40dvh]', fixed: '@max-[1280px]:h-(--stacked-height)', rest: '@max-[1280px]:border-t @max-[1280px]:border-border' },
+} as const;
 
 const bounds = (p: ResizablePanel | undefined) => ({ min: p?.minSize ?? MIN, max: p?.maxSize ?? MAX });
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -84,7 +105,7 @@ export function keyDelta(key: string, shift: boolean, direction: 'horizontal' | 
  * 끌 수 있는 손잡이로 나눈 패널 (목록 | 상세). 크기는 %, 패널마다 최소·최대가 있다.
  * 손잡이는 WAI-ARIA 창 나누기(window splitter): 화살표로 조절, Home·End 로 끝까지, Enter 로 앞 패널을 접고 다시 편다.
  */
-export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, defaultSizes, onSizesChange, storageKey, handleLabel, className }: ResizableProps) {
+export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, defaultSizes, onSizesChange, storageKey, handleLabel, stackBelow, className }: ResizableProps) {
   const t = useUiText();
   const id = useId();
   const even = panels.map(() => round(100 / panels.length));
@@ -93,6 +114,8 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
   const drag = useRef<{ index: number; start: number; startSizes: number[]; length: number; pointer: number; last?: number[] } | null>(null);
   const restore = useRef(new Map<number, number>());
   const horizontal = direction === 'horizontal';
+  // 쌓기는 CSS 로만 — 손잡이가 display:none 이라 쌓인 동안은 누를 수도 없고 크기(storageKey)도 바뀌지 않는다
+  const stack = horizontal && stackBelow ? STACK[stackBelow] : undefined;
 
   // 저장한 크기는 화면이 뜬 뒤에만 읽는다 — 서버와 첫 그림은 defaultSizes 로 같다
   useEffect(() => {
@@ -162,9 +185,11 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
   };
 
   return (
-    <div ref={root} className={cn('flex min-h-0 min-w-0', horizontal ? 'flex-row' : 'flex-col', className)}>
+    <div ref={root} className={cn('flex min-h-0 min-w-0', horizontal ? 'flex-row' : 'flex-col', stack?.root, className)}>
       {panels.map((p, i) => {
         const panelId = `${id}-${i}`;
+        const flex = `${sizes[i] ?? 0} 1 0%`;
+        const fixed = stack && p.stackedHeight !== undefined;
         return [
           i > 0 && (
             <div
@@ -186,6 +211,7 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
               className={cn(
                 'group relative z-10 flex shrink-0 touch-none items-center justify-center outline-none select-none',
                 horizontal ? 'w-2 cursor-col-resize self-stretch' : 'h-2 cursor-row-resize',
+                stack?.handle,
               )}
             >
               <span
@@ -202,8 +228,16 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
             key={p.id}
             id={panelId}
             aria-label={p.label}
-            style={{ flex: `${sizes[i] ?? 0} 1 0%` }}
-            className="min-h-0 min-w-0 overflow-auto"
+            style={fixed ? ({ flex, '--stacked-height': typeof p.stackedHeight === 'number' ? `${p.stackedHeight}px` : p.stackedHeight } as CSSProperties) : { flex }}
+            // 쌓였을 때 높이를 묶어 스크롤하는 칸은 키보드로도 스크롤하게 포커스를 받는다 (Safari 는 스크롤 칸을 저절로 포커스 대상으로 만들지 않는다)
+            tabIndex={stack && (fixed || (i === 0 && panels.length > 1)) ? 0 : undefined}
+            className={cn(
+              'min-h-0 min-w-0 overflow-auto',
+              stack && (fixed || (i === 0 && panels.length > 1)) && 'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-focus',
+              stack?.panel,
+              fixed ? stack?.fixed : i === 0 && panels.length > 1 && stack?.first,
+              i > 0 && stack?.rest,
+            )}
           >
             {p.content}
           </section>,
