@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'Resizable 에 좁은 칸에서 위아래로 쌓는 stackBelow(sm · md · lg · xl)를 더했습니다 — 가장 가까운 @container 칸(AdminShell 의 틀 등)이 그 폭보다 좁으면 손잡이를 숨기고, 첫 패널은 화면 높이의 40% 안에서 스크롤, 나머지는 내용 길이대로 이어집니다. 넓어지면 조절해 둔 크기로 돌아오고, 대화처럼 자기 칸 높이가 필요한 패널은 stackedHeight 로 쌓였을 때의 높이를 줍니다. 주지 않으면 지금 그대로입니다', page: '/backoffice/resizable' },
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-04',
     upgrade: [
