@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.7.0',
+    date: '2026-12-05',
     upgrade: ['SpeechJudge 로 Record<SpeechJudge, …> 표나 빠짐없는 switch 를 만든 코드가 있으면 새 판정 \'missing\' 의 칸을 더합니다'],
     items: [
       { type: 'added', text: 'SpeechResult 에 누락 판정(judge: \'missing\' — 본보기 문장에 있는데 말하지 않은 낱말)을 더했습니다 — 바탕을 칠하지 않고 짧은 점선 테두리(borderInput)와 옅은 글자(textMuted)로 빈자리를 보이고, 화면 읽기는 「, 누락」을 붙여 읽습니다. 정답 · 비슷함 · 오답의 모양은 그대로입니다', page: '/learning/speech-result' },

@@ -1,5 +1,22 @@
 # @tenseigo/ui
 
+## 0.7.0
+
+### Minor Changes
+
+- 7a81a31: SpeechResult 에 누락 판정 `judge: 'missing'`(본보기 문장에 있는데 말하지 않은 낱말)과 표 칸에 넣는 글자만 모양 `variant="compact"` 를 더했습니다. 누락은 바탕을 칠하지 않고 짧은 점선 테두리(`color.borderInput`)와 옅은 글자(`color.textMuted`)로 빈자리를 보이며, 화면 읽기는 낱말 뒤에 「, 누락」(일본어 「, 言い漏れ」)을 붙여 읽습니다. compact 는 점수 · 듣기 버튼 · 낱말 상자 없이 판정 바탕과 밑줄(비슷함 긴 점선 · 오답 실선 · 누락은 옅은 글자 색 `color.textMuted` 의 짧은 점선)만 칠한 글이 놓인 칸의 글 크기로 흐르며 칸 폭에서 줄을 바꾸고, 낱말도 받아 적는 중인 글도 없으면 「인식된 말 없음」(일본어 「認識された言葉なし」)을 보입니다. 관리 화면 표에서는 `label` 을 「인식 결과」처럼 넘깁니다(기본 「내가 말한 문장」은 학습자 시점). 학습 문구 사전(`LearnText`)에 판정 이름 `missing` 을, 문구 사전(`UiText`)에 `speechEmpty` 를 더했습니다. 정답 · 비슷함 · 오답의 모양과 variant 를 주지 않은 그림은 그대로입니다. `SpeechJudge` 로 빠짐없는 표나 switch 를 만든 코드는 `'missing'` 칸을 더해야 합니다.
+- 98f4c8e: ContentDiff 가 대사가 아닌 여러 줄 글도 비교합니다. before · after 의 `lines` 에 문자열을 한 줄씩 넣으면(`text.split(/\r?\n/)`) 인물 · 일본어 · 한국어 칸 없이 글만 보이고, 줄 맞춤 · 바뀐 줄 · 더한 줄 · 뺀 줄 · 바뀐 글자 표시는 장면과 같습니다. 빈 문자열은 빈 줄로 한 줄을 차지하고, 긴 줄은 칸 안에서 접히며 앞 공백(들여쓰기)은 그대로 둡니다. 여러 줄 글 버전의 타입 `TextVersion` 을 더했습니다. before · after 는 둘 다 장면이거나 둘 다 글이어야 하며, 섞어 넘기면 타입 오류가 납니다. 줄 맞춤은 수백 줄까지의 글에 맞춰져 있습니다. 장면(`SceneLine[]`)을 넘기는 코드는 그대로입니다.
+- 5d864a9: SaveBar 에 저장만 막는 `saveDisabled` 를 더했습니다. 검사에 걸린 칸이 있어 아직 저장할 수 없는 변경이면 저장 버튼만 꺼지고(누르기 · Enter · Space 모두 `onSave` 를 부르지 않음), 막대 · 「취소」 · 막대 글 · `guardUnload` · 편집 잠금 띠는 그대로입니다. 꺼진 저장 버튼은 막대 글을 설명(`aria-describedby`)으로 읽으므로, 무엇을 고치면 되는지 `message` 에 적습니다. `message` 를 주지 않으면 막대 글은 「아직 저장할 수 없어요. 오류가 있는 칸을 수정해 주세요.」(일본어 「まだ保存できません。エラーのある項目を修正してください。」)이고, 문구 사전에 `saveBlocked` 를 더했습니다. 저장을 누른 뒤 검사에서 오류가 나 `saveDisabled` 를 켜면 꺼진 버튼이 포커스를 잃으므로 포커스를 고칠 칸으로 옮깁니다. `saveDisabled` 를 주지 않으면 지금 그대로입니다.
+- f106eef: Resizable 에 좁은 칸에서 패널을 위아래로 쌓는 `stackBelow`(`sm` · `md` · `lg` · `xl`)를 더했습니다. 좌우 배치에서 가장 가까운 `@container` 칸(AdminShell 의 틀 등)의 폭이 그 breakpoint(640 · 768 · 1024 · 1280)보다 좁으면, 손잡이를 숨기고(Tab · 읽어 주기에서도 빠짐) 첫 패널은 화면 높이의 40% 안에서 스크롤, 나머지 패널은 내용 길이대로 이어지게 쌓습니다. 넓어지면 조절해 둔 크기로 돌아오고, 쌓인 동안은 저장한 크기(`storageKey`)를 덮어쓰지 않습니다. 대화처럼 자기 칸 안에서 스크롤해야 하는 패널은 `stackedHeight`(숫자는 px, 문자열은 CSS 길이)로 쌓였을 때의 높이를 줍니다. CSS 컨테이너 쿼리로만 바뀌어 서버 첫 화면과 같습니다. 주지 않으면 지금 그대로입니다. 위에 `@container` 칸이 없으면 쌓이지 않고, 사이에 다른 `@container` 칸(FormSection · DataTable 등)이 있으면 그 칸 폭으로 잽니다.
+
+### Patch Changes
+
+- Updated dependencies [7a81a31]
+- Updated dependencies [98f4c8e]
+- Updated dependencies [5d864a9]
+- Updated dependencies [f106eef]
+  - @tenseigo/design-tokens@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes
