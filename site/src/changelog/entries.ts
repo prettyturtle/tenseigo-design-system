@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'ContentDiff 가 대사가 아닌 여러 줄 글도 비교합니다 — lines 에 문자열을 한 줄씩 넣으면 인물 · 일본어 · 한국어 칸 없이 글만 보이고, 줄 맞춤과 바뀐 글자 표시는 장면과 같습니다. 빈 문자열은 빈 줄로 한 줄을 차지하고 긴 줄은 칸 안에서 접힙니다. 장면 비교는 그대로입니다', page: '/backoffice/content-diff' },
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-04',
     upgrade: [
