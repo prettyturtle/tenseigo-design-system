@@ -22,6 +22,7 @@
  *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구 (Chromium · WebKit)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -1691,6 +1692,88 @@ if (targets.some((p) => p.includes('/data-display/swipe-actions'))) {
   try {
     const wk = await webkit.launch();
     await swipeSelectedChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+async function speechResultCompactChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  for (const width of [320, 390]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: true });
+    try {
+      await go(page, '/learning/speech-result');
+      const fig = page.locator('main figure').filter({ hasText: '표 칸 안에' }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const cells = await fig.locator('[data-smoke-speech-cell]').evaluateAll((tds) =>
+        tds.map((td) => {
+          const T = td.getBoundingClientRect();
+          const group = td.querySelector<HTMLElement>('[role="group"]')!;
+          const G = group.getBoundingClientRect();
+          const parts = [...group.children] as HTMLElement[];
+          const shown = [...group.querySelectorAll<HTMLElement>('*')].filter((e) => !e.closest('.sr-only'));
+          const out = shown.filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && (r.right > T.right + 1 || r.left < T.left - 1);
+          }).length;
+          const box = td.closest('table')!.parentElement!;
+          // 한 줄로 놓았을 때의 폭 — 칸 안쪽 폭보다 좁으면 한 줄, 넓으면 줄을 바꿔야 한다 (재고 바로 되돌린다)
+          const was = group.style.width;
+          group.style.width = 'max-content';
+          const natural = group.getBoundingClientRect().width;
+          group.style.width = was;
+          const cs = getComputedStyle(td);
+          const room = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          return {
+            fits: natural <= room + 0.5,
+            text: (group.textContent ?? '').slice(0, 12),
+            words: parts.filter((p) => p.querySelector('[lang="ja"]')).length,
+            notInline: parts.filter((p) => getComputedStyle(p).display !== 'inline').length,
+            groupDisplay: getComputedStyle(group).display,
+            lines: Math.round(G.height / parseFloat(getComputedStyle(group).lineHeight)),
+            groupOverflow: group.scrollWidth - group.clientWidth,
+            boxOverflow: box.scrollWidth - box.clientWidth,
+            out,
+            said: [...group.querySelectorAll('.sr-only')].map((s) => s.textContent ?? ''),
+            empty: group.textContent === '인식된 말 없음',
+          };
+        }),
+      );
+      if (cells.length !== 3) problems.push(`${width}px 인식 결과 칸을 찾지 못함 (${cells.length})`);
+      for (const c of cells) {
+        const name = `${width}px «${c.text}»`;
+        if (c.groupDisplay !== 'block' || c.notInline) problems.push(`${name} 글 한 줄로 흐르지 않음 (묶음 ${c.groupDisplay}, inline 이 아닌 조각 ${c.notInline})`);
+        if (c.out) problems.push(`${name} 칸 밖으로 나간 요소 ${c.out}개`);
+        if (c.groupOverflow > 1) problems.push(`${name} 묶음 안에서 가로 넘침 ${c.groupOverflow}px`);
+        if (c.boxOverflow > 1) problems.push(`${name} 표 상자가 가로로 넘침 ${c.boxOverflow}px`);
+        if (!c.empty && c.said.length !== c.words) problems.push(`${name} 읽어 주는 판정 ${c.said.length}개 (낱말 ${c.words}개)`);
+        if (c.said.some((s) => !/^, (정답|부분 정답|오답|누락)$/.test(s))) problems.push(`${name} 판정 글이 다름: ${c.said.join(' / ')}`);
+        if (c.fits && c.lines !== 1) problems.push(`${name} 칸에 들어가는데 ${c.lines}줄 (한 줄이어야 함)`);
+        if (!c.fits && c.lines < 2) problems.push(`${name} 칸보다 긴데 줄을 바꾸지 않음`);
+      }
+      const [, long, empty] = cells;
+      if (long && long.lines < 2) problems.push(`${width}px 긴 문장이 칸 폭에서 줄을 바꾸지 않음 (${long.lines}줄)`);
+      if (long && !long.said.includes(', 누락')) problems.push(`${width}px 누락 판정 글이 없음`);
+      if (empty && !empty.empty) problems.push(`${width}px 빈 칸에 「인식된 말 없음」이 없음 («${empty.text}»)`);
+    } catch (e) {
+      problems.push(`${width}px 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${width}px 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} SpeechResult 글자만 모양: ${problems.join(', ')}`);
+  else ok(`${label} SpeechResult 글자만 모양: 320 · 390 표 칸에서 글 한 줄로 흐르며(칸에 들어가면 한 줄, 넘으면 줄바꿈 · 긴 문장 2줄 이상) 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸은 「인식된 말 없음」`);
+}
+
+if (targets.includes('/learning/speech-result')) {
+  console.log('▸ SpeechResult 글자만 모양 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await speechResultCompactChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await speechResultCompactChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

@@ -189,6 +189,9 @@ export interface UiText {
   speechResult: string;
   speechScore: string;
   speechMine: string;
+  /** SpeechResult — 본보기에 있는데 말하지 않은 낱말의 판정(읽어 주는 글) · 글자만 모양(compact)의 빈 상태 */
+  speechMissing: string;
+  speechEmpty: string;
   /** WordEntry · WordPopover — 처음 만난 장면({scene}) · 발음 듣기({word}) · 낱말 버튼({word}) */
   wordFirstScene: string;
   wordListen: string;
@@ -945,6 +948,8 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     speechResult: '내가 말한 문장',
     speechScore: '발음 점수',
     speechMine: '내 녹음 듣기',
+    speechMissing: '누락',
+    speechEmpty: '인식된 말 없음',
     wordFirstScene: '처음 만난 장면: {scene}',
     wordListen: '{word} 듣기',
     wordShow: '{word} 뜻 보기',
@@ -1637,6 +1642,8 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     speechResult: '話した文',
     speechScore: '発音スコア',
     speechMine: '自分の録音を聞く',
+    speechMissing: '言い漏れ',
+    speechEmpty: '認識された言葉なし',
     wordFirstScene: '初めて出会った場面: {scene}',
     wordListen: '{word}を聞く',
     wordShow: '{word}の意味を見る',

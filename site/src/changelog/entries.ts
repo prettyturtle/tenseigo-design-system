@@ -34,6 +34,14 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    upgrade: ['SpeechJudge 로 Record<SpeechJudge, …> 표나 빠짐없는 switch 를 만든 코드가 있으면 새 판정 \'missing\' 의 칸을 더합니다'],
+    items: [
+      { type: 'added', text: 'SpeechResult 에 누락 판정(judge: \'missing\' — 본보기 문장에 있는데 말하지 않은 낱말)을 더했습니다 — 바탕을 칠하지 않고 짧은 점선과 옅은 글자로 빈자리를 보이고, 화면 읽기는 「, 누락」을 붙여 읽습니다. 정답 · 비슷함 · 오답의 모양은 그대로입니다', page: '/learning/speech-result' },
+      { type: 'added', text: 'SpeechResult 에 표 칸에 넣는 글자만 모양(variant="compact")을 더했습니다 — 점수 · 듣기 버튼 · 낱말 상자 없이 판정 바탕과 밑줄(비슷함 긴 점선 · 오답 실선 · 누락 짧은 점선)만 칠한 글이 칸 폭에서 줄을 바꾸며 흐르고, 인식된 말이 없으면 「인식된 말 없음」을 보입니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/speech-result' },
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-04',
     upgrade: [

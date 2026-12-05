@@ -404,7 +404,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | **ChatThread** | AI 회화 연습의 대화. SpeakerBubble 이 상대 · 나 차례로 쌓이고, 입력 중 표시와 「새 메시지 보기」가 있습니다. 시각은 넘긴 글자 그대로. 상대 말을 글 문단으로(`otherStyle="text"`) · 내 이름과 얼굴 숨기기 · 내 말 글 길이 맞춤 · 이어 말하기(`continued`). 위로 올려 앞쪽 대화를 불러와도(`onLoadOlder`) 보던 자리를 지킵니다. 새 말이 아래에서 차례로 올라오게(`animateNew`) · 확정 전 말을 글자 없이 옅게(`pending`) · 줄에 앱 표시(메시지 `className` · `data`). 맨 끝 뼈대 같은 임시 줄(`transient`)은 새 말 판정의 기준점이 아닙니다. |
 | **TypewriterText** | 비주얼 노벨처럼 한 글자씩 나타나는 대사 — 후리가나 낱말은 통째로, 누르면 끝까지, 화면 읽기는 처음부터 전부. |
 | **ChatComposer** | AI 회화 입력 줄 — 답변 예시 칩, 마이크, 자라는 여러 줄 칸, 보내기(입력기 조합 중 Enter 는 보내지 않음). ChatThread 의 composer 자리에. 앱이 칸에 포커스를 줄 때는 `autoFocus` · `ref`(스크롤 없음). 버튼을 품는 상자 `variant="box"`(앞 도구 `leading` · 뒤 도구 `trailing`, 한 줄 ↔ 두 줄), 주 버튼 음성 모드 `onVoiceMode` · 정지 `responding` · `onStop`. 보낸 뒤 칸에 커서를 다시 둘지 `refocusOnSend`(기본 true · false · `'auto'` = 마우스 화면에서만). |
-| **SpeechResult** | 말하기 결과 — 낱말마다 판정 칠(WordTile 채점 칠, 비슷함은 점선), 점수, 내 녹음·대사 다시 듣기. |
+| **SpeechResult** | 말하기 결과 — 낱말마다 판정 칠(WordTile 채점 칠, 비슷함은 점선, 누락 `missing` 은 칠 없는 짧은 점선 + 옅은 글자), 점수, 내 녹음·대사 다시 듣기. 표 칸에는 글자만 모양(`variant="compact"`). |
 | **WordEntry · WordPopover** | 어휘 하나를 단어장 목록 한 줄과 문장 속 낱말 팝오버로 — 후리가나·뜻·품사·발음·처음 만난 장면. 일본어가 아닌 표현(WordEntry `lang`)은 후리가나 없이 표현·뜻·예문을 위아래로 쌓는다. |
 | **StickerBook · DailySchedule · ShareCard** | 스티커 수첩(받음·실루엣·연도 도장) · 오늘의 일과 세 칸 도장(다 채우면 「참 잘했어요」) · 상장·졸업장·연속 등교를 누를 때만 이미지로 저장·공유. |
 | **StrokeTrace · PitchAccent · KanaKeypad** | 획마다 방향·자리를 채점하는 따라 쓰기(획 자료는 넘겨받음) · 박마다 높낮이 선과 내림 표시 · 50음 표 화면 가나 자판. |
@@ -463,6 +463,7 @@ DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — �
 | Progress | 기준 눈금(`thresholds`, Gauge 와 같은 이름) | 목표 대비 진행 |
 | CodeBlock | 새 줄 따라가기(`follow`) · 줄 수준 칠(`lineLevel`) | 로그 보기 |
 | Image · Card · ListItem | 그림 위 덮개(`overlay`) · 링크 새 창(`target` · `rel`) · 줄 요소 고르기(`as="div"`, SwipeActions 안) | 「+N」 사진 격자, 링크 미리보기, 대화 목록 |
+| SpeechResult | 누락 판정(`judge: 'missing'`, 2026-12-05) — 본보기에 있는데 말하지 않은 낱말. 바탕 없이 짧은 점선(`color.borderInput`) + 옅은 글자(`color.textMuted`), 「, 누락」으로 읽음. 글자만 모양(`variant="compact"`) — 점수 · 듣기 버튼 · 낱말 상자 없이 판정 바탕(correctSoft · wrongSoft)과 밑줄(비슷함 긴 점선 · 오답 실선 · 누락 짧은 점선, 정답은 밑줄 없음)만 칠한 글이 칸 폭에서 줄을 바꾼다. 글자 색은 본문 그대로(정답 색 글자는 밝은 바탕에서 4.5 미만), 비면 「인식된 말 없음」 | 관리 화면 학습자 녹음 표의 인식 결과 칸 |
 | SwipeActions | 고른 줄(`selected`, 2026-12-05) — 「더 보기」 칸까지 한 줄 전체가 accentSoft 바탕, 안의 ListItem 은 `aria-current`. 안의 ListItem 은 제 바탕을 칠하지 않고 밀리는 줄이 올림(surface2 반) · 누름(surface2)을 줄 전체에 깐다 | 대화 목록 서랍의 지금 연 대화 |
 
 **그림 카드 격자 — 칸 최소 폭으로 짭니다.** Card 의 `media` 는 카드 폭을 채우고 Image 는 `ratio` 로 높이를 정하므로 **카드 폭이 곧 그림 크기**입니다. 화면 너비별 열 개수(`md:grid-cols-3` 처럼)로 짜면 넓은 화면에서 그림이 지나치게 커집니다. 칸 최소 폭을 정하고 `auto-fill` 로 채웁니다 — 웹은 `grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))]`(최소 폭 180), SwiftUI 는 `LazyVGrid` 의 `GridItem(.adaptive(minimum:))`, Compose 는 `GridCells.Adaptive(minSize)` 입니다. 새 부품이나 토큰은 없고, 예시는 문서 사이트 Card · Image 페이지에 있습니다(2026-11-30).
