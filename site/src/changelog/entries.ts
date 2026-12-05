@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI SpeechResult 에 누락 판정(judge: .missing)과 표 칸에 넣는 글자만 모양(variant: .compact)을 더했습니다 — 글자만 모양은 놓인 칸(TTable 등)의 글자 스타일을 물려받고, 밑줄 굵기 · 간격은 시스템 그대로입니다', page: '/learning/speech-result' },
       { type: 'added', text: 'SwiftUI ChatComposer 에 refocusOnSend(.always · .never · .auto)를 더했습니다 — .never 면 보낸 뒤 칸에서 커서를 빼 키보드를 내리고, .auto 면 하드웨어 키보드를 쓸 때만 칸에 둡니다. 키보드로 보내기 버튼 · 칩을 눌렀으면 어느 값이든 칸으로 돌아갑니다 — 기본값에서도 그렇게 바뀌었습니다(전에는 꺼진 버튼에서 포커스가 사라졌습니다)', page: '/learning/chat-composer' },
       { type: 'added', text: 'SwiftUI MicButton 에 size(.sm 40 · .md 56 · .lg 72)를 더했습니다 — 고리 자리 · 아이콘 · 안내 간격이 함께 바뀌고, .sm 도 누르는 영역은 44 입니다', page: '/learning/mic-button' },
       { type: 'fixed', text: 'SwipeActions 고른 줄 · IconButton 화면 모드 · MicButton 크기의 SwiftUI 예제가 실제 부품 API 로 컴파일되는 꼴이 되었습니다 — 고른 줄은 TListItem(selected:), 시스템 설정은 .tenseigo(theme: nil) 과 지금 보이는 밝기(ts.theme)를 넘긴 TThemeToggle', page: '/data-display/swipe-actions' },
@@ -124,6 +125,7 @@ export const releases: Release[] = [
       { type: 'fixed', text: 'DESIGN.md 「컴포넌트 목록」에 제 항목이 없던 부품 60개(Select · Tabs · Menu · Checkbox · Card · Tooltip · 도장 · 관리 화면의 FilterBar · CommandPalette 등)의 항목을 더하고, 「Toggle」 · 「Chart」 처럼 없는 이름으로 적혀 있던 것을 실제 이름(Switch · LineChart · BarChart · DonutChart)으로 고쳤습니다. 쓰는 앱의 AI 가 목록에서 못 찾아 부품을 다시 만드는 일을 막습니다' },
     ],
     upgrade: [
+      'SwiftUI TSpeechResult.Judge 로 빠짐없는 switch 를 쓴 코드가 있으면 새 판정 .missing 의 칸을 더합니다',
       'SwiftUI TChatComposer 를 상대가 답하는 동안 보내기를 막으려고 disabled: true 로 두던 곳은 sendDisabled: true 로 바꿉니다 — disabled 는 칸까지 꺼 키보드가 내려갑니다',
       'SwiftUI TSignaturePad.Value 를 저장하는 앱은 aspect 도 함께 저장합니다. 없으면 예전처럼 칸에 맞춰 그립니다',
       'SwiftUI .tActionSheet 는 여는 버튼에 답니다 — 화면 전체에 달면 아이패드에서 팝오버가 화면 가장자리에 붙습니다',
@@ -133,6 +135,18 @@ export const releases: Release[] = [
       'SwiftUI TAppScreen<…> 형을 직접 적었다면 새로 생긴 Aside 자리에 EmptyView 를 넣습니다',
       'SwiftUI TTopBar 에 뒤로 버튼(onBack)이 있으면 밀어서 뒤로가 켜집니다. 이 몸짓은 onBack 을 거치지 않고 시스템이 바로 이전 화면으로 돌아가므로, 나가기 전에 확인을 묻는 화면(편집 중 · 시험 중)에는 TTopBar(..., onBack: ..., swipeBack: false) 를 줍니다',
       'Compose 에서 Tokens.kt 의 TenseigoTextStyle 을 쓰던 코드는 Compose TextStyle 로 바꿉니다 — 칸 이름이 size → fontSize, weight → fontWeight 로 바뀌었고 lineHeight · letterSpacing 은 그대로입니다. Text(style = …) 에는 이제 그대로 넘깁니다.',
+    ],
+  },
+  {
+    version: '0.7.0',
+    date: '2026-12-05',
+    upgrade: ['SpeechJudge 로 Record<SpeechJudge, …> 표나 빠짐없는 switch 를 만든 코드가 있으면 새 판정 \'missing\' 의 칸을 더합니다'],
+    items: [
+      { type: 'added', text: 'SpeechResult 에 누락 판정(judge: \'missing\' — 본보기 문장에 있는데 말하지 않은 낱말)을 더했습니다 — 바탕을 칠하지 않고 짧은 점선 테두리(borderInput)와 옅은 글자(textMuted)로 빈자리를 보이고, 화면 읽기는 「, 누락」을 붙여 읽습니다. 정답 · 비슷함 · 오답의 모양은 그대로입니다', page: '/learning/speech-result' },
+      { type: 'added', text: 'SpeechResult 에 표 칸에 넣는 글자만 모양(variant="compact")을 더했습니다 — 점수 · 듣기 버튼 · 낱말 상자 없이 판정 바탕과 밑줄(비슷함 긴 점선 · 오답 실선 · 누락은 옅은 글자 색 textMuted 의 짧은 점선)만 칠한 글이 칸 폭에서 줄을 바꾸며 흐르고, 인식된 말이 없으면 「인식된 말 없음」을 보입니다. 관리 화면 표에서는 label 을 「인식 결과」처럼 넘깁니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/speech-result' },
+      { type: 'added', text: 'ContentDiff 가 대사가 아닌 여러 줄 글도 비교합니다 — lines 에 문자열을 한 줄씩(text.split(/\\r?\\n/)) 넣으면 인물 · 일본어 · 한국어 칸 없이 글만 보이고, 줄 맞춤과 바뀐 글자 표시는 장면과 같습니다. 빈 문자열은 빈 줄로 한 줄을 차지하고 긴 줄은 칸 안에서 접힙니다. 장면 비교는 그대로입니다', page: '/backoffice/content-diff' },
+      { type: 'added', text: 'SaveBar 에 저장만 막는 saveDisabled 를 더했습니다 — 검사에 걸린 칸이 있어 아직 저장할 수 없으면 저장 버튼만 꺼지고, 막대 · 「취소」 · 막대 글 · guardUnload · 편집 잠금 띠는 그대로입니다. 꺼진 저장 버튼은 막대 글을 설명으로 읽으므로 무엇을 고치면 되는지 message 에 적습니다(주지 않으면 「아직 저장할 수 없어요. 오류가 있는 칸을 수정해 주세요.」). saveDisabled 를 주지 않으면 지금 그대로입니다', page: '/backoffice/save-bar' },
+      { type: 'added', text: 'Resizable 에 좁은 칸에서 위아래로 쌓는 stackBelow(sm · md · lg · xl)를 더했습니다 — 가장 가까운 @container 칸(AdminShell 의 틀 등)이 그 폭보다 좁으면 손잡이를 숨기고, 첫 패널은 화면 높이의 40% 안에서 스크롤, 나머지는 내용 길이대로 이어집니다. 넓어지면 조절해 둔 크기로 돌아오고, 대화처럼 자기 칸 높이가 필요한 패널은 stackedHeight 로 쌓였을 때의 높이를 줍니다. 주지 않으면 지금 그대로입니다. 위에 @container 칸이 없으면 쌓이지 않고, 사이에 다른 @container 칸이 있으면 그 칸 폭으로 잽니다', page: '/backoffice/resizable' },
     ],
   },
   {

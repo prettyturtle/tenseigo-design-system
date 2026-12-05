@@ -22,6 +22,9 @@
  *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구 (Chromium · WebKit)
+ *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - Resizable stackBelow: 1280 에서 나란히, 390 에서 위아래(손잡이 숨김 · Tab 제외 · 첫 패널만 안에서 스크롤 · 가로 넘침 없음 · 저장한 크기 그대로), 다시 넓으면 크기 그대로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -363,7 +366,9 @@ for (const width of [1440, 1024, 768, 390, 320]) {
   else ok(`${width}px — ${list.length}페이지 넘침 없음`);
   if (width === 320) {
     // 미리보기 칸을 하나도 못 찾으면 검사가 아무것도 안 본 것이다 — 통과로 치지 않는다
-    if (!previewRoots) fail('320px 미리보기 칸([data-preview])을 하나도 찾지 못함 — kit 의 Example · VariantGrid 표시가 빠졌는지 확인');
+    // SMOKE_ONLY 가 백오피스 페이지만 고르면 320 에서 볼 페이지가 없으니 이 검사를 건너뛴다
+    if (list.length === 1) console.log('  · 320px 미리보기 안 넘침 — 고른 페이지가 모두 백오피스라 건너뜀');
+    else if (!previewRoots) fail('320px 미리보기 칸([data-preview])을 하나도 찾지 못함 — kit 의 Example · VariantGrid 표시가 빠졌는지 확인');
     else if (inside.length) fail(`320px 미리보기 안 넘침 ${inside.length}건: ${inside.slice(0, 8).join(' | ')}`);
     else ok(`320px — 미리보기 칸 ${previewRoots}개 안에서 상자 밖으로 나간 요소·글자 없음 (${list.length - 1}페이지)`);
     // 달력은 칸보다 넓다 — 여는 순간부터(첫 프레임 포함) 화면 안 [8, 폭−8] 에 그려져야 한다
@@ -1691,6 +1696,331 @@ if (targets.some((p) => p.includes('/data-display/swipe-actions'))) {
   try {
     const wk = await webkit.launch();
     await swipeSelectedChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+async function speechResultCompactChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  for (const width of [320, 390]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: true });
+    try {
+      await go(page, '/learning/speech-result');
+      const fig = page.locator('main figure').filter({ hasText: '표 칸 안에' }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const cells = await fig.locator('[data-smoke-speech-cell]').evaluateAll((tds) =>
+        tds.map((td) => {
+          const T = td.getBoundingClientRect();
+          const group = td.querySelector<HTMLElement>('[role="group"]')!;
+          const G = group.getBoundingClientRect();
+          const parts = [...group.children] as HTMLElement[];
+          const shown = [...group.querySelectorAll<HTMLElement>('*')].filter((e) => !e.closest('.sr-only'));
+          const out = shown.filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && (r.right > T.right + 1 || r.left < T.left - 1);
+          }).length;
+          const box = td.closest('table')!.parentElement!;
+          // 한 줄로 놓았을 때의 폭 — 칸 안쪽 폭보다 좁으면 한 줄, 넓으면 줄을 바꿔야 한다 (재고 바로 되돌린다)
+          const was = group.style.width;
+          group.style.width = 'max-content';
+          const natural = group.getBoundingClientRect().width;
+          group.style.width = was;
+          const cs = getComputedStyle(td);
+          const room = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          return {
+            fits: natural <= room + 0.5,
+            text: (group.textContent ?? '').slice(0, 12),
+            words: parts.filter((p) => p.querySelector('[lang="ja"]')).length,
+            notInline: parts.filter((p) => getComputedStyle(p).display !== 'inline').length,
+            groupDisplay: getComputedStyle(group).display,
+            lines: Math.round(G.height / parseFloat(getComputedStyle(group).lineHeight)),
+            groupOverflow: group.scrollWidth - group.clientWidth,
+            boxOverflow: box.scrollWidth - box.clientWidth,
+            out,
+            said: [...group.querySelectorAll('.sr-only')].map((s) => s.textContent ?? ''),
+            empty: group.textContent === '인식된 말 없음',
+          };
+        }),
+      );
+      if (cells.length !== 3) problems.push(`${width}px 인식 결과 칸을 찾지 못함 (${cells.length})`);
+      for (const c of cells) {
+        const name = `${width}px «${c.text}»`;
+        if (c.groupDisplay !== 'block' || c.notInline) problems.push(`${name} 글 한 줄로 흐르지 않음 (묶음 ${c.groupDisplay}, inline 이 아닌 조각 ${c.notInline})`);
+        if (c.out) problems.push(`${name} 칸 밖으로 나간 요소 ${c.out}개`);
+        if (c.groupOverflow > 1) problems.push(`${name} 묶음 안에서 가로 넘침 ${c.groupOverflow}px`);
+        if (c.boxOverflow > 1) problems.push(`${name} 표 상자가 가로로 넘침 ${c.boxOverflow}px`);
+        if (!c.empty && c.said.length !== c.words) problems.push(`${name} 읽어 주는 판정 ${c.said.length}개 (낱말 ${c.words}개)`);
+        if (c.said.some((s) => !/^, (정답|부분 정답|오답|누락)$/.test(s))) problems.push(`${name} 판정 글이 다름: ${c.said.join(' / ')}`);
+        if (c.fits && c.lines !== 1) problems.push(`${name} 칸에 들어가는데 ${c.lines}줄 (한 줄이어야 함)`);
+        if (!c.fits && c.lines < 2) problems.push(`${name} 칸보다 긴데 줄을 바꾸지 않음`);
+      }
+      const [, long, empty] = cells;
+      if (long && long.lines < 2) problems.push(`${width}px 긴 문장이 칸 폭에서 줄을 바꾸지 않음 (${long.lines}줄)`);
+      if (long && !long.said.includes(', 누락')) problems.push(`${width}px 누락 판정 글이 없음`);
+      if (empty && !empty.empty) problems.push(`${width}px 빈 칸에 「인식된 말 없음」이 없음 («${empty.text}»)`);
+    } catch (e) {
+      problems.push(`${width}px 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${width}px 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} SpeechResult 글자만 모양: ${problems.join(', ')}`);
+  else ok(`${label} SpeechResult 글자만 모양: 320 · 390 표 칸에서 글 한 줄로 흐르며(칸에 들어가면 한 줄, 넘으면 줄바꿈 · 긴 문장 2줄 이상) 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸은 「인식된 말 없음」`);
+}
+
+if (targets.includes('/learning/speech-result')) {
+  console.log('▸ SpeechResult 글자만 모양 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await speechResultCompactChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await speechResultCompactChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// ContentDiff 여러 줄 글(이슈 #20) — 인물 · 일본어 칸 없이 글만, 390 에서 긴 줄이 칸 안에서 접히고 표 밖으로 나가는 것이 없으며, 빈 줄도 한 줄 높이를 갖는다
+async function contentDiffTextChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const { page, errors, close } = await open(browser, 390, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: true });
+  try {
+    await go(page, '/backoffice/content-diff');
+    const fig = page.locator('main figure').filter({ hasText: '여러 줄 글' }).first();
+    await fig.scrollIntoViewIfNeeded();
+    const r = await fig.locator('[role="table"]').evaluate((table) => {
+      const T = table.getBoundingClientRect();
+      const texts = [...table.querySelectorAll<HTMLElement>('[role="cell"] p')];
+      const lh = (p: HTMLElement) => parseFloat(getComputedStyle(p).lineHeight);
+      return {
+        cells: table.querySelectorAll('[role="cell"]').length,
+        ja: table.querySelectorAll('[lang="ja"]').length,
+        speaker: table.querySelectorAll('[role="cell"] .font-semibold').length,
+        texts: texts.length,
+        out: [...table.querySelectorAll('*')].filter((e) => {
+          const b = e.getBoundingClientRect();
+          return b.width > 0 && (b.right > T.right + 1 || b.left < T.left - 1);
+        }).length,
+        scroll: [...texts, table as HTMLElement].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+        maxLines: Math.max(...texts.map((p) => Math.round(p.getBoundingClientRect().height / lh(p)))),
+        flat: texts.filter((p) => p.getBoundingClientRect().height < lh(p) - 0.5).map((p) => JSON.stringify(p.textContent)),
+        empty: texts.filter((p) => p.textContent === '​').length,
+      };
+    });
+    const pageWide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    if (r.cells < 2) problems.push(`표 칸을 찾지 못함 (${r.cells})`);
+    if (r.ja) problems.push(`일본어 칸 ${r.ja}개`);
+    if (r.speaker) problems.push(`인물 칸 ${r.speaker}개`);
+    if (r.texts < 2) problems.push(`글 줄을 찾지 못함 (${r.texts})`);
+    if (r.out) problems.push(`표 밖으로 나간 요소 ${r.out}개`);
+    if (r.scroll) problems.push(`가로로 넘치는 칸 ${r.scroll}개`);
+    if (pageWide) problems.push('페이지가 가로로 밀림');
+    if (r.maxLines < 2) problems.push(`긴 줄이 접히지 않음 (${r.maxLines}줄)`);
+    if (r.empty < 2) problems.push(`빈 줄을 찾지 못함 (${r.empty})`);
+    if (r.flat.length) problems.push(`높이가 한 줄보다 낮은 줄 ${r.flat.join(' ')}`);
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  await close();
+  if (problems.length) fail(`${label} ContentDiff 여러 줄 글: ${problems.join(', ')}`);
+  else ok(`${label} ContentDiff 여러 줄 글: 390 에서 인물 · 일본어 칸 없음 · 긴 줄 접힘 · 표 밖으로 나간 것 없음 · 빈 줄도 한 줄 높이`);
+}
+
+if (targets.includes('/backoffice/content-diff')) {
+  console.log('▸ ContentDiff 여러 줄 글 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await contentDiffTextChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await contentDiffTextChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// SaveBar 저장만 막기(이슈 #21) — 「아직 저장할 수 없는 변경」 예제에서 제목을 지워 저장을 막고, 어떤 길로도 onSave 가 불리지 않는지(예제가 data-smoke-saves 로 센다) 본다
+async function saveBarBlockedChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: true });
+  page.setDefaultTimeout(8000);
+  try {
+    await go(page, '/backoffice/save-bar');
+    const fig = page.locator('main figure').filter({ hasText: '아직 저장할 수 없는 변경' }).first();
+    await fig.scrollIntoViewIfNeeded();
+    const saves = () => fig.locator('[data-smoke-saves]').getAttribute('data-smoke-saves');
+    const field = fig.getByRole('textbox', { name: '장면 제목' });
+    const bar = fig.getByRole('region', { name: '저장하지 않은 변경' });
+    const save = bar.getByRole('button', { name: '저장', exact: true });
+    const unloadAsks = () =>
+      page.evaluate(() => {
+        const e = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(e);
+        return e.defaultPrevented;
+      });
+    if (await unloadAsks()) problems.push('변경이 없는데 beforeunload 를 막음');
+
+    await field.fill('');
+    await bar.waitFor();
+    if (!(await save.isDisabled())) problems.push('제목을 지웠는데 저장 버튼이 켜져 있음');
+    const described = await save.evaluate((b) => document.getElementById(b.getAttribute('aria-describedby') ?? '')?.textContent ?? '');
+    if (!described.includes('제목이 비어 있어요')) problems.push(`꺼진 저장 버튼의 설명이 막대 글이 아님 (${described || '없음'})`);
+    // 누르기 — 강제로 누르기 · 화면 점 누르기 · 스크립트 click()
+    await save.click({ force: true });
+    const box = (await save.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await save.evaluate((b: HTMLButtonElement) => b.click());
+    // 키보드 — 칸에서 Enter, Tab 으로 지나가며 저장 버튼에 포커스가 가지 않음, 포커스를 줘도 받지 않음
+    await field.focus();
+    await page.keyboard.press('Enter');
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab');
+      if (await save.evaluate((b) => b === document.activeElement)) problems.push(`Tab ${i + 1}번째에 꺼진 저장 버튼이 포커스를 받음`);
+    }
+    await save.evaluate((b: HTMLButtonElement) => b.focus());
+    if (await save.evaluate((b) => b === document.activeElement)) problems.push('꺼진 저장 버튼이 focus() 로 포커스를 받음');
+    await page.waitForTimeout(150);
+    if ((await saves()) !== '0') problems.push(`꺼진 저장으로 onSave 가 ${await saves()}번 불림`);
+    if (!(await bar.isVisible())) problems.push('저장을 막았는데 막대가 사라짐');
+    if (!(await unloadAsks())) problems.push('저장을 막은 동안 guardUnload 가 묻지 않음');
+
+    // 「취소」로 되돌리면 막대가 사라지고 저장은 여전히 0번
+    await bar.getByRole('button', { name: '취소', exact: true }).click();
+    await bar.waitFor({ state: 'detached' });
+    if ((await field.inputValue()) !== '첫 등교') problems.push(`취소했는데 제목이 「${await field.inputValue()}」`);
+    if ((await saves()) !== '0') problems.push('취소했는데 onSave 가 불림');
+
+    // 대조 — 올바른 값이면 같은 버튼이 저장한다(세는 장치가 살아 있는지)
+    await field.fill('두 번째 등교');
+    await bar.waitFor();
+    if (await save.isDisabled()) problems.push('올바른 제목인데 저장 버튼이 꺼져 있음');
+    if (await save.getAttribute('aria-describedby')) problems.push('켜진 저장 버튼에 설명이 남음');
+    await save.click();
+    await page.waitForTimeout(150);
+    if ((await saves()) !== '1') problems.push(`올바른 제목으로 저장했는데 onSave 횟수 ${await saves()}`);
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  await close();
+  if (problems.length) fail(`${label} SaveBar saveDisabled: ${problems.join(', ')}`);
+  else ok(`${label} SaveBar saveDisabled: 꺼진 저장은 누르기 · Tab · focus() · 칸에서 Enter 로 저장되지 않고 막대 글을 설명으로 읽음, 막대 · guardUnload 그대로, 「취소」로 되돌림`);
+}
+
+if (targets.some((p) => p.includes('/backoffice/save-bar'))) {
+  console.log('▸ SaveBar saveDisabled (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await saveBarBlockedChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await saveBarBlockedChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+async function resizableStackChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: false });
+  page.setDefaultTimeout(8000);
+  const KEY = 'design-resizable-stack-demo';
+  let measured = '';
+  const measure = () =>
+    page.evaluate(() => {
+      const list = document.querySelector<HTMLElement>('section[aria-label="검수 대기"]')!;
+      const detail = document.querySelector<HTMLElement>('section[aria-label="검수 상세"]')!;
+      const root = list.parentElement!;
+      const sep = root.querySelector<HTMLElement>(':scope > [role="separator"]')!;
+      const box = (el: HTMLElement) => el.getBoundingClientRect();
+      sep.focus();
+      const focusable = document.activeElement === sep;
+      sep.blur();
+      return {
+        root: box(root).toJSON() as DOMRect,
+        list: box(list).toJSON() as DOMRect,
+        detail: box(detail).toJSON() as DOMRect,
+        sepDisplay: getComputedStyle(sep).display,
+        focusable,
+        valuenow: sep.getAttribute('aria-valuenow'),
+        listScroll: { sh: list.scrollHeight, ch: list.clientHeight },
+        detailScroll: { sh: detail.scrollHeight, ch: detail.clientHeight },
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        vh: window.innerHeight,
+      };
+    });
+  try {
+    await go(page, '/backoffice/resizable');
+    const fig = page.locator('main figure').filter({ hasText: '640 보다 좁으면 쌓기' }).first();
+    await fig.scrollIntoViewIfNeeded();
+    // 넓을 때: 나란히, 손잡이로 앞 패널을 41% 로
+    const sep = fig.getByRole('separator');
+    await sep.focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    const wide = await measure();
+    const saved = await page.evaluate((k) => localStorage.getItem(k), KEY);
+    if (wide.sepDisplay === 'none' || !wide.focusable) problems.push(`1280 에서 손잡이가 안 보이거나 포커스가 안 감 (${wide.sepDisplay})`);
+    if (Math.abs(wide.list.top - wide.detail.top) > 1 || wide.detail.left < wide.list.right) problems.push('1280 에서 나란히가 아님');
+    if (wide.valuenow !== '41' || saved !== '[41,59]') problems.push(`1280 에서 크기 조절 · 저장이 안 됨 (값 ${wide.valuenow}, 저장 ${saved})`);
+
+    // 좁을 때: 위아래, 손잡이 없음, 첫 패널만 안에서 스크롤, 상세는 내용 길이, 가로 넘침 없음
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(200);
+    await fig.scrollIntoViewIfNeeded();
+    const narrow = await measure();
+    if (narrow.sepDisplay !== 'none' || narrow.focusable) problems.push(`390 에서 손잡이가 남음 (display ${narrow.sepDisplay}, 포커스 ${narrow.focusable})`);
+    if (narrow.detail.top < narrow.list.bottom - 1 || Math.abs(narrow.list.width - narrow.detail.width) > 1) problems.push('390 에서 위아래로 쌓이지 않음');
+    if (narrow.listScroll.sh <= narrow.listScroll.ch + 1 || narrow.list.height > narrow.vh * 0.4 + 1) problems.push(`390 에서 첫 패널이 높이를 묶고 안에서 스크롤하지 않음 (높이 ${narrow.list.height}, 내용 ${narrow.listScroll.sh})`);
+    if (narrow.detailScroll.sh > narrow.detailScroll.ch + 1) problems.push(`390 에서 상세가 내용 길이가 아님 (내용 ${narrow.detailScroll.sh} > 칸 ${narrow.detailScroll.ch})`);
+    if (narrow.root.height < narrow.list.height + narrow.detail.height - 1) problems.push(`390 에서 틀 높이가 패널을 다 담지 못함 (틀 ${narrow.root.height})`);
+    if (narrow.overflow > 0) problems.push(`390 에서 가로 넘침 ${narrow.overflow}px`);
+    const listScrolls = await fig.locator('section[aria-label="검수 대기"]').evaluate((el) => {
+      el.scrollTop = 80;
+      return el.scrollTop > 0;
+    });
+    if (!listScrolls) problems.push('390 에서 첫 패널이 스크롤되지 않음');
+    // Tab 으로 목록 끝에서 다음으로 가도 이 예제의 숨은 손잡이에 머물지 않고, 키를 눌러도 저장한 크기가 그대로
+    // (WebKit 은 Tab 이 단추를 건너뛰어 아래 예제의 손잡이로 가므로, 이 예제의 손잡이인지만 본다)
+    await fig.locator('section[aria-label="검수 대기"] button').last().focus();
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab');
+      if (await page.evaluate(() => document.activeElement === document.querySelector('section[aria-label="검수 대기"]')!.nextElementSibling)) problems.push('390 에서 Tab 이 숨은 손잡이로 감');
+      await page.keyboard.press('ArrowLeft');
+    }
+    const savedNarrow = await page.evaluate((k) => localStorage.getItem(k), KEY);
+    if (savedNarrow !== saved) problems.push(`쌓인 동안 저장한 크기가 바뀜 (${saved} → ${savedNarrow})`);
+
+    // 다시 넓게: 나란히, 크기 그대로
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.waitForTimeout(200);
+    const back = await measure();
+    if (back.sepDisplay === 'none' || Math.abs(back.list.top - back.detail.top) > 1) problems.push('다시 1280 에서 나란히가 아님');
+    if (back.valuenow !== '41' || Math.abs(back.list.width - wide.list.width) > 1) problems.push(`다시 1280 에서 크기가 달라짐 (값 ${back.valuenow}, 폭 ${wide.list.width} → ${back.list.width})`);
+    measured = `넓을 때 목록 ${Math.round(wide.list.width)}px · 좁을 때 목록 ${Math.round(narrow.list.height)}/${narrow.listScroll.sh}px · 틀 ${Math.round(narrow.root.height)}px`;
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  if (problems.length) fail(`${label} Resizable stackBelow: ${problems.join(', ')}`);
+  else ok(`${label} Resizable stackBelow: 1280 나란히 · 390 위아래(손잡이 없음 · Tab 제외 · 첫 패널만 스크롤 · 가로 넘침 없음 · 저장 크기 그대로) · 다시 넓으면 크기 그대로 (${measured})`);
+  await close();
+}
+
+if (targets.some((p) => p.includes('/backoffice/resizable'))) {
+  console.log('▸ Resizable 좁은 칸에서 쌓기 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await resizableStackChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await resizableStackChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

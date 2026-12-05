@@ -167,6 +167,7 @@ extension TenseigoMessages {
     public let speechResult: String
     public let speechScore: String
     public let speechMine: String
+    public let speechEmpty: String
     public let wordFirstScene: String
     public let wordListen: String
     public let wordShow: String
@@ -252,6 +253,7 @@ extension TenseigoMessages {
     public let saveSaved: String
     public let saveSavedAt: String
     public let saveDirty: String
+    public let saveBlocked: String
     public let saveError: String
     public let saveRetry: String
     public let saveConflict: String
@@ -823,6 +825,7 @@ extension TenseigoMessages {
       speechResult = c.read(String.self, "speechResult", or: "")
       speechScore = c.read(String.self, "speechScore", or: "")
       speechMine = c.read(String.self, "speechMine", or: "")
+      speechEmpty = c.read(String.self, "speechEmpty", or: "")
       wordFirstScene = c.read(String.self, "wordFirstScene", or: "")
       wordListen = c.read(String.self, "wordListen", or: "")
       wordShow = c.read(String.self, "wordShow", or: "")
@@ -908,6 +911,7 @@ extension TenseigoMessages {
       saveSaved = c.read(String.self, "saveSaved", or: "")
       saveSavedAt = c.read(String.self, "saveSavedAt", or: "")
       saveDirty = c.read(String.self, "saveDirty", or: "")
+      saveBlocked = c.read(String.self, "saveBlocked", or: "")
       saveError = c.read(String.self, "saveError", or: "")
       saveRetry = c.read(String.self, "saveRetry", or: "")
       saveConflict = c.read(String.self, "saveConflict", or: "")
@@ -1329,6 +1333,7 @@ extension TenseigoMessages {
     public let correct: String
     public let partial: String
     public let wrong: String
+    public let missing: String
     public let feedbackCorrect: String
     public let feedbackPartial: String
     public let feedbackWrong: String
@@ -1403,6 +1408,7 @@ extension TenseigoMessages {
       correct = c.read(String.self, "correct", or: "")
       partial = c.read(String.self, "partial", or: "")
       wrong = c.read(String.self, "wrong", or: "")
+      missing = c.read(String.self, "missing", or: "")
       feedbackCorrect = c.read(String.self, "feedbackCorrect", or: "")
       feedbackPartial = c.read(String.self, "feedbackPartial", or: "")
       feedbackWrong = c.read(String.self, "feedbackWrong", or: "")

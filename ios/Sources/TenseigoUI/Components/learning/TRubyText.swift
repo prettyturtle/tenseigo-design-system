@@ -106,7 +106,7 @@ public struct TRubyText: View {
   }
 
   /// 일본어로 읽히게 언어를 붙인 글
-  static func japanese(_ s: String) -> AttributedString {
+  nonisolated static func japanese(_ s: String) -> AttributedString {
     var a = AttributedString(s)
     a.languageIdentifier = "ja"
     return a

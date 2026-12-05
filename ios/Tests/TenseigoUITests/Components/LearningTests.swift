@@ -183,6 +183,45 @@ import Testing
     #expect([72.4, 100.6, -3, .nan].map(TSpeechResult.clamp) == [72, 100, 0, 0])
   }
 
+  @Test func missingReadsAsItsOwnJudge() {
+    let ko = TenseigoMessages.builtin(.ko).learn
+    #expect(TSpeechResult.Judge.allCases.map { TSpeechResult.judgeText($0, ko) } == ["정답", "부분 정답", "오답", "누락"])
+    #expect(TSpeechResult.judgeText(.missing, TenseigoMessages.builtin(.ja).learn) == "言い漏れ")
+  }
+
+  @Test func outlineLikeTheWeb() {
+    // 정답 · 오답 1.5 실선 · 비슷함 2 긴 점선 · 누락 2 짧은 점선(borderInput, 바탕 없음)
+    #expect(TSpeechResult.outline(.correct) == .init(tone: .correct, width: ChoiceLook.graded, dash: []))
+    #expect(TSpeechResult.outline(.wrong) == .init(tone: .wrong, width: ChoiceLook.graded, dash: []))
+    #expect(TSpeechResult.outline(.close) == .init(tone: .correct, width: ChoiceGeometry.ring, dash: [TenseigoSpace.s1]))
+    #expect(TSpeechResult.outline(.missing) == .init(tone: .borderInput, width: ChoiceGeometry.ring, dash: [ChoiceGeometry.ring]))
+  }
+
+  @Test func compactMarksLikeTheWeb() {
+    // 웹 TEXT_LOOK — 정답 바탕만 · 비슷함 바탕 + 긴 점선 · 오답 바탕 + 실선 · 누락 옅은 글자 + 짧은 점선
+    #expect(TSpeechResult.mark(.correct) == .init(fill: .correct))
+    #expect(TSpeechResult.mark(.close) == .init(fill: .correct, line: .dash, lineTone: .correct))
+    #expect(TSpeechResult.mark(.wrong) == .init(fill: .wrong, line: .solid, lineTone: .wrong))
+    #expect(TSpeechResult.mark(.missing) == .init(line: .dot, lineTone: .textMuted, muted: true))
+  }
+
+  @Test func compactTextIsOneAttributedString() {
+    let c = TenseigoColors.resolve(.light, .spring, .app)
+    let words: [TSpeechResult.Word] = [.init("お{疲|つか}れ", judge: .correct), .init("{様|さま}", judge: .missing), .init("です"), .init("{今日|きょう}", judge: .close), .init("は", judge: .wrong)]
+    let shown = TSpeechResult.compactText(words: words, interim: "ね", colors: c)
+    #expect(String(shown.characters) == "お疲れ 様 です 今日 は ね")
+    let runs = shown.runs.map { (text: String(shown[$0.range].characters), fill: $0.backgroundColor, ink: $0.foregroundColor, line: $0.underlineStyle) }
+    func run(_ t: String) -> (text: String, fill: Color?, ink: Color?, line: Text.LineStyle?)? { runs.first { $0.text == t } }
+    #expect(run("お疲れ")?.fill == c.correctSoft && run("お疲れ")?.line == nil)
+    #expect(run("様")?.fill == nil && run("様")?.ink == c.textMuted && run("様")?.line == Text.LineStyle(pattern: .dot, color: c.textMuted))
+    #expect(run("です")?.fill == nil && run("です")?.ink == nil && run("です")?.line == nil)
+    #expect(run("今日")?.fill == c.correctSoft && run("今日")?.line == Text.LineStyle(pattern: .dash, color: c.correct))
+    #expect(run("は")?.fill == c.wrongSoft && run("は")?.line == Text.LineStyle(pattern: .solid, color: c.wrong))
+    #expect(run("ね")?.ink == c.textSubtle)
+    let spoken = TSpeechResult.compactSpoken(words: words, interim: nil, TenseigoMessages.builtin(.ko).learn)
+    #expect(String(spoken.characters) == "お疲れ, 정답 様, 누락 です 今日, 부분 정답 は, 오답")
+  }
+
   @Test func micHoldOrToggle() {
     // 켜진 채로 눌렀으면 떼면 끈다 · 짧게 눌러 켰으면 켠 채로 · 길게 눌렀으면 떼면 끈다
     #expect(TMicButton.stopsOnRelease(startedByPress: false, held: 0.1))

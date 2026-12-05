@@ -195,6 +195,8 @@ export interface UiText {
   speechResult: string;
   speechScore: string;
   speechMine: string;
+  /** SpeechResult — 글자만 모양(compact)의 빈 상태 */
+  speechEmpty: string;
   /** WordEntry · WordPopover — 처음 만난 장면({scene}) · 발음 듣기({word}) · 낱말 버튼({word}) */
   wordFirstScene: string;
   wordListen: string;
@@ -304,6 +306,8 @@ export interface UiText {
   saveSaved: string;
   saveSavedAt: string;
   saveDirty: string;
+  /** SaveBar — saveDisabled 인데 message 가 없을 때의 막대 글 */
+  saveBlocked: string;
   saveError: string;
   saveRetry: string;
   saveConflict: string;
@@ -989,6 +993,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     speechResult: '내가 말한 문장',
     speechScore: '발음 점수',
     speechMine: '내 녹음 듣기',
+    speechEmpty: '인식된 말 없음',
     wordFirstScene: '처음 만난 장면: {scene}',
     wordListen: '{word} 듣기',
     wordShow: '{word} 뜻 보기',
@@ -1080,6 +1085,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     saveSaved: '저장했어요',
     saveSavedAt: '{time} 저장했어요',
     saveDirty: '저장하지 않은 변경이 있어요',
+    saveBlocked: '아직 저장할 수 없어요. 오류가 있는 칸을 수정해 주세요.',
     saveError: '저장하지 못했어요. 다시 시도해 주세요.',
     saveRetry: '다시 시도',
     saveConflict: '다른 곳에서 바뀌었어요',
@@ -1707,6 +1713,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     speechResult: '話した文',
     speechScore: '発音スコア',
     speechMine: '自分の録音を聞く',
+    speechEmpty: '認識された言葉なし',
     wordFirstScene: '初めて出会った場面: {scene}',
     wordListen: '{word}を聞く',
     wordShow: '{word}の意味を見る',
@@ -1798,6 +1805,7 @@ export const UI_TEXT: Record<UiLocale, UiText> = {
     saveSaved: '保存しました',
     saveSavedAt: '保存しました（{time}）',
     saveDirty: '保存していない変更があります',
+    saveBlocked: 'まだ保存できません。エラーのある項目を修正してください。',
     saveError: '保存できませんでした。もう一度お試しください。',
     saveRetry: '再試行',
     saveConflict: '別の場所で変更されました',
@@ -2333,6 +2341,8 @@ export interface LearnText {
   correct: string;
   partial: string;
   wrong: string;
+  /** SpeechResult — 본보기에 있는데 말하지 않은 낱말의 판정(읽어 주는 글) */
+  missing: string;
   feedbackCorrect: string;
   feedbackPartial: string;
   feedbackWrong: string;
@@ -2412,6 +2422,7 @@ export const LEARN_TEXT: Record<UiLocale, LearnText> = {
     correct: '정답',
     partial: '부분 정답',
     wrong: '오답',
+    missing: '누락',
     feedbackCorrect: '정답이에요',
     feedbackPartial: '거의 맞았어요',
     feedbackWrong: '아쉬워요, 거의 다 왔어요',
@@ -2485,6 +2496,7 @@ export const LEARN_TEXT: Record<UiLocale, LearnText> = {
     correct: '正解',
     partial: '部分正解',
     wrong: '不正解',
+    missing: '言い漏れ',
     feedbackCorrect: '正解です',
     feedbackPartial: 'あと少しです',
     feedbackWrong: '惜しい、もう少しです',

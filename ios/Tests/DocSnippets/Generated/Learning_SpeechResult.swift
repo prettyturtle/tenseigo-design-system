@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/SpeechResult.page.tsx:72
+// site/src/pages/learning/SpeechResult.page.tsx:126
 struct DocSnippet_Learning_SpeechResult_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -11,5 +11,23 @@ struct DocSnippet_Learning_SpeechResult_1: View {
       words: [.init("お{疲|つか}れ", judge: .correct), .init("{様|さま}", judge: .close), .init("です", judge: .wrong)],
       score: 72, recordingSrc: <#myRecordingURL#>, modelSrc: <#lineURL#>
     )
+  }
+}
+
+// site/src/pages/learning/SpeechResult.page.tsx:148
+struct DocSnippet_Learning_SpeechResult_2: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TSpeechResult(
+      words: [.init("お{疲|つか}れ", judge: .correct), .init("{様|さま}", judge: .missing), .init("です", judge: .correct)]
+    )
+  }
+}
+
+// site/src/pages/learning/SpeechResult.page.tsx:166
+struct DocSnippet_Learning_SpeechResult_3: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TSpeechResult(words: <#row.words#>, variant: .compact, label: "인식 결과")
   }
 }
