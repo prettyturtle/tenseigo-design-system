@@ -24,6 +24,7 @@
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구 (Chromium · WebKit)
  *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - Resizable stackBelow: 1280 에서 나란히, 390 에서 위아래(손잡이 숨김 · Tab 제외 · 첫 패널만 안에서 스크롤 · 가로 넘침 없음 · 저장한 크기 그대로), 다시 넓으면 크기 그대로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -1920,6 +1921,106 @@ if (targets.some((p) => p.includes('/backoffice/save-bar'))) {
   try {
     const wk = await webkit.launch();
     await saveBarBlockedChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+async function resizableStackChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: false });
+  page.setDefaultTimeout(8000);
+  const KEY = 'design-resizable-stack-demo';
+  let measured = '';
+  const measure = () =>
+    page.evaluate(() => {
+      const list = document.querySelector<HTMLElement>('section[aria-label="검수 대기"]')!;
+      const detail = document.querySelector<HTMLElement>('section[aria-label="검수 상세"]')!;
+      const root = list.parentElement!;
+      const sep = root.querySelector<HTMLElement>(':scope > [role="separator"]')!;
+      const box = (el: HTMLElement) => el.getBoundingClientRect();
+      sep.focus();
+      const focusable = document.activeElement === sep;
+      sep.blur();
+      return {
+        root: box(root).toJSON() as DOMRect,
+        list: box(list).toJSON() as DOMRect,
+        detail: box(detail).toJSON() as DOMRect,
+        sepDisplay: getComputedStyle(sep).display,
+        focusable,
+        valuenow: sep.getAttribute('aria-valuenow'),
+        listScroll: { sh: list.scrollHeight, ch: list.clientHeight },
+        detailScroll: { sh: detail.scrollHeight, ch: detail.clientHeight },
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        vh: window.innerHeight,
+      };
+    });
+  try {
+    await go(page, '/backoffice/resizable');
+    const fig = page.locator('main figure').filter({ hasText: '640 보다 좁으면 쌓기' }).first();
+    await fig.scrollIntoViewIfNeeded();
+    // 넓을 때: 나란히, 손잡이로 앞 패널을 41% 로
+    const sep = fig.getByRole('separator');
+    await sep.focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+    const wide = await measure();
+    const saved = await page.evaluate((k) => localStorage.getItem(k), KEY);
+    if (wide.sepDisplay === 'none' || !wide.focusable) problems.push(`1280 에서 손잡이가 안 보이거나 포커스가 안 감 (${wide.sepDisplay})`);
+    if (Math.abs(wide.list.top - wide.detail.top) > 1 || wide.detail.left < wide.list.right) problems.push('1280 에서 나란히가 아님');
+    if (wide.valuenow !== '41' || saved !== '[41,59]') problems.push(`1280 에서 크기 조절 · 저장이 안 됨 (값 ${wide.valuenow}, 저장 ${saved})`);
+
+    // 좁을 때: 위아래, 손잡이 없음, 첫 패널만 안에서 스크롤, 상세는 내용 길이, 가로 넘침 없음
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(200);
+    await fig.scrollIntoViewIfNeeded();
+    const narrow = await measure();
+    if (narrow.sepDisplay !== 'none' || narrow.focusable) problems.push(`390 에서 손잡이가 남음 (display ${narrow.sepDisplay}, 포커스 ${narrow.focusable})`);
+    if (narrow.detail.top < narrow.list.bottom - 1 || Math.abs(narrow.list.width - narrow.detail.width) > 1) problems.push('390 에서 위아래로 쌓이지 않음');
+    if (narrow.listScroll.sh <= narrow.listScroll.ch + 1 || narrow.list.height > narrow.vh * 0.4 + 1) problems.push(`390 에서 첫 패널이 높이를 묶고 안에서 스크롤하지 않음 (높이 ${narrow.list.height}, 내용 ${narrow.listScroll.sh})`);
+    if (narrow.detailScroll.sh > narrow.detailScroll.ch + 1) problems.push(`390 에서 상세가 내용 길이가 아님 (내용 ${narrow.detailScroll.sh} > 칸 ${narrow.detailScroll.ch})`);
+    if (narrow.root.height < narrow.list.height + narrow.detail.height - 1) problems.push(`390 에서 틀 높이가 패널을 다 담지 못함 (틀 ${narrow.root.height})`);
+    if (narrow.overflow > 0) problems.push(`390 에서 가로 넘침 ${narrow.overflow}px`);
+    const listScrolls = await fig.locator('section[aria-label="검수 대기"]').evaluate((el) => {
+      el.scrollTop = 80;
+      return el.scrollTop > 0;
+    });
+    if (!listScrolls) problems.push('390 에서 첫 패널이 스크롤되지 않음');
+    // Tab 으로 목록 끝에서 다음으로 가도 이 예제의 숨은 손잡이에 머물지 않고, 키를 눌러도 저장한 크기가 그대로
+    // (WebKit 은 Tab 이 단추를 건너뛰어 아래 예제의 손잡이로 가므로, 이 예제의 손잡이인지만 본다)
+    await fig.locator('section[aria-label="검수 대기"] button').last().focus();
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab');
+      if (await page.evaluate(() => document.activeElement === document.querySelector('section[aria-label="검수 대기"]')!.nextElementSibling)) problems.push('390 에서 Tab 이 숨은 손잡이로 감');
+      await page.keyboard.press('ArrowLeft');
+    }
+    const savedNarrow = await page.evaluate((k) => localStorage.getItem(k), KEY);
+    if (savedNarrow !== saved) problems.push(`쌓인 동안 저장한 크기가 바뀜 (${saved} → ${savedNarrow})`);
+
+    // 다시 넓게: 나란히, 크기 그대로
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.waitForTimeout(200);
+    const back = await measure();
+    if (back.sepDisplay === 'none' || Math.abs(back.list.top - back.detail.top) > 1) problems.push('다시 1280 에서 나란히가 아님');
+    if (back.valuenow !== '41' || Math.abs(back.list.width - wide.list.width) > 1) problems.push(`다시 1280 에서 크기가 달라짐 (값 ${back.valuenow}, 폭 ${wide.list.width} → ${back.list.width})`);
+    measured = `넓을 때 목록 ${Math.round(wide.list.width)}px · 좁을 때 목록 ${Math.round(narrow.list.height)}/${narrow.listScroll.sh}px · 틀 ${Math.round(narrow.root.height)}px`;
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  if (problems.length) fail(`${label} Resizable stackBelow: ${problems.join(', ')}`);
+  else ok(`${label} Resizable stackBelow: 1280 나란히 · 390 위아래(손잡이 없음 · Tab 제외 · 첫 패널만 스크롤 · 가로 넘침 없음 · 저장 크기 그대로) · 다시 넓으면 크기 그대로 (${measured})`);
+  await close();
+}
+
+if (targets.some((p) => p.includes('/backoffice/resizable'))) {
+  console.log('▸ Resizable 좁은 칸에서 쌓기 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await resizableStackChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await resizableStackChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
