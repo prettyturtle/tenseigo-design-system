@@ -94,6 +94,17 @@ describe('stackBelow — 놓인 칸이 좁으면 위아래로 (CSS 컨테이너 
     expect(s0).toContain('--stacked-height:70dvh');
     expect(s0).not.toContain('max-h-');
   });
+  it('flex-1 로 놓인 틀도 쌓이면 내용 높이 — min-h-0 을 풀어 패널이 틀 밖으로 넘치지 않는다', () => {
+    expect(out).toMatch(/^<div class="[^"]*@max-\[1024px\]:min-h-auto[^"]*"/);
+  });
+  it('높이를 묶은 칸만 Tab 으로 갈 수 있다 (키보드 스크롤), 패널 하나면 묶지 않는다', () => {
+    expect(sections[0]).toContain('tabindex="0"');
+    expect(sections[1]).not.toContain('tabindex');
+    expect(sections[2]).toContain('tabindex="0"');
+    const one = renderToStaticMarkup(h(Resizable, { stackBelow: 'lg', panels: [{ id: 'a', content: 'A' }] }));
+    expect(one).not.toContain('max-h-');
+    expect(one).not.toContain('tabindex');
+  });
   it('넓을 때 비율은 그대로 남는다 (inline flex)', () => {
     expect(sections[0]).toContain('flex:33.33 1 0%');
   });

@@ -15,7 +15,7 @@ export interface ResizablePanel {
   label?: string;
   /**
    * stackBelow 로 위아래로 쌓였을 때의 높이 (숫자는 px, 문자열은 CSS 길이 — 예: '70dvh'). 주면 그 높이에 맞추고 안에서 스크롤한다.
-   * 맨 아래로 스크롤하는 대화(ChatThread)처럼 자기 칸 높이가 있어야 하는 내용에 준다. 없으면 첫 패널은 화면 높이의 40% 까지, 나머지는 내용 길이대로
+   * 칸 높이에 맞춰 채우거나 안에서 스크롤하는 내용(맨 아래로 스크롤하는 ChatThread · 보이는 행만 그리는 표 · h-full 로 채우는 내용)에 준다 — 없으면 쌓였을 때 높이가 내용 길이라 무너지거나 행을 다 그린다. 없으면 첫 패널은 화면 높이의 40% 까지, 나머지는 내용 길이대로
    */
   stackedHeight?: number | string;
 }
@@ -36,7 +36,7 @@ export interface ResizableProps {
   /**
    * 좌우 배치(horizontal)를, 가장 가까운 @container 칸(AdminShell 의 틀 등)의 폭이 이 breakpoint 보다 좁으면 위아래로 쌓는다.
    * 쌓이면 손잡이를 숨기고(Tab · 읽어 주기에서도 빠짐), 첫 패널은 높이를 묶어 안에서 스크롤, 나머지는 내용 길이대로 이어진다. 크기(%)는 그대로 두었다가 넓어지면 돌아온다.
-   * 없으면 쌓지 않는다. 위에 @container 칸이 없으면 쌓이지 않는다
+   * 없으면 쌓지 않는다. 위에 @container 칸이 없으면 쌓이지 않고, 사이에 다른 @container 칸(FormSection · DataTable 등)이 있으면 그 칸 폭으로 잰다
    */
   stackBelow?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
@@ -48,12 +48,13 @@ const STEP = 2;
 const BIG_STEP = 10;
 
 // 기준 폭은 breakpoint 토큰 값 — px 라 글자 크기 설정과 무관하게 AdminShell(@min-[1024px]) 과 같은 폭에서 바뀐다.
-// Tailwind 가 소스에서 클래스를 찾으므로 폭마다 글자 그대로 적는다. !important 는 className 의 높이와 패널의 inline flex 를 이기기 위해서다
+// Tailwind 가 소스에서 클래스를 찾으므로 폭마다 글자 그대로 적는다. !important 는 className 의 높이와 패널의 inline flex 를 이기기 위해서다.
+// min-h-auto 는 flex-1 로 놓인 틀(기본 min-h-0)이 남은 높이로 줄어 쌓인 패널이 틀 밖으로 넘치지 않게 한다
 const STACK = {
-  sm: { root: '@max-[640px]:h-auto! @max-[640px]:flex-col', handle: '@max-[640px]:hidden', panel: '@max-[640px]:flex-none!', first: '@max-[640px]:max-h-[40dvh]', fixed: '@max-[640px]:h-(--stacked-height)', rest: '@max-[640px]:border-t @max-[640px]:border-border' },
-  md: { root: '@max-[768px]:h-auto! @max-[768px]:flex-col', handle: '@max-[768px]:hidden', panel: '@max-[768px]:flex-none!', first: '@max-[768px]:max-h-[40dvh]', fixed: '@max-[768px]:h-(--stacked-height)', rest: '@max-[768px]:border-t @max-[768px]:border-border' },
-  lg: { root: '@max-[1024px]:h-auto! @max-[1024px]:flex-col', handle: '@max-[1024px]:hidden', panel: '@max-[1024px]:flex-none!', first: '@max-[1024px]:max-h-[40dvh]', fixed: '@max-[1024px]:h-(--stacked-height)', rest: '@max-[1024px]:border-t @max-[1024px]:border-border' },
-  xl: { root: '@max-[1280px]:h-auto! @max-[1280px]:flex-col', handle: '@max-[1280px]:hidden', panel: '@max-[1280px]:flex-none!', first: '@max-[1280px]:max-h-[40dvh]', fixed: '@max-[1280px]:h-(--stacked-height)', rest: '@max-[1280px]:border-t @max-[1280px]:border-border' },
+  sm: { root: '@max-[640px]:h-auto! @max-[640px]:min-h-auto @max-[640px]:flex-col', handle: '@max-[640px]:hidden', panel: '@max-[640px]:flex-none!', first: '@max-[640px]:max-h-[40dvh]', fixed: '@max-[640px]:h-(--stacked-height)', rest: '@max-[640px]:border-t @max-[640px]:border-border' },
+  md: { root: '@max-[768px]:h-auto! @max-[768px]:min-h-auto @max-[768px]:flex-col', handle: '@max-[768px]:hidden', panel: '@max-[768px]:flex-none!', first: '@max-[768px]:max-h-[40dvh]', fixed: '@max-[768px]:h-(--stacked-height)', rest: '@max-[768px]:border-t @max-[768px]:border-border' },
+  lg: { root: '@max-[1024px]:h-auto! @max-[1024px]:min-h-auto @max-[1024px]:flex-col', handle: '@max-[1024px]:hidden', panel: '@max-[1024px]:flex-none!', first: '@max-[1024px]:max-h-[40dvh]', fixed: '@max-[1024px]:h-(--stacked-height)', rest: '@max-[1024px]:border-t @max-[1024px]:border-border' },
+  xl: { root: '@max-[1280px]:h-auto! @max-[1280px]:min-h-auto @max-[1280px]:flex-col', handle: '@max-[1280px]:hidden', panel: '@max-[1280px]:flex-none!', first: '@max-[1280px]:max-h-[40dvh]', fixed: '@max-[1280px]:h-(--stacked-height)', rest: '@max-[1280px]:border-t @max-[1280px]:border-border' },
 } as const;
 
 const bounds = (p: ResizablePanel | undefined) => ({ min: p?.minSize ?? MIN, max: p?.maxSize ?? MAX });
@@ -228,7 +229,15 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
             id={panelId}
             aria-label={p.label}
             style={fixed ? ({ flex, '--stacked-height': typeof p.stackedHeight === 'number' ? `${p.stackedHeight}px` : p.stackedHeight } as CSSProperties) : { flex }}
-            className={cn('min-h-0 min-w-0 overflow-auto', stack?.panel, fixed ? stack?.fixed : i === 0 && stack?.first, i > 0 && stack?.rest)}
+            // 쌓였을 때 높이를 묶어 스크롤하는 칸은 키보드로도 스크롤하게 포커스를 받는다 (Safari 는 스크롤 칸을 저절로 포커스 대상으로 만들지 않는다)
+            tabIndex={stack && (fixed || (i === 0 && panels.length > 1)) ? 0 : undefined}
+            className={cn(
+              'min-h-0 min-w-0 overflow-auto',
+              stack && (fixed || (i === 0 && panels.length > 1)) && 'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-focus',
+              stack?.panel,
+              fixed ? stack?.fixed : i === 0 && panels.length > 1 && stack?.first,
+              i > 0 && stack?.rest,
+            )}
           >
             {p.content}
           </section>,
