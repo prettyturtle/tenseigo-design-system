@@ -2051,10 +2051,12 @@ async function resizableStackChecks(browser: Browser, label: string) {
     await fig.locator('section[aria-label="검수 대기"]').focus();
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.waitForTimeout(200);
+    // 넓어지는 순간 포커스가 그 칸에 남아야 한다 — 속성을 빼면 WebKit 은 body 로 떨군다 (measure 는 손잡이에 포커스를 옮기므로 그 전에 본다)
+    const kept = await page.evaluate(() => document.activeElement === document.querySelector('section[aria-label="검수 대기"]'));
+    if (!kept) problems.push(`다시 1280 에서 목록 패널의 포커스를 잃음 (${await page.evaluate(() => document.activeElement?.tagName)})`);
     const back = await measure();
+    await fig.locator('section[aria-label="검수 대기"]').focus();
     if (back.listTab !== '-1') problems.push(`다시 1280 에서 목록 패널 tabindex 가 -1 이 아님 (${back.listTab})`);
-    // 넓어지는 순간 포커스가 그 칸에 남아야 한다 — 속성을 빼면 WebKit 은 body 로 떨군다
-    if (!(await page.evaluate(() => document.activeElement === document.querySelector('section[aria-label="검수 대기"]')))) problems.push(`다시 1280 에서 목록 패널의 포커스를 잃음 (${await page.evaluate(() => document.activeElement?.tagName)})`);
     await page.keyboard.press('Tab');
     const stuck = await page.evaluate(() => document.activeElement === document.querySelector('section[aria-label="검수 대기"]'));
     if (stuck) problems.push('다시 1280 에서 Tab 이 목록 패널에 머묾');
