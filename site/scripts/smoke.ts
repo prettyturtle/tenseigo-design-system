@@ -364,7 +364,9 @@ for (const width of [1440, 1024, 768, 390, 320]) {
   else ok(`${width}px — ${list.length}페이지 넘침 없음`);
   if (width === 320) {
     // 미리보기 칸을 하나도 못 찾으면 검사가 아무것도 안 본 것이다 — 통과로 치지 않는다
-    if (!previewRoots) fail('320px 미리보기 칸([data-preview])을 하나도 찾지 못함 — kit 의 Example · VariantGrid 표시가 빠졌는지 확인');
+    // SMOKE_ONLY 가 백오피스 페이지만 고르면 320 에서 볼 페이지가 없으니 이 검사를 건너뛴다
+    if (list.length === 1) console.log('  · 320px 미리보기 안 넘침 — 고른 페이지가 모두 백오피스라 건너뜀');
+    else if (!previewRoots) fail('320px 미리보기 칸([data-preview])을 하나도 찾지 못함 — kit 의 Example · VariantGrid 표시가 빠졌는지 확인');
     else if (inside.length) fail(`320px 미리보기 안 넘침 ${inside.length}건: ${inside.slice(0, 8).join(' | ')}`);
     else ok(`320px — 미리보기 칸 ${previewRoots}개 안에서 상자 밖으로 나간 요소·글자 없음 (${list.length - 1}페이지)`);
     // 달력은 칸보다 넓다 — 여는 순간부터(첫 프레임 포함) 화면 안 [8, 폭−8] 에 그려져야 한다
@@ -1774,6 +1776,67 @@ if (targets.includes('/learning/speech-result')) {
   try {
     const wk = await webkit.launch();
     await speechResultCompactChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// ContentDiff 여러 줄 글(이슈 #20) — 인물 · 일본어 칸 없이 글만, 390 에서 긴 줄이 칸 안에서 접히고 표 밖으로 나가는 것이 없으며, 빈 줄도 한 줄 높이를 갖는다
+async function contentDiffTextChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const { page, errors, close } = await open(browser, 390, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: true });
+  try {
+    await go(page, '/backoffice/content-diff');
+    const fig = page.locator('main figure').filter({ hasText: '여러 줄 글' }).first();
+    await fig.scrollIntoViewIfNeeded();
+    const r = await fig.locator('[role="table"]').evaluate((table) => {
+      const T = table.getBoundingClientRect();
+      const texts = [...table.querySelectorAll<HTMLElement>('[role="cell"] p')];
+      const lh = (p: HTMLElement) => parseFloat(getComputedStyle(p).lineHeight);
+      return {
+        cells: table.querySelectorAll('[role="cell"]').length,
+        ja: table.querySelectorAll('[lang="ja"]').length,
+        speaker: table.querySelectorAll('[role="cell"] .font-semibold').length,
+        texts: texts.length,
+        out: [...table.querySelectorAll('*')].filter((e) => {
+          const b = e.getBoundingClientRect();
+          return b.width > 0 && (b.right > T.right + 1 || b.left < T.left - 1);
+        }).length,
+        scroll: [...texts, table as HTMLElement].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+        maxLines: Math.max(...texts.map((p) => Math.round(p.getBoundingClientRect().height / lh(p)))),
+        flat: texts.filter((p) => p.getBoundingClientRect().height < lh(p) - 0.5).map((p) => JSON.stringify(p.textContent)),
+        empty: texts.filter((p) => p.textContent === '​').length,
+      };
+    });
+    const pageWide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    if (r.cells < 2) problems.push(`표 칸을 찾지 못함 (${r.cells})`);
+    if (r.ja) problems.push(`일본어 칸 ${r.ja}개`);
+    if (r.speaker) problems.push(`인물 칸 ${r.speaker}개`);
+    if (r.texts < 2) problems.push(`글 줄을 찾지 못함 (${r.texts})`);
+    if (r.out) problems.push(`표 밖으로 나간 요소 ${r.out}개`);
+    if (r.scroll) problems.push(`가로로 넘치는 칸 ${r.scroll}개`);
+    if (pageWide) problems.push('페이지가 가로로 밀림');
+    if (r.maxLines < 2) problems.push(`긴 줄이 접히지 않음 (${r.maxLines}줄)`);
+    if (r.empty < 2) problems.push(`빈 줄을 찾지 못함 (${r.empty})`);
+    if (r.flat.length) problems.push(`높이가 한 줄보다 낮은 줄 ${r.flat.join(' ')}`);
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  await close();
+  if (problems.length) fail(`${label} ContentDiff 여러 줄 글: ${problems.join(', ')}`);
+  else ok(`${label} ContentDiff 여러 줄 글: 390 에서 인물 · 일본어 칸 없음 · 긴 줄 접힘 · 표 밖으로 나간 것 없음 · 빈 줄도 한 줄 높이`);
+}
+
+if (targets.includes('/backoffice/content-diff')) {
+  console.log('▸ ContentDiff 여러 줄 글 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await contentDiffTextChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await contentDiffTextChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
