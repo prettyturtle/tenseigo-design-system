@@ -1,14 +1,15 @@
 'use client';
 import type { HTMLAttributes } from 'react';
 import { cn } from '../lib/cn.ts';
+import { rubyPlain } from '../lib/ruby.ts';
 import { fill } from '../lib/uiText.ts';
 import { useLearnText, useUiText } from '../theme/UiTextProvider.tsx';
 import { AudioButton } from './AudioButton.tsx';
 import { choiceLook } from './ChoiceCard.tsx';
 import { RubyText } from './RubyText.tsx';
 
-/** 낱말 하나의 판정 — 맞음 · 비슷함 · 다름 */
-export type SpeechJudge = 'correct' | 'close' | 'wrong';
+/** 낱말 하나의 판정 — 맞음 · 비슷함 · 다름 · 누락(본보기에 있는데 말하지 않은 낱말) */
+export type SpeechJudge = 'correct' | 'close' | 'wrong' | 'missing';
 
 export interface SpeechWord {
   /** 알아들은 낱말 — `{漢字|かんじ}` 표기 */
@@ -20,11 +21,22 @@ export interface SpeechWord {
 /** 점수는 0~100 정수 */
 export const clampScore = (n: number): number => (Number.isFinite(n) ? Math.round(Math.min(100, Math.max(0, n))) : 0);
 
-// 정답 · 오답은 채점 칠(choiceLook) 그대로. 비슷함은 부분 정답(△)처럼 정답 색에 점선 — 색만으로 가르지 않게 선 모양을 다르게
+// 정답 · 오답은 채점 칠(choiceLook) 그대로. 비슷함은 부분 정답(△)처럼 정답 색에 점선 — 색만으로 가르지 않게 선 모양을 다르게.
+// 누락은 말하지 않은 빈자리라 바탕을 칠하지 않고 짧은 점선 + 옅은 글자
 const LOOK: Record<SpeechJudge, string> = {
   correct: choiceLook.correct.card,
   close: 'bg-correct-soft outline-2 outline-dashed -outline-offset-2 outline-correct',
   wrong: choiceLook.wrong.card,
+  missing: 'text-text-muted outline-2 outline-dotted -outline-offset-2 outline-border-input',
+};
+// 글자만 모양(compact) — 상자 대신 같은 바탕을 형광펜처럼 칠하고 선 모양은 밑줄로 옮긴다(비슷함 긴 점선 · 오답 실선 · 누락 짧은 점선).
+// 글자 색을 정답 색으로 칠하지 않는 것은 밝은 바탕(bg · surface2)에서 4.5 가 안 되어서다
+const UNDERLINE = 'underline decoration-2 underline-offset-4';
+const TEXT_LOOK: Record<SpeechJudge, string> = {
+  correct: 'bg-correct-soft',
+  close: `bg-correct-soft ${UNDERLINE} decoration-dashed decoration-correct`,
+  wrong: `bg-wrong-soft ${UNDERLINE} decoration-wrong`,
+  missing: `text-text-muted ${UNDERLINE} decoration-dotted`,
 };
 const JUDGE_TEXT = { correct: 'correct', close: 'partial', wrong: 'wrong' } as const;
 
@@ -44,15 +56,36 @@ export interface SpeechResultProps extends HTMLAttributes<HTMLDivElement> {
   modelSlowSrc?: string;
   /** 묶음의 읽어 주는 이름 (기본 「내가 말한 문장」) */
   label?: string;
+  /** default = 낱말 칠 상자 · 점수 · 다시 듣기 · compact = 판정 바탕 · 밑줄만 칠한 글이 한 줄로 흐름(표 칸 — 점수 · 소리는 그리지 않는다) */
+  variant?: 'default' | 'compact';
 }
 
 /**
  * 말하기 결과 — 알아들은 문장을 낱말마다 판정 칠(WordTile 의 정답 · 오답, 비슷함은 정답 색 점선)로 보이고, 점수와 내 녹음 · 대사 다시 듣기를 둔다.
  * 말하는 동안은 확정된 낱말 뒤에 받아 적는 중인 글(interim)을 옅게 잇는다. 판정은 낱말 뒤에 글자로도 읽어 준다.
+ * variant="compact" 는 표 칸용 — 점수 · 소리 · 상자 없이 판정 바탕 · 밑줄만 칠한 글, 비면 「인식된 말 없음」.
  */
-export function SpeechResult({ words = [], interim, score, scoreLabel, recordingSrc, modelSrc, modelSlowSrc, label, className, ...rest }: SpeechResultProps) {
+export function SpeechResult({ words = [], interim, score, scoreLabel, recordingSrc, modelSrc, modelSlowSrc, label, variant = 'default', className, ...rest }: SpeechResultProps) {
   const t = useUiText();
   const L = useLearnText();
+  const said = (j: SpeechJudge) => <span className="sr-only">{`, ${j === 'missing' ? t.speechMissing : L[JUDGE_TEXT[j]]}`}</span>;
+  if (variant === 'compact')
+    return (
+      <div role="group" aria-label={label ?? t.speechResult} className={cn('min-w-0 wrap-break-word', className)} {...rest}>
+        {words.length === 0 && !interim && <span className="text-text-subtle">{t.speechEmpty}</span>}
+        {words.map((w, i) => (
+          <span key={i} className={cn('me-1 transition-colors duration-base ease-standard last:me-0', w.judge && TEXT_LOOK[w.judge])}>
+            <span lang="ja">{rubyPlain(w.text)}</span>
+            {w.judge && said(w.judge)}
+          </span>
+        ))}
+        {interim && (
+          <span lang="ja" className="text-text-subtle">
+            {interim}
+          </span>
+        )}
+      </div>
+    );
   const name = scoreLabel ?? t.speechScore;
   const n = score === undefined ? null : clampScore(score);
   return (
@@ -72,7 +105,7 @@ export function SpeechResult({ words = [], interim, score, scoreLabel, recording
         {words.map((w, i) => (
           <span key={i} className={cn('rounded-sm px-1 transition-[background-color,box-shadow] duration-base ease-standard', w.judge && LOOK[w.judge])}>
             <RubyText>{w.text}</RubyText>
-            {w.judge && <span className="sr-only">{`, ${L[JUDGE_TEXT[w.judge]]}`}</span>}
+            {w.judge && said(w.judge)}
           </span>
         ))}
         {interim && (

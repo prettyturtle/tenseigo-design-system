@@ -2,47 +2,60 @@
   "$schema": "../../contract.schema.json",
   "name": "SpeechResult",
   "category": "learning",
-  "summary": "말하기 결과 — 알아들은 문장을 낱말마다 판정 칠(정답 · 오답은 WordTile 칠, 비슷함은 정답 색 점선)로 보이고, 점수와 내 녹음 · 대사 다시 듣기를 둔다. 말하는 동안은 받아 적는 중인 글을 옅게 잇는다.",
+  "summary": "말하기 결과 — 알아들은 문장을 낱말마다 판정 칠(정답 · 오답은 WordTile 칠, 비슷함은 정답 색 점선, 누락은 바탕 없는 짧은 점선)로 보이고, 점수와 내 녹음 · 대사 다시 듣기를 둔다. 말하는 동안은 받아 적는 중인 글을 옅게 잇는다. 표 칸에는 판정 바탕 · 밑줄만 칠한 글이 한 줄로 흐르는 글자만 모양(compact)을 쓴다.",
   "anatomy": [
-    { "name": "score", "description": "점수 — 이름 + 「87점」 (선택)" },
-    { "name": "sentence", "description": "낱말 줄 — 낱말마다 RubyText + 판정 칠" },
+    { "name": "score", "description": "점수 — 이름 + 「87점」 (선택, default 만)" },
+    { "name": "sentence", "description": "낱말 줄 — default 는 낱말마다 RubyText + 판정 칠 상자, compact 는 후리가나 없는 글 + 판정 바탕 · 밑줄" },
     { "name": "interim", "description": "받아 적는 중인 뒷부분 — 옅은 글자" },
-    { "name": "modelAudio", "description": "대사 듣기 — AudioButton md + 천천히 (선택)" },
-    { "name": "myRecording", "description": "내 녹음 듣기 — AudioButton md (선택)" }
+    { "name": "empty", "description": "빈 상태 — compact 에서 낱말도 받아 적는 중인 글도 없을 때 「인식된 말 없음」" },
+    { "name": "modelAudio", "description": "대사 듣기 — AudioButton md + 천천히 (선택, default 만)" },
+    { "name": "myRecording", "description": "내 녹음 듣기 — AudioButton md (선택, default 만)" }
   ],
   "props": [
-    { "name": "words", "type": "SpeechWord[] = { text, judge?: 'correct' | 'close' | 'wrong' }", "description": "알아들은 낱말 — 판정은 음성 인식 서버가 준다" },
+    { "name": "words", "type": "SpeechWord[] = { text, judge?: 'correct' | 'close' | 'wrong' | 'missing' }", "description": "알아들은 낱말 — 판정은 음성 인식 서버가 준다. missing 은 본보기 문장에 있는데 말하지 않은 낱말" },
+    { "name": "variant", "type": "'default' | 'compact'", "default": "'default'", "description": "default = 낱말 칠 상자 · 점수 · 다시 듣기 · compact = 판정 바탕 · 밑줄만 칠한 글이 한 줄로 흐름(표 칸 — 점수 · 소리는 받아도 그리지 않는다)" },
     { "name": "interim", "type": "string", "description": "아직 확정되지 않은 뒷부분" },
-    { "name": "score", "type": "number", "description": "전체 점수 0~100 (반올림)" },
+    { "name": "score", "type": "number", "description": "전체 점수 0~100 (반올림, default 만)" },
     { "name": "scoreLabel", "type": "string", "default": "'발음 점수'", "description": "점수 이름" },
-    { "name": "recordingSrc", "type": "string", "description": "내 녹음 주소 — 주면 「내 녹음 듣기」" },
-    { "name": "modelSrc", "type": "string", "description": "본보기 대사 음성 — 주면 「대사 듣기」" },
+    { "name": "recordingSrc", "type": "string", "description": "내 녹음 주소 — 주면 「내 녹음 듣기」 (default 만)" },
+    { "name": "modelSrc", "type": "string", "description": "본보기 대사 음성 — 주면 「대사 듣기」 (default 만)" },
     { "name": "modelSlowSrc", "type": "string", "description": "천천히 버전" },
-    { "name": "label", "type": "string", "default": "'내가 말한 문장'", "description": "묶음의 읽어 주는 이름" }
+    { "name": "label", "type": "string", "default": "'내가 말한 문장'", "description": "묶음의 읽어 주는 이름 — 관리 화면 표에서는 「인식 결과」처럼 바꿔 쓴다" }
+  ],
+  "variants": [
+    { "name": "variant", "values": ["default", "compact"], "description": "compact 는 표 칸 · 목록 한 줄용. 글 크기 · 줄 높이는 놓인 칸을 따르고 칸 폭에서 줄을 바꾼다" },
+    { "name": "judge", "values": ["correct", "close", "wrong", "missing"] }
   ],
   "states": [
     { "id": "default", "name": "판정 전", "description": "칠 없이 낱말만" },
     { "id": "loading", "name": "받아 적는 중", "description": "확정 낱말 뒤에 interim 을 옅게", "tokens": ["color.textSubtle"] },
-    { "id": "correct", "name": "맞음", "description": "정답 칠 — WordTile 정답과 같음", "tokens": ["color.correct", "color.correctSoft"] },
-    { "id": "partial", "name": "비슷함", "description": "정답 색 바탕 + 점선 (부분 정답 △ 처럼 정답 색)", "tokens": ["color.correct", "color.correctSoft"] },
-    { "id": "wrong", "name": "다름", "description": "오답 칠 — WordTile 오답과 같음", "tokens": ["color.wrong", "color.wrongSoft"] }
+    { "id": "correct", "name": "맞음", "description": "default: 정답 칠 — WordTile 정답과 같음 · compact: 정답 바탕만(밑줄 없음)", "tokens": ["color.correct", "color.correctSoft"] },
+    { "id": "partial", "name": "비슷함", "description": "default: 정답 색 바탕 + 긴 점선 테두리 (부분 정답 △ 처럼 정답 색) · compact: 정답 바탕 + 정답 색 긴 점선 밑줄", "tokens": ["color.correct", "color.correctSoft"] },
+    { "id": "wrong", "name": "다름", "description": "default: 오답 칠 — WordTile 오답과 같음 · compact: 오답 바탕 + 오답 색 실선 밑줄", "tokens": ["color.wrong", "color.wrongSoft"] },
+    { "id": "missing", "name": "누락", "description": "본보기에 있는데 말하지 않은 낱말 — 말하지 않은 빈자리라 바탕을 칠하지 않는다. default: 짧은 점선 테두리(borderInput) + 옅은 글자 · compact: 옅은 글자 + 짧은 점선 밑줄", "tokens": ["color.borderInput", "color.textMuted"] },
+    { "id": "empty", "name": "빈 상태", "description": "compact 에서 낱말도 interim 도 없으면 「인식된 말 없음」을 옅게 (default 는 빈 줄 그대로)", "tokens": ["color.textSubtle"] }
   ],
-  "tokens": ["type.jaLine", "type.title", "type.caption", "color.correct", "color.correctSoft", "color.wrong", "color.wrongSoft", "color.textSubtle", "radius.sm", "audioButton.size.md", "space.4"],
+  "tokens": ["type.jaLine", "type.title", "type.caption", "color.correct", "color.correctSoft", "color.wrong", "color.wrongSoft", "color.borderInput", "color.textMuted", "color.textSubtle", "radius.sm", "audioButton.size.md", "space.1", "space.4"],
   "motion": [
-    { "trigger": "판정이 들어옴", "pattern": "바탕 · 테두리가 base 로 바뀜", "tokens": ["motion.duration.base", "motion.ease.standard"], "reduced": "같음 (색 변화)" }
+    { "trigger": "판정이 들어옴", "pattern": "바탕 · 테두리(compact 는 바탕 · 밑줄 색)가 base 로 바뀜", "tokens": ["motion.duration.base", "motion.ease.standard"], "reduced": "같음 (색 변화)" }
   ],
   "haptics": [],
   "a11y": {
     "role": "group",
-    "label": "label (기본 「내가 말한 문장」), 낱말마다 「, 정답 · 부분 정답 · 오답」을 뒤에 읽는다",
-    "keyboard": ["Tab 으로 대사 듣기 · 내 녹음 듣기"],
+    "label": "label (기본 「내가 말한 문장」), 낱말마다 「, 정답 · 부분 정답 · 오답 · 누락」을 뒤에 읽는다",
+    "keyboard": ["Tab 으로 대사 듣기 · 내 녹음 듣기 (compact 는 멈출 곳 없음)"],
     "minTouch": 44,
-    "largeText": "낱말은 줄바꿈하며 늘어나고, 칠은 낱말 상자를 따라 커진다",
-    "notes": ["점수는 「발음 점수 — 100점 만점에 87점」으로 읽는다", "비슷함은 색이 아니라 점선으로도 구분된다", "받아 적는 중인 글은 매번 읽지 않는다 (aria-live 없음) — 확정되면 부모가 words 로 넘긴다"]
+    "largeText": "낱말은 줄바꿈하며 늘어나고, 칠은 낱말 상자를 따라 커진다. compact 는 놓인 칸의 글 크기를 따르고 칸 폭에서 줄을 바꾼다",
+    "notes": [
+      "점수는 「발음 점수 — 100점 만점에 87점」으로 읽는다",
+      "비슷함은 색이 아니라 긴 점선으로도, 누락은 칠하지 않은 바탕과 짧은 점선으로도 구분된다. compact 에서는 정답만 밑줄이 없어 오답(실선)과도 선 모양으로 갈린다",
+      "compact 의 글자 색은 본문 색 그대로다 — 정답 색 글자는 밝은 바탕(bg · surface2)에서 4.5 가 안 되므로 판정 색은 바탕 · 밑줄에만 쓴다",
+      "받아 적는 중인 글은 매번 읽지 않는다 (aria-live 없음) — 확정되면 부모가 words 로 넘긴다"
+    ]
   },
   "platform": {
-    "web": "p flex-wrap 안에 낱말 span(rounded-sm, 칠은 WordTile 과 같은 inset 테두리 · 비슷함은 outline-dashed), 판정은 sr-only 글자. AudioButton src 로 재생",
-    "swiftui": "FlowLayout(낱말) + .background(RoundedRectangle.stroke(style: close ? dash : solid)) · .accessibilityLabel(\"\\(word), \\(judge)\"). 소리는 AudioButton(src:)",
-    "compose": "FlowRow + Modifier.border(…, shape) (비슷함은 PathEffect.dashPathEffect) · semantics { contentDescription = \"$word, $judge\" }. 소리는 AudioButton(src =)"
+    "web": "p flex-wrap 안에 낱말 span(rounded-sm, 칠은 WordTile 과 같은 inset 테두리 · 비슷함은 outline-dashed · 누락은 outline-dotted + outline-border-input + text-muted), 판정은 sr-only 글자. AudioButton src 로 재생. compact 는 div 안에 낱말 span 을 글처럼 이어 붙이고(me-1, 후리가나 없이 rubyPlain), 바탕 bg-*-soft · 밑줄 underline decoration-2 underline-offset-4 + decoration-dashed · dotted",
+    "swiftui": "FlowLayout(낱말) + .background(RoundedRectangle.stroke(style: close ? dash : missing ? dot : solid)) — missing 은 채움 없이 borderInput 선 + textMuted 글자 · .accessibilityLabel(\"\\(word), \\(judge)\"). 소리는 AudioButton(src:). compact: variant: .compact 면 Text 를 + 로 이어 붙인 한 덩어리(AttributedString — 낱말마다 backgroundColor(correctSoft · wrongSoft) · underlineStyle(.single · .patternDash · .patternDot, color: correct · wrong · textMuted)), 글 크기는 놓인 곳의 .font 를 따름. 판정은 낱말 뒤 .accessibilityLabel 에 붙이고, 비면 Text(speechEmpty).foregroundStyle(textSubtle)",
+    "compose": "FlowRow + Modifier.border(…, shape) (비슷함은 PathEffect.dashPathEffect(긴 간격) · 누락은 dashPathEffect(짧은 간격, 채움 없음, borderInput) + textMuted 글자) · semantics { contentDescription = \"$word, $judge\" }. 소리는 AudioButton(src =). compact: variant = SpeechResultVariant.Compact 면 Text(buildAnnotatedString { … }) 한 개 — 낱말마다 SpanStyle(background = correctSoft · wrongSoft), 밑줄 모양(점선 · 짧은 점선)은 TextDecoration 에 없으므로 onTextLayout 의 getBoundingBox 로 낱말 아래 선을 drawBehind 로 그린다. 판정은 semantics { contentDescription } 에 낱말마다 「, 판정」을 이어 붙이고, 비면 speechEmpty 를 textSubtle 로"
   }
 }
