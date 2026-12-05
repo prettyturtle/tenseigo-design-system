@@ -22,9 +22,9 @@
  *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
- *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구 (Chromium · WebKit)
+ *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구, 영어 문장(wordLang="en")은 낱말만 lang="en" (Chromium · WebKit)
  *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
- *   - Resizable stackBelow: 1280 에서 나란히, 390 에서 위아래(손잡이 숨김 · Tab 제외 · 첫 패널만 안에서 스크롤 · 가로 넘침 없음 · 저장한 크기 그대로), 다시 넓으면 크기 그대로 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - Resizable stackBelow: 1280 에서 나란히(목록 패널에 Tab 이 멈추지 않음), 390 에서 위아래(손잡이 숨김 · Tab 제외 · 첫 패널만 안에서 스크롤하며 Tab 으로 감 · 가로 넘침 없음 · 저장한 크기 그대로), 다시 넓으면 크기 그대로 · 패널의 Tab 멈춤이 풀림 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -1760,6 +1760,21 @@ async function speechResultCompactChecks(browser: Browser, label: string) {
       if (long && long.lines < 2) problems.push(`${width}px 긴 문장이 칸 폭에서 줄을 바꾸지 않음 (${long.lines}줄)`);
       if (long && !long.said.includes(', 누락')) problems.push(`${width}px 누락 판정 글이 없음`);
       if (empty && !empty.empty) problems.push(`${width}px 빈 칸에 「인식된 말 없음」이 없음 («${empty.text}»)`);
+      // #23 영어 문장(wordLang="en") — 낱말은 en 으로, 판정 글자는 화면 언어로 읽는다 (기본 · 글자만 모양 둘 다)
+      const en = await page.locator('[data-smoke-word-lang]').evaluate((box) =>
+        [...box.querySelectorAll<HTMLElement>('[role="group"]')].map((g) => ({
+          words: [...g.querySelectorAll('[lang="en"]')].map((e) => e.textContent ?? ''),
+          ja: g.querySelectorAll('[lang="ja"], .jp, .furi-r').length,
+          said: [...g.querySelectorAll('.sr-only')].filter((s) => s.textContent?.startsWith(', ')).map((s) => (s.closest('[lang]')?.getAttribute('lang') ?? '') + ':' + s.textContent),
+        })),
+      );
+      if (en.length !== 2) problems.push(`${width}px 영어 문장 예제를 찾지 못함 (${en.length})`);
+      for (const [i, g] of en.entries()) {
+        const name = `${width}px 영어 문장 ${i ? 'compact' : 'default'}`;
+        if (g.words.join(' ') !== 'How are you today?') problems.push(`${name} 낱말에 lang="en" 이 없음 (${g.words.join(' / ')})`);
+        if (g.ja) problems.push(`${name} 일본어 lang · 글꼴 · 후리가나가 ${g.ja}곳`);
+        if (g.said.length !== 4 || g.said.some((s) => s.startsWith('en:'))) problems.push(`${name} 판정 글자가 en 으로 읽힘 · 수가 다름 (${g.said.join(' / ')})`);
+      }
     } catch (e) {
       problems.push(`${width}px 멈춤 — ${(e as Error).message.split('\n')[0]}`);
     }
@@ -1767,7 +1782,7 @@ async function speechResultCompactChecks(browser: Browser, label: string) {
     await close();
   }
   if (problems.length) fail(`${label} SpeechResult 글자만 모양: ${problems.join(', ')}`);
-  else ok(`${label} SpeechResult 글자만 모양: 320 · 390 표 칸에서 글 한 줄로 흐르며(칸에 들어가면 한 줄, 넘으면 줄바꿈 · 긴 문장 2줄 이상) 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸은 「인식된 말 없음」`);
+  else ok(`${label} SpeechResult 글자만 모양: 320 · 390 표 칸에서 글 한 줄로 흐르며(칸에 들어가면 한 줄, 넘으면 줄바꿈 · 긴 문장 2줄 이상) 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸은 「인식된 말 없음」 · 영어 문장(wordLang="en")은 낱말만 lang="en", 판정 글자는 화면 언어(두 모양)`);
 }
 
 if (targets.includes('/learning/speech-result')) {
@@ -1927,6 +1942,8 @@ if (targets.some((p) => p.includes('/backoffice/save-bar'))) {
   }
 }
 
+const QUEUE_LENGTH = 10; // Resizable 문서 페이지 StackDemo 의 목록 줄 수
+
 async function resizableStackChecks(browser: Browser, label: string) {
   const problems: string[] = [];
   const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: false });
@@ -1950,16 +1967,45 @@ async function resizableStackChecks(browser: Browser, label: string) {
         sepDisplay: getComputedStyle(sep).display,
         focusable,
         valuenow: sep.getAttribute('aria-valuenow'),
+        listTab: list.getAttribute('tabindex'),
+        detailTab: detail.getAttribute('tabindex'),
         listScroll: { sh: list.scrollHeight, ch: list.clientHeight },
         detailScroll: { sh: detail.scrollHeight, ch: detail.clientHeight },
         overflow: document.documentElement.scrollWidth - window.innerWidth,
         vh: window.innerHeight,
       };
     });
+  // #23 예제 바로 앞(감싼 칸)에서 Tab 을 눌러 멈추는 곳을 차례로 — 손잡이 · 예제 밖에 닿거나 max 번까지
+  const tabFromBefore = async (max: number) => {
+    await page.evaluate(() => {
+      const wrap = document.querySelector<HTMLElement>('section[aria-label="검수 대기"]')!.parentElement!.parentElement!;
+      wrap.tabIndex = -1;
+      wrap.focus();
+    });
+    const stops: string[] = [];
+    for (let i = 0; i < max; i++) {
+      await page.keyboard.press('Tab');
+      const at = await page.evaluate(() => {
+        const a = document.activeElement;
+        const list = document.querySelector('section[aria-label="검수 대기"]')!;
+        if (a === list) return 'list';
+        if (a === list.nextElementSibling) return 'handle';
+        if (list.contains(a)) return 'item';
+        return list.parentElement!.contains(a) ? 'detail' : 'outside';
+      });
+      stops.push(at);
+      if (at === 'handle' || at === 'outside') break;
+    }
+    await page.evaluate(() => document.querySelector('section[aria-label="검수 대기"]')!.parentElement!.parentElement!.removeAttribute('tabindex'));
+    return stops;
+  };
   try {
     await go(page, '/backoffice/resizable');
     const fig = page.locator('main figure').filter({ hasText: '640 보다 좁으면 쌓기' }).first();
     await fig.scrollIntoViewIfNeeded();
+    // 넓을 때: 목록 패널은 Tab 멈춤이 아니다 — 앞에서 Tab 하면 (목록 안 단추를 지나) 손잡이로 간다
+    const wideStops = await tabFromBefore(QUEUE_LENGTH + 2);
+    if (wideStops.includes('list') || wideStops.at(-1) !== 'handle') problems.push(`1280 에서 Tab 이 목록 패널에 멈추거나 손잡이로 가지 않음 (${wideStops.join(' → ')})`);
     // 넓을 때: 나란히, 손잡이로 앞 패널을 41% 로
     const sep = fig.getByRole('separator');
     await sep.focus();
@@ -1969,6 +2015,7 @@ async function resizableStackChecks(browser: Browser, label: string) {
     if (wide.sepDisplay === 'none' || !wide.focusable) problems.push(`1280 에서 손잡이가 안 보이거나 포커스가 안 감 (${wide.sepDisplay})`);
     if (Math.abs(wide.list.top - wide.detail.top) > 1 || wide.detail.left < wide.list.right) problems.push('1280 에서 나란히가 아님');
     if (wide.valuenow !== '41' || saved !== '[41,59]') problems.push(`1280 에서 크기 조절 · 저장이 안 됨 (값 ${wide.valuenow}, 저장 ${saved})`);
+    if (wide.listTab !== null || wide.detailTab !== null) problems.push(`1280 에서 패널에 tabindex 가 있음 (목록 ${wide.listTab}, 상세 ${wide.detailTab})`);
 
     // 좁을 때: 위아래, 손잡이 없음, 첫 패널만 안에서 스크롤, 상세는 내용 길이, 가로 넘침 없음
     await page.setViewportSize({ width: 390, height: 844 });
@@ -1981,6 +2028,10 @@ async function resizableStackChecks(browser: Browser, label: string) {
     if (narrow.detailScroll.sh > narrow.detailScroll.ch + 1) problems.push(`390 에서 상세가 내용 길이가 아님 (내용 ${narrow.detailScroll.sh} > 칸 ${narrow.detailScroll.ch})`);
     if (narrow.root.height < narrow.list.height + narrow.detail.height - 1) problems.push(`390 에서 틀 높이가 패널을 다 담지 못함 (틀 ${narrow.root.height})`);
     if (narrow.overflow > 0) problems.push(`390 에서 가로 넘침 ${narrow.overflow}px`);
+    // 쌓였을 때: 높이를 묶은 첫 패널은 Tab 으로 간다(키보드 스크롤), 내용 길이대로인 상세는 아니다
+    if (narrow.listTab !== '0' || narrow.detailTab !== null) problems.push(`390 에서 패널 tabindex 가 다름 (목록 ${narrow.listTab}, 상세 ${narrow.detailTab})`);
+    const narrowStops = await tabFromBefore(1);
+    if (narrowStops[0] !== 'list') problems.push(`390 에서 앞에서 Tab 해도 첫 패널로 가지 않음 (${narrowStops.join(' → ')})`);
     const listScrolls = await fig.locator('section[aria-label="검수 대기"]').evaluate((el) => {
       el.scrollTop = 80;
       return el.scrollTop > 0;
@@ -1997,10 +2048,15 @@ async function resizableStackChecks(browser: Browser, label: string) {
     const savedNarrow = await page.evaluate((k) => localStorage.getItem(k), KEY);
     if (savedNarrow !== saved) problems.push(`쌓인 동안 저장한 크기가 바뀜 (${saved} → ${savedNarrow})`);
 
-    // 다시 넓게: 나란히, 크기 그대로
+    // 다시 넓게: 나란히, 크기 그대로. 포커스가 첫 패널에 있던 채로 넓어져도 Tab 멈춤이 풀리고 Tab 이 갇히지 않는다
+    await fig.locator('section[aria-label="검수 대기"]').focus();
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.waitForTimeout(200);
     const back = await measure();
+    if (back.listTab !== null) problems.push(`다시 1280 에서 목록 패널에 tabindex 가 남음 (${back.listTab})`);
+    await page.keyboard.press('Tab');
+    const stuck = await page.evaluate(() => document.activeElement === document.querySelector('section[aria-label="검수 대기"]'));
+    if (stuck) problems.push('다시 1280 에서 Tab 이 목록 패널에 머묾');
     if (back.sepDisplay === 'none' || Math.abs(back.list.top - back.detail.top) > 1) problems.push('다시 1280 에서 나란히가 아님');
     if (back.valuenow !== '41' || Math.abs(back.list.width - wide.list.width) > 1) problems.push(`다시 1280 에서 크기가 달라짐 (값 ${back.valuenow}, 폭 ${wide.list.width} → ${back.list.width})`);
     measured = `넓을 때 목록 ${Math.round(wide.list.width)}px · 좁을 때 목록 ${Math.round(narrow.list.height)}/${narrow.listScroll.sh}px · 틀 ${Math.round(narrow.root.height)}px`;
@@ -2009,7 +2065,7 @@ async function resizableStackChecks(browser: Browser, label: string) {
   }
   if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
   if (problems.length) fail(`${label} Resizable stackBelow: ${problems.join(', ')}`);
-  else ok(`${label} Resizable stackBelow: 1280 나란히 · 390 위아래(손잡이 없음 · Tab 제외 · 첫 패널만 스크롤 · 가로 넘침 없음 · 저장 크기 그대로) · 다시 넓으면 크기 그대로 (${measured})`);
+  else ok(`${label} Resizable stackBelow: 1280 나란히(목록 패널에 Tab 멈춤 없음) · 390 위아래(손잡이 없음 · Tab 제외 · 첫 패널만 스크롤 · 첫 패널로 Tab · 가로 넘침 없음 · 저장 크기 그대로) · 다시 넓으면 크기 그대로 · Tab 멈춤 풀림 (${measured})`);
   await close();
 }
 

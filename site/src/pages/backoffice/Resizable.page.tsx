@@ -146,7 +146,7 @@ export default function ResizablePage() {
         <Example
           align="stretch"
           title="목록 | 상세 — 640 보다 좁으면 쌓기"
-          description="폭은 화면이 아니라 가장 가까운 @container 칸으로 잽니다. AdminShell 의 틀이 그런 칸이라, 그 안에서 stackBelow 를 lg 로 두면 메뉴가 서랍으로 바뀌는 폭(1024)에서 함께 쌓입니다. 위에 @container 칸이 없으면 쌓이지 않고, 사이에 다른 @container 칸(FormSection · DataTable 등)이 있으면 그 칸 폭으로 잽니다. 칸 높이에 맞춰 채우거나 안에서 스크롤하는 패널(맨 아래로 스크롤하는 대화 · 보이는 행만 그리는 표 · h-full 로 채우는 내용)에는 stackedHeight 를 줍니다. 쌓였을 때 높이를 묶은 패널은 키보드로도 스크롤하도록 Tab 으로 갈 수 있습니다."
+          description="폭은 화면이 아니라 가장 가까운 @container 칸으로 잽니다. AdminShell 의 틀이 그런 칸이라, 그 안에서 stackBelow 를 lg 로 두면 메뉴가 서랍으로 바뀌는 폭(1024)에서 함께 쌓입니다. 위에 @container 칸이 없으면 쌓이지 않고, 사이에 다른 @container 칸(FormSection · DataTable 등)이 있으면 그 칸 폭으로 잽니다. 칸 높이에 맞춰 채우거나 안에서 스크롤하는 패널(맨 아래로 스크롤하는 대화 · 보이는 행만 그리는 표 · h-full 로 채우는 내용)에는 stackedHeight 를 줍니다. 쌓였을 때 높이를 묶은 패널은 키보드로도 스크롤하도록 쌓인 동안에만 Tab 으로 갈 수 있습니다. 나란히 놓였을 때는 Tab 이 패널에 멈추지 않고 손잡이로 갑니다."
           code={`<div className="@container">
   <Resizable
     stackBelow="sm"
@@ -182,7 +182,7 @@ export default function ResizablePage() {
             '←→(위아래 배치는 ↑↓)로 2%, Shift 와 함께 10% 씩 바꾸고, Home · End 는 최소 · 최대까지, Enter 는 앞 패널을 접었다가 원래 크기로 폅니다.',
             '저장한 크기는 화면이 뜬 뒤에만 읽습니다 — 서버와 첫 화면은 defaultSizes 로 같아 하이드레이션 오류가 없습니다. 저장소를 막은 브라우저에서도 조절은 됩니다.',
             '손잡이 선은 1px 이지만 누르는 폭은 8px 입니다. 올리면 진해지고, 끄는 동안은 강조색입니다.',
-            'stackBelow 로 쌓이면 손잡이는 화면에서 빠져(display: none) Tab 으로 가지 않고 읽어 주지도 않습니다. 쌓인 동안은 크기가 바뀌지 않아 저장한 크기(storageKey)도 그대로입니다. 높이를 묶어 안에서 스크롤하는 패널(첫 패널 · stackedHeight 를 준 패널)은 Tab 으로 가서 화살표 키로 스크롤합니다. 넓음 · 좁음은 CSS 컨테이너 쿼리로만 갈라 서버 첫 화면과 같습니다.',
+            'stackBelow 로 쌓이면 손잡이는 화면에서 빠져(display: none) Tab 으로 가지 않고 읽어 주지도 않습니다. 쌓인 동안은 크기가 바뀌지 않아 저장한 크기(storageKey)도 그대로입니다. 높이를 묶어 안에서 스크롤하는 패널(첫 패널 · stackedHeight 를 준 패널)은 쌓인 동안에만 Tab 으로 가서 화살표 키로 스크롤합니다. 나란히 놓였을 때는 Tab 이 패널에 멈추지 않습니다. 넓음 · 좁음은 CSS 컨테이너 쿼리로 가르고, 쌓였는지는 화면이 뜬 뒤에 읽어 Tab 멈춤만 맞춥니다 — 서버 첫 화면은 나란히일 때와 같아 하이드레이션 오류가 없습니다.',
           ]}
         />
       </Section>
