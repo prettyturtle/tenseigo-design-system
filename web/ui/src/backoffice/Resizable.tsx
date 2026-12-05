@@ -123,11 +123,13 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
     if (!stack || !el) return;
     const check = () => setStacked(getComputedStyle(el).flexDirection === 'column');
     check();
+    // ResizeObserver 가 없는 곳(jsdom 테스트 등)에서는 첫 판정만 하고 따라가지 않는다
+    if (typeof ResizeObserver !== 'function') return;
     const ro = new ResizeObserver(check);
     ro.observe(el);
     // 쿼리가 재는 칸(가장 가까운 @container)도 본다 — 틀 폭이 고정이면 틀만 봐서는 넘어가는 순간을 놓친다
     let box = el.parentElement;
-    while (box && getComputedStyle(box).containerType === 'normal') box = box.parentElement;
+    while (box && !/size/.test(getComputedStyle(box).containerType)) box = box.parentElement;
     if (box) ro.observe(box);
     return () => ro.disconnect();
   }, [stack]);
@@ -206,8 +208,9 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
         const flex = `${sizes[i] ?? 0} 1 0%`;
         const fixed = stack && p.stackedHeight !== undefined;
         // 쌓였을 때 높이를 묶어 스크롤하는 칸은 키보드로도 스크롤하게 포커스를 받는다 (Safari 는 스크롤 칸을 저절로 포커스 대상으로 만들지 않는다).
-        // 나란히 놓였을 때는 묶지 않으므로 Tab 이 멈추지 않는다
-        const scrollStop = stacked && stack && (fixed || (i === 0 && panels.length > 1));
+        // 나란히 놓였을 때는 Tab 이 멈추지 않게 -1 — 속성을 아예 빼면 그 칸에 포커스가 있던 채로 넓어질 때 Safari 가 포커스를 body 로 떨군다
+        const bounded = stack && (fixed || (i === 0 && panels.length > 1));
+        const scrollStop = stacked && bounded;
         return [
           i > 0 && (
             <div
@@ -247,7 +250,7 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
             id={panelId}
             aria-label={p.label}
             style={fixed ? ({ flex, '--stacked-height': typeof p.stackedHeight === 'number' ? `${p.stackedHeight}px` : p.stackedHeight } as CSSProperties) : { flex }}
-            tabIndex={scrollStop ? 0 : undefined}
+            tabIndex={bounded ? (scrollStop ? 0 : -1) : undefined}
             className={cn(
               'min-h-0 min-w-0 overflow-auto',
               scrollStop && 'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-focus',

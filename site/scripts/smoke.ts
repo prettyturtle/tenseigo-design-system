@@ -1942,8 +1942,6 @@ if (targets.some((p) => p.includes('/backoffice/save-bar'))) {
   }
 }
 
-const QUEUE_LENGTH = 10; // Resizable 문서 페이지 StackDemo 의 목록 줄 수
-
 async function resizableStackChecks(browser: Browser, label: string) {
   const problems: string[] = [];
   const { page, errors, close } = await open(browser, 1280, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: false });
@@ -2004,7 +2002,8 @@ async function resizableStackChecks(browser: Browser, label: string) {
     const fig = page.locator('main figure').filter({ hasText: '640 보다 좁으면 쌓기' }).first();
     await fig.scrollIntoViewIfNeeded();
     // 넓을 때: 목록 패널은 Tab 멈춤이 아니다 — 앞에서 Tab 하면 (목록 안 단추를 지나) 손잡이로 간다
-    const wideStops = await tabFromBefore(QUEUE_LENGTH + 2);
+    const queue = await fig.locator('section[aria-label="검수 대기"] button').count();
+    const wideStops = await tabFromBefore(queue + 2);
     if (wideStops.includes('list') || wideStops.at(-1) !== 'handle') problems.push(`1280 에서 Tab 이 목록 패널에 멈추거나 손잡이로 가지 않음 (${wideStops.join(' → ')})`);
     // 넓을 때: 나란히, 손잡이로 앞 패널을 41% 로
     const sep = fig.getByRole('separator');
@@ -2015,7 +2014,7 @@ async function resizableStackChecks(browser: Browser, label: string) {
     if (wide.sepDisplay === 'none' || !wide.focusable) problems.push(`1280 에서 손잡이가 안 보이거나 포커스가 안 감 (${wide.sepDisplay})`);
     if (Math.abs(wide.list.top - wide.detail.top) > 1 || wide.detail.left < wide.list.right) problems.push('1280 에서 나란히가 아님');
     if (wide.valuenow !== '41' || saved !== '[41,59]') problems.push(`1280 에서 크기 조절 · 저장이 안 됨 (값 ${wide.valuenow}, 저장 ${saved})`);
-    if (wide.listTab !== null || wide.detailTab !== null) problems.push(`1280 에서 패널에 tabindex 가 있음 (목록 ${wide.listTab}, 상세 ${wide.detailTab})`);
+    if (wide.listTab !== '-1' || wide.detailTab !== null) problems.push(`1280 에서 패널 tabindex 가 다름 — 목록은 Tab 순서 밖(-1), 상세는 없음 (목록 ${wide.listTab}, 상세 ${wide.detailTab})`);
 
     // 좁을 때: 위아래, 손잡이 없음, 첫 패널만 안에서 스크롤, 상세는 내용 길이, 가로 넘침 없음
     await page.setViewportSize({ width: 390, height: 844 });
@@ -2053,7 +2052,9 @@ async function resizableStackChecks(browser: Browser, label: string) {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.waitForTimeout(200);
     const back = await measure();
-    if (back.listTab !== null) problems.push(`다시 1280 에서 목록 패널에 tabindex 가 남음 (${back.listTab})`);
+    if (back.listTab !== '-1') problems.push(`다시 1280 에서 목록 패널 tabindex 가 -1 이 아님 (${back.listTab})`);
+    // 넓어지는 순간 포커스가 그 칸에 남아야 한다 — 속성을 빼면 WebKit 은 body 로 떨군다
+    if (!(await page.evaluate(() => document.activeElement === document.querySelector('section[aria-label="검수 대기"]')))) problems.push(`다시 1280 에서 목록 패널의 포커스를 잃음 (${await page.evaluate(() => document.activeElement?.tagName)})`);
     await page.keyboard.press('Tab');
     const stuck = await page.evaluate(() => document.activeElement === document.querySelector('section[aria-label="검수 대기"]'));
     if (stuck) problems.push('다시 1280 에서 Tab 이 목록 패널에 머묾');
