@@ -465,6 +465,7 @@ DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — �
 | Image · Card · ListItem | 그림 위 덮개(`overlay`) · 링크 새 창(`target` · `rel`) · 줄 요소 고르기(`as="div"`, SwipeActions 안) | 「+N」 사진 격자, 링크 미리보기, 대화 목록 |
 | SpeechResult | 누락 판정(`judge: 'missing'`, 2026-12-05) — 본보기에 있는데 말하지 않은 낱말. 바탕 없이 짧은 점선(`color.borderInput`) + 옅은 글자(`color.textMuted`), 「, 누락」으로 읽음. 글자만 모양(`variant="compact"`) — 점수 · 듣기 버튼 · 낱말 상자 없이 판정 바탕(correctSoft · wrongSoft)과 밑줄(비슷함 긴 점선 · 오답 실선 · 누락 짧은 점선, 정답은 밑줄 없음)만 칠한 글이 칸 폭에서 줄을 바꾼다. 글자 색은 본문 그대로(정답 색 글자는 밝은 바탕에서 4.5 미만), 비면 「인식된 말 없음」 | 관리 화면 학습자 녹음 표의 인식 결과 칸 |
 | SwipeActions | 고른 줄(`selected`, 2026-12-05) — 「더 보기」 칸까지 한 줄 전체가 accentSoft 바탕, 안의 ListItem 은 `aria-current`. 안의 ListItem 은 제 바탕을 칠하지 않고 밀리는 줄이 올림(surface2 반) · 누름(surface2)을 줄 전체에 깐다 | 대화 목록 서랍의 지금 연 대화 |
+| SaveBar | 저장만 막기(`saveDisabled`, 2026-12-05) — 검사에 걸린 칸이 있으면 저장 버튼만 꺼지고(disabled, 막대 글을 `aria-describedby` 설명으로) 막대 · 「취소」 · `guardUnload` · 편집 잠금 띠는 그대로. 까닭과 고칠 일은 `message` 에 | 필수 칸을 비운 폼, 형식이 틀린 값 |
 
 **그림 카드 격자 — 칸 최소 폭으로 짭니다.** Card 의 `media` 는 카드 폭을 채우고 Image 는 `ratio` 로 높이를 정하므로 **카드 폭이 곧 그림 크기**입니다. 화면 너비별 열 개수(`md:grid-cols-3` 처럼)로 짜면 넓은 화면에서 그림이 지나치게 커집니다. 칸 최소 폭을 정하고 `auto-fill` 로 채웁니다 — 웹은 `grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))]`(최소 폭 180), SwiftUI 는 `LazyVGrid` 의 `GridItem(.adaptive(minimum:))`, Compose 는 `GridCells.Adaptive(minSize)` 입니다. 새 부품이나 토큰은 없고, 예시는 문서 사이트 Card · Image 페이지에 있습니다(2026-11-30).
 

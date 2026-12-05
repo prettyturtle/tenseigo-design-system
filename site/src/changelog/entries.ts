@@ -40,6 +40,7 @@ export const releases: Release[] = [
       { type: 'added', text: 'SpeechResult 에 누락 판정(judge: \'missing\' — 본보기 문장에 있는데 말하지 않은 낱말)을 더했습니다 — 바탕을 칠하지 않고 짧은 점선과 옅은 글자로 빈자리를 보이고, 화면 읽기는 「, 누락」을 붙여 읽습니다. 정답 · 비슷함 · 오답의 모양은 그대로입니다', page: '/learning/speech-result' },
       { type: 'added', text: 'SpeechResult 에 표 칸에 넣는 글자만 모양(variant="compact")을 더했습니다 — 점수 · 듣기 버튼 · 낱말 상자 없이 판정 바탕과 밑줄(비슷함 긴 점선 · 오답 실선 · 누락 짧은 점선)만 칠한 글이 칸 폭에서 줄을 바꾸며 흐르고, 인식된 말이 없으면 「인식된 말 없음」을 보입니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/speech-result' },
       { type: 'added', text: 'ContentDiff 가 대사가 아닌 여러 줄 글도 비교합니다 — lines 에 문자열을 한 줄씩 넣으면 인물 · 일본어 · 한국어 칸 없이 글만 보이고, 줄 맞춤과 바뀐 글자 표시는 장면과 같습니다. 빈 문자열은 빈 줄로 한 줄을 차지하고 긴 줄은 칸 안에서 접힙니다. 장면 비교는 그대로입니다', page: '/backoffice/content-diff' },
+      { type: 'added', text: 'SaveBar 에 저장만 막는 saveDisabled 를 더했습니다 — 검사에 걸린 칸이 있어 아직 저장할 수 없으면 저장 버튼만 꺼지고, 막대 · 「취소」 · 막대 글 · guardUnload · 편집 잠금 띠는 그대로입니다. 꺼진 저장 버튼은 막대 글을 설명으로 읽으므로 무엇을 고치면 되는지 message 에 적습니다. 주지 않으면 지금 그대로입니다', page: '/backoffice/save-bar' },
     ],
   },
   {
