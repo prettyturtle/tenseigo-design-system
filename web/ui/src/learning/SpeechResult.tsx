@@ -38,7 +38,7 @@ const TEXT_LOOK: Record<SpeechJudge, string> = {
   wrong: `bg-wrong-soft ${UNDERLINE} decoration-wrong`,
   missing: `text-text-muted ${UNDERLINE} decoration-dotted`,
 };
-const JUDGE_TEXT = { correct: 'correct', close: 'partial', wrong: 'wrong' } as const;
+const JUDGE_TEXT = { correct: 'correct', close: 'partial', wrong: 'wrong', missing: 'missing' } as const;
 
 export interface SpeechResultProps extends HTMLAttributes<HTMLDivElement> {
   /** 알아들은 문장을 낱말로 나눈 것 — 판정은 음성 인식 서버가 준다 */
@@ -54,9 +54,9 @@ export interface SpeechResultProps extends HTMLAttributes<HTMLDivElement> {
   /** 본보기 대사 음성 — 주면 「대사 듣기」 + 천천히 */
   modelSrc?: string;
   modelSlowSrc?: string;
-  /** 묶음의 읽어 주는 이름 (기본 「내가 말한 문장」) */
+  /** 묶음의 읽어 주는 이름 (기본 「내가 말한 문장」 — 관리 화면 표에서는 「인식 결과」처럼 넘긴다) */
   label?: string;
-  /** default = 낱말 칠 상자 · 점수 · 다시 듣기 · compact = 판정 바탕 · 밑줄만 칠한 글이 한 줄로 흐름(표 칸 — 점수 · 소리는 그리지 않는다) */
+  /** default = 낱말 칠 상자 · 점수 · 다시 듣기 · compact = 판정 바탕 · 밑줄만 칠한 글이 글처럼 이어 흐르며 칸 폭에서 줄을 바꾼다(표 칸 — 점수 · 소리는 그리지 않는다) */
   variant?: 'default' | 'compact';
 }
 
@@ -68,7 +68,7 @@ export interface SpeechResultProps extends HTMLAttributes<HTMLDivElement> {
 export function SpeechResult({ words = [], interim, score, scoreLabel, recordingSrc, modelSrc, modelSlowSrc, label, variant = 'default', className, ...rest }: SpeechResultProps) {
   const t = useUiText();
   const L = useLearnText();
-  const said = (j: SpeechJudge) => <span className="sr-only">{`, ${j === 'missing' ? t.speechMissing : L[JUDGE_TEXT[j]]}`}</span>;
+  const said = (j: SpeechJudge) => <span className="sr-only">{`, ${L[JUDGE_TEXT[j]]}`}</span>;
   if (variant === 'compact')
     return (
       <div role="group" aria-label={label ?? t.speechResult} className={cn('min-w-0 wrap-break-word', className)} {...rest}>

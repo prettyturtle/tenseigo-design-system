@@ -38,7 +38,7 @@ const guideV2 = `알림 설정
 알림은 「설정 > 알림」에서 언제든 끌 수 있습니다.`;
 
 const props: PropRow[] = [
-  { name: 'before', type: '{ label, meta?, lines: { speaker, ja, ko }[] | string[] }', required: true, description: '이전 버전 (왼쪽). lines 에 문자열을 주면 한 줄씩 글로 비교합니다 — 빈 문자열은 빈 줄' },
+  { name: 'before', type: '{ label, meta?, lines: { speaker, ja, ko }[] | string[] }', required: true, description: '이전 버전 (왼쪽). lines 에 문자열을 주면 한 줄씩 글로 비교합니다 — 빈 문자열은 빈 줄, 글 하나는 text.split(/\\r?\\n/) 로 나눕니다. before 와 after 는 둘 다 장면이거나 둘 다 글이어야 합니다' },
   { name: 'after', type: '{ label, meta?, lines }', required: true, description: '새 버전 (오른쪽)' },
 ];
 
@@ -68,16 +68,16 @@ export default function ContentDiffPage() {
         <Example
           align="stretch"
           title="여러 줄 글"
-          description="설정 안내처럼 인물이 말하는 대사가 아닌 글은 lines 에 문자열을 한 줄씩 넣습니다. 인물 · 일본어 · 한국어 칸 없이 글만 보이고, 줄 맞춤과 바뀐 글자 표시는 장면과 같습니다. 빈 줄도 한 줄로 세고, 긴 줄은 칸 안에서 접힙니다."
-          code={`const before = guideV1.split('\\n');
-const after = guideV2.split('\\n');
+          description="설정 안내처럼 인물이 말하는 대사가 아닌 글은 lines 에 문자열을 한 줄씩 넣습니다. 인물 · 일본어 · 한국어 칸 없이 글만 보이고, 줄 맞춤과 바뀐 글자 표시는 장면과 같습니다. 빈 줄도 한 줄로 세고, 긴 줄은 칸 안에서 접힙니다. 글 하나는 split(/\r?\n/) 로 나눠야 Windows 줄바꿈(CRLF)이 섞여도 줄 끝에 보이지 않는 글자가 남지 않습니다. 수백 줄까지의 글을 비교하는 데 맞춰져 있습니다."
+          code={`const before = guideV1.split(/\\r?\\n/);
+const after = guideV2.split(/\\r?\\n/);
 
 <ContentDiff
   before={{ label: 'v1 · 배포됨', meta: '11월 2일', lines: before }}
   after={{ label: 'v2 · 검수 중', meta: '11월 20일 김지은', lines: after }}
 />`}
         >
-          <ContentDiff before={{ label: 'v1 · 배포됨', meta: '11월 2일', lines: guideV1.split('\n') }} after={{ label: 'v2 · 검수 중', meta: '11월 20일 김지은', lines: guideV2.split('\n') }} />
+          <ContentDiff before={{ label: 'v1 · 배포됨', meta: '11월 2일', lines: guideV1.split(/\r?\n/) }} after={{ label: 'v2 · 검수 중', meta: '11월 20일 김지은', lines: guideV2.split(/\r?\n/) }} />
         </Example>
       </Section>
       <Section title="속성">

@@ -20,18 +20,18 @@ export interface SceneVersion {
   lines: SceneLine[];
 }
 
-/** 여러 줄 글(설정 · 안내문 등)의 한 버전 — 문자열 하나가 한 줄, 빈 문자열은 빈 줄 */
+/**
+ * 여러 줄 글(설정 · 안내문 등)의 한 버전 — 문자열 하나가 한 줄, 빈 문자열은 빈 줄. 글 하나는 `text.split(/\r?\n/)` 로 나눠 넘긴다.
+ * 수백 줄까지의 글을 비교하는 데 맞춰져 있다.
+ */
 export interface TextVersion {
   label: string;
   meta?: string;
   lines: string[];
 }
 
-export interface ContentDiffProps {
-  before: SceneVersion | TextVersion;
-  after: SceneVersion | TextVersion;
-  className?: string;
-}
+/** before · after 는 둘 다 장면이거나 둘 다 여러 줄 글이다 — 섞으면 모든 줄이 바뀐 줄이 되므로 타입에서 막는다 */
+export type ContentDiffProps = ({ before: SceneVersion; after: SceneVersion } | { before: TextVersion; after: TextVersion }) & { className?: string };
 
 type Line = SceneLine | string;
 
@@ -101,6 +101,7 @@ function Cell({ line, other, kind, side, no }: { line?: Line; other?: Line; kind
  */
 export function ContentDiff({ before, after, className }: ContentDiffProps) {
   const t = useUiText();
+  // hako-debt: 줄 맞춤이 O(n·m) — 수천 줄 글을 비교하게 되면 Myers diff 나 줄 수 상한으로
   const rows = diffLines<Line>(before.lines, after.lines, same);
   const count = (k: DiffKind) => rows.filter((r) => r.kind === k).length;
   let nb = 0;

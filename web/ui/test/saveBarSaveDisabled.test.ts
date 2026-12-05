@@ -10,7 +10,7 @@ const html = (p: Partial<SaveBarProps>) => renderToStaticMarkup(h(SaveBar, { dir
 const buttons = (out: string) => [...out.matchAll(/<button[^>]*>/g)].map((m) => m[0]);
 
 describe('#21 SaveBar saveDisabled', () => {
-  it('saveDisabled 를 안 주면 그림이 그대로다 (더하기 전 기준)', () => {
+  it('속성 없는 SaveBar 그림을 고정한다', () => {
     expect(html({})).toMatchSnapshot();
     expect(html({ saving: true })).toMatchSnapshot();
     expect(html({ message: '제목을 고쳤어요', onCancel: undefined })).toMatchSnapshot();
@@ -49,6 +49,22 @@ describe('#21 SaveBar saveDisabled', () => {
     const [cancel, save] = buttons(out);
     expect(cancel).not.toMatch(/\sdisabled=""/);
     expect(save).toMatch(/\sdisabled=""/);
-    expect(out).toContain('保存していない変更があります');
+    expect(out).toContain('まだ保存できません。エラーのある項目を修正してください。');
+  });
+
+  it('message 없이 saveDisabled 면 막대 글이 저장할 수 없는 까닭을 말하고, 꺼진 버튼이 그 글을 읽는다', () => {
+    const ko = html({ saveDisabled: true });
+    expect(ko).toContain('아직 저장할 수 없어요. 오류가 있는 칸을 수정해 주세요.');
+    expect(ko).not.toContain('저장하지 않은 변경이 있어요');
+    const ref = /aria-describedby="([^"]+)"/.exec(buttons(ko)[1]!)?.[1];
+    expect(ko).toContain(`<p id="${ref}"`);
+    const ja = renderToStaticMarkup(h(UiTextProvider, { locale: 'ja', children: h(SaveBar, { dirty: true, onSave: noop, saveDisabled: true }) }));
+    expect(ja).toContain('まだ保存できません。エラーのある項目を修正してください。');
+    expect(ja).not.toContain('保存していない変更があります');
+  });
+
+  it('message 를 주면 saveDisabled 여도 그 글이 이긴다 · saveDisabled 가 없으면 기본 글은 그대로다', () => {
+    expect(html({ saveDisabled: true, message: '제목을 채워 주세요' })).not.toContain('아직 저장할 수 없어요');
+    expect(html({})).toContain('저장하지 않은 변경이 있어요');
   });
 });

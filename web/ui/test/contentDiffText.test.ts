@@ -1,9 +1,9 @@
 // ContentDiff 여러 줄 글 비교(#20) — 장면 칸(인물 · 일본어 · 한국어) 없이 줄 단위로 맞추고 바뀐 글자를 표시한다.
-// 장면 비교는 고치기 전에 찍은 스냅숏과 글자 하나까지 같아야 한다.
+// 장면 비교 그림을 고정한다.
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ContentDiff } from '../src/backoffice/ContentDiff.tsx';
+import { ContentDiff, type ContentDiffProps } from '../src/backoffice/ContentDiff.tsx';
 
 const html = (before: object, after: object) => renderToStaticMarkup(h(ContentDiff, { before, after } as never));
 const text = (s: string) => s.replace(/<[^>]+>/g, '');
@@ -91,5 +91,16 @@ describe('ContentDiff — 여러 줄 글 (lines 에 문자열)', () => {
     const [l, rr] = cells(r[0]!);
     expect(l).toContain('​');
     expect(rr).toMatch(/<mark[^>]*>새 글<\/mark>/);
+  });
+});
+
+describe('ContentDiff — 타입', () => {
+  it('장면과 여러 줄 글을 섞어 넘기면 타입 오류', () => {
+    const scene = { label: 'v1', lines: [{ speaker: '미오', ja: '今日も部活？', ko: '오늘도 동아리 해?' }] };
+    const plain = { label: 'v2', lines: ['알림 설정'] };
+    // @ts-expect-error 장면과 여러 줄 글은 짝지을 수 없다
+    const mixed: ContentDiffProps = { before: scene, after: plain };
+    const ok: ContentDiffProps[] = [{ before: scene, after: scene }, { before: plain, after: plain, className: 'mt-2' }];
+    expect([mixed, ...ok]).toHaveLength(3);
   });
 });

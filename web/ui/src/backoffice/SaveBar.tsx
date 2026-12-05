@@ -27,7 +27,7 @@ export interface SaveBarProps {
   saving?: boolean;
   /** 아직 저장할 수 없는 변경(검사에 걸린 칸 등) — 막대 · 취소는 그대로 두고 저장 버튼만 끈다. 까닭은 message 로 보인다 */
   saveDisabled?: boolean;
-  /** 막대 글 (기본: 저장하지 않은 변경이 있어요) */
+  /** 막대 글 (기본: 저장하지 않은 변경이 있어요 · saveDisabled 면 아직 저장할 수 없어요. 오류가 있는 칸을 수정해 주세요.) */
   message?: ReactNode;
   saveLabel?: string;
   cancelLabel?: string;
@@ -109,7 +109,7 @@ export function SaveBar({ dirty, onSave, onCancel, saving = false, saveDisabled 
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-surface-raised py-2 pr-3 pl-4 shadow-2 ring-1 ring-border">
             <p id={saveDisabled ? messageId : undefined} className="min-w-0 flex-1 basis-48 text-label font-normal text-text">
-              {message ?? t.saveDirty}
+              {message ?? (saveDisabled ? t.saveBlocked : t.saveDirty)}
             </p>
             <div className="flex shrink-0 items-center gap-2">
               {onCancel && (
