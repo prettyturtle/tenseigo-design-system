@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useControllable } from '../inputs/hooks.ts';
 import { cn } from '../lib/cn.ts';
 import { useUiText } from '../theme/UiTextProvider.tsx';
@@ -116,6 +116,23 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
   const horizontal = direction === 'horizontal';
   // 쌓기는 CSS 로만 — 손잡이가 display:none 이라 쌓인 동안은 누를 수도 없고 크기(storageKey)도 바뀌지 않는다
   const stack = horizontal && stackBelow ? STACK[stackBelow] : undefined;
+  // 지금 쌓였는지는 컨테이너 쿼리가 정해서 화면이 뜬 뒤에야 안다 — 서버와 첫 그림은 나란히(false)로 같게 두고, 틀의 flex 방향을 읽어 맞춘다
+  const [stacked, setStacked] = useState(false);
+  useEffect(() => {
+    const el = root.current;
+    if (!stack || !el) return;
+    const check = () => setStacked(getComputedStyle(el).flexDirection === 'column');
+    check();
+    // ResizeObserver 가 없는 곳(jsdom 테스트 등)에서는 첫 판정만 하고 따라가지 않는다
+    if (typeof ResizeObserver !== 'function') return;
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    // 쿼리가 재는 칸(가장 가까운 @container)도 본다 — 틀 폭이 고정이면 틀만 봐서는 넘어가는 순간을 놓친다
+    let box = el.parentElement;
+    while (box && !/size/.test(getComputedStyle(box).containerType)) box = box.parentElement;
+    if (box) ro.observe(box);
+    return () => ro.disconnect();
+  }, [stack]);
 
   // 저장한 크기는 화면이 뜬 뒤에만 읽는다 — 서버와 첫 그림은 defaultSizes 로 같다
   useEffect(() => {
@@ -190,6 +207,10 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
         const panelId = `${id}-${i}`;
         const flex = `${sizes[i] ?? 0} 1 0%`;
         const fixed = stack && p.stackedHeight !== undefined;
+        // 쌓였을 때 높이를 묶어 스크롤하는 칸은 키보드로도 스크롤하게 포커스를 받는다 (Safari 는 스크롤 칸을 저절로 포커스 대상으로 만들지 않는다).
+        // 나란히 놓였을 때는 Tab 이 멈추지 않게 -1 — 속성을 아예 빼면 그 칸에 포커스가 있던 채로 넓어질 때 Safari 가 포커스를 body 로 떨군다
+        const bounded = stack && (fixed || (i === 0 && panels.length > 1));
+        const scrollStop = stacked && bounded;
         return [
           i > 0 && (
             <div
@@ -229,11 +250,10 @@ export function Resizable({ panels, direction = 'horizontal', sizes: sizesProp, 
             id={panelId}
             aria-label={p.label}
             style={fixed ? ({ flex, '--stacked-height': typeof p.stackedHeight === 'number' ? `${p.stackedHeight}px` : p.stackedHeight } as CSSProperties) : { flex }}
-            // 쌓였을 때 높이를 묶어 스크롤하는 칸은 키보드로도 스크롤하게 포커스를 받는다 (Safari 는 스크롤 칸을 저절로 포커스 대상으로 만들지 않는다)
-            tabIndex={stack && (fixed || (i === 0 && panels.length > 1)) ? 0 : undefined}
+            tabIndex={bounded ? (scrollStop ? 0 : -1) : undefined}
             className={cn(
               'min-h-0 min-w-0 overflow-auto',
-              stack && (fixed || (i === 0 && panels.length > 1)) && 'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-focus',
+              scrollStop && 'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-focus',
               stack?.panel,
               fixed ? stack?.fixed : i === 0 && panels.length > 1 && stack?.first,
               i > 0 && stack?.rest,

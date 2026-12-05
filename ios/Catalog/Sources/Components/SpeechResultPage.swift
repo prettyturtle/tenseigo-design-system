@@ -8,6 +8,8 @@ struct SpeechResultPage: View {
   private let result: [TSpeechResult.Word] = [.init("お{疲|つか}れ", judge: .correct), .init("{様|さま}", judge: .close), .init("です", judge: .wrong)]
   // 본보기 「お疲れ様です」 중 「様」를 말하지 않음
   private let missed: [TSpeechResult.Word] = [.init("お{疲|つか}れ", judge: .correct), .init("{様|さま}", judge: .missing), .init("です", judge: .correct)]
+  // 영어 학습 앱 — 본보기 「How are you today?」
+  private let english: [TSpeechResult.Word] = [.init("How", judge: .correct), .init("are", judge: .close), .init("you", judge: .wrong), .init("today?", judge: .missing)]
   // 관리 화면 「학습자 녹음」 표의 줄 — 인식 결과가 없는 줄은 빈 상태로
   private let rows: [(who: String, words: [TSpeechResult.Word], score: Int?)] = [
     ("김민지", [.init("お{疲|つか}れ", judge: .correct), .init("{様|さま}", judge: .close), .init("です", judge: .wrong)], 72),
@@ -61,6 +63,10 @@ struct SpeechResultPage: View {
           }
         }
         TSpeechResult(words: result + [.init("ね", judge: .missing)], variant: .compact)
+      }
+      CatalogSection(title: "일본어가 아닌 문장", note: "일본어가 아닌 문장은 wordLang 에 언어를 넘깁니다(예: en). 낱말과 받아 적는 중인 글만 그 언어 발음으로 읽고, 「, 정답」 같은 판정 글자와 「인식된 말 없음」은 화면 언어 그대로 읽습니다. 후리가나 표기는 읽지 않고 글자 그대로 기본 글꼴로 그립니다.") {
+        TSpeechResult(words: english, score: 64, wordLang: "en")
+        TSpeechResult(words: english, variant: .compact, label: "인식 결과", wordLang: "en")
       }
     }
   }

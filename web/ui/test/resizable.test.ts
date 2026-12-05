@@ -97,10 +97,15 @@ describe('stackBelow — 놓인 칸이 좁으면 위아래로 (CSS 컨테이너 
   it('flex-1 로 놓인 틀도 쌓이면 내용 높이 — min-h-0 을 풀어 패널이 틀 밖으로 넘치지 않는다', () => {
     expect(out).toMatch(/^<div class="[^"]*@max-\[1024px\]:min-h-auto[^"]*"/);
   });
-  it('높이를 묶은 칸만 Tab 으로 갈 수 있다 (키보드 스크롤), 패널 하나면 묶지 않는다', () => {
-    expect(sections[0]).toContain('tabindex="0"');
+  it('#23 서버 첫 그림에는 Tab 멈춤이 없다 — 쌓였는지는 화면이 뜬 뒤에 알고, 넓은 나란히 배치에서 목록 칸에 한 번 더 멈추지 않게', () => {
+    for (const s of sections) {
+      expect(s).not.toContain('tabindex="0"');
+      expect(s).not.toContain('focus-visible:');
+    }
+    // 높이를 묶는 칸은 -1 — Tab 순서에는 없지만, 쌓였다 넓어질 때 포커스가 그 칸에 남는다
+    expect(sections[0]).toContain('tabindex="-1"');
     expect(sections[1]).not.toContain('tabindex');
-    expect(sections[2]).toContain('tabindex="0"');
+    expect(sections[2]).toContain('tabindex="-1"');
     const one = renderToStaticMarkup(h(Resizable, { stackBelow: 'lg', panels: [{ id: 'a', content: 'A' }] }));
     expect(one).not.toContain('max-h-');
     expect(one).not.toContain('tabindex');

@@ -29,6 +29,14 @@ const MISSED: SpeechWord[] = [
   { text: 'です', judge: 'correct' },
 ];
 
+// 영어 학습 앱 — 본보기 「How are you today?」
+const ENGLISH: SpeechWord[] = [
+  { text: 'How', judge: 'correct' },
+  { text: 'are', judge: 'close' },
+  { text: 'you', judge: 'wrong' },
+  { text: 'today?', judge: 'missing' },
+];
+
 // 관리 화면 「학습자 녹음」 표의 줄 — 인식 결과가 없는 줄은 빈 상태로
 const ROWS: { who: string; words: SpeechWord[]; score?: number }[] = [
   { who: '김민지', words: [{ text: 'お{疲|つか}れ', judge: 'correct' }, { text: '{様|さま}', judge: 'close' }, { text: 'です', judge: 'wrong' }], score: 72 },
@@ -175,6 +183,48 @@ export default function SpeechResultPage() {
         </Example>
       </Section>
 
+      <Section title="일본어가 아닌 문장">
+        <Example
+          title="영어 문장 — 낱말의 언어(wordLang)"
+          description="일본어가 아닌 문장은 wordLang 에 언어를 넘깁니다(예: en). 낱말과 받아 적는 중인 글에만 그 언어가 붙어 화면 읽기가 영어 발음으로 읽고, 「, 정답」 같은 판정 글자와 「인식된 말 없음」은 화면 언어 그대로 읽습니다. 후리가나 표기는 읽지 않고 글자 그대로 기본 글꼴로 그립니다. 묶음 전체에 lang 을 주면 판정 글자까지 영어로 읽히므로 쓰지 않습니다."
+          code={{
+            web: `<SpeechResult
+  wordLang="en"
+  words={[{ text: 'How', judge: 'correct' }, { text: 'are', judge: 'close' }, { text: 'you', judge: 'wrong' }, { text: 'today?', judge: 'missing' }]}
+  score={64}
+/>
+
+// 표 칸 안에
+<SpeechResult variant="compact" wordLang="en" words={row.words} label="인식 결과" />`,
+            swift: `TSpeechResult(
+  words: [.init("How", judge: .correct), .init("are", judge: .close), .init("you", judge: .wrong), .init("today?", judge: .missing)],
+  score: 64, wordLang: "en"
+)
+
+// 표 칸 안에
+TSpeechResult(words: row.words, variant: .compact, label: "인식 결과", wordLang: "en")`,
+            kotlin: `TSpeechResult(
+  words = listOf(SpeechWord("How", SpeechJudge.Correct), SpeechWord("are", SpeechJudge.Close), SpeechWord("you", SpeechJudge.Wrong), SpeechWord("today?", SpeechJudge.Missing)),
+  score = 64,
+  wordLang = "en",
+)
+
+// 표 칸 안에
+TSpeechResult(
+  words = row.words,
+  variant = SpeechResultVariant.Compact,
+  label = "인식 결과",
+  wordLang = "en",
+)`,
+          }}
+        >
+          <div data-smoke-word-lang className="flex w-full max-w-md flex-col gap-6">
+            <SpeechResult wordLang="en" words={ENGLISH} score={64} />
+            <SpeechResult variant="compact" wordLang="en" words={ENGLISH} label="인식 결과" />
+          </div>
+        </Example>
+      </Section>
+
       <Section title="상태">
         <VariantGrid columns={2}>
           <Variant label="받아 적는 중" note="interim 은 color.textSubtle">
@@ -205,6 +255,7 @@ export default function SpeechResultPage() {
             '글자만 모양은 글자 색을 본문 색 그대로 둡니다. 정답 색 글자는 밝은 바탕에서 읽기 대비가 모자라서, 판정 색은 바탕과 밑줄에만 씁니다. 정답만 밑줄이 없어 오답(실선)과 선 모양으로도 갈립니다.',
             '점수는 「발음 점수 — 100점 만점에 72점」으로 읽습니다.',
             '받아 적는 중인 글은 바뀔 때마다 읽지 않습니다. 결과가 확정되면 부모가 words 로 넘깁니다.',
+            '낱말과 받아 적는 중인 글은 wordLang(기본 일본어)의 언어로 읽고, 판정 글자 · 빈 상태 · 묶음 이름은 화면 언어로 읽습니다.',
           ]}
         />
       </Section>

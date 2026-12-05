@@ -58,6 +58,12 @@ export interface SpeechResultProps extends HTMLAttributes<HTMLDivElement> {
   label?: string;
   /** default = 낱말 칠 상자 · 점수 · 다시 듣기 · compact = 판정 바탕 · 밑줄만 칠한 글이 글처럼 이어 흐르며 칸 폭에서 줄을 바꾼다(표 칸 — 점수 · 소리는 그리지 않는다) */
   variant?: 'default' | 'compact';
+  /**
+   * 낱말 · 받아 적는 중인 글의 언어(BCP 47, 예: en). 기본 ja(빈 값 · ja-JP 등 ja 로 시작하는 태그도) — 후리가나 표기를 읽고 일본어 글꼴로 그린다.
+   * 일본어가 아니면 text 를 글자 그대로(후리가나 표기를 읽지 않음) 기본 글꼴로 두고 낱말에 그 lang 을 단다. 판정 글자 · 빈 상태 · 묶음 이름은 화면 언어 그대로다.
+   * 묶음 전체의 lang(HTML 속성)이 아니다 — lang 을 주면 판정 글자까지 그 언어로 읽힌다
+   */
+  wordLang?: string;
 }
 
 /**
@@ -65,22 +71,24 @@ export interface SpeechResultProps extends HTMLAttributes<HTMLDivElement> {
  * 말하는 동안은 확정된 낱말 뒤에 받아 적는 중인 글(interim)을 옅게 잇는다. 판정은 낱말 뒤에 글자로도 읽어 준다.
  * variant="compact" 는 표 칸용 — 점수 · 소리 · 상자 없이 판정 바탕 · 밑줄만 칠한 글, 비면 「인식된 말 없음」.
  */
-export function SpeechResult({ words = [], interim, score, scoreLabel, recordingSrc, modelSrc, modelSlowSrc, label, variant = 'default', className, ...rest }: SpeechResultProps) {
+export function SpeechResult({ words = [], interim, score, scoreLabel, recordingSrc, modelSrc, modelSlowSrc, label, variant = 'default', wordLang = 'ja', className, ...rest }: SpeechResultProps) {
   const t = useUiText();
   const L = useLearnText();
   const said = (j: SpeechJudge) => <span className="sr-only">{`, ${L[JUDGE_TEXT[j]]}`}</span>;
+  const ja = !wordLang || /^ja(-|$)/i.test(wordLang);
+  const lang = ja ? 'ja' : wordLang;
   if (variant === 'compact')
     return (
       <div role="group" aria-label={label ?? t.speechResult} className={cn('min-w-0 wrap-break-word', className)} {...rest}>
         {words.length === 0 && !interim && <span className="text-text-subtle">{t.speechEmpty}</span>}
         {words.map((w, i) => (
           <span key={i} className={cn('me-1 transition-colors duration-base ease-standard last:me-0', w.judge && TEXT_LOOK[w.judge])}>
-            <span lang="ja">{rubyPlain(w.text)}</span>
+            <span lang={lang}>{ja ? rubyPlain(w.text) : w.text}</span>
             {w.judge && said(w.judge)}
           </span>
         ))}
         {interim && (
-          <span lang="ja" className="text-text-subtle">
+          <span lang={lang} className="text-text-subtle">
             {interim}
           </span>
         )}
@@ -104,12 +112,12 @@ export function SpeechResult({ words = [], interim, score, scoreLabel, recording
       <p className="flex min-w-0 flex-wrap items-end gap-x-1 gap-y-2 text-ja-line">
         {words.map((w, i) => (
           <span key={i} className={cn('rounded-sm px-1 transition-[background-color,box-shadow] duration-base ease-standard', w.judge && LOOK[w.judge])}>
-            <RubyText>{w.text}</RubyText>
+            {ja ? <RubyText>{w.text}</RubyText> : <span lang={lang}>{w.text}</span>}
             {w.judge && said(w.judge)}
           </span>
         ))}
         {interim && (
-          <span lang="ja" className="jp px-1 text-text-subtle">
+          <span lang={lang} className={cn(ja && 'jp', 'px-1 text-text-subtle')}>
             {interim}
           </span>
         )}

@@ -222,6 +222,40 @@ import Testing
     #expect(String(spoken.characters) == "お疲れ, 정답 様, 누락 です 今日, 부분 정답 は, 오답")
   }
 
+  @Test func wordLangTagsOnlyTheWords() {
+    let c = TenseigoColors.resolve(.light, .spring, .app)
+    let l = TenseigoMessages.builtin(.ko).learn
+    // 기본(ja) · ja-JP · 빈 값은 일본어 모양 그대로 — 표기를 풀고 "ja"
+    for lang in ["ja", "ja-JP", ""] {
+      let shown = TSpeechResult.compactText(words: [.init("{様|さま}", judge: .correct)], interim: nil, lang: lang, colors: c)
+      #expect(String(shown.characters) == "様")
+      #expect(shown.runs.allSatisfy { $0.languageIdentifier == "ja" })
+    }
+    // 영어는 표기를 풀지 않고 글자 그대로, 낱말 · 받아 적는 중인 글에만 "en"
+    let words: [TSpeechResult.Word] = [.init("How", judge: .correct), .init("{a|b}", judge: .missing)]
+    let shown = TSpeechResult.compactText(words: words, interim: "today", lang: "en", colors: c)
+    #expect(String(shown.characters) == "How {a|b} today")
+    for t in ["How", "{a|b}", "today"] {
+      #expect(shown.runs.first { String(shown[$0.range].characters) == t }?.languageIdentifier == "en")
+    }
+    // 읽기 — 판정 글자는 언어를 달지 않아 화면 언어로 읽힌다
+    let spoken = TSpeechResult.compactSpoken(words: words, interim: "today", lang: "en", l)
+    #expect(String(spoken.characters) == "How, 정답 {a|b}, 누락 today")
+    let tags = spoken.runs.map { (String(spoken[$0.range].characters), $0.languageIdentifier) }
+    #expect(tags.contains { $0.0 == "How" && $0.1 == "en" })
+    #expect(tags.contains { $0.0 == "today" && $0.1 == "en" })
+    #expect(tags.contains { $0.0.contains("정답") && $0.1 == nil })
+    // 기본 모양 낱말 상자의 읽는 이름도 같다 — 일본어는 전과 같은 「様, 정답」
+    let en = TSpeechResult.wordLabel(.init("How", judge: .wrong), lang: "en", l)
+    #expect(String(en.characters) == "How, 오답")
+    #expect(en.runs.map(\.languageIdentifier) == ["en", nil])
+    let ja = TSpeechResult.wordLabel(.init("{様|さま}", judge: .correct), lang: "ja", l)
+    #expect(String(ja.characters) == "様, 정답")
+    #expect(ja.runs.map(\.languageIdentifier) == ["ja", nil])
+    #expect(TSpeechResult.wordText("お{疲|つか}れ", lang: "en") == "お{疲|つか}れ")
+    #expect(TSpeechResult.spoken("Hi", lang: "ja-JP").languageIdentifier == "ja")
+  }
+
   @Test func micHoldOrToggle() {
     // 켜진 채로 눌렀으면 떼면 끈다 · 짧게 눌러 켰으면 켠 채로 · 길게 눌렀으면 떼면 끈다
     #expect(TMicButton.stopsOnRelease(startedByPress: false, held: 0.1))

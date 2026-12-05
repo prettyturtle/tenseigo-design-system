@@ -3,6 +3,7 @@ import SwiftUI
 /// 말하기 결과 — 알아들은 문장을 낱말마다 판정 칠(정답 · 오답, 비슷함은 정답 색 점선, 누락은 바탕 없는 짧은 점선)로 보이고, 점수와 내 녹음 · 대사 다시 듣기를 둔다.
 /// 말하는 동안은 확정된 낱말 뒤에 받아 적는 중인 글(interim)을 옅게 잇는다. 판정은 색만이 아니라 선 모양과 읽어 주는 글로도 알린다.
 /// `variant: .compact` 는 표 칸용 — 점수 · 소리 · 낱말 상자 없이 판정 바탕 · 밑줄만 칠한 글이 칸 폭에서 줄을 바꾸고, 비면 「인식된 말 없음」.
+/// `wordLang` 이 일본어가 아니면(영어 문장 등) 후리가나 표기를 읽지 않고 글자 그대로 기본 글꼴로 그린다 — 낱말 · 받아 적는 중인 글만 그 언어로 읽고, 판정 글자 · 빈 상태는 화면 언어로 읽는다.
 public struct TSpeechResult: View {
   /// 낱말 하나의 판정 — 맞음 · 비슷함 · 다름 · 누락(본보기에 있는데 말하지 않은 낱말)
   public enum Judge: Sendable, CaseIterable {
@@ -34,11 +35,13 @@ public struct TSpeechResult: View {
   private let modelSrc: URL?
   private let modelSlowSrc: URL?
   private let label: String?
+  private let wordLang: String
   @Environment(\.tenseigo) private var ts
 
   /// `score` 는 0~100(없으면 그리지 않는다), `recordingSrc` 를 주면 「내 녹음 듣기」, `modelSrc` 를 주면 「대사 듣기」 + ゆっくり — 점수 · 소리는 `.compact` 에서 그리지 않는다.
   /// `.compact` 의 글 크기 · 색은 놓인 곳(표 칸 등)의 글자 스타일을 따른다. 관리 화면 표에서는 `label` 을 「인식 결과」처럼 넘긴다.
-  public init(words: [Word] = [], variant: Variant = .default, interim: String? = nil, score: Double? = nil, scoreLabel: String? = nil, recordingSrc: URL? = nil, modelSrc: URL? = nil, modelSlowSrc: URL? = nil, label: String? = nil) {
+  /// `wordLang` 은 낱말 · 받아 적는 중인 글의 언어(BCP 47, 예: "en") — ja · ja-… · ja_… 이거나 비면 일본어 모양(후리가나 · 일본어 글꼴)
+  public init(words: [Word] = [], variant: Variant = .default, interim: String? = nil, score: Double? = nil, scoreLabel: String? = nil, recordingSrc: URL? = nil, modelSrc: URL? = nil, modelSlowSrc: URL? = nil, label: String? = nil, wordLang: String = "ja") {
     self.words = words
     self.variant = variant
     self.interim = interim
@@ -48,7 +51,10 @@ public struct TSpeechResult: View {
     self.modelSrc = modelSrc
     self.modelSlowSrc = modelSlowSrc
     self.label = label
+    self.wordLang = wordLang
   }
+
+  private var ja: Bool { WordEntryRules.isJapanese(wordLang) }
 
   public var body: some View {
     if variant == .compact { compact } else { full }
@@ -71,9 +77,8 @@ public struct TSpeechResult: View {
       TFlowLayout(spacing: TenseigoSpace.s1, lineSpacing: TenseigoSpace.s2) {
         ForEach(Array(words.enumerated()), id: \.offset) { _, w in word(w) }
         if let interim {
-          Text(interim).tenseigoText(ts.type.jaLine, family: .jp).foregroundStyle(ts.colors.textSubtle)
+          Text(Self.spoken(interim, lang: wordLang)).tenseigoText(ts.type.jaLine, family: ja ? .jp : .sans).foregroundStyle(ts.colors.textSubtle)
             .padding(.horizontal, TenseigoSpace.s1)
-            .accessibilityLabel(Text(TRubyText.japanese(interim)))
         }
       }
       if modelSrc != nil || recordingSrc != nil {
@@ -107,8 +112,8 @@ public struct TSpeechResult: View {
       if empty {
         Text(t.speechEmpty).foregroundStyle(c.textSubtle)
       } else {
-        Text(Self.compactText(words: words, interim: interim, colors: c))
-          .accessibilityLabel(Text(Self.compactSpoken(words: words, interim: interim, l)))
+        Text(Self.compactText(words: words, interim: interim, lang: wordLang, colors: c))
+          .accessibilityLabel(Text(Self.compactSpoken(words: words, interim: interim, lang: wordLang, l)))
       }
     }
     // 움직임을 걸지 않는다 — 칠이 글자 런 속성이라 따로 움직일 층이 없어, 걸면 글 전체가 겹쳐 바뀌고 칸 높이만 미끄러진다
@@ -121,28 +126,54 @@ public struct TSpeechResult: View {
     let shape = RoundedRectangle(cornerRadius: TenseigoRadius.sm)
     let fade = TenseigoEase.standard(TenseigoDuration.base)
     // 판정 움직임은 바탕 · 테두리에만(웹 transition-[background-color,box-shadow]) — 낱말 글자 · 폭은 따라 움직이지 않는다
-    return TRubyText(w.text)
-      .foregroundStyle(w.judge == .missing ? ts.colors.textMuted : ts.colors.text)
-      .padding(.horizontal, TenseigoSpace.s1)
-      .background {
-        ZStack {
-          // 누락은 말하지 않은 빈자리라 바탕을 칠하지 않는다
-          if let j = w.judge, j != .missing { shape.fill(j == .wrong ? ts.colors.wrongSoft : ts.colors.correctSoft) }
-        }
-        .animation(fade, value: w.judge)
+    return Group {
+      if ja {
+        TRubyText(w.text)
+      } else {
+        // 일본어가 아니면 표기를 풀지 않고 기본 글꼴 — 글 크기 · 줄 높이는 일본어 모양과 같은 jaLine
+        Text(Self.spoken(w.text, lang: wordLang)).tenseigoText(ts.type.jaLine)
       }
-      .overlay {
-        ZStack {
-          if let j = w.judge {
-            // 정답 · 오답은 채점 칸과 같은 1.5, 비슷함은 2 긴 점선, 누락은 2 짧은 점선(웹 choiceLook · outline-2 dashed · dotted)
-            let line = Self.outline(j)
-            shape.strokeBorder(Self.tone(line.tone, ts.colors), style: StrokeStyle(lineWidth: line.width, dash: line.dash))
-          }
-        }
-        .animation(fade, value: w.judge)
+    }
+    .foregroundStyle(w.judge == .missing ? ts.colors.textMuted : ts.colors.text)
+    .padding(.horizontal, TenseigoSpace.s1)
+    .background {
+      ZStack {
+        // 누락은 말하지 않은 빈자리라 바탕을 칠하지 않는다
+        if let j = w.judge, j != .missing { shape.fill(j == .wrong ? ts.colors.wrongSoft : ts.colors.correctSoft) }
       }
-      .accessibilityElement(children: .ignore)
-      .accessibilityLabel(Text(TRubyText.japanese(Ruby.plain(w.text))) + Text(w.judge.map { ", " + Self.judgeText($0, l) } ?? ""))
+      .animation(fade, value: w.judge)
+    }
+    .overlay {
+      ZStack {
+        if let j = w.judge {
+          // 정답 · 오답은 채점 칸과 같은 1.5, 비슷함은 2 긴 점선, 누락은 2 짧은 점선(웹 choiceLook · outline-2 dashed · dotted)
+          let line = Self.outline(j)
+          shape.strokeBorder(Self.tone(line.tone, ts.colors), style: StrokeStyle(lineWidth: line.width, dash: line.dash))
+        }
+      }
+      .animation(fade, value: w.judge)
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(Self.wordLabel(w, lang: wordLang, l)))
+  }
+
+  /// 보이고 읽히는 낱말 글자 — 일본어는 후리가나 표기를 뺀 글자, 아니면 표기를 풀지 않고 그대로(웹 rubyPlain, WordEntryRules.listenWord 와 같은 규칙)
+  nonisolated static func wordText(_ text: String, lang: String) -> String {
+    WordEntryRules.isJapanese(lang) ? Ruby.plain(text) : text
+  }
+
+  /// 낱말의 언어를 단 글 — 화면 읽기가 그 언어 발음으로 읽는다(일본어 모양이면 "ja")
+  nonisolated static func spoken(_ text: String, lang: String) -> AttributedString {
+    var out = AttributedString(text)
+    out.languageIdentifier = WordEntryRules.isJapanese(lang) ? "ja" : lang
+    return out
+  }
+
+  /// 낱말 하나를 읽는 이름 — 낱말만 그 언어, 「, 판정」은 화면 언어(그냥 문자열로 덮으면 낱말 언어가 사라진다)
+  nonisolated static func wordLabel(_ w: Word, lang: String, _ l: TenseigoMessages.Learn) -> AttributedString {
+    var out = spoken(wordText(w.text, lang: lang), lang: lang)
+    if let j = w.judge { out += AttributedString(", " + judgeText(j, l)) }
+    return out
   }
 
   /// 점수는 0~100 정수(웹 `clampScore`)
@@ -210,11 +241,11 @@ public struct TSpeechResult: View {
   }
 
   /// 글자만 모양의 보이는 글 — 낱말 사이는 띄어 쓰고(웹 me-1), 칠은 낱말에만 닿는다
-  nonisolated static func compactText(words: [Word], interim: String?, colors c: TenseigoColors) -> AttributedString {
+  nonisolated static func compactText(words: [Word], interim: String?, lang: String = "ja", colors c: TenseigoColors) -> AttributedString {
     var out = AttributedString()
     for (i, w) in words.enumerated() {
       if i > 0 { out += AttributedString(" ") }
-      var run = TRubyText.japanese(Ruby.plain(w.text))
+      var run = spoken(wordText(w.text, lang: lang), lang: lang)
       if let j = w.judge {
         let m = mark(j)
         if let f = m.fill { run.backgroundColor = f == .wrong ? c.wrongSoft : c.correctSoft }
@@ -232,7 +263,7 @@ public struct TSpeechResult: View {
     }
     if let interim, !interim.isEmpty {
       if !words.isEmpty { out += AttributedString(" ") }
-      var run = TRubyText.japanese(interim)
+      var run = spoken(interim, lang: lang)
       run.foregroundColor = c.textSubtle
       out += run
     }
@@ -240,16 +271,15 @@ public struct TSpeechResult: View {
   }
 
   /// 글자만 모양을 읽는 글 — 낱말마다 뒤에 「, 판정」(웹 sr-only)
-  nonisolated static func compactSpoken(words: [Word], interim: String?, _ l: TenseigoMessages.Learn) -> AttributedString {
+  nonisolated static func compactSpoken(words: [Word], interim: String?, lang: String = "ja", _ l: TenseigoMessages.Learn) -> AttributedString {
     var out = AttributedString()
     for (i, w) in words.enumerated() {
       if i > 0 { out += AttributedString(" ") }
-      out += TRubyText.japanese(Ruby.plain(w.text))
-      if let j = w.judge { out += AttributedString(", " + judgeText(j, l)) }
+      out += wordLabel(w, lang: lang, l)
     }
     if let interim, !interim.isEmpty {
       if !words.isEmpty { out += AttributedString(" ") }
-      out += TRubyText.japanese(interim)
+      out += spoken(interim, lang: lang)
     }
     return out
   }

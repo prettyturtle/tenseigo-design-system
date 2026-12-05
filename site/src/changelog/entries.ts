@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI SpeechResult 에 낱말의 언어 wordLang 을 더했습니다 — 일본어가 아닌 문장이면 언어를 넘깁니다(예: "en"). 낱말과 받아 적는 중인 글만 VoiceOver 가 그 언어 발음으로 읽고, 판정 글자 · 「인식된 말 없음」은 화면 언어 그대로입니다. 후리가나 표기를 읽지 않고 글자 그대로 기본 글꼴로 그리며, 기본 모양 · 글자만 모양 둘 다 됩니다', page: '/learning/speech-result' },
       { type: 'added', text: 'SwiftUI SpeechResult 에 누락 판정(judge: .missing)과 표 칸에 넣는 글자만 모양(variant: .compact)을 더했습니다 — 글자만 모양은 놓인 칸(TTable 등)의 글자 스타일을 물려받고, 밑줄 굵기 · 간격은 시스템 그대로입니다', page: '/learning/speech-result' },
       { type: 'added', text: 'SwiftUI ChatComposer 에 refocusOnSend(.always · .never · .auto)를 더했습니다 — .never 면 보낸 뒤 칸에서 커서를 빼 키보드를 내리고, .auto 면 하드웨어 키보드를 쓸 때만 칸에 둡니다. 키보드로 보내기 버튼 · 칩을 눌렀으면 어느 값이든 칸으로 돌아갑니다 — 기본값에서도 그렇게 바뀌었습니다(전에는 꺼진 버튼에서 포커스가 사라졌습니다)', page: '/learning/chat-composer' },
       { type: 'added', text: 'SwiftUI MicButton 에 size(.sm 40 · .md 56 · .lg 72)를 더했습니다 — 고리 자리 · 아이콘 · 안내 간격이 함께 바뀌고, .sm 도 누르는 영역은 44 입니다', page: '/learning/mic-button' },
@@ -135,6 +136,14 @@ export const releases: Release[] = [
       'SwiftUI TAppScreen<…> 형을 직접 적었다면 새로 생긴 Aside 자리에 EmptyView 를 넣습니다',
       'SwiftUI TTopBar 에 뒤로 버튼(onBack)이 있으면 밀어서 뒤로가 켜집니다. 이 몸짓은 onBack 을 거치지 않고 시스템이 바로 이전 화면으로 돌아가므로, 나가기 전에 확인을 묻는 화면(편집 중 · 시험 중)에는 TTopBar(..., onBack: ..., swipeBack: false) 를 줍니다',
       'Compose 에서 Tokens.kt 의 TenseigoTextStyle 을 쓰던 코드는 Compose TextStyle 로 바꿉니다 — 칸 이름이 size → fontSize, weight → fontWeight 로 바뀌었고 lineHeight · letterSpacing 은 그대로입니다. Text(style = …) 에는 이제 그대로 넘깁니다.',
+    ],
+  },
+  {
+    version: '0.8.0',
+    date: '2026-12-05',
+    items: [
+      { type: 'added', text: 'SpeechResult 에 낱말의 언어 wordLang 을 더했습니다 — 일본어가 아닌 문장이면 언어를 넘깁니다(예: en). 낱말과 받아 적는 중인 글에만 그 언어가 붙어 화면 읽기가 그 언어 발음으로 읽고, 판정 글자 · 「인식된 말 없음」 · 묶음 이름은 화면 언어 그대로입니다. 후리가나 표기를 읽지 않고 글자 그대로 기본 글꼴로 그리며, 기본 모양 · 글자만 모양 둘 다 됩니다. 주지 않으면 지금처럼 일본어입니다', page: '/learning/speech-result' },
+      { type: 'fixed', text: 'Resizable 의 stackBelow 를 주면 넓은 나란히 배치에서도 목록 패널에 Tab 이 한 번 더 멈추던 것을 고쳤습니다 — 높이를 묶어 스크롤하는 패널(첫 패널 · stackedHeight 를 준 패널)은 실제로 위아래로 쌓인 동안에만 Tab 으로 갑니다. 서버 첫 화면에는 Tab 멈춤이 없고, 쌓였는지는 화면이 뜬 뒤에 읽습니다', page: '/backoffice/resizable' },
     ],
   },
   {
