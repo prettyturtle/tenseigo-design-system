@@ -17,7 +17,7 @@ describe('WordEntry layout="stacked" — 일본어 표현을 글 칸 맨 위에'
     expect(out).toContain('pl-4');
   });
   it('표현은 일본어 — lang="ja" · 일본어 글꼴 · 일본어 줄 높이 · 칸 폭에서 줄바꿈되는 블록', () => {
-    expect(out).toMatch(/<span lang="ja" class="jp block text-ja-line">/);
+    expect(out).toMatch(/<span lang="ja" class="jp block text-ja-line wrap-break-word">/);
   });
   it('후리가나가 그대로 붙고, 읽기는 화면 읽기에서 숨긴다', () => {
     expect(out).toContain('<span data-furi="true" aria-hidden="true" class="furi-r">ねが</span>');

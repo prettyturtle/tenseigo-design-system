@@ -94,7 +94,7 @@ export function WordEntry({ word, meaning, pos, audioSrc, playing, onPlayingChan
               </span>
             )}
             {ja ? (
-              <RubyText className="block text-ja-line">{word}</RubyText>
+              <RubyText className="block text-ja-line wrap-break-word">{word}</RubyText>
             ) : (
               <span lang={lang} className="block wrap-break-word">
                 {word}
