@@ -2,7 +2,7 @@
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RotatingWords, type RotatingWordsProps } from '../src/marketing/RotatingWords.tsx';
+import { RotatingWords, rotatingSlot, type RotatingWordsProps } from '../src/marketing/RotatingWords.tsx';
 
 const html = (p: RotatingWordsProps) => renderToStaticMarkup(h(RotatingWords, p));
 const WORDS = ['주문', '길 묻기', '자기소개', '인사'];
@@ -48,6 +48,19 @@ describe('RotatingWords 기본 — 자리 폭이 지금 낱말을 따른다 (서
   });
   it('slotWidth="current" 는 기본과 같다', () => {
     expect(html({ before: '일본어로 ', words: WORDS, after: ' 하기', slotWidth: 'current' })).toBe(out);
+  });
+  it('rotatingSlot — 낱말 목록이 바뀐 첫 그림은 지난 목록의 폭을 쓰지 않는다(흐름 안 낱말 폭)', () => {
+    const old = { key: '주문\n길 묻기', widths: [40, 70], step: 0 };
+    expect(rotatingSlot(old, '봄\n여름', 1, 1, 0)).toEqual({ width: undefined, moving: false, grow: false });
+    expect(rotatingSlot(null, '봄\n여름', 1, 1, 0)).toEqual({ width: undefined, moving: false, grow: false });
+  });
+  it('rotatingSlot — 걸음이 바뀐 뒤에만 움직이고, 넓어지는지 좁아지는지 가린다', () => {
+    const m = { key: 'k', widths: [40, 70, 50], step: 0 };
+    // 잰 걸음 그대로 — 다시 잰 폭은 바로 맞춘다
+    expect(rotatingSlot(m, 'k', 0, 0, -1)).toEqual({ width: 40, moving: false, grow: false });
+    expect(rotatingSlot(m, 'k', 1, 1, 0)).toEqual({ width: 70, moving: true, grow: true });
+    expect(rotatingSlot(m, 'k', 2, 2, 1)).toEqual({ width: 50, moving: true, grow: false });
+    expect(rotatingSlot({ ...m, step: 2 }, 'k', 2, 2, 1)).toEqual({ width: 50, moving: false, grow: false });
   });
   it('낱말 하나 — 흐름 안에 그대로', () => {
     const one = wordClasses(html({ words: ['봄'], after: '에도' }));

@@ -75,9 +75,11 @@ export default function RotatingWordsPage() {
 </h1>`,
             swift: `TRotatingWords(before: "일본어로 ", words: ["주문", "길 묻기", "자기소개", "인사"], after: " 하기", slotWidth: .longest)
   .font(TenseigoFont.display)
-  .multilineTextAlignment(.center)`,
-            kotlin: `TRotatingWords(before = "일본어로 ", words = listOf("주문", "길 묻기", "자기소개", "인사"), after = " 하기",
-  slotWidth = TRotatingWordsSlotWidth.Longest, style = TenseigoType.display, textAlign = TextAlign.Center)`,
+  .frame(maxWidth: .infinity)`,
+            kotlin: `Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+  TRotatingWords(before = "일본어로 ", words = listOf("주문", "길 묻기", "자기소개", "인사"), after = " 하기",
+    slotWidth = TRotatingWordsSlotWidth.Longest, style = TenseigoType.display)
+}`,
           }}
         >
           <p data-smoke-rotating="longest" className="w-full text-center text-title text-text">

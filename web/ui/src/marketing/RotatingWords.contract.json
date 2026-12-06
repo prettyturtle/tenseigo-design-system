@@ -123,15 +123,15 @@
     "label": "label — 바뀌지 않는 한 문장",
     "keyboard": [],
     "minTouch": 0,
-    "largeText": "글자 크기를 따른다. 글자 크기가 바뀌면 자리 폭을 다시 재어 움직임 없이 바로 맞춘다(낱말이 잘리지 않게). 낱말은 한 줄로 그리므로 줄보다 긴 낱말은 쓰지 않는다.",
+    "largeText": "글자 크기를 따른다. 글자 크기가 바뀌면 자리 폭을 다시 재어 움직임 없이 바로 맞춘다(낱말이 잘리지 않게). current 에서는 낱말을 한 줄로 그려 줄보다 긴 낱말 · 구절은 잘린다 — 짧게 줄이거나 longest 를 쓴다.",
     "notes": [
       "보이는 부분은 aria-hidden — 낱말이 바뀔 때마다 다시 읽지 않는다",
       "5초 넘게 움직이지 않도록 기본은 한 바퀴 뒤 멈춘다 — WCAG 2.2.2"
     ]
   },
   "platform": {
-    "web": "span > span.sr-only(문장) + span[aria-hidden](앞 글 · 낱말 자리 · 뒤 글). CSS 전환(opacity · translate). current: 자리는 relative inline-grid overflow-hidden max-w-full, 지금 낱말만 흐름 안(justify-self start)이고 나머지는 absolute — 서버 그림과 첫 그림은 재지 않고 첫 낱말 폭, 낱말은 whitespace-nowrap. 화면이 뜬 뒤 ResizeObserver 로 낱말마다 폭을 재어(글꼴 도착 · 글자 크기 바뀜에도 다시 잼) 자리에 width 를 적고, 낱말이 바뀐 때만 transition-[width] duration-base ease-enter(좁아질 때 delay base, 넓어질 때는 새 낱말에 delay base). 같은 걸음에서 다시 잰 폭은 전환 없이 바로. 동작 줄이기 · 서버 그림에서는 width 를 적지 않는다. longest: 모든 낱말이 inline-grid 한 칸에 흐름 안(0.9.0 까지의 기본과 같은 그림)",
-    "swiftui": "HStack { Text(before); ZStack(alignment: .leading) { ForEach(words) { Text($0).fixedSize().opacity(…) } }.frame(width: slotWidth == .current ? widths[index] : nil, alignment: .leading).clipped(); Text(after) }.accessibilityElement(children: .ignore).accessibilityLabel(label) — current 는 낱말 폭을 PreferenceKey 로 재어 frame(width:) 를 withAnimation(base, enter) 로 바꾼다(넓어지면 폭 먼저, 좁아지면 낱말이 나간 뒤). longest 는 frame 없이 ZStack 이 가장 긴 낱말 폭",
+    "web": "span > span.sr-only(문장) + span[aria-hidden](앞 글 · 낱말 자리 · 뒤 글). CSS 전환(opacity · translate). current: 자리는 relative inline-grid overflow-hidden max-w-full, 지금 낱말만 흐름 안(justify-self start)이고 나머지는 absolute — 서버 그림과 첫 그림은 재지 않고 첫 낱말 폭, 낱말은 whitespace-nowrap. 화면이 뜬 뒤 ResizeObserver 의 borderBoxSize(조상의 확대 · 축소가 섞이지 않은 크기)로 낱말마다 폭을 재어(글꼴 도착 · 글자 크기 바뀜에도 다시 잼, 잰 낱말 목록이 지금 목록과 다르면 폭을 적지 않음) 자리에 width 를 적고, 낱말이 바뀐 때만 transition-[width] duration-base ease-enter(좁아질 때 delay base, 넓어질 때는 새 낱말에 delay base). 같은 걸음에서 다시 잰 폭은 전환 없이 바로. 동작 줄이기 · 서버 그림에서는 width 를 적지 않는다. longest: 모든 낱말이 inline-grid 한 칸에 흐름 안(0.9.0 까지의 기본과 같은 그림)",
+    "swiftui": "TFlowLayout(spacing: 0, lineSpacing: 0) { Text(before); ZStack(alignment: .leading) { ForEach(words) { Text($0).fixedSize().opacity(…) } }.frame(width: slotWidth == .current ? widths[slot] : nil, alignment: .leading).clipped(); Text(after) }.multilineTextAlignment(.leading).accessibilityElement(children: .ignore).accessibilityLabel(label) — current 는 낱말 폭을 onGeometryChange 로 재어 frame(width:) 를 withAnimation(TenseigoEase.enter(TenseigoDuration.base)) 로 바꾼다(넓어지면 폭 먼저, 좁아지면 낱말이 나간 뒤). 재기 전 첫 그림은 frame 없이 가장 긴 낱말 폭. longest 는 frame 없이 ZStack 이 가장 긴 낱말 폭",
     "compose": "Row(Modifier.clearAndSetSemantics { contentDescription = label }) { Text(before); AnimatedContent(word, contentAlignment = Alignment.CenterStart) { Text(it, softWrap = false) }; Text(after) } — current 는 낱말마다 폭을 재어(TextMeasurer) 낱말 자리 Box 의 width 를 animateDpAsState(base, enter) 로 바꾸고 clipToBounds(넓어지면 폭 먼저, 좁아지면 낱말이 나간 뒤), longest 는 Box 에 모든 낱말을 겹쳐 가장 긴 폭을 잡고 지금 낱말만 alpha 1",
     "notes": [
       "메인 사이트 첫 화면용",
