@@ -23,6 +23,13 @@ const WORDS: WordData[] = [
   { word: '{行|い}く', meaning: '가다', pos: '동사', audioSrc: asset('/audio/otsukaresama.mp3') },
 ];
 
+// 낱말과 문장이 섞인 「배운 말」 — 앞 칸에 두면 표현 폭이 줄마다 달라 뜻 칸이 들쭉날쭉해진다
+const MIXED: WordData[] = [
+  { word: '{今日|きょう}', meaning: '오늘', pos: '명사', audioSrc: asset('/audio/otsukaresama.mp3'), firstScene: '입학식' },
+  { word: 'よろしくお{願|ねが}いします', meaning: '잘 부탁합니다', pos: '문장', audioSrc: asset('/audio/otsukaresama.mp3'), firstScene: '입학식' },
+  { word: '{一緒|いっしょ}に{帰|かえ}りませんか', meaning: '같이 돌아가지 않을래요?', pos: '문장', firstScene: '첫 쉬는 시간' },
+];
+
 function LearnedDemo() {
   const [playing, setPlaying] = useState<AudioPlayback>(false);
   return (
@@ -150,6 +157,27 @@ TList(header: "표현 \\(cards.count)개") {
           <PhraseDemo />
         </Example>
         <Example
+          title="낱말과 문장을 섞은 목록 — 일본어도 쌓기"
+          description="일본어 표현은 기본으로 앞 칸에 글자 폭 그대로 놓여, 낱말과 문장이 섞이면 뜻이 시작하는 자리와 줄 사이 선이 줄마다 달라집니다. 목록의 모든 줄에 layout=&quot;stacked&quot; 를 주면 후리가나가 붙은 표현을 글 칸 맨 위에 두고(긴 문장은 칸 폭에서 줄을 바꿈) 그 아래에 뜻과 장면을 쌓아, 줄마다 같은 자리에서 시작합니다. 품사는 표현 위 한 줄로 옮기고 뒤에는 듣기 버튼만 남깁니다."
+          code={{
+            web: `<List header="배운 말">
+  {words.map((w) => <WordEntry key={w.id} {...w} layout="stacked" />)}
+</List>`,
+            swift: `TList(header: "배운 말") {
+  ForEach(words) { TWordEntry($0, layout: .stacked) }
+}`,
+            kotlin: `TList(header = "배운 말") {
+  words.forEach { TWordEntry(it, layout = WordEntryLayout.Stacked) }
+}`,
+          }}
+        >
+          <List header="배운 말" className="w-full max-w-md">
+            {MIXED.map((w) => (
+              <WordEntry key={w.word} {...w} layout="stacked" />
+            ))}
+          </List>
+        </Example>
+        <Example
           title="문장 속 낱말"
           description="점선 밑줄이 있는 낱말을 누르면 그 자리에 뜻이 열립니다. Esc 나 바깥을 누르면 닫힙니다."
           code={{
@@ -186,6 +214,7 @@ TList(header: "표현 \\(cards.count)개") {
             '일본어가 아닌 표현은 표현 칸에 lang 이 붙어, 화면 읽기가 표현 칸을 읽을 때 그 언어로 읽을 수 있습니다.',
             '듣기 버튼 이름은 일본어 줄과 같은 「break the ice 듣기」 문구이고, 문서 언어로 읽힙니다.',
             '예문처럼 footer 에 넣는 다른 언어 글에는 부르는 쪽이 lang 을 답니다.',
+            'layout="stacked" 면 화면 읽기는 표시 · 품사, 표현(일본어), 발음, 뜻, 장면 차례로 읽고(가로 모양은 품사를 맨 나중에), 후리가나는 읽지 않습니다.',
             '문장 속 낱말 버튼은 글자 흐름을 깨지 않도록 글자 크기 그대로 둡니다(문장 속 링크와 같은 예외).',
           ]}
         />
