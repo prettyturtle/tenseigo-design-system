@@ -99,7 +99,7 @@
     {
       "id": "expanded",
       "name": "열림",
-      "description": "첫 항목(또는 고른 항목)으로 포커스",
+      "description": "첫 항목(또는 고른 항목)으로 포커스. 시트로 열 때는 키보드로 열었을 때만 — 손가락 · 마우스로 열면 시트 면에 포커스(항목에 포커스 선 없음)",
       "tokens": [
         "motion.spring.snappy"
       ]
@@ -206,7 +206,8 @@
     "largeText": "항목 높이는 최소 44, 글이 커지면 늘어난다. 폭은 최대 320pt 에서 줄바꿈.",
     "notes": [
       "오른쪽 클릭·길게 누르기로 여는 메뉴는 ContextMenu — 지름길일 뿐이고 같은 항목을 늘 보이는 버튼(Menu)으로도 연다",
-      "presentation=sheet 로 열면 role=dialog 시트 안의 menu — Tab 은 항목과 「취소」 사이만 돈다"
+      "presentation=sheet 로 열면 role=dialog 시트 안의 menu — Tab 은 항목과 「취소」 사이만 돈다",
+      "시트는 손가락 · 마우스로 열면 항목이 아니라 시트 면에 포커스를 둔다(포커스 선이 항목을 이미 고른 것처럼 보이지 않게). 면에서 ↓ · Home 은 첫 항목, ↑ · End 는 끝 항목, Tab 은 손잡이 · 항목으로. 키보드(Enter · Space)로 열면 첫 항목(또는 고른 항목)"
     ]
   },
   "platform": {

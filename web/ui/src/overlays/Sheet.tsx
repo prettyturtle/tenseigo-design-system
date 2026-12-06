@@ -251,6 +251,8 @@ function SheetSurface({
   useModalDialog(rootRef, open, {
     modal: !contained,
     initialFocus: () => panelRef.current!.querySelector<HTMLElement>('[data-autofocus]') ?? panelRef.current!,
+    // 면은 포커스 선을 그리지 않는 바탕이다 — 키보드로 옮겨 가면 그때 항목에 포커스 선이 생긴다
+    quietFocus: (target) => target === panelRef.current,
   });
 
   const bounce = () => {

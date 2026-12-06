@@ -37,6 +37,11 @@ export interface ModalDialogOptions {
   initialFocus: (root: HTMLElement) => HTMLElement;
   /** false 면 칸 안에 담긴 창(Sheet contained) — 띄우지도 뒤를 잠그지도 않고 층에만 오른다 */
   modal?: boolean;
+  /**
+   * true 를 돌려주면 그 요소는 포커스 선 대상(:focus-visible)이 되지 않게 포커스한다 — 포커스 선이 없는 바탕(시트 면).
+   * WebKit 은 showModal 이 스스로 준 포커스(창 안 첫 포커스 자리)를 :focus-visible 로 그리고, 스크립트로 옮긴 곳에도 그 표시를 이어 붙인다
+   */
+  quietFocus?: (target: HTMLElement) => boolean;
 }
 
 /**
@@ -44,7 +49,7 @@ export interface ModalDialogOptions {
  * 사라질 때 그 반대 — 포커스가 길을 잃었거나(body) 아직 창 안이면 연 요소로 돌려준다 (그새 다른 곳으로 옮겨 갔으면 두고).
  * 열려 있는 동안 층 목록에 올린다 — 모달이면 맨 위 모달이 되어 토스트가 이 안으로 옮겨 와 눌린다.
  */
-export function useModalDialog(rootRef: RefObject<HTMLElement | null>, open: boolean, { initialFocus, modal = true }: ModalDialogOptions) {
+export function useModalDialog(rootRef: RefObject<HTMLElement | null>, open: boolean, { initialFocus, modal = true, quietFocus }: ModalDialogOptions) {
   useLayoutEffect(() => {
     const root = rootRef.current!;
     // Safari 는 버튼을 눌러도 포커스를 주지 않는다 — 그때는 마지막으로 누른 요소(openerElement)
@@ -52,7 +57,11 @@ export function useModalDialog(rootRef: RefObject<HTMLElement | null>, open: boo
     // 스크롤 막대가 아직 있을 때 잰다 — showModal 앞에서
     const unlock = modal ? lockScroll() : undefined;
     if (modal && root instanceof HTMLDialogElement && !root.open) root.showModal();
-    initialFocus(root).focus({ preventScroll: true });
+    const target = initialFocus(root);
+    const quiet = quietFocus?.(target) ?? false;
+    // showModal 이 이미 그 요소(창 안 첫 포커스 자리)에 포커스를 줬으면 다시 줘도 표시가 바뀌지 않으므로 한 번 놓는다
+    if (quiet && document.activeElement === target) target.blur();
+    target.focus({ preventScroll: true, ...(quiet && { focusVisible: false }) });
     return () => {
       if (root instanceof HTMLDialogElement && root.open) root.close();
       unlock?.();

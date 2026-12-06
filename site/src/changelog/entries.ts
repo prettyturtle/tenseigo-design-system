@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'fixed', text: 'Menu 를 시트로 열 때(presentation="sheet", 휴대폰의 "auto") 손가락이나 마우스로 열면 첫 항목에 포커스 선이 그려져 이미 고른 것처럼 보이던 것을 고쳤습니다 — 이제 시트에 포커스를 두고, ↓ · Tab 을 누르면 항목으로 들어갑니다. 키보드로 열면 지금처럼 첫 항목(또는 고른 항목)에 포커스가 갑니다', page: '/overlays/menu' },
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-12-06',
     upgrade: ['RotatingWords 의 바뀌는 자리를 예전처럼 가장 긴 낱말 폭에 고정해야 하는 화면(가운데 맞춘 제목처럼 낱말이 바뀔 때 줄이 흔들리면 안 되는 곳)에는 slotWidth="longest" 를 줍니다. 주지 않으면 자리가 지금 낱말 폭을 따라가고 뒤 글이 함께 움직입니다. 기본 모양에서는 낱말이 줄을 바꾸지 않아 줄보다 긴 낱말 · 구절은 잘리므로, 좁은 화면에서 그런 낱말이 있으면 짧게 줄이거나 slotWidth="longest" 를 줍니다'],

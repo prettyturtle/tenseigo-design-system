@@ -216,7 +216,7 @@ export default function MenuPage() {
 
         <Example
           title="휴대폰에서는 아래 시트로 · 항목 설명"
-          description="presentation=&quot;auto&quot; 를 주면 휴대폰(손가락 화면 · 640 보다 좁은 화면)에서는 버튼 옆 대신 아래 시트(ActionSheet 모양, 맨 아래 「취소」)로 엽니다. 화면이 뜬 뒤에 정하므로 서버가 그린 첫 화면은 늘 같습니다. 이 예제는 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다. description 을 주면 이름 아래 한 줄 설명이 붙습니다."
+          description="presentation=&quot;auto&quot; 를 주면 휴대폰(손가락 화면 · 640 보다 좁은 화면)에서는 버튼 옆 대신 아래 시트(ActionSheet 모양, 맨 아래 「취소」)로 엽니다. 화면이 뜬 뒤에 정하므로 서버가 그린 첫 화면은 늘 같습니다. 이 예제는 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다. 시트는 손가락이나 마우스로 열면 항목이 아니라 시트에 포커스를 두어, 포커스 선이 항목을 이미 고른 것처럼 보이지 않습니다. 키보드(Enter · Space)로 열면 첫 항목에 포커스가 가고, 손가락으로 연 뒤에도 ↓ 나 Tab 으로 항목에 들어갑니다. description 을 주면 이름 아래 한 줄 설명이 붙습니다."
           code={{
             web: `<Menu
   label="공유"
