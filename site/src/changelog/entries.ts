@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'fixed', text: 'MatchPairs 가 좁은 칸(담는 폭 약 300 이하)에서 뜻 칸이 줄 밖으로 넘치고 낱말이 두세 글자씩 끊기던 것을 고쳤습니다 — 긴 글은 칸 안에서 줄을 바꾸고, 글이 안 들어갈 때만 도장 자리가 없는 왼쪽 여백을 줄여 써서 폭 300 에서도 다섯 글자 낱말이 한 줄에 들어갑니다. 폭이 256 보다 좁으면 낱말 글자를 한 단계 작게 그립니다. 글이 들어가는 칸은 지금 모양 그대로이고, 넘침을 막으려고 바깥에 붙인 overflow-wrap: anywhere 는 걷어 내도 됩니다', page: '/learning/match-pairs' },
       { type: 'changed', text: 'DeviceFrame 문서에서 실물 모양(variant="realistic") 예제를 첫 예제 바로 아래로 올리고, 기본 모양 · 실물 모양을 언제 쓰는지(화면 내용 확인 미리보기 · 앱 소개 화면)를 적었습니다. 「크기」에도 실물 모양 기본(safeArea 켬)을 더했습니다', page: '/data-display/device-frame' },
     ],
   },
