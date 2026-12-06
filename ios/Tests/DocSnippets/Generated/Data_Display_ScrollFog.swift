@@ -14,3 +14,15 @@ struct DocSnippet_Data_Display_ScrollFog_1: View {
     }
   }
 }
+
+// site/src/pages/data-display/ScrollFog.page.tsx:71
+struct DocSnippet_Data_Display_ScrollFog_2: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TScrollFog(fade: .lg) {
+      HStack(spacing: TenseigoSpace.s2) {
+        ForEach(<#T##topics##[String]#>, id: \.self) { TChip($0, variant: .filter) }
+      }
+    }
+  }
+}

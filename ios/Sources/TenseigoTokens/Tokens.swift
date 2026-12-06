@@ -1280,6 +1280,11 @@ public enum TenseigoBreakpoint {
   public static var xl: CGFloat { 1280 }
 }
 
+public enum TenseigoContainer {
+  /// MatchPairs 에서 다섯 글자 낱말(type.jaLine 5em)이 한 줄에 들어가는 가장 좁은 폭 = 2 × (5 × type.jaLine.size 22 + choice.keySize 28 + space.1 4) + space.3 12. 이보다 좁으면 낱말을 type.body 로 한 단계 줄인다
+  public static var matchPairs: CGFloat { 296 }
+}
+
 public enum TenseigoMotion {
   /// 아이콘 버튼 누름
   public static func pressScaleIcon(_ density: TenseigoDensity) -> Double {
@@ -1468,10 +1473,16 @@ public enum TenseigoComponent {
     public static var minHeight: CGFloat { 52 }
     /// 아래 두께
     public static var depth: CGFloat { 2 }
+    /// 작은 조각(size sm) 최소 높이 — 누를 수 있는 영역 44
+    public static var smMinHeight: CGFloat { 44 }
+    /// 작은 조각 위아래 여백 — 후리가나 섞인 조각이 가장 큰 본문(site 밀도 18/28)에서도 44 안에 들어 첫 조각을 놓을 때 답 줄이 자라지 않게
+    public static var smPaddingY: CGFloat { 2 }
   }
 
   public enum AnswerLine {
     public static var minHeight: CGFloat { 72 }
+    /// 작은 조각(size sm)의 답 줄 — 조각 한 줄(44) + 위아래 여백(8 + 12)
+    public static var smMinHeight: CGFloat { 64 }
   }
 
   public enum AudioButton {

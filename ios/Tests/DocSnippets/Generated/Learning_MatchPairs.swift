@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/MatchPairs.page.tsx:58
+// site/src/pages/learning/MatchPairs.page.tsx:73
 struct DocSnippet_Learning_MatchPairs_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -15,10 +15,19 @@ struct DocSnippet_Learning_MatchPairs_1: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:77
+// site/src/pages/learning/MatchPairs.page.tsx:92
 struct DocSnippet_Learning_MatchPairs_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TMatchPairs(pairs: <#pairs#>, matched: .constant(["inu", "hana"]))
+  }
+}
+
+// site/src/pages/learning/MatchPairs.page.tsx:107
+struct DocSnippet_Learning_MatchPairs_3: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TMatchPairs(pairs: [MatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"), <#…#>])
+      .frame(maxWidth: 300)
   }
 }

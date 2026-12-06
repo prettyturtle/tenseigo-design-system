@@ -14,18 +14,8 @@ struct DocSnippet_Data_Display_DeviceFrame_1: View {
   }
 }
 
-// site/src/pages/data-display/DeviceFrame.page.tsx:97
+// site/src/pages/data-display/DeviceFrame.page.tsx:101
 struct DocSnippet_Data_Display_DeviceFrame_2: View {
-  @Environment(\.tenseigo) private var ts
-  var body: some View {
-    TDeviceFrame(device: .browser, url: "tenseigo.app/pricing", size: .md, height: 320) {
-      <#T##PricingSection()##EmptyView#>
-    }
-  }
-}
-
-// site/src/pages/data-display/DeviceFrame.page.tsx:123
-struct DocSnippet_Data_Display_DeviceFrame_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     HStack(alignment: .top) {
@@ -33,6 +23,16 @@ struct DocSnippet_Data_Display_DeviceFrame_3: View {
       TDeviceFrame(variant: .realistic, size: .sm) { <#T##SceneScreen()##EmptyView#> }
     }
     .tenseigo(theme: <#theme#>)   // 몸체는 모드와 상관없이 어둡고, 상태 줄 · 홈 표시는 이 모드를 따른다
+  }
+}
+
+// site/src/pages/data-display/DeviceFrame.page.tsx:132
+struct DocSnippet_Data_Display_DeviceFrame_3: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TDeviceFrame(device: .browser, url: "tenseigo.app/pricing", size: .md, height: 320) {
+      <#T##PricingSection()##EmptyView#>
+    }
   }
 }
 

@@ -62,7 +62,7 @@ export default function DeviceFramePage() {
       <PageHeader meta={meta} importLine="import { DeviceFrame } from '@tenseigo/ui/data-display/DeviceFrame';" />
       <Section title="예제">
         <Example
-          description="기본은 디자인 기준 폭 390 의 휴대폰입니다. 위 상태 줄 · 아래 홈 표시만큼 화면 안쪽을 비우고(안전 영역 흉내), 안의 내용은 따로 굴러갑니다. 화면 모드 · 계절 바꾸기는 틀 밖에서 부르는 쪽이 modeVars 로 감싸 조합합니다."
+          description="기본 모양은 토큰 면과 선으로만 그린 가벼운 틀로, 화면 내용을 확인하는 미리보기(백오피스의 학습 화면 미리보기)에 씁니다. 디자인 기준 폭 390 의 휴대폰입니다. 위 상태 줄 · 아래 홈 표시만큼 화면 안쪽을 비우고(안전 영역 흉내), 안의 내용은 따로 굴러갑니다. 화면 모드 · 계절 바꾸기는 틀 밖에서 부르는 쪽이 modeVars 로 감싸 조합합니다."
           code={{
             web: `<div data-theme={theme} style={modeVars(theme, 'spring')}>
   <DeviceFrame>
@@ -87,30 +87,8 @@ export default function DeviceFramePage() {
           </Themed>
         </Example>
         <Example
-          align="stretch"
-          title="브라우저 창"
-          description="device=browser 는 주소 줄이 있는 창입니다. url 은 보이기만 하는 글자이고, 높이는 내용 높이(height 로 고정 가능)입니다. 최대 폭은 화면 너비 토큰(sm 640 · md 768 · lg 1024)이고 칸이 더 좁으면 줄어듭니다."
-          code={{
-            web: `<DeviceFrame device="browser" url="tenseigo.app/pricing" size="md" height={320}>
-  <PricingSection />
-</DeviceFrame>`,
-            swift: `TDeviceFrame(device: .browser, url: "tenseigo.app/pricing", size: .md, height: 320) {
-  PricingSection()
-}`,
-            kotlin: `TDeviceFrame(device = DeviceKind.Browser, url = "tenseigo.app/pricing", size = DeviceSize.Md, height = 320.dp) {
-  PricingSection()
-}`,
-          }}
-        >
-          <div className="flex justify-center">
-            <DeviceFrame device="browser" url="tenseigo.app/learn" height={320}>
-              <SampleScreen />
-            </DeviceFrame>
-          </div>
-        </Example>
-        <Example
           title="실물 모양"
-          description="variant='realistic' 은 요즘 대표 휴대폰의 비율(화면 402 × 874)을 따라 금속 테 · 옆 버튼 · 화면 위 카메라 자리 · 상태 줄 · 홈 표시를 그립니다. 화면 폭은 size 의 폭(md 390 · sm 320)이고, 칸이 더 좁으면 모든 치수가 같은 비율로 줄어듭니다. 기기 몸체는 밝게 · 어둡게와 상관없이 어둡고, 상태 줄 · 홈 표시는 화면 내용의 모드를 따릅니다. safeArea 를 끄면 내용이 상태 줄 밑까지 깔립니다. 태블릿(lg)에는 실물 모양이 없어 기본 모양으로 그립니다."
+          description="실물 모양은 앱을 소개하는 화면(메인 사이트 첫 화면 · 앱 소개)에, 기본 모양은 화면 내용을 확인하는 미리보기(백오피스의 학습 화면 미리보기)에 씁니다. variant='realistic' 은 요즘 대표 휴대폰의 비율(화면 402 × 874)을 따라 금속 테 · 옆 버튼 · 화면 위 카메라 자리 · 상태 줄 · 홈 표시를 그립니다. 화면 폭은 size 의 폭(md 390 · sm 320)이고, 칸이 더 좁으면 모든 치수가 같은 비율로 줄어듭니다. 기기 몸체는 밝게 · 어둡게와 상관없이 어둡고, 상태 줄 · 홈 표시는 화면 내용의 모드를 따릅니다. safeArea 를 끄면 내용이 상태 줄 밑까지 깔립니다. 태블릿(lg)에는 실물 모양이 없어 기본 모양으로 그립니다."
           code={{
             web: `<div data-theme={theme} style={modeVars(theme, 'spring')}>
   <DeviceFrame variant="realistic">
@@ -142,6 +120,28 @@ export default function DeviceFramePage() {
               <SampleScreen />
             </DeviceFrame>
           </Themed>
+        </Example>
+        <Example
+          align="stretch"
+          title="브라우저 창"
+          description="device=browser 는 주소 줄이 있는 창입니다. url 은 보이기만 하는 글자이고, 높이는 내용 높이(height 로 고정 가능)입니다. 최대 폭은 화면 너비 토큰(sm 640 · md 768 · lg 1024)이고 칸이 더 좁으면 줄어듭니다."
+          code={{
+            web: `<DeviceFrame device="browser" url="tenseigo.app/pricing" size="md" height={320}>
+  <PricingSection />
+</DeviceFrame>`,
+            swift: `TDeviceFrame(device: .browser, url: "tenseigo.app/pricing", size: .md, height: 320) {
+  PricingSection()
+}`,
+            kotlin: `TDeviceFrame(device = DeviceKind.Browser, url = "tenseigo.app/pricing", size = DeviceSize.Md, height = 320.dp) {
+  PricingSection()
+}`,
+          }}
+        >
+          <div className="flex justify-center">
+            <DeviceFrame device="browser" url="tenseigo.app/learn" height={320}>
+              <SampleScreen />
+            </DeviceFrame>
+          </div>
         </Example>
         <Example
           title="높이 고정 · 안쪽이 스스로 굴러감"
@@ -183,6 +183,11 @@ export default function DeviceFramePage() {
           </Variant>
           <Variant label="safeArea={false}" note="여백 · 장식 없이">
             <DeviceFrame size="sm" safeArea={false}>
+              <SampleScreen />
+            </DeviceFrame>
+          </Variant>
+          <Variant label="realistic" note="실물 모양 — 상태 줄 아래부터 내용">
+            <DeviceFrame variant="realistic" size="sm">
               <SampleScreen />
             </DeviceFrame>
           </Variant>

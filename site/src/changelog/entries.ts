@@ -158,6 +158,22 @@ export const releases: Release[] = [
     ],
   },
   {
+    version: '0.11.0',
+    date: '2026-12-06',
+    items: [
+      { type: 'added', text: 'AnswerLine · WordTile 에 작은 조각(size="sm")을 더했습니다 — 글자는 본문 크기, 최소 높이 44, 좌우 여백 12 라 영어 문장처럼 조각이 많은 문제에서 보관함 줄 수가 줄어듭니다. AnswerLine 에 주면 답 줄 · 보관함 · 빈 칸 모든 조각이 함께 따르고, 조각 하나라도 후리가나가 있으면 모든 조각이 읽기 자리를 두어 높이가 같습니다. 주지 않으면 지금 그대로입니다', page: '/learning/answer-line' },
+      { type: 'added', text: 'ChatComposer 에 wrapSuggestions 를 더했습니다 — 켜면 답변 예시 칩을 옆으로 밀지 않고 줄을 바꿔 감습니다. 줄보다 긴 칩이 있으면 감은 칩 묶음 전체가 옆으로 밀립니다. 주지 않으면 지금처럼 한 줄로 옆으로 밉니다', page: '/learning/chat-composer' },
+      { type: 'fixed', text: 'ChatComposer 의 답변 예시 칩이 좁은 화면에서 넘칠 때 마지막 칩이 잘린 것처럼 보이던 것을 고쳤습니다 — 더 있는 쪽 끝을 칩 글자까지 닿게 space.12 폭으로 흐립니다. 넘치지 않으면 지금 모양 그대로입니다', page: '/learning/chat-composer' },
+      { type: 'added', text: 'ScrollFog 에 흐린 폭을 고르는 fade 를 더했습니다 — md(기본, space.8) · lg(space.12). 주지 않으면 흐림 모양은 지금과 같습니다. 그리고 Tab 으로 온 칸이 흐리지 않은 폭보다 넓으면 줄 가운데로 굴립니다(전에는 WebKit 에서 칸 끝이 줄 밖으로 나갔습니다)', page: '/data-display/scroll-fog' },
+      { type: 'fixed', text: 'MatchPairs 가 좁은 칸(담는 폭 약 300px 이하)에서 뜻 칸이 줄 밖으로 넘치고 낱말이 두세 글자씩 끊기던 것을 고쳤습니다 — 긴 글은 칸 안에서 줄을 바꾸고, 글이 안 들어갈 때만 도장 자리가 없는 왼쪽 여백을 줄여 씁니다. 담는 폭이 296px(새 토큰 container.matchPairs)보다 좁으면 낱말 글자를 한 단계 작게(굵기는 그대로) 그려 다섯 글자 낱말이 한 줄에 들어갑니다. 296px 이상에서 글이 들어가는 칸은 지금 모양 그대로입니다. 넘침을 막으려고 바깥에 overflow-wrap 을 붙였다면 걷어 내도 됩니다. 모든 칸의 높이를 가장 높은 칸에 맞추는 방식은 이번에 바꾸지 않았습니다', page: '/learning/match-pairs' },
+      { type: 'changed', text: 'DeviceFrame 문서에서 실물 모양(variant="realistic") 예제를 첫 예제 바로 아래로 올리고, 기본 모양 · 실물 모양을 언제 쓰는지(화면 내용 확인 미리보기 · 앱 소개 화면)를 적었습니다. 「크기」에도 실물 모양 기본(safeArea 켬)을 더했습니다', page: '/data-display/device-frame' },
+      { type: 'added', text: 'WordEntry 에 layout 을 더했습니다 — layout="stacked" 면 일본어 표현도 앞 칸 없이 글 칸 맨 위에 후리가나와 함께 두고(긴 문장은 줄바꿈) 그 아래에 뜻과 장면을 쌓아, 낱말과 문장을 섞은 목록에서도 뜻이 시작하는 자리와 줄 사이 선이 줄마다 같습니다. 품사 · 표시는 표현 위 한 줄로 옮기고 뒤에는 듣기 버튼만 남깁니다. 주지 않으면 지금 그대로입니다', page: '/learning/word-entry' },
+      { type: 'fixed', text: 'Menu 를 시트로 열 때(presentation="sheet", 휴대폰의 "auto") 손가락이나 마우스로 열면 첫 항목에 포커스 선이 그려져 이미 고른 것처럼 보이던 것을 고쳤습니다 — 이제 시트에 포커스를 두고, ↓ 를 누르면 항목으로 들어갑니다(Tab 은 손잡이를 거쳐). 키보드로 열면 지금처럼 첫 항목(또는 고른 항목)에 포커스가 갑니다', page: '/overlays/menu' },
+      { type: 'fixed', text: 'ListItem 의 뒤 칸에 문자열이나 숫자로 준 값이 길면 줄 안에서 끝을 말줄임표로 자릅니다(JSX 로 준 값은 줄이지 않음). 제목은 가장 긴 어절보다 좁아지지 않고(제목 · 값 칸 폭의 절반까지) › 는 늘 다 보이며, 잘린 값은 툴팁으로 보이고 화면 낭독기는 전체를 읽습니다. 다 들어가는 줄과 부품(태그 · 스위치 · 배지)을 넣은 뒤 칸은 전과 같습니다.', page: '/data-display/list' },
+      { type: 'fixed', text: '그래프 말풍선(UptimeBars · FunnelChart · HeatmapGrid · ScatterChart · BarChart · LineChart · ScheduleTimeline)이 Card 처럼 overflow 를 가린 조상 안에서 잘리던 것을 고쳤습니다 — 말풍선이 화면 맨 위 층에 떠서 잘리지 않고, 자리가 넉넉하면 지금과 같은 자리입니다. 막대 아래에 뜨는 말풍선은 화면 아래 끝에 닿으면 막대 위로 올라갑니다. ScheduleTimeline 은 옆으로 굴려 막대가 가려지면 말풍선을 닫고, 칸이 화면보다 넓으면 말풍선을 화면 안으로 당깁니다. UptimeBars · FunnelChart 문서에 카드 맨 아래 예제가 있습니다. 말풍선 때문에 Card 에 !overflow-visible 같은 덮어쓰기를 넣어 두었다면 지워도 됩니다(그대로 두어도 동작은 같습니다)', page: '/backoffice/uptime-bars' },
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-12-06',
     upgrade: ['RotatingWords 의 바뀌는 자리를 예전처럼 가장 긴 낱말 폭에 고정해야 하는 화면(가운데 맞춘 제목처럼 낱말이 바뀔 때 줄이 흔들리면 안 되는 곳)에는 slotWidth="longest" 를 줍니다. 주지 않으면 자리가 지금 낱말 폭을 따라가고 뒤 글이 함께 움직입니다. 기본 모양에서는 낱말이 줄을 바꾸지 않아 줄보다 긴 낱말 · 구절은 잘리므로, 좁은 화면에서 그런 낱말이 있으면 짧게 줄이거나 slotWidth="longest" 를 줍니다'],

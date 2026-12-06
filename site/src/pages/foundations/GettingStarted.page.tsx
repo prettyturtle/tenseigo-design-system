@@ -282,7 +282,7 @@ const { theme, themeMode, setThemeMode } = useTheme();`}
       </Section>
 
       <Section title="iOS (SwiftUI)" description="같은 토큰 · 부품을 SwiftUI 로도 써요. 저장소 맨 위의 Package.swift 를 Swift Package Manager 로 받아요(최소 iOS 18, Swift 6). 판은 npm 과 같은 번호에 v 를 붙인 태그예요. 글꼴과 아이콘이 패키지에 들어 있고, 앱 맨 위에 .tenseigo() 를 걸면 정하지 않은 모드는 기기를 따라요.">
-        <CodeBlock lang="swift" code={`.package(url: "https://github.com/prettyturtle/tenseigo-design-system", .upToNextMinor(from: "0.10.0"))`} />
+        <CodeBlock lang="swift" code={`.package(url: "https://github.com/prettyturtle/tenseigo-design-system", .upToNextMinor(from: "0.11.0"))`} />
         <div className="mt-4">
           <CodeBlock lang="swift" code={`import SwiftUI
 import TenseigoUI

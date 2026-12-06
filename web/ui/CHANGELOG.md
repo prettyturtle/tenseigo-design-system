@@ -1,5 +1,30 @@
 # @tenseigo/ui
 
+## 0.11.0
+
+### Minor Changes
+
+- 60a9080: WordEntry 에 일본어 표현을 놓는 자리 `layout`(`'horizontal'` · `'stacked'`)을 더했습니다. `layout="stacked"` 면 일본어 표현도 일본어가 아닌 표현과 같은 쌓인 모양이 되어, 앞 칸 없이 글 칸 맨 위에 후리가나가 붙은 표현(`lang="ja"` · 일본어 글꼴 · `type.jaLine`, 긴 문장은 칸 폭에서 줄바꿈)을 두고 그 아래에 발음 · 뜻 · 장면을 쌓습니다. 표시(`badge`) · 품사는 표현 위 한 줄로 옮기고 뒤 칸에는 듣기 버튼만 남깁니다. 앞 칸 폭이 줄마다 달라 낱말과 문장(예: よろしくお願いします)을 섞은 목록에서 뜻이 시작하는 자리와 줄 사이 선이 어긋나던 것을, 목록의 모든 줄에 같은 값을 주어 맞춥니다. 일본어가 아닌 표현은 지금처럼 늘 쌓인 모양입니다. 주지 않으면(기본 `'horizontal'`) 지금 그림 그대로입니다.
+- 6ceadc8: AnswerLine · WordTile 에 작은 조각(size="sm")을 더했습니다 — 글자는 본문 크기(type.body), 최소 높이 44, 좌우 여백 12 입니다. AnswerLine 에 주면 답 줄 · 보관함 · 빈 칸 모든 조각이 함께 따르고 답 줄 최소 높이는 64 가 됩니다. 조각 하나라도 후리가나가 있으면 후리가나 없는 조각도 보이지 않는 읽기 자리를 두어 글자를 키워도 조각 높이가 같습니다. 새 토큰 wordTile.sm.minHeight · wordTile.sm.paddingY · answerLine.sm.minHeight. 주지 않으면 지금 그대로입니다.
+- 0e2e65a: ChatComposer 답변 예시 칩 줄을 고쳤습니다. 좁은 화면에서 칩이 넘칠 때 더 있는 쪽 끝을 흐리던 폭이 칩 안쪽 여백과 테두리에만 걸려 마지막 칩이 잘린 것처럼 보였습니다. 이제 space.12 폭으로 칩 글자까지 흐려 더 이어진다는 것이 드러납니다. 흐림은 화면이 뜬 뒤 넘칠 때만 달고, 넘치지 않으면 지금 모양 그대로입니다(서버 그림도 그대로). 새 속성 `wrapSuggestions` 를 켜면 칩을 옆으로 밀지 않고 줄을 바꿔 감습니다(기본 false). 줄보다 긴 칩이 있으면 감은 칩 묶음 전체가 옆으로 밀립니다. ScrollFog 에는 흐린 폭을 고르는 `fade`(`'md'` 기본 space.8 · `'lg'` space.12)를 더했고, 주지 않으면 흐림 모양은 지금과 같습니다. 한 가지 고침이 모든 ScrollFog 에 들어갑니다 — Tab 으로 온 칸이 흐리지 않은 폭(양쪽 흐린 폭을 뺀 자리)보다 넓으면 줄 가운데로 굴립니다. 전에는 WebKit 에서 처음 쪽에 붙어 칸 끝이 줄 밖으로 나갔습니다.
+
+### Patch Changes
+
+- 78538d6: Menu 를 시트로 열 때(`presentation="sheet"`, 휴대폰의 `"auto"`) 손가락이나 마우스로 열면 첫 항목에 포커스 선이 그려져 이미 고른 것처럼 보이던 것을 고쳤습니다. 모바일 Safari 는 누른 버튼에 포커스를 주지 않아, 첫 항목으로 옮긴 포커스가 포커스 선으로 보였습니다. 이제 손가락 · 마우스 · 펜으로 열면 시트에 포커스를 두고, 시트에서 ↓ · Home 은 첫 항목, ↑ · End 는 끝 항목으로 가며 Tab 은 손잡이를 거쳐 항목으로 갑니다. iOS VoiceOver · Android TalkBack 으로 열어도 손가락으로 연 것처럼 시트에 포커스가 가고, 다음 항목으로 넘기면 첫 항목입니다. 키보드(Enter · Space)로 열면 지금처럼 첫 항목(또는 고른 항목)에 포커스가 갑니다. Sheet 가 항목 대신 시트에 포커스를 줄 때(항목이 없는 Sheet 포함)는 시트가 포커스 선 대상(`:focus-visible`)이 되지 않습니다 — 시트 바탕은 원래 포커스 선을 그리지 않으므로 보이는 모양은 같습니다. 떠 있는 메뉴(`presentation="popover"`, 기본)와 ActionSheet 는 그대로입니다.
+- 4b6b62d: ListItem 의 뒤 칸(`trailing`)에 문자열이나 숫자로 준 값이 길면 줄 안에서 끝을 말줄임표로 자릅니다. 전에는 값이 줄지 않아 제목이 한 글자 폭까지 눌리고 › 가 줄 밖으로 밀려 보이지 않았습니다. 이제 제목은 가장 긴 어절보다 좁아지지 않고(제목 · 값 칸 폭의 절반까지 — 일본어 · 영어 화면에서도), › 는 늘 다 보입니다. JSX 로 준 값(`<>{n}개</>` 등)은 줄이지 않으니 길어질 수 있는 값은 문자열로 넘깁니다. 잘린 값은 `title` 툴팁으로 전체를 보이고 화면 낭독기는 전체를 읽습니다. 다 들어가는 줄은 전과 같은 모양이고, 태그 · 스위치 · 배지 · 아이콘처럼 부품을 넣은 뒤 칸은 서버 그림까지 전과 같습니다. 글자 값 칸의 마크업은 바뀌었습니다(`flex shrink-0` 칸 → `min-w-0 truncate` 칸 + `title`, 제목 칸 `min-w-0 flex-1` → `w-1/2 flex-1 break-keep wrap-break-word`). 숫자 `0` 도 이제 다른 값과 같은 칸에 그립니다.
+- b87cc9d: 그래프 말풍선(UptimeBars · FunnelChart · HeatmapGrid · ScatterChart · BarChart · LineChart · ScheduleTimeline)이 모서리를 둥글게 자르는 Card 처럼 overflow 를 가린 조상 안에서 잘리던 것을 고쳤습니다. 말풍선은 이제 화면 맨 위 층(popover)에 떠서 조상에 잘리지 않고, 자리가 넉넉하면 지금과 같은 자리 · 같은 모양입니다. 막대 아래에 뜨는 말풍선(UptimeBars · FunnelChart · HeatmapGrid 첫 줄 · ScheduleTimeline)은 화면 아래 끝에 닿으면 막대 위로 올라갑니다. ScheduleTimeline 은 옆으로 굴리면 말풍선이 고른 막대의 보이는 부분을 따라가고, 막대가 다 가려지면 닫힙니다(끄는 동안은 그대로). 그래프 칸이 화면보다 넓으면 말풍선을 화면 안으로 당깁니다. Popover API 가 없는 브라우저에서는 층 대신 고정 위치로 뜹니다. 가리키지 않은 그래프의 서버 그림은 그대로이고, 자리는 화면이 뜬 뒤에만 잽니다.
+  
+  말풍선이 잘리지 않게 Card 에 `!overflow-visible` 같은 덮어쓰기를 넣어 두었다면 지워도 됩니다.
+- 64000c6: MatchPairs 가 좁은 칸(대화 카드 안처럼 담는 폭이 약 300px 이하)에서 깨지던 것을 고쳤습니다. 긴 뜻 · 낱말이 칸을 줄 밖으로 밀어내지 않고 칸 안에서 줄을 바꿉니다. 글이 칸에 들어가지 않을 때만 도장 자리가 없는 왼쪽 여백을 `space.1` 까지 줄여 씁니다. 담는 폭이 새 토큰 `container.matchPairs`(296px — 다섯 글자 낱말이 `type.jaLine` 으로 한 줄에 들어가는 가장 좁은 폭)보다 좁으면 낱말 글자를 `type.body` 크기로 한 단계 줄이고 굵기는 그대로 둬서, 「こんにちは」 같은 다섯 글자 낱말이 한 줄에 들어갑니다. 296px 이상에서 글이 들어가는 칸은 지금과 모양이 같습니다. MatchPairs 는 이제 `@container` 이고 담는 칸의 폭을 채웁니다(`w-full`). 넘침을 막으려고 바깥에 `overflow-wrap` 을 붙였다면 걷어 내도 됩니다. 모든 칸의 높이를 가장 높은 칸에 맞추는 방식(긴 글 하나가 모든 칸을 키움)은 이번에 바꾸지 않았습니다.
+- Updated dependencies [60a9080]
+- Updated dependencies [78538d6]
+- Updated dependencies [4b6b62d]
+- Updated dependencies [b87cc9d]
+- Updated dependencies [6ceadc8]
+- Updated dependencies [64000c6]
+- Updated dependencies [0e2e65a]
+  - @tenseigo/design-tokens@0.11.0
+
 ## 0.10.0
 
 ### Minor Changes

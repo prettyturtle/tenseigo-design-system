@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/data-display/List.page.tsx:201
+// site/src/pages/data-display/List.page.tsx:202
 struct DocSnippet_Data_Display_List_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -17,8 +17,21 @@ struct DocSnippet_Data_Display_List_1: View {
   }
 }
 
-// site/src/pages/data-display/List.page.tsx:235
+// site/src/pages/data-display/List.page.tsx:239
 struct DocSnippet_Data_Display_List_2: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TList(header: "프로필") {
+      // 글자 값은 한 줄로, 넘치면 끝을 말줄임 — 제목은 가장 긴 어절(제목 · 값 칸 폭의 절반까지) 아래로 줄지 않는다
+      TListItem("소속", trailing: { Text(profile.team) }, chevron: true) { <#T##…##EmptyView#> }
+      TListItem("이메일", trailing: { Text(profile.email) }, chevron: true) { <#T##…##EmptyView#> }
+      TListItem("수업 시작 10분 전에 알림 받기", trailing: { TSwitch("수업 알림", isOn: $on, hideLabel: true) })
+    }
+  }
+}
+
+// site/src/pages/data-display/List.page.tsx:266
+struct DocSnippet_Data_Display_List_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
 
@@ -28,8 +41,8 @@ struct DocSnippet_Data_Display_List_2: View {
   }
 }
 
-// site/src/pages/data-display/List.page.tsx:256
-struct DocSnippet_Data_Display_List_3: View {
+// site/src/pages/data-display/List.page.tsx:287
+struct DocSnippet_Data_Display_List_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TListItem("先輩", description: "선배", chevron: true, trailingAction: {
@@ -38,8 +51,8 @@ struct DocSnippet_Data_Display_List_3: View {
   }
 }
 
-// site/src/pages/data-display/List.page.tsx:333
-struct DocSnippet_Data_Display_List_4: View {
+// site/src/pages/data-display/List.page.tsx:364
+struct DocSnippet_Data_Display_List_5: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     // 밀어서 동작은 시스템 List 안에서만 — 같은 TListItem 줄을 넣는다
@@ -64,8 +77,8 @@ struct DocSnippet_Data_Display_List_4: View {
   }
 }
 
-// site/src/pages/data-display/List.page.tsx:445
-struct DocSnippet_Data_Display_List_6: View {
+// site/src/pages/data-display/List.page.tsx:476
+struct DocSnippet_Data_Display_List_7: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TList {

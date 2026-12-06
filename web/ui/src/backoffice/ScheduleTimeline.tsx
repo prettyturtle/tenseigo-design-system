@@ -180,9 +180,10 @@ export function ScheduleTimeline({
   const hydrated = useHydrated();
   const [zoom, setZoom] = useControllable(zoomProp, defaultZoom, onZoomChange);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [active, setActive] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [active, setActive] = useState<{ id: string; x: number; y: number; above: number } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  const nameCol = useRef<HTMLDivElement>(null);
   const els = useRef(new Map<string, HTMLElement>());
   const hintId = useId();
   // 끄는 중인 기간 — 놓기 전까지는 화면에만 그리고 부모에게 알리지 않는다
@@ -232,7 +233,7 @@ export function ScheduleTimeline({
     if (!el || !box) return;
     const b = box.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    setActive({ id, x: r.left - b.left + Math.min(r.width, b.right - r.left) / 2, y: r.bottom - b.top + 4 });
+    setActive({ id, x: r.left - b.left + Math.min(r.width, b.right - r.left) / 2, y: r.bottom - b.top + 4, above: r.top - b.top - 4 });
   };
   const focus = (id: string) => {
     setFocusId(id);
@@ -299,6 +300,20 @@ export function ScheduleTimeline({
     p.moved = true;
     setDrag({ id: p.id, via: 'pointer', ...shiftRange(p.origin, p.mode, Math.round(dx / (p.dayPx || 1)), start, end) });
   };
+  // 말풍선은 최상위 층이라 굴림 칸에 잘리지 않는다 — 옆으로 굴리면 고른 막대의 보이는 부분 가운데로 옮기고, 다 가려지면 닫는다 (끄는 동안은 그대로)
+  const onScroll = () => {
+    const el = active && !drag ? els.current.get(active.id) : undefined;
+    const s = scroller.current;
+    const box = content.current;
+    if (!active || !el || !s || !box) return;
+    const r = el.getBoundingClientRect();
+    const v = s.getBoundingClientRect();
+    const left = Math.max(r.left, v.left + (nameCol.current?.offsetWidth ?? 0));
+    const right = Math.min(r.right, v.right);
+    if (right <= left) return setActive(null);
+    const x = (left + right) / 2 - box.getBoundingClientRect().left;
+    if (Math.abs(x - active.x) > 0.5) setActive({ ...active, x });
+  };
   const onBarPointerUp = () => {
     const p = pointer.current;
     pointer.current = null;
@@ -330,7 +345,7 @@ export function ScheduleTimeline({
           />
         </div>
       )}
-      <div ref={scroller} className="min-w-0 overflow-x-auto overscroll-x-contain rounded-md ring-1 ring-border">
+      <div ref={scroller} onScroll={onScroll} className="min-w-0 overflow-x-auto overscroll-x-contain rounded-md ring-1 ring-border">
         <div
           ref={content}
           onKeyDown={onKey}
@@ -340,7 +355,7 @@ export function ScheduleTimeline({
         >
           {/* 날짜 축 */}
           <div aria-hidden className="flex border-b border-border">
-            <div className="sticky left-0 z-10 w-32 shrink-0 border-r border-border bg-surface" />
+            <div ref={nameCol} className="sticky left-0 z-10 w-32 shrink-0 border-r border-border bg-surface" />
             {/* 위 칸은 달 · 주 이름, 아래 칸은 오늘 표시 — 오늘이 눈금 가까이여도 글이 겹치지 않는다 */}
             <div className="relative h-12 shrink-0 bg-surface" style={{ width: `calc(var(--day) * ${days})` }}>
               {ticks.map((d) => {
@@ -457,7 +472,7 @@ export function ScheduleTimeline({
             );
           })}
           {cur && active && (
-            <ChartTooltip x={active.x} y={active.y} width={content.current?.scrollWidth ?? 0} title={cur.label}>
+            <ChartTooltip x={active.x} y={active.y} above={active.above} width={content.current?.scrollWidth ?? 0} title={cur.label}>
               <span className="tabular-nums">{fill(t.schedulePeriod, { label: t.rangeLabel, start: fmt(cur.start), end: fmt(cur.end) })}</span>
               <span className="tabular-nums">{fill(t.scheduleDays, { n: dayDiff(cur.start, cur.end) + 1 })}</span>
               {cur.description && <span>{cur.description}</span>}

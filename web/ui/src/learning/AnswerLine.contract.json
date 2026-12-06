@@ -61,6 +61,12 @@
       "type": "boolean",
       "default": "false",
       "description": "더 고칠 수 없을 때 (채점 뒤)"
+    },
+    {
+      "name": "size",
+      "type": "'md' | 'sm'",
+      "default": "'md'",
+      "description": "조각 크기 — 답 줄 · 보관함 · 빈 칸 모든 조각이 함께 쓴다. sm 은 본문 크기 · 높이 44 로 영어 문장처럼 조각이 많은 문제용. 조각 하나라도 후리가나가 있으면 모든 조각이 읽기 자리를 둔다. 조각 수로 저절로 바뀌지 않는다"
     }
   ],
   "states": [
@@ -111,11 +117,18 @@
       "name": "line",
       "height": 72,
       "description": "answerLine.minHeight — 첫 조각이 들어와도 아래가 밀리지 않는다"
+    },
+    {
+      "name": "line-sm",
+      "height": 64,
+      "description": "answerLine.sm.minHeight — size sm 의 답 줄 (조각 44 + 위 8 + 아래 12)"
     }
   ],
   "tokens": [
     "answerLine.minHeight",
+    "answerLine.sm.minHeight",
     "wordTile.minHeight",
+    "wordTile.sm.minHeight",
     "color.borderStrong",
     "color.correct",
     "color.wrong",
@@ -187,7 +200,7 @@
       "옮긴 뒤 포커스는 다음에 누를 조각으로 (보관함의 다음 조각 · 답 줄의 다음 조각)"
     ],
     "minTouch": 44,
-    "largeText": "조각이 커지면 답 줄·보관함이 여러 줄로 감긴다. 최소 높이 72 만 지킨다.",
+    "largeText": "조각이 커지면 답 줄·보관함이 여러 줄로 감긴다. 최소 높이 72(sm 은 64) 만 지킨다. sm 에서 후리가나가 섞인 문제는 모든 조각이 읽기 자리를 두어 줄마다 높이가 같다.",
     "notes": [
       "끌기가 필요 없는 누르기 전용 — 스위치 제어로도 끝까지 풀 수 있다"
     ]

@@ -2,7 +2,7 @@
 
 /// 감싼 조각 수 · 건너뛴(// snippet: partial) 조각 — DocSnippetsTests 가 출력한다
 enum DocSnippetsManifest {
-  static let compiled = 411
+  static let compiled = 420
   static let skipped: [String] = [
     "site/src/pages/actions/BottomCTA.page.tsx:138",
     "site/src/pages/actions/Button.page.tsx:179",
@@ -10,7 +10,7 @@ enum DocSnippetsManifest {
     "site/src/pages/data-display/Card.page.tsx:569",
     "site/src/pages/data-display/Card.page.tsx:617",
     "site/src/pages/data-display/Kbd.page.tsx:128",
-    "site/src/pages/data-display/List.page.tsx:397",
+    "site/src/pages/data-display/List.page.tsx:428",
     "site/src/pages/data-display/RollingNumber.page.tsx:63",
     "site/src/pages/data-display/Table.page.tsx:177",
     "site/src/pages/data-display/Table.page.tsx:282",
@@ -39,8 +39,8 @@ enum DocSnippetsManifest {
     "site/src/pages/learning/ChoiceCard.page.tsx:92",
     "site/src/pages/learning/MicButton.page.tsx:59",
     "site/src/pages/learning/SentenceDemo.tsx:74",
-    "site/src/pages/learning/WordEntry.page.tsx:86",
-    "site/src/pages/learning/WordTile.page.tsx:96",
+    "site/src/pages/learning/WordEntry.page.tsx:93",
+    "site/src/pages/learning/WordTile.page.tsx:127",
     "site/src/pages/marketing/Marquee.page.tsx:62",
     "site/src/pages/marketing/PricingCard.page.tsx:120",
     "site/src/pages/navigation/AppScreen.page.tsx:94",

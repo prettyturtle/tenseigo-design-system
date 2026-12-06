@@ -286,6 +286,8 @@ StyleDictionary.registerFormat({
     const lit = (k: string) => base.entries.get(k)!.emit;
     const rad = ['sm', 'md', 'lg', 'xl', 'full'].map((r) => `  --radius-${r}: ${lit(`--radius-${r}`)};`);
     const bp = ['sm', 'md', 'lg', 'xl'].map((b) => `  --breakpoint-${b}: ${lit(`--breakpoint-${b}`)};`);
+    // 컨테이너 쿼리 기준 폭(container.*) — Tailwind 기본 --container-* (max-w-md 등이 쓴다)는 지우지 않고 이름만 더한다
+    const containers = [...base.entries].filter(([k]) => k.startsWith('--container-')).map(([k]) => `  ${k}: ${lit(k)};`);
     const text = typeRoles.filter((r) => r !== 'pron').flatMap((r) => {
       const n = kebab(r);
       return [
@@ -308,6 +310,7 @@ StyleDictionary.registerFormat({
       ...rad,
       '  --breakpoint-*: initial;',
       ...bp,
+      ...containers,
       '  --font-*: initial;',
       ...['sans', 'jp', 'mono'].map((f) => `  --font-${f}: ${lit(`--font-${f}`)};`),
       `  --spacing: ${lit('--space-1')};`,
@@ -423,7 +426,7 @@ const SWIFT_DEDICATED = new Set([
   ...['sans', 'jp', 'mono'].map((f) => `font.${f}`),
   ...['selection', 'success', 'error'].map((h) => `haptic.${h}`),
 ]);
-const CORE_GROUPS: Record<string, string> = { size: 'TenseigoSize', state: 'TenseigoState', icon: 'TenseigoIcon', breakpoint: 'TenseigoBreakpoint', motion: 'TenseigoMotion' };
+const CORE_GROUPS: Record<string, string> = { size: 'TenseigoSize', state: 'TenseigoState', icon: 'TenseigoIcon', breakpoint: 'TenseigoBreakpoint', container: 'TenseigoContainer', motion: 'TenseigoMotion' };
 const swiftRest = (() => {
   // 분류는 lib/swift-rest.ts 의 순수 함수(던지는 경로가 테스트로 고정돼 있다), 여기서는 Swift 글로 그린다
   const { members, aliases } = classifyRest({

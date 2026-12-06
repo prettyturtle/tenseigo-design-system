@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/WordEntry.page.tsx:109
+// site/src/pages/learning/WordEntry.page.tsx:116
 struct DocSnippet_Learning_WordEntry_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -14,7 +14,7 @@ struct DocSnippet_Learning_WordEntry_2: View {
   }
 }
 
-// site/src/pages/learning/WordEntry.page.tsx:132
+// site/src/pages/learning/WordEntry.page.tsx:139
 struct DocSnippet_Learning_WordEntry_3: View {
   @Environment(\.tenseigo) private var ts
   func english(_ s: String) -> AttributedString { var a = AttributedString(s); a.languageIdentifier = "en"; return a }
@@ -27,8 +27,18 @@ struct DocSnippet_Learning_WordEntry_3: View {
   }
 }
 
-// site/src/pages/learning/WordEntry.page.tsx:157
+// site/src/pages/learning/WordEntry.page.tsx:163
 struct DocSnippet_Learning_WordEntry_4: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TList(header: "배운 말") {
+      ForEach(<#T##words##[DocItem]#>) { TWordEntry($0, layout: .stacked) }
+    }
+  }
+}
+
+// site/src/pages/learning/WordEntry.page.tsx:185
+struct DocSnippet_Learning_WordEntry_5: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     HStack(spacing: 0) {

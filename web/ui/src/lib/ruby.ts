@@ -31,3 +31,6 @@ export const rubyReading = (source: string): string =>
   parseRuby(source)
     .map((s) => s.reading ?? s.text)
     .join('');
+
+/** 후리가나가 하나라도 있는지 — `{私|わたし}は` → true, `です` → false */
+export const hasRuby = (source: string): boolean => parseRuby(source).some((s) => s.reading !== undefined);

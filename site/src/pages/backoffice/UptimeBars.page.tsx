@@ -1,4 +1,5 @@
 import { UptimeBars, type UptimeDay } from '@tenseigo/ui/backoffice/UptimeBars';
+import { Card } from '@tenseigo/ui/data-display/Card';
 import { Example, PageHeader, PropsTable, Section, type PageMeta } from '../../kit';
 import { A11yNotes, AdminNote, WEB_ONLY, type PropRow } from './AdminKit.tsx';
 
@@ -47,6 +48,18 @@ export default function UptimeBarsPage() {
         >
           <UptimeBars label="예약 앱" days={DAYS} />
           <UptimeBars label="백오피스" days={DAYS.map((d, i) => (i === 23 ? { ...d, status: 'ok', uptime: 1, note: undefined } : d))} />
+        </Example>
+        <Example
+          title="카드 맨 아래에 둘 때"
+          align="stretch"
+          description="말풍선은 화면 맨 위 층에 떠서, 모서리를 둥글게 자르는 카드 안 맨 아래에 두어도 잘리지 않습니다. 카드에 overflow 를 따로 풀지 않아도 됩니다. 화면 아래 끝에 닿으면 막대 위로 올라갑니다."
+          code={`<Card title="서비스 상태">
+  <UptimeBars label="예약 앱" days={days} />
+</Card>`}
+        >
+          <Card title="서비스 상태">
+            <UptimeBars label="예약 앱" days={DAYS} />
+          </Card>
         </Example>
       </Section>
       <Section title="속성">
