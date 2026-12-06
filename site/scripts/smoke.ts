@@ -20,6 +20,8 @@
  *   - 후리가나 규칙 (Chromium · WebKit)
  *   - Tabs panelHeight: 기본은 탭을 바꿔도 패널 자리 높이 그대로, selected 는 짧은 탭에서 자리가 줄고(직전 높이에서 이어서, 동작 줄이기면 즉시) 탭 줄은 화면에서 제자리 (Chromium · WebKit)
  *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
+ *   - AnswerLine 작은 조각(size="sm"): 390 에서 영어 조각 10개 보관함이 3줄 이하 · 조각 높이 44 이상 · 한 문제 안 조각 높이가 같음(글자 1.5배 포함, 후리가나 섞인 문제도) ·
+ *     후리가나 틈 1px 이상 · 조각 밖 없음 · 누르기로 옮기고 되돌림 · 320 · 390 예제 밖 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구, 영어 문장(wordLang="en")은 낱말만 lang="en" (Chromium · WebKit)
@@ -1586,6 +1588,124 @@ if (targets.includes('/learning/mic-button')) {
   try {
     const wk = await webkit.launch();
     await micButtonSizeChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// AnswerLine 작은 조각(이슈 #31) — 「크기」 예제의 md · sm(영어 10개) · sm-ruby(후리가나 섞임)
+async function answerLineSizeChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  for (const width of [390, 320]) {
+    const w = `${width}px`;
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+    try {
+      await go(page, '/learning/answer-line');
+      // 조각 줄 수 · 높이(답 줄 + 보관함 + 빈 칸) · 줄 밖으로 나간 조각. scale 이 1 이 아니면 글자 크기 배율(루트 font-size)
+      const measure = (scale: number) =>
+        page.evaluate((scale) => {
+          document.documentElement.style.fontSize = scale === 1 ? '' : `${scale * 100}%`;
+          return [...document.querySelectorAll<HTMLElement>('[data-smoke-tiles]')].map((ex) => {
+            const [line, bank] = [...ex.querySelectorAll<HTMLElement>('[role=group]')];
+            const tiles = (g: HTMLElement) => [...g.children].filter((c) => c.classList.contains('inline-flex')) as HTMLElement[];
+            // 줄마다 늘여 맞추는 것(flex stretch)을 빼고 조각 제 높이를 잰다 — 다른 줄의 조각끼리도 같아야 한다
+            for (const g of [line!, bank!]) g.style.alignItems = 'flex-start';
+            const all = [...tiles(line!), ...tiles(bank!)];
+            const hs = all.map((t) => t.getBoundingClientRect().height);
+            for (const g of [line!, bank!]) g.style.alignItems = '';
+            const box = ex.getBoundingClientRect();
+            const out = all.filter((t) => t.getBoundingClientRect().right > box.right + 0.5 || t.getBoundingClientRect().left < box.left - 0.5).length;
+            const rows = new Set(tiles(bank!).map((t) => Math.round(t.getBoundingClientRect().top))).size;
+            // 진짜 읽기(보이지 않는 읽기 칸 빼고)가 조각 안 · 한자와 1px 이상 떨어져 있는지 (잉크 기준)
+            const furi = { count: 0, minGap: Infinity, outside: 0 };
+            for (const r of ex.querySelectorAll<HTMLElement>('[data-furi]')) {
+              const text = r.textContent ?? '';
+              if (!text.trim() || r.closest('.invisible')) continue;
+              const word = r.parentElement!;
+              const tile = word.closest('button')!.getBoundingClientRect();
+              const rr = document.createRange();
+              rr.selectNodeContents(r);
+              const rb = rr.getBoundingClientRect();
+              const base = document.createRange();
+              base.setStartAfter(r);
+              base.setEnd(word, word.childNodes.length);
+              const bb = base.getBoundingClientRect();
+              const ink = (el: Element, text: string, rect: DOMRect) => {
+                const ctx = document.createElement('canvas').getContext('2d')!;
+                const cs = getComputedStyle(el);
+                ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                const m = ctx.measureText(text);
+                const baseline = rect.bottom - m.fontBoundingBoxDescent;
+                return { top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent };
+              };
+              const baseText = [...word.childNodes].filter((n) => n !== r).map((n) => n.textContent).join('');
+              furi.count++;
+              const reading = ink(r, text, rb);
+              furi.minGap = Math.min(furi.minGap, ink(word, baseText, bb).top - reading.bottom);
+              const top = reading.top;
+              if (top < tile.top - 0.5 || rb.left < tile.left - 0.5 || rb.right > tile.right + 0.5) furi.outside++;
+            }
+            return { name: ex.dataset.smokeTiles!, rows, min: Math.min(...hs), max: Math.max(...hs), out, furi };
+          });
+        }, scale);
+      for (const scale of [1, 1.5]) {
+        const at = scale === 1 ? w : `${w} 글자 1.5배`;
+        const r = await measure(scale);
+        if (r.length !== 3) problems.push(`${at} 「크기」 예제를 ${r.length}개 찾음 (기대 3)`);
+        for (const x of r) {
+          if (x.max - x.min > 0.5) problems.push(`${at} ${x.name} 조각 높이가 다름 ${x.min.toFixed(2)}–${x.max.toFixed(2)}`);
+          if (x.out) problems.push(`${at} ${x.name} 예제 밖으로 나간 조각 ${x.out}개`);
+          if (x.name !== 'md' && x.min < 44 - 0.5) problems.push(`${at} ${x.name} 조각 높이 ${x.min.toFixed(2)} < 44`);
+          if (x.name === 'sm-ruby' && (x.furi.count < 7 || x.furi.minGap < 1 || x.furi.outside)) problems.push(`${at} sm-ruby 후리가나 ${x.furi.count}개 · 최소 틈 ${x.furi.minGap.toFixed(2)}px · 조각 밖 ${x.furi.outside}`);
+        }
+        if (scale === 1) {
+          const by = Object.fromEntries(r.map((x) => [x.name, x]));
+          if (width === 390 && (by.sm?.rows ?? 99) > 3) problems.push(`${w} sm 보관함이 ${by.sm?.rows}줄 (기대 3줄 이하)`);
+          notes.push(`${w} 보관함 md ${by.md?.rows}줄 · sm ${by.sm?.rows}줄, 높이 md ${by.md?.min.toFixed(0)} · sm ${by.sm?.min.toFixed(0)} · sm-ruby ${by['sm-ruby']?.min.toFixed(0)}`);
+        } else notes.push(`${w} 글자 1.5배 높이 sm ${r[1]?.min.toFixed(1)} · sm-ruby ${r[2]?.min.toFixed(1)}`);
+      }
+      await measure(1);
+
+      // 누르기로 옮기기 — sm 예제에서 보관함 첫 조각을 답 줄로, 떠난 자리는 같은 크기의 빈 칸 · 보관함은 그대로, 다시 누르면 원래 자리로
+      if (width === 390) {
+        const ex = page.locator('[data-smoke-tiles="sm"]');
+        await ex.scrollIntoViewIfNeeded();
+        const bank = ex.locator('[role=group]').nth(1);
+        const rects = () => bank.evaluate((g) => [...g.children].map((c) => { const b = c.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }));
+        const before = await rects();
+        await bank.locator('button').first().click();
+        await page.waitForTimeout(700);
+        const inLine = await ex.locator('[role=group]').first().locator('button').count();
+        const after = await rects();
+        const moved = before.filter((b, i) => b.some((v, k) => Math.abs(v - after[i]![k]!) > 0.5)).length;
+        if (inLine !== 1) problems.push(`${w} sm 조각을 눌렀는데 답 줄 조각 ${inLine}개 (기대 1)`);
+        if (moved) problems.push(`${w} sm 조각을 옮긴 뒤 보관함 자리 ${moved}개가 움직임`);
+        await ex.locator('[role=group]').first().locator('button').first().click();
+        await page.waitForTimeout(700);
+        const back = await ex.locator('[role=group]').first().locator('button').count();
+        const bankButtons = await bank.locator('button').count();
+        if (back !== 0 || bankButtons !== 10) problems.push(`${w} sm 답 줄 조각을 다시 눌러도 돌아가지 않음 (답 줄 ${back} · 보관함 ${bankButtons})`);
+      }
+    } catch (e) {
+      problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${w} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} AnswerLine 작은 조각: ${problems.join(', ')}`);
+  else ok(`${label} AnswerLine 작은 조각: 390 에서 sm 보관함 3줄 이하 · 조각 높이 44 이상 · 한 문제 안 조각 높이가 같음(글자 1.5배 포함) · 후리가나 틈 1px 이상 · 조각 밖 없음 · 누르기로 옮기고 되돌림 · 320 · 390 예제 밖 없음 (${notes.join(', ')})`);
+}
+
+if (targets.includes('/learning/answer-line')) {
+  console.log('▸ AnswerLine 작은 조각 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await answerLineSizeChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await answerLineSizeChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
