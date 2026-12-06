@@ -67,7 +67,7 @@
       "name": "size",
       "type": "'md' | 'sm'",
       "default": "'md'",
-      "description": "크기. md 는 일본어 대사 크기(type.jaLine) · 최소 높이 52. sm 은 본문 크기(type.body) · 최소 높이 44 · 좌우 여백 12 — 영어 문장처럼 조각이 많은 문제용. AnswerLine 안에서는 AnswerLine 의 size 를 따른다"
+      "description": "크기. md 는 일본어 대사 크기(type.jaLine) · 최소 높이 52. sm 은 본문 크기(type.body, 굵기 500) · 최소 높이 44 · 좌우 여백 12 — 영어 문장처럼 조각이 많은 문제용. AnswerLine 안에서는 AnswerLine 의 size 를 따른다"
     },
     {
       "name": "onPress",
@@ -141,12 +141,13 @@
     {
       "name": "sm",
       "height": 44,
-      "description": "wordTile.sm.minHeight — 글자 type.body · 좌우 여백 space.3 · 글자는 가운데. 후리가나가 섞인 문제에서는 후리가나 없는 조각도 보이지 않는 읽기 한 줄을 두어 높이를 맞춘다"
+      "description": "wordTile.sm.minHeight — 글자 type.body 크기 · 굵기 500(font-medium, md 와 같음) · 좌우 여백 space.3 · 위아래 여백 wordTile.sm.paddingY(2) · 글자는 가운데. 후리가나가 섞인 문제에서는 후리가나 없는 조각도 보이지 않는 읽기 한 줄을 두어 높이를 맞춘다"
     }
   ],
   "tokens": [
     "wordTile.minHeight",
     "wordTile.sm.minHeight",
+    "wordTile.sm.paddingY",
     "wordTile.depth",
     "color.surface",
     "color.surface2",

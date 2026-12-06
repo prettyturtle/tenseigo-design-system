@@ -46,15 +46,16 @@ const num = (name: string) => parseFloat(new RegExp(`${name}:\\s*([\\d.]+)`).exe
 /** 조각 겉(button · 빈 칸 span)의 class 들 — 글자를 감싼 안쪽 span 은 뺀다 */
 const faces = (out: string) => [...out.matchAll(/<(?:button|span aria-hidden="true")[^>]*class="([^"]*\bjp inline-flex[^"]*)"/g)].map((m) => m[1]!.split(' '));
 const EN = 'I eat breakfast with my family before going to school'.split(' ').map((w, i) => ({ id: String(i), text: w }));
-const SM = ['min-h-(--word-tile-sm-min-height)', 'justify-center', 'px-3', 'py-1', 'text-body'];
+const SM = ['min-h-(--word-tile-sm-min-height)', 'justify-center', 'px-3', 'py-(--word-tile-sm-padding-y)', 'text-body'];
 /** 읽기 칸 — 보이지 않는 읽기(빈 칸 한 글자)와 진짜 읽기 */
 const blankReadings = (out: string) => out.match(/class="furi-r">\u3000</g)?.length ?? 0;
 const readings = (out: string) => out.match(/data-furi="true"/g)?.length ?? 0;
 
 describe('작은 크기(size="sm") — 영어처럼 조각이 많은 문제', () => {
-  it('토큰 — 조각 최소 높이 44(누를 수 있는 영역) · 답 줄 64(44 + 8 + 12)', () => {
+  it('토큰 — 조각 최소 높이 44(누를 수 있는 영역) · 답 줄 64(44 + 8 + 12) · 위아래 여백 2', () => {
     expect(num('--word-tile-sm-min-height')).toBe(44);
     expect(num('--answer-line-sm-min-height')).toBe(44 + 8 + 12);
+    expect(num('--word-tile-sm-padding-y')).toBe(2);
   });
 
   it('WordTile sm — 본문 크기 글자 · 높이 44 · 좌우 여백 한 단계 작게, 일본어 대사 크기는 쓰지 않는다', () => {

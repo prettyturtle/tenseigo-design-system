@@ -1,6 +1,6 @@
 'use client';
 import { LayoutGroup, motion } from 'motion/react';
-import { useEffect, useId, useLayoutEffect, useRef, type HTMLAttributes } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, type HTMLAttributes } from 'react';
 import { cn } from '../lib/cn.ts';
 import { haptic } from '../lib/haptics.ts';
 import { shakeKeyframes, useMotionTokens } from '../lib/motion.ts';
@@ -107,11 +107,12 @@ export function AnswerLine({
 
   const sentence = line.map(plain).join(' ');
   const ruby = tiles.some((t) => hasRuby(t.text));
+  const tileGroup = useMemo(() => ({ size, ruby }), [size, ruby]);
 
   return (
     <div ref={root} className={cn('min-w-0', className)} {...rest}>
       <LayoutGroup id={group}>
-        <WordTileGroup value={{ size, ruby }}>
+        <WordTileGroup value={tileGroup}>
           <motion.div
             role="group"
             aria-label={L.answerLine}

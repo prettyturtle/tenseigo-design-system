@@ -36,7 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
-      { type: 'added', text: 'AnswerLine · WordTile 에 작은 조각(size="sm")을 더했습니다 — 글자는 본문 크기, 최소 높이 44, 좌우 여백 12 라 영어 문장처럼 조각이 많은 문제에서 보관함 줄 수가 줄어듭니다(390 화면 · 영어 조각 10개에서 4줄 → 3줄). AnswerLine 에 주면 답 줄 · 보관함 · 빈 칸 모든 조각이 함께 따르고, 조각 하나라도 후리가나가 있으면 모든 조각이 읽기 자리를 두어 높이가 같습니다. 주지 않으면 지금 그대로입니다', page: '/learning/answer-line' },
+      { type: 'added', text: 'AnswerLine · WordTile 에 작은 조각(size="sm")을 더했습니다 — 글자는 본문 크기, 최소 높이 44, 좌우 여백 12 라 영어 문장처럼 조각이 많은 문제에서 보관함 줄 수가 줄어듭니다. AnswerLine 에 주면 답 줄 · 보관함 · 빈 칸 모든 조각이 함께 따르고, 조각 하나라도 후리가나가 있으면 모든 조각이 읽기 자리를 두어 높이가 같습니다. 주지 않으면 지금 그대로입니다', page: '/learning/answer-line' },
       { type: 'changed', text: 'DeviceFrame 문서에서 실물 모양(variant="realistic") 예제를 첫 예제 바로 아래로 올리고, 기본 모양 · 실물 모양을 언제 쓰는지(화면 내용 확인 미리보기 · 앱 소개 화면)를 적었습니다. 「크기」에도 실물 모양 기본(safeArea 켬)을 더했습니다', page: '/data-display/device-frame' },
     ],
   },

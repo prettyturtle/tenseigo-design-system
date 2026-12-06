@@ -20,8 +20,8 @@
  *   - 후리가나 규칙 (Chromium · WebKit)
  *   - Tabs panelHeight: 기본은 탭을 바꿔도 패널 자리 높이 그대로, selected 는 짧은 탭에서 자리가 줄고(직전 높이에서 이어서, 동작 줄이기면 즉시) 탭 줄은 화면에서 제자리 (Chromium · WebKit)
  *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
- *   - AnswerLine 작은 조각(size="sm"): 390 에서 영어 조각 10개 보관함이 3줄 이하 · 조각 높이 44 이상 · 한 문제 안 조각 높이가 같음(글자 1.5배 포함, 후리가나 섞인 문제도) ·
- *     후리가나 틈 1px 이상 · 조각 밖 없음 · 누르기로 옮기고 되돌림 · 320 · 390 예제 밖 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - AnswerLine 작은 조각(size="sm"): 390 에서 영어 조각 10개 보관함이 3줄 이하 · 기본보다 줄 수가 적음 · 조각 높이 44 이상 · 한 문제 안 조각 높이가 같음(글자 1.5배 포함, 후리가나 섞인 문제도) ·
+ *     후리가나 틈 1px 이상 · 조각 밖 없음 · 누르기로 옮겨도 보관함 · 답 줄 높이 그대로이고 되돌림(sm · sm-ruby, app · site 밀도) · 320 · 390 예제 밖 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구, 영어 문장(wordLang="en")은 낱말만 lang="en" (Chromium · WebKit)
@@ -1598,9 +1598,10 @@ if (targets.includes('/learning/mic-button')) {
 async function answerLineSizeChecks(browser: Browser, label: string) {
   const problems: string[] = [];
   const notes: string[] = [];
-  for (const width of [390, 320]) {
-    const w = `${width}px`;
-    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+  // site 밀도는 본문이 18/28 로 커진다 — 후리가나 섞인 sm 조각이 44 를 넘어 첫 조각을 놓을 때 답 줄이 자라지 않는지 본다
+  for (const [width, density] of [[390, 'app'], [320, 'app'], [390, 'site']] as const) {
+    const w = density === 'app' ? `${width}px` : `${width}px ${density}`;
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density, reducedMotion: false });
     try {
       await go(page, '/learning/answer-line');
       // 조각 줄 수 · 높이(답 줄 + 보관함 + 빈 칸) · 줄 밖으로 나간 조각. scale 이 1 이 아니면 글자 크기 배율(루트 font-size)
@@ -1662,31 +1663,42 @@ async function answerLineSizeChecks(browser: Browser, label: string) {
         }
         if (scale === 1) {
           const by = Object.fromEntries(r.map((x) => [x.name, x]));
-          if (width === 390 && (by.sm?.rows ?? 99) > 3) problems.push(`${w} sm 보관함이 ${by.sm?.rows}줄 (기대 3줄 이하)`);
+          if (width === 390 && density === 'app' && (by.sm?.rows ?? 99) > 3) problems.push(`${w} sm 보관함이 ${by.sm?.rows}줄 (기대 3줄 이하)`);
+          if ((by.sm?.rows ?? 99) >= (by.md?.rows ?? 0)) problems.push(`${w} sm 보관함 ${by.sm?.rows}줄이 기본 ${by.md?.rows}줄보다 적지 않음`);
           notes.push(`${w} 보관함 md ${by.md?.rows}줄 · sm ${by.sm?.rows}줄, 높이 md ${by.md?.min.toFixed(0)} · sm ${by.sm?.min.toFixed(0)} · sm-ruby ${by['sm-ruby']?.min.toFixed(0)}`);
         } else notes.push(`${w} 글자 1.5배 높이 sm ${r[1]?.min.toFixed(1)} · sm-ruby ${r[2]?.min.toFixed(1)}`);
       }
       await measure(1);
 
-      // 누르기로 옮기기 — sm 예제에서 보관함 첫 조각을 답 줄로, 떠난 자리는 같은 크기의 빈 칸 · 보관함은 그대로, 다시 누르면 원래 자리로
+      // 누르기로 옮기기 — sm · sm-ruby 예제에서 보관함 첫 조각을 답 줄로. 떠난 자리는 같은 크기의 빈 칸이라 보관함은 그대로,
+      // 답 줄은 빈 줄 최소 높이(64)에서 자라지 않고, 다시 누르면 원래 자리로
       if (width === 390) {
-        const ex = page.locator('[data-smoke-tiles="sm"]');
-        await ex.scrollIntoViewIfNeeded();
-        const bank = ex.locator('[role=group]').nth(1);
-        const rects = () => bank.evaluate((g) => [...g.children].map((c) => { const b = c.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }));
-        const before = await rects();
-        await bank.locator('button').first().click();
-        await page.waitForTimeout(700);
-        const inLine = await ex.locator('[role=group]').first().locator('button').count();
-        const after = await rects();
-        const moved = before.filter((b, i) => b.some((v, k) => Math.abs(v - after[i]![k]!) > 0.5)).length;
-        if (inLine !== 1) problems.push(`${w} sm 조각을 눌렀는데 답 줄 조각 ${inLine}개 (기대 1)`);
-        if (moved) problems.push(`${w} sm 조각을 옮긴 뒤 보관함 자리 ${moved}개가 움직임`);
-        await ex.locator('[role=group]').first().locator('button').first().click();
-        await page.waitForTimeout(700);
-        const back = await ex.locator('[role=group]').first().locator('button').count();
-        const bankButtons = await bank.locator('button').count();
-        if (back !== 0 || bankButtons !== 10) problems.push(`${w} sm 답 줄 조각을 다시 눌러도 돌아가지 않음 (답 줄 ${back} · 보관함 ${bankButtons})`);
+        for (const name of ['sm', 'sm-ruby']) {
+          const ex = page.locator(`[data-smoke-tiles="${name}"]`);
+          await ex.scrollIntoViewIfNeeded();
+          const line = ex.locator('[role=group]').first();
+          const bank = ex.locator('[role=group]').nth(1);
+          const total = await bank.locator('button').count();
+          const rects = () => bank.evaluate((g) => [...g.children].map((c) => { const b = c.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }));
+          const lineH = () => line.evaluate((g) => g.getBoundingClientRect().height);
+          const before = await rects();
+          const h0 = await lineH();
+          await bank.locator('button').first().click();
+          await page.waitForTimeout(700);
+          const inLine = await line.locator('button').count();
+          const after = await rects();
+          const h1 = await lineH();
+          const moved = before.filter((b, i) => b.some((v, k) => Math.abs(v - after[i]![k]!) > 0.5)).length;
+          if (inLine !== 1) problems.push(`${w} ${name} 조각을 눌렀는데 답 줄 조각 ${inLine}개 (기대 1)`);
+          if (moved) problems.push(`${w} ${name} 조각을 옮긴 뒤 보관함 자리 ${moved}개가 움직임`);
+          if (Math.abs(h1 - h0) > 0.5) problems.push(`${w} ${name} 첫 조각을 놓자 답 줄 높이가 ${h0.toFixed(1)} → ${h1.toFixed(1)}`);
+          notes.push(`${w} ${name} 답 줄 ${h0.toFixed(1)}→${h1.toFixed(1)} · 조각 ${after[0]![3]!.toFixed(1)}`);
+          await line.locator('button').first().click();
+          await page.waitForTimeout(700);
+          const back = await line.locator('button').count();
+          const bankButtons = await bank.locator('button').count();
+          if (back !== 0 || bankButtons !== total) problems.push(`${w} ${name} 답 줄 조각을 다시 눌러도 돌아가지 않음 (답 줄 ${back} · 보관함 ${bankButtons}/${total})`);
+        }
       }
     } catch (e) {
       problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
@@ -1695,7 +1707,7 @@ async function answerLineSizeChecks(browser: Browser, label: string) {
     await close();
   }
   if (problems.length) fail(`${label} AnswerLine 작은 조각: ${problems.join(', ')}`);
-  else ok(`${label} AnswerLine 작은 조각: 390 에서 sm 보관함 3줄 이하 · 조각 높이 44 이상 · 한 문제 안 조각 높이가 같음(글자 1.5배 포함) · 후리가나 틈 1px 이상 · 조각 밖 없음 · 누르기로 옮기고 되돌림 · 320 · 390 예제 밖 없음 (${notes.join(', ')})`);
+  else ok(`${label} AnswerLine 작은 조각: 390 에서 sm 보관함 3줄 이하 · 기본보다 줄 수가 적음 · 조각 높이 44 이상 · 한 문제 안 조각 높이가 같음(글자 1.5배 포함) · 후리가나 틈 1px 이상 · 조각 밖 없음 · 누르기로 옮겨도 보관함 · 답 줄 높이 그대로이고 되돌림(sm · sm-ruby, app · site 밀도) · 320 · 390 예제 밖 없음 (${notes.join(', ')})`);
 }
 
 if (targets.includes('/learning/answer-line')) {

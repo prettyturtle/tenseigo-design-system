@@ -100,11 +100,11 @@ TAnswerLine(tiles = tiles, value = value, onChange = { value = it }, result = TA
 
       <Section
         title="크기"
-        description="영어 문장처럼 조각이 많고 후리가나가 없는 문제는 size=&quot;sm&quot; 으로 조각을 작게 그립니다. 글자는 본문 크기, 높이는 44, 좌우 여백은 12 입니다. 문제 하나의 모든 조각(답 줄 · 보관함 · 빈 칸)이 같은 크기를 쓰고, 조각 하나라도 후리가나가 있으면 모든 조각이 읽기 자리를 두어 높이가 고릅니다. 기본(md)은 그대로입니다."
+        description="영어 문장처럼 조각이 많고 후리가나가 없는 문제는 size=&quot;sm&quot; 으로 조각을 작게 그립니다. 글자는 본문 크기, 높이는 44, 좌우 여백은 12 입니다. 문제 하나의 모든 조각(답 줄 · 보관함 · 빈 칸)이 같은 크기를 쓰고, 조각 하나라도 후리가나가 있으면 모든 조각이 읽기 자리를 두어 높이가 같습니다. 기본(md)은 그대로입니다."
       >
         <Example
           title="조각 10개 — 기본과 size=&quot;sm&quot;"
-          description="같은 조각 10개를 390 화면에서 보면 기본은 보관함이 4줄, sm 은 3줄입니다. 조각 수에 따라 크기를 저절로 바꾸지 않으니, 문제를 만들 때 고릅니다."
+          description="같은 조각 10개를 좁은 화면에서 보면 sm 은 기본보다 보관함 줄 수가 줄어듭니다. 조각 수에 따라 크기를 저절로 바꾸지 않으니, 문제를 만들 때 고릅니다."
           code={{
             web: `const tiles = ['breakfast', 'I', 'school', 'with', 'eat', 'before', 'my', 'going', 'family', 'to']
   .map((w) => ({ id: w, text: w }));
@@ -130,7 +130,7 @@ TAnswerLine(tiles = tiles, value = value, onChange = { value = it }, size = TWor
         </Example>
         <Example
           title="후리가나가 섞인 문제"
-          description="size=&quot;sm&quot; 에서도 후리가나는 그대로 그립니다. 「いつも」처럼 후리가나가 없는 조각도 같은 읽기 자리를 두어, 글자를 크게 해도 조각 높이가 고릅니다."
+          description="size=&quot;sm&quot; 에서도 후리가나는 그대로 그립니다. 「いつも」처럼 후리가나가 없는 조각도 같은 읽기 자리를 두어, 글자를 크게 해도 조각 높이가 같습니다."
           code={{
             web: `<AnswerLine
   tiles={[
