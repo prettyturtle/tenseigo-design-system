@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'fixed', text: 'ListItem 의 뒤 칸에 글자나 숫자로 준 값이 길면 줄 안에서 끝을 말줄임표로 자릅니다. 제목은 가장 긴 어절보다 좁아지지 않고(줄 폭의 절반까지) › 는 늘 다 보이며, 잘린 값은 툴팁으로 보이고 화면 낭독기는 전체를 읽습니다. 다 들어가는 줄과 부품(태그 · 스위치 · 배지)을 넣은 뒤 칸은 전과 같습니다.', page: '/data-display/list' },
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-12-06',
     upgrade: ['RotatingWords 의 바뀌는 자리를 예전처럼 가장 긴 낱말 폭에 고정해야 하는 화면(가운데 맞춘 제목처럼 낱말이 바뀔 때 줄이 흔들리면 안 되는 곳)에는 slotWidth="longest" 를 줍니다. 주지 않으면 자리가 지금 낱말 폭을 따라가고 뒤 글이 함께 움직입니다. 기본 모양에서는 낱말이 줄을 바꾸지 않아 줄보다 긴 낱말 · 구절은 잘리므로, 좁은 화면에서 그런 낱말이 있으면 짧게 줄이거나 slotWidth="longest" 를 줍니다'],

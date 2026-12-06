@@ -14,6 +14,7 @@ import { toast } from '@tenseigo/ui/feedback/Toast';
 import { Icon } from '@tenseigo/ui/icons/Icon';
 import { Checkbox } from '@tenseigo/ui/inputs/Checkbox';
 import { NumberStepper } from '@tenseigo/ui/inputs/NumberStepper';
+import { Switch } from '@tenseigo/ui/inputs/Switch';
 import { formatMoney } from '@tenseigo/ui/lib/format';
 import { Bell, Check, LogOut, MailOpen, Target, Trash2, Type, Volume2, X } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
@@ -225,6 +226,36 @@ TList {
               <ListItem leading={<Icon icon={LogOut} />} title="로그아웃" destructive onPress={() => toast('로그아웃 확인은 Dialog(위험)로', { id: 'list' })} />
             </List>
           </div>
+        </Example>
+        <Example
+          title="긴 값"
+          description="뒤 칸에 글자나 숫자로 준 값이 줄에 다 들어가지 않으면 끝을 말줄임표로 자릅니다. 제목은 가장 긴 어절보다 좁아지지 않고(줄 폭의 절반까지), › 는 늘 다 보입니다. 잘린 값은 마우스를 올리면 툴팁으로 전체를 보이고, 화면 낭독기는 처음부터 끝까지 읽습니다. 태그 · 스위치 · 배지 같은 부품은 줄이지 않습니다."
+          code={{
+            web: `<List header="프로필">
+  <ListItem title="이름" trailing={profile.displayName} chevron onPress={…} />
+  <ListItem title="이메일" trailing={profile.email} chevron onPress={…} />
+  <ListItem title="수업 시작 10분 전에 알림 받기" trailing={<Switch label="수업 알림" hideLabel checked={on} onCheckedChange={setOn} />} />
+</List>`,
+            swift: `TList(header: "프로필") {
+  // 글자 값은 한 줄로, 넘치면 끝을 말줄임 — 제목은 가장 긴 어절(행 폭의 절반까지) 아래로 줄지 않는다
+  TListItem("이름", trailing: { Text(profile.displayName) }, chevron: true) { … }
+  TListItem("이메일", trailing: { Text(profile.email) }, chevron: true) { … }
+  TListItem("수업 시작 10분 전에 알림 받기", trailing: { TSwitch("수업 알림", isOn: $on, hideLabel: true) })
+}`,
+            kotlin: `TList(header = "프로필") {
+  // 글자 값은 한 줄로, 넘치면 끝을 말줄임 — 제목은 가장 긴 어절(행 폭의 절반까지) 아래로 줄지 않는다
+  TListItem(title = "이름", trailing = { Text(profile.displayName) }, chevron = true, onPress = { … })
+  TListItem(title = "이메일", trailing = { Text(profile.email) }, chevron = true, onPress = { … })
+  TListItem(title = "수업 시작 10분 전에 알림 받기", trailing = { TSwitch(label = "수업 알림", checked = on, onCheckedChange = { on = it }, hideLabel = true) })
+}`,
+          }}
+        >
+          <List header="프로필" className="w-full max-w-md" data-smoke-long-value="">
+            <ListItem title="이름" trailing="다카하시 사쿠라, 세이요 고등학교 2학년 3반 배구부 매니저" chevron onPress={go('이름')} />
+            <ListItem title="이메일" trailing="sakura.takahashi.volleyball.manager@example.com" chevron onPress={go('이메일')} />
+            <ListItem title="학습 목표" trailing="하루 15분" chevron onPress={go('학습 목표')} />
+            <ListItem title="수업 시작 10분 전에 알림 받기" trailing={<Switch label="수업 알림" hideLabel defaultChecked />} />
+          </List>
         </Example>
         <Example
           title="하나 고르기"

@@ -67,6 +67,8 @@ export function ListItem({ title, description, leading, trailing, trailingAction
   // 줄 사이 선은 목록의 줄(li)이 긋는다 — div 로 다른 줄 안에 들어가면 감싼 줄이 긋는다
   const divider = Row === 'li' && 'shadow-[inset_0_-1px_0_var(--color-border)] [li:last-child_&]:shadow-none';
   const { pressProps } = usePress<HTMLElement>({ disabled: !interactive });
+  // 글자 · 숫자 값만 칸이 모자라면 말줄임으로 줄인다 — 부품(태그 · 스위치 · 배지 · 아이콘)은 전처럼 줄이지도 자르지도 않는다
+  const textValue = (typeof trailing === 'string' && trailing !== '') || typeof trailing === 'number';
   const row = (
     <>
       {leading && <span className={cn('flex shrink-0 items-center py-3 pl-4', destructive ? 'text-danger' : 'text-text-muted')}>{leading}</span>}
@@ -78,11 +80,19 @@ export function ListItem({ title, description, leading, trailing, trailingAction
           leading ? 'ml-3' : 'pl-4',
         )}
       >
-        <span className="min-w-0 flex-1">
+        {/* 값 글자 줄에서는 제목이 가장 긴 어절(줄 폭의 절반까지)보다 좁아지지 않는다 — 최소 폭을 자동(min-width: auto)으로 두고, 그 상한을 width 로 준다(flex-1 이라 너비 자체엔 안 쓰인다) */}
+        <span className={textValue ? 'w-1/2 flex-1' : 'min-w-0 flex-1'}>
           <span className={cn('block text-body', destructive ? 'text-danger' : 'text-text',)}>{title}</span>
           {description && <span className="mt-1 block text-caption text-text-muted">{description}</span>}
         </span>
-        {trailing && <span className="flex shrink-0 items-center text-body text-text-muted">{trailing}</span>}
+        {textValue ? (
+          // 글은 그대로 DOM 에 있어 화면 낭독기는 다 읽는다. title 은 잘린 값을 마우스로 볼 수 있게
+          <span className="min-w-0 truncate text-body text-text-muted" title={String(trailing)}>
+            {trailing}
+          </span>
+        ) : (
+          trailing && <span className="flex shrink-0 items-center text-body text-text-muted">{trailing}</span>
+        )}
         {chevron && <Icon icon={ChevronRight} size={20} className="shrink-0 text-text-subtle" />}
       </span>
     </>

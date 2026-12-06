@@ -2536,5 +2536,103 @@ if (targets.includes('/marketing/rotating-words')) {
   }
 }
 
+// ListItem 긴 값(이슈 #28) — 「긴 값」 예제의 긴 글자 값은 말줄임으로 잘리고(scrollWidth > clientWidth, title 에 전체 값), 제목은 「가장 긴 어절과 줄 폭 절반 중 작은 쪽」 이상,
+// › 는 줄 안에 다 보이고 스위치는 줄지 않으며, 320 · 390 가로 넘침이 없다. 같은 페이지의 다른 예제는 제목이 최소 폭에 닿은 줄만 값이 줄고, 390 에서는 하나도 잘리지 않는다 — 잘리지 않으면 상자가 전과 같다 (Chromium · WebKit)
+async function listLongValueChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  for (const width of [320, 390]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+    page.setDefaultTimeout(8000);
+    const w = `${width}px`;
+    try {
+      await go(page, '/data-display/list');
+      const r = await page.evaluate(() => {
+        const INNER = 'span[class*="min-h-(--list-min-height)"]';
+        const measure = (inner: Element) => {
+          const li = inner.closest('li')!;
+          const R = li.getBoundingClientRect();
+          const [titleCol, second] = [...inner.children] as HTMLElement[];
+          const value = inner.querySelector<HTMLElement>(':scope > .truncate');
+          const chevron = inner.querySelector(':scope > svg.lucide-chevron-right');
+          const control = inner.querySelector<HTMLElement>(':scope > .shrink-0:not(svg)');
+          // 제목 칸의 최소 내용 폭(가장 긴 어절) — 같은 칸을 복제해 min-content 로 잰다
+          const probe = titleCol!.cloneNode(true) as HTMLElement;
+          probe.style.cssText = 'position:absolute;visibility:hidden;width:min-content;min-width:0';
+          inner.appendChild(probe);
+          const minContent = probe.getBoundingClientRect().width;
+          probe.remove();
+          const cs = getComputedStyle(inner);
+          const content = inner.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          const c = chevron?.getBoundingClientRect();
+          const k = control?.getBoundingClientRect();
+          return {
+            title: titleCol!.querySelector('span')?.textContent ?? '',
+            titleW: titleCol!.getBoundingClientRect().width,
+            minTitle: Math.min(minContent, content / 2),
+            value: value ? { truncated: value.scrollWidth > value.clientWidth + 0.5, full: value.title === value.textContent, w: value.clientWidth } : null,
+            chevronIn: c ? c.width >= 19.5 && c.right <= R.right + 0.5 && c.left >= R.left - 0.5 : null,
+            control: k && control ? { inside: k.right <= R.right + 0.5, clipped: control.scrollWidth > control.clientWidth + 0.5, w: k.width, second: second === control } : null,
+          };
+        };
+        const root = document.querySelector('[data-smoke-long-value]');
+        const long = root ? [...root.querySelectorAll(INNER)].map(measure) : [];
+        const others = [...document.querySelectorAll(`main ${INNER}`)].filter((e) => !root?.contains(e)).map(measure);
+        const rr = root?.getBoundingClientRect();
+        const out = root ? [...root.querySelectorAll('*')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > rr!.right + 1 || b.left < rr!.left - 1); }).length : -1;
+        return { long, others, out, over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      if (r.long.length !== 4) problems.push(`${w} 「긴 값」 예제 줄이 4개가 아님 (${r.long.length})`);
+      else {
+        const [name, email, goal, sw] = r.long as [(typeof r.long)[number], (typeof r.long)[number], (typeof r.long)[number], (typeof r.long)[number]];
+        for (const row of [name, email]) {
+          if (!row.value?.truncated) problems.push(`${w} ${row.title} 값이 잘리지 않음`);
+          if (!row.value?.full) problems.push(`${w} ${row.title} 값의 title 이 전체 값이 아님`);
+          if (row.chevronIn !== true) problems.push(`${w} ${row.title} 의 › 가 줄 안에 다 보이지 않음`);
+          if (row.titleW < row.minTitle - 0.5) problems.push(`${w} ${row.title} 제목 칸 ${row.titleW.toFixed(1)}px < 최소 ${row.minTitle.toFixed(1)}px`);
+        }
+        notes.push(`${w} 이름 제목 ${name.titleW.toFixed(0)}px · 값 ${name.value?.w ?? 0}px`);
+        if (goal.value?.truncated) problems.push(`${w} 짧은 값(${goal.title})이 잘림`);
+        if (goal.chevronIn !== true) problems.push(`${w} ${goal.title} 의 › 가 줄 안에 다 보이지 않음`);
+        if (!sw.control || !sw.control.second || !sw.control.inside || sw.control.clipped) problems.push(`${w} 스위치 칸이 줄었거나 줄 밖 (${JSON.stringify(sw.control)})`);
+      }
+      // 값이 잘린 줄은 제목이 최소 폭에 닿은 줄뿐이어야 한다 — 제목이 남는데 값을 자르면 다 들어가던 줄이 달라진 것이다.
+      // 390 부터는 다른 예제 어느 줄도 잘리지 않는다(전과 같은 상자). 320 의 「글자 표시」는 전에 제목이 한 글자씩 꺾이던 줄이라 이제 값이 준다
+      const cut = r.others.filter((o) => o.value?.truncated);
+      const early = cut.filter((o) => o.titleW > o.minTitle + 0.5);
+      if (early.length) problems.push(`${w} 제목 자리가 남는데 값이 잘림: ${early.map((o) => `${o.title} ${o.titleW.toFixed(1)}>${o.minTitle.toFixed(1)}`).join(', ')}`);
+      if (width > 320 && cut.length) problems.push(`${w} 다른 예제의 글자 값이 잘림 — 전과 모양이 다름: ${cut.map((o) => o.title).join(', ')}`);
+      const thin = r.others.filter((o) => o.value && o.titleW < o.minTitle - 0.5);
+      if (thin.length) problems.push(`${w} 다른 예제 제목 칸이 최소보다 좁음: ${thin.map((o) => o.title).join(', ')}`);
+      if (cut.length) notes.push(`${w} 다른 예제 중 제목 최소 폭에 닿아 값이 준 줄: ${cut.map((o) => o.title).join(', ')}`);
+      const lostChevron = r.others.filter((o) => o.chevronIn === false);
+      if (lostChevron.length) problems.push(`${w} 다른 예제의 › 가 줄 밖: ${lostChevron.map((o) => o.title).join(', ')}`);
+      if (r.out) problems.push(`${w} 「긴 값」 예제 칸 밖으로 나간 요소 ${r.out}개`);
+      if (r.over > 0) problems.push(`${w} 가로 넘침 ${r.over}px`);
+      notes.push(`${w} 다른 줄 ${r.others.length}개 확인`);
+    } catch (e) {
+      problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${w} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} ListItem 긴 값: ${problems.join(', ')}`);
+  else ok(`${label} ListItem 긴 값: 긴 글자 값 말줄임 · title 전체 값 · › 줄 안 · 제목 최소 폭 지킴 · 짧은 값 · 스위치 그대로 · 320 · 390 넘침 없음 (${notes.join(', ')})`);
+}
+
+if (targets.includes('/data-display/list')) {
+  console.log('▸ ListItem 긴 값 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await listLongValueChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await listLongValueChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
 console.log(failures.length ? `\n✗ ${failures.length}건 실패` : '\n✓ 스모크 검사 통과');
 process.exit(failures.length ? 1 : 0);
