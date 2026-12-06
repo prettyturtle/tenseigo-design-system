@@ -37,6 +37,7 @@ export const releases: Release[] = [
     version: NEXT,
     items: [
       { type: 'added', text: 'DeviceFrame 에 실물 휴대폰 모양(variant="realistic")을 더했습니다 — 요즘 대표 휴대폰의 비율을 따라 금속 테 · 옆 버튼 · 화면 위 카메라 자리 · 상태 줄 · 홈 표시를 그리고, 로고 · 상표는 그리지 않습니다. 화면 폭은 size 의 폭(md 390 · sm 320)이고 칸이 더 좁으면 모든 치수가 같은 비율로 줄어듭니다. safeArea 는 상태 줄 · 홈 표시 자리만큼 비우고, 끄면 내용이 상태 줄 밑까지 깔립니다. 기기 몸체는 밝게 · 어둡게와 상관없이 어둡고(새 토큰 deviceFrame.*), 태블릿(lg) · 브라우저는 기본 모양 그대로입니다. 주지 않으면 지금 모양 그대로입니다', page: '/data-display/device-frame' },
+      { type: 'added', text: 'AudioClipPlayer 에 review 를 더했습니다 — review={false} 면 유사도 배지와 「들린 말」 줄 없이 재생만 합니다(보통 · 한 줄 모두). 목소리 이름과 다시 생성은 주면 그대로 보이고, 둘 다 없으면 아래 줄을 그리지 않습니다. 주지 않으면 지금 그대로입니다', page: '/backoffice/audio-clip-player' },
     ],
   },
   {
