@@ -1,5 +1,24 @@
 # @tenseigo/ui
 
+## 0.10.0
+
+### Minor Changes
+
+- 987edd5: DeviceFrame 에 실물 휴대폰 모양 `variant="realistic"` 을 더했습니다. 요즘 대표 휴대폰의 비율(화면 402 × 874pt)을 따라 금속 테 · 옆 버튼 · 화면 위 카메라 자리 · 상태 줄 · 홈 표시를 그리고, 로고 · 상표는 그리지 않습니다. 화면 폭은 `size` 의 폭(md 390 · sm 320)이고 칸이 더 좁으면 모든 치수가 같은 비율로 줄어듭니다(서버 그림과 첫 화면이 같도록 JS 측정 없이 CSS 로). `safeArea` 는 상태 줄 · 홈 표시 자리만큼 비우고, 끄면 내용이 상태 줄 밑까지 깔립니다. 태블릿(`lg`) · 브라우저는 기본 모양 그대로입니다. 주지 않으면 지금 그림 그대로입니다.
+  
+  기기 몸체 색 토큰 `deviceFrame.metal` · `deviceFrame.metalHighlight` · `deviceFrame.bezel` 을 더했습니다. 밝게 · 어둡게 모드와 계절을 따르지 않습니다. 실물 모양의 1pt 를 정하는 `--device-pt` 를 `@tenseigo/ui/styles.css` 가 길이로 등록합니다.
+- 8e4bc34: AudioClipPlayer 에 `review` 를 더했습니다. `review={false}` 면 재생만 하는 플레이어가 되어, 보통 모양과 한 줄(`compact`) 모두 유사도 배지(점수가 없을 때의 「점수 없음」 포함)와 「들린 말」 줄을 그리지 않습니다. `score` · `threshold` · `expected` · `transcript` 를 함께 줘도 `review={false}` 가 이기고, 화면 읽기도 점수와 기준을 읽지 않습니다. 목소리 이름(`voice`)과 다시 생성(`onRegenerate`)은 주면 그대로 보이고, 둘 다 없으면 보통 모양의 아래 줄을 그리지 않습니다. 생성 중에는 보이는 글 없이 「생성 중…」을 화면 읽기로만 읽을 수 있게 둡니다. 칸이 좁아 위 줄이 모자라면 속도 버튼이 칸 밖으로 넘치지 않고 다음 줄 오른쪽으로 내려갑니다(검수 모양은 그대로). 주지 않으면(기본 `true`) 지금 그림 그대로입니다.
+- 25bec02: RotatingWords 의 바뀌는 자리가 이제 가장 긴 낱말이 아니라 지금 낱말의 폭만 차지합니다. 낱말이 바뀌면 자리 폭이 `motion.duration.base` · `motion.ease.enter` 로 부드럽게 늘거나 줄어 뒤 글이 건너뛰지 않고 따라 움직입니다. 넓어질 때는 자리가 먼저 넓어진 뒤 새 낱말이 들어오고, 좁아질 때는 앞 낱말이 나간 뒤 자리가 줄어들어 보이는 낱말이 잘리지 않습니다. 서버 그림과 첫 화면은 재지 않고 첫 낱말 폭이고(하이드레이션 차이 없음), 화면이 뜬 뒤 낱말 폭을 재며 글꼴이 늦게 오거나 글자 크기가 바뀌면 다시 잽니다. 동작 줄이기에서는 지금처럼 첫 낱말에 멈추고 뒤 글도 움직이지 않습니다. 화면 읽기는 지금처럼 한 문장만 읽습니다. 기본 모양에서는 낱말이 줄을 바꾸지 않으므로, 줄보다 긴 낱말 · 구절은 잘립니다 — 짧게 줄이거나 `slotWidth="longest"` 를 줍니다.
+  
+  예전처럼 자리를 가장 긴 낱말 폭에 고정하려면 `slotWidth="longest"` 를 줍니다 — 0.9.0 까지의 기본과 같은 그림입니다. 가운데 맞춘 첫 화면 제목처럼 낱말이 바뀔 때 줄이 흔들리면 안 되는 곳에 씁니다.
+
+### Patch Changes
+
+- Updated dependencies [987edd5]
+- Updated dependencies [8e4bc34]
+- Updated dependencies [25bec02]
+  - @tenseigo/design-tokens@0.10.0
+
 ## 0.9.0
 
 ### Minor Changes
