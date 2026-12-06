@@ -1,4 +1,5 @@
 import { FunnelChart } from '@tenseigo/ui/backoffice/FunnelChart';
+import { Card } from '@tenseigo/ui/data-display/Card';
 import { Example, PageHeader, PropsTable, Section, Variant, VariantGrid, type PageMeta } from '../../kit';
 import { A11yNotes, AdminNote, WEB_ONLY, type PropRow } from './AdminKit.tsx';
 
@@ -46,6 +47,18 @@ export default function FunnelChartPage() {
 />`}
         >
           <FunnelChart className="w-full max-w-lg" label="11월 가입 깔때기" steps={signup} />
+        </Example>
+        <Example
+          title="카드 맨 아래에 둘 때"
+          align="stretch"
+          description="마지막 단계의 말풍선도 카드 아래 끝에 잘리지 않습니다. 말풍선은 화면 맨 위 층에 뜹니다."
+          code={`<Card title="11월 가입">
+  <FunnelChart label="11월 가입 깔때기" steps={steps} />
+</Card>`}
+        >
+          <Card title="11월 가입">
+            <FunnelChart label="11월 가입 깔때기" steps={signup} />
+          </Card>
         </Example>
       </Section>
       <Section title="변형">

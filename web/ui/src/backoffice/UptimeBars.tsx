@@ -106,7 +106,7 @@ export function UptimeBars({ label, days, className }: UptimeBarsProps) {
           />
         ))}
         {cur && w > 0 && (
-          <ChartTooltip x={((active! + 0.5) / n) * w} y={36} width={w} title={dayText(cur.date)}>
+          <ChartTooltip x={((active! + 0.5) / n) * w} y={36} above={-4} width={w} title={dayText(cur.date)}>
             <span className="flex items-center gap-1.5">
               <span className={cn('size-2 shrink-0 rounded-full', statusClass[cur.status])} />
               <span className="font-semibold">{statusName(t, cur.status)}</span>

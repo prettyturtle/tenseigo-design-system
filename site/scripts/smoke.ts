@@ -20,7 +20,12 @@
  *   - 후리가나 규칙 (Chromium · WebKit)
  *   - Tabs panelHeight: 기본은 탭을 바꿔도 패널 자리 높이 그대로, selected 는 짧은 탭에서 자리가 줄고(직전 높이에서 이어서, 동작 줄이기면 즉시) 탭 줄은 화면에서 제자리 (Chromium · WebKit)
  *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
+ *   - AnswerLine 작은 조각(size="sm"): 390 에서 영어 조각 10개 보관함이 3줄 이하 · 기본보다 줄 수가 적음 · 조각 높이 44 이상 · 한 문제 안 조각 높이가 같음(글자 1.5배 포함, 후리가나 섞인 문제도) ·
+ *     후리가나 틈 1px 이상 · 조각 밖 없음 · 누르기로 옮겨도 보관함 · 답 줄 높이 그대로이고 되돌림(sm · sm-ruby, app · site 밀도) · 320 · 390 예제 밖 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
+ *   - WordEntry 일본어 쌓기(layout="stacked"): 320 · 390 에서 낱말 · 문장을 섞은 줄의 표현 · 뜻 · 줄 사이 선 시작이 같음(±1px), 일본어 글꼴 · 줄 높이 · 후리가나가 글 칸 안, 넘침 · 뜬 뒤 들썩임 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - MatchPairs 좁은 칸: 가운데 맞춘 flex 줄 안에서도 담는 폭을 채움, 300~248 칸에서 칸 · 글이 줄 · 담는 폭 밖으로 안 나감, 다섯 글자 낱말이 한 줄 · 굵기 그대로 · 296 아래에서만 작아짐, 칸 높이 한도 안,
+ *     맞힘 · 오답 도장 칸에서 글이 도장 자리 안으로 안 들어감, 390 · 375 · 768 첫 예제 글이 칸 가운데 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구, 영어 문장(wordLang="en")은 낱말만 lang="en" (Chromium · WebKit)
  *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
@@ -29,6 +34,12 @@
  *   - DeviceFrame 실물 모양: md · sm 화면 비율 402:874(±1%) · 카메라 자리 가운데 · 상태 줄이 내용과 겹치지 않음 · 1440 에서 화면 폭 390 · 320 · 1440/390/320 가로 넘침 없음 · 뜬 뒤 들썩임 없음 · 어둡게에서 상태 줄 글자만 바뀌고 금속 테는 그대로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - RotatingWords 자리 폭: 멈춰 있을 때 지금 낱말 폭(±2px) · 바뀌는 동안 뒤 글이 한 방향으로 중간 위치를 지나며 미끄러짐 · 보이는 낱말이 자리 밖으로 안 나감 · 320 · 390 넘침 없음 ·
  *     「다시 보기」 뒤 첫 네 프레임 폭 그대로 · 한 바퀴 다시 같은 검사 · slotWidth="longest" 는 폭 · 뒤 글 그대로 · 동작 줄이기는 안 바뀌고 안 움직임 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - 그래프 말풍선(#29): UptimeBars · FunnelChart 를 카드 맨 아래에 둔 예제에서 마지막 막대를 마우스 · End 로 고르면 말풍선 네 모서리가 보이고(카드에 안 잘림), 넉넉하면 전 자리 ±0.5px · 굴려도 따라감,
+ *     화면 아래 끝이면 막대 위로 · 막대를 덮지 않음 · 1440/390/320 가로 넘침 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *     ScheduleTimeline 은 옆으로 굴려 막대가 가려지면 말풍선이 닫히고 보이는 동안은 막대 위 · 끄는 동안 유지, HeatmapGrid 첫 줄은 화면 끝이면 칸 위로,
+ *     Popover API 가 없는 창에서도 같은 자리에 뜸 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - ChatComposer 칩 줄(이슈 #33): 300 · 1440 에서 넘치면 처음엔 끝 쪽만 · 끝까지 밀면 처음 쪽만 흐림(space.12), Tab 으로 온 칩은 흐린 폭 안쪽(긴 칩은 줄 가운데 ±1px), wrapSuggestions 는 넘침 없이 칩이 다 보임,
+ *     넘치지 않는 줄은 흐림 없이 전과 같은 자리, 뜬 뒤 칩이 움직이지 않음 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -1434,6 +1445,289 @@ if (targets.includes('/learning/word-entry')) {
   }
 }
 
+// WordEntry 일본어 쌓기(이슈 #26, layout="stacked") — 낱말과 문장을 섞은 목록에서 표현 · 뜻이 시작하는 자리와 줄 사이 선이 줄마다 같고(±1px),
+// 표현은 lang="ja" · 일본어 글꼴 · 일본어 줄 높이에 후리가나가 붙으며 읽기가 줄 · 글 칸 밖으로 나가지 않고, 320 · 390 에서 넘침이 없고, 뜬 뒤 들썩이지 않는다
+async function wordEntryStackedChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  for (const width of [320, 390]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+    try {
+      await go(page, '/learning/word-entry');
+      const fig = page.locator('main figure').filter({ hasText: '낱말과 문장을 섞은 목록' }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const measure = () =>
+        fig.locator('li').evaluateAll((lis) =>
+          lis.map((li) => {
+            const L = li.getBoundingClientRect();
+            const expr = li.querySelector<HTMLElement>('[lang="ja"]')!;
+            const meaning = expr.parentElement!.querySelector<HTMLElement>(':scope > .text-text-muted')!;
+            const textStart = (el: Element) => {
+              const r = document.createRange();
+              r.selectNodeContents(el);
+              return r.getClientRects()[0]?.left ?? NaN;
+            };
+            // 줄 사이 선은 글 칸(min-h 를 가진 칸)이 긋는다 — 그 칸의 왼쪽 끝이 선의 시작
+            const col = li.querySelector<HTMLElement>('[class*="min-h-(--list-min-height)"]')!.getBoundingClientRect();
+            const block = expr.parentElement!.getBoundingClientRect();
+            // 읽기 ↔ 한자 틈은 잉크로 잰다(범위 상자는 글꼴 ascent · descent 를 포함한다) — 후리가나 검사(rubyChecks)와 같은 방법
+            const ink = (el: Element, text: string, rect: DOMRect) => {
+              const ctx = document.createElement('canvas').getContext('2d')!;
+              const cs = getComputedStyle(el);
+              ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+              const m = ctx.measureText(text);
+              const baseline = rect.bottom - m.fontBoundingBoxDescent;
+              return { top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent };
+            };
+            const furi = [...expr.querySelectorAll<HTMLElement>('[data-furi]')].map((r) => {
+              const rr = document.createRange();
+              rr.selectNodeContents(r);
+              const R = rr.getBoundingClientRect();
+              const word = r.parentElement!;
+              const base = document.createRange();
+              base.setStartAfter(r);
+              base.setEnd(word, word.childNodes.length);
+              const baseText = [...word.childNodes].filter((n) => n !== r).map((n) => n.textContent).join('');
+              const gap = ink(word, baseText, base.getBoundingClientRect()).top - ink(r, r.textContent ?? '', R).bottom;
+              return { text: r.textContent ?? '', hidden: r.getAttribute('aria-hidden') === 'true', left: R.left, right: R.right, top: R.top, gap };
+            });
+            // 기본 모양(앞 칸) 일본어 줄과 같은 글꼴 · 크기 · 줄 높이인지 — 같은 문서의 「단어장 목록」 예제와 비교한다
+            const ref = [...document.querySelectorAll('main figure')].find((f) => f.textContent?.includes('단어장 목록'))?.querySelector('li [lang="ja"]');
+            const font = (el: Element | null | undefined) => {
+              if (!el) return '';
+              const cs = getComputedStyle(el);
+              return `${cs.fontFamily}|${cs.fontSize}|${cs.lineHeight}`;
+            };
+            const out = [...li.querySelectorAll('*')].filter((e) => {
+              const r = e.getBoundingClientRect();
+              return r.width > 0 && (r.right > L.right + 1 || r.left < L.left - 1);
+            }).length;
+            return {
+              text: expr.textContent ?? '',
+              exprX: textStart(expr),
+              meaningX: textStart(meaning),
+              exprBottom: expr.getBoundingClientRect().bottom,
+              meaningTop: meaning.getBoundingClientRect().top,
+              dividerX: col.left,
+              jp: !!ref && font(expr) === font(ref),
+              furi,
+              blockL: block.left,
+              blockR: block.right,
+              rowTop: L.top,
+              rect: [L.left, L.top, L.width, L.height].map((n) => Math.round(n * 2) / 2).join(','),
+              out,
+            };
+          }),
+        );
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
+      const rows = await measure();
+      const docOver = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (docOver > 0) problems.push(`${width}px 문서가 가로로 ${docOver}px 넘침`);
+      if (rows.length < 3) problems.push(`${width}px 줄을 찾지 못함 (${rows.length})`);
+      const spread = (k: 'exprX' | 'meaningX' | 'dividerX') => Math.max(...rows.map((r) => r[k])) - Math.min(...rows.map((r) => r[k]));
+      for (const k of ['exprX', 'meaningX', 'dividerX'] as const) {
+        const s = spread(k);
+        if (!(s <= 1)) problems.push(`${width}px ${{ exprX: '표현', meaningX: '뜻', dividerX: '줄 사이 선' }[k]} 시작이 줄마다 ${s.toFixed(1)}px 다름`);
+      }
+      for (const r of rows) {
+        const name = `${width}px «${r.text.slice(0, 8)}»`;
+        if (r.out) problems.push(`${name} 줄 밖으로 나간 요소 ${r.out}개`);
+        if (!r.jp) problems.push(`${name} 표현이 일본어 글꼴 · 줄 높이가 아님`);
+        if (r.meaningTop < r.exprBottom - 0.5) problems.push(`${name} 뜻이 표현 아래에 있지 않음`);
+        if (!r.furi.length) problems.push(`${name} 후리가나가 없음`);
+        for (const f of r.furi) {
+          if (!f.text || !f.hidden) problems.push(`${name} 읽기 «${f.text}» 가 비었거나 화면 읽기에서 숨지 않음`);
+          if (f.left < r.blockL - 0.6 || f.right > r.blockR + 0.6) problems.push(`${name} 읽기 «${f.text}» 가 글 칸 밖`);
+          if (f.top < r.rowTop) problems.push(`${name} 읽기 «${f.text}» 가 줄 위로 삐져나감`);
+          if (!(f.gap >= 1)) problems.push(`${name} 읽기 «${f.text}» 와 한자 틈 ${f.gap.toFixed(2)}px (1 미만)`);
+        }
+      }
+      // 뜬 뒤 들썩임 — 글꼴이 다 실린 뒤 잠시 기다려도 줄 상자가 그대로
+      await page.waitForTimeout(700);
+      const later = await measure();
+      const moved = later.filter((r, i) => r.rect !== rows[i]?.rect).length;
+      if (moved) problems.push(`${width}px 뜬 뒤 줄 ${moved}개가 움직임`);
+      if (width === 320) await shot(page, `word-entry-stacked-${label.toLowerCase()}-320`, false);
+    } catch (e) {
+      problems.push(`${width}px 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${width}px 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} WordEntry 일본어 쌓기: ${problems.join(', ')}`);
+  else ok(`${label} WordEntry 일본어 쌓기: 320 · 390 에서 표현 · 뜻 · 줄 사이 선의 시작이 줄마다 같음(±1px) · 일본어 글꼴 · 줄 높이 · 후리가나가 글 칸 안 · 뜻이 표현 아래 · 넘침 없음 · 뜬 뒤 들썩임 없음`);
+}
+
+if (targets.includes('/learning/word-entry')) {
+  console.log('▸ WordEntry 일본어 쌓기 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await wordEntryStackedChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await wordEntryStackedChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// MatchPairs 좁은 칸(이슈 #32) — 「좁은 칸」 예제(가운데 맞춘 flex 줄 안)의 MatchPairs 가 담는 폭을 채우고, 그 칸을 300 · 296 · 295 · 288 · 280 · 256 · 250 · 248 로 바꿔 가며
+// 칸이 줄 · 담는 폭을 넘지 않고 글도 칸 밖으로 나가지 않으며, 다섯 글자 낱말이 늘 한 줄, 칸 높이가 한도 안, 낱말 크기는 296(container.matchPairs) 아래에서만 작아진다.
+// 맞힘 · 오답 도장이 찍힌 칸에서 한 줄을 꽉 채운 글도 도장 자리(오른쪽 choice.keySize) 안으로 들어가지 않는다. 390 · 375 · 768 의 첫 예제는 글이 칸 가운데 그대로다
+function matchPairsMeasure() {
+  const lineCount = (el: Element) => {
+    // 후리가나(data-furi)를 뺀 글자 조각의 아래 끝으로 줄을 센다
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const bottoms: number[] = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentElement?.closest('[data-furi]')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const b of range.getClientRects()) if (b.width > 0 && !bottoms.some((x) => Math.abs(x - b.bottom) < 4)) bottoms.push(b.bottom);
+    }
+    return bottoms.length;
+  };
+  const textBox = (el: Element) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rs = [...range.getClientRects()].filter((x) => x.width > 0);
+    return { l: Math.min(...rs.map((x) => x.left)), r: Math.max(...rs.map((x) => x.right)) };
+  };
+  const keySize = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--choice-key-size'));
+  const cells = (root: Element) =>
+    [...root.querySelectorAll('button')].map((b) => {
+      const B = b.getBoundingClientRect();
+      const col = b.parentElement!.getBoundingClientRect();
+      const face = b.firstElementChild!;
+      const F = face.getBoundingClientRect();
+      const word = b.querySelector('.text-ja-line [lang="ja"]');
+      const body = face.firstElementChild!;
+      const T = textBox(body);
+      const mark = face.lastElementChild!;
+      const M = mark.getBoundingClientRect();
+      return {
+        text: (word ?? body).textContent ?? '',
+        ja: !!word,
+        lines: word ? lineCount(word) : 0,
+        fs: word ? parseFloat(getComputedStyle(word.parentElement!).fontSize) : 0,
+        fw: word ? getComputedStyle(word.parentElement!).fontWeight : '',
+        h: B.height,
+        outCol: Math.max(B.right - col.right, col.left - B.left),
+        outText: Math.max(T.r - F.right, F.left - T.l),
+        // 글 오른쪽 끝이 도장 자리 왼쪽 선(칸 오른쪽 - choice.keySize)을 넘은 정도 · 도장 상자와 겹친 폭
+        intoKey: T.r - (F.right - keySize),
+        stampOverlap: mark.childElementCount ? Math.max(0, T.r - M.left) : 0,
+        stamped: mark.childElementCount > 0,
+        // 글 덩이의 가운데가 칸 가운데에서 벗어난 정도 — 글이 들어가면 0
+        offCenter: Math.abs((body.getBoundingClientRect().left + body.getBoundingClientRect().right) / 2 - (F.left + F.right) / 2),
+      };
+    });
+  const narrow = [...document.querySelectorAll('[data-smoke-narrow]')].map((box) => {
+    const root = box.querySelector('[role="group"]')!;
+    const R = root.getBoundingClientRect();
+    return {
+      want: Number(box.getAttribute('data-smoke-narrow')),
+      boxW: box.getBoundingClientRect().width,
+      w: R.width,
+      outRoot: Math.max(...[...root.querySelectorAll('button')].map((b) => b.getBoundingClientRect().right - R.right)),
+      cells: cells(root),
+    };
+  });
+  return { over: document.documentElement.scrollWidth - document.documentElement.clientWidth, first: cells(document.querySelector('main [role="group"]')!), narrow };
+}
+
+async function matchPairsNarrowChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  // 칸 높이 한도 — 한 줄 낱말(후리가나 + 일본어 한 줄 + 발음 줄 + 위아래 여백)은 96
+  const LIMIT = 96;
+  const WIDTHS = [300, 296, 295, 288, 280, 256, 250, 248];
+  type Cell = ReturnType<typeof matchPairsMeasure>['first'][number];
+  const checkCells = (name: string, cells: Cell[]) => {
+    for (const c of cells) {
+      const n = `${name} «${c.text}»`;
+      if (c.outCol > 0.5) problems.push(`${n} 칸이 줄 밖으로 ${c.outCol.toFixed(1)}px`);
+      if (c.outText > 0.5) problems.push(`${n} 글이 칸 밖으로 ${c.outText.toFixed(1)}px`);
+      if (c.h > LIMIT) problems.push(`${n} 칸 높이 ${c.h.toFixed(1)} > ${LIMIT}`);
+      if (c.ja && c.lines !== 1) problems.push(`${n} 낱말이 ${c.lines}줄로 끊김`);
+      if (c.ja && c.fw !== '500') problems.push(`${n} 낱말 굵기 ${c.fw} (jaLine 500 이어야)`);
+      if (c.intoKey > 0.5) problems.push(`${n} 글이 도장 자리 안으로 ${c.intoKey.toFixed(1)}px`);
+    }
+  };
+  for (const width of [768, 390, 375]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+    const w = `${width}px`;
+    try {
+      await go(page, '/learning/match-pairs');
+      const r = await page.evaluate(matchPairsMeasure);
+      if (r.over > 0) problems.push(`${w} 가로 넘침 ${r.over}px`);
+      for (const c of r.first) if (c.offCenter > 0.5) problems.push(`${w} 첫 예제 «${c.text}» 글이 칸 가운데에서 ${c.offCenter.toFixed(1)}px 벗어남`);
+      if (width === 768) {
+        // 예제 그대로 — 가운데 맞춘 flex 줄 안에서도 MatchPairs 가 담는 폭을 채운다
+        if (r.narrow.length !== 3) problems.push(`좁은 칸 예제를 찾지 못함 (${r.narrow.length})`);
+        for (const n of r.narrow) {
+          if (Math.abs(n.w - n.want) > 0.5 || Math.abs(n.w - n.boxW) > 0.5) problems.push(`${n.want}px 칸의 MatchPairs 폭이 ${n.w.toFixed(1)} (담는 칸 ${n.boxW.toFixed(1)})`);
+          if (n.outRoot > 0.5) problems.push(`${n.want}px 칸이 담는 폭 밖으로 ${n.outRoot.toFixed(1)}px`);
+          checkCells(`${n.want}px`, n.cells);
+        }
+        // 첫 칸(初めまして 를 맞혀 둔 칸)의 폭을 바꿔 가며
+        const sizes: string[] = [];
+        let big = 0;
+        for (const cw of WIDTHS) {
+          await page.evaluate((x) => ((document.querySelector('[data-smoke-narrow]') as HTMLElement).style.maxWidth = `${x}px`), cw);
+          await page.waitForTimeout(50);
+          const n = (await page.evaluate(matchPairsMeasure)).narrow[0]!;
+          if (Math.abs(n.w - cw) > 0.5) problems.push(`${cw}px 로 바꾼 칸의 MatchPairs 폭이 ${n.w.toFixed(1)}`);
+          if (n.outRoot > 0.5) problems.push(`${cw}px 칸이 담는 폭 밖으로 ${n.outRoot.toFixed(1)}px`);
+          checkCells(`${cw}px`, n.cells);
+          const fs = n.cells.find((c) => c.ja)!.fs;
+          if (cw === 300) big = fs;
+          // 296(container.matchPairs) 이상은 jaLine 그대로, 그 아래만 작아진다
+          if (cw >= 296 ? fs !== big : fs >= big) problems.push(`${cw}px 낱말 크기 ${fs} (300px 에서 ${big})`);
+          sizes.push(`${cw}:${fs}/${Math.max(...n.cells.map((c) => c.h)).toFixed(0)}`);
+        }
+        // 한 줄을 꽉 채운 낱말에 도장 — 296 으로 돌려 둔 뒤 맞힘(初めまして)은 그대로, 오답은 こんにちは · 고마워요 를 눌러 만든다.
+        // 폭 바꾸기를 다 끝낸 뒤에 누른다: 오답 칠이 바뀌는 동안 칸이 296 을 넘나들면 WebKit 이 가끔 줄인 글자 전의 칸 높이(129)를 다음 폭 변경까지 남긴다(이슈 #32 조사, 엔진 결함)
+        await page.evaluate(() => ((document.querySelector('[data-smoke-narrow]') as HTMLElement).style.maxWidth = '296px'));
+        await page.waitForTimeout(150);
+        const full = (await page.evaluate(matchPairsMeasure)).narrow[0]!.cells.filter((c) => c.ja && c.intoKey > -1);
+        if (!full.length) problems.push('296px 에서 한 줄을 꽉 채운 낱말이 없음 — 도장 겹침을 볼 수 없음');
+        const box = page.locator('[data-smoke-narrow]').first();
+        await box.getByRole('button', { name: /こんにちは/ }).click();
+        await box.getByRole('button', { name: /고마워요/ }).click();
+        await page.waitForTimeout(150);
+        const g = (await page.evaluate(matchPairsMeasure)).narrow[0]!;
+        const stamped = g.cells.filter((c) => c.stamped);
+        if (stamped.length < 4) problems.push(`296px 도장이 찍힌 칸 ${stamped.length}개 (맞힘 2 · 오답 2 이어야)`);
+        checkCells('296px 도장', stamped);
+        notes.push(`도장 상자와 글 겹침 최대 ${Math.max(...stamped.map((c) => c.stampOverlap)).toFixed(1)}px(도장 자리 선 안쪽)`);
+        notes.push(`폭:낱말 크기/칸 높이 ${sizes.join(' ')}`);
+      }
+    } catch (e) {
+      problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${w} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} MatchPairs 좁은 칸: ${problems.join(', ')}`);
+  else ok(`${label} MatchPairs 좁은 칸: 가운데 맞춘 줄 안에서도 담는 폭을 채움 · 칸 · 글이 줄 · 담는 폭 안 · 다섯 글자 낱말 300~248 에서 한 줄 · 굵기 그대로 · 296 아래에서만 작아짐 · 칸 높이 ${LIMIT} 이하 · 도장 자리 침범 없음 · 390 · 375 · 768 첫 예제 글이 칸 가운데 (${notes.join(', ')})`);
+}
+
+if (targets.includes('/learning/match-pairs')) {
+  console.log('▸ MatchPairs 좁은 칸 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await matchPairsNarrowChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await matchPairsNarrowChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
 // 글 그대로인 줄 안의 후리가나(이슈 #24, plainRuby) — 한국어 글에는 lang="ja" 가 없고 후리가나 조각에만 있으며 읽기가 붙고, 줄바꿈이 그대로,
 // 읽기가 글 칸 위로 삐져나가지 않고, 320 · 390 에서 넘침이 없다. 대화 예제는 plain: false 인 일본어 대사 줄도 후리가나로 그리는지 본다
 const PLAIN_RUBY = [
@@ -1586,6 +1880,136 @@ if (targets.includes('/learning/mic-button')) {
   try {
     const wk = await webkit.launch();
     await micButtonSizeChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// AnswerLine 작은 조각(이슈 #31) — 「크기」 예제의 md · sm(영어 10개) · sm-ruby(후리가나 섞임)
+async function answerLineSizeChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  // site 밀도는 본문이 18/28 로 커진다 — 후리가나 섞인 sm 조각이 44 를 넘어 첫 조각을 놓을 때 답 줄이 자라지 않는지 본다
+  for (const [width, density] of [[390, 'app'], [320, 'app'], [390, 'site']] as const) {
+    const w = density === 'app' ? `${width}px` : `${width}px ${density}`;
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density, reducedMotion: false });
+    try {
+      await go(page, '/learning/answer-line');
+      // 조각 줄 수 · 높이(답 줄 + 보관함 + 빈 칸) · 줄 밖으로 나간 조각. scale 이 1 이 아니면 글자 크기 배율(루트 font-size)
+      const measure = (scale: number) =>
+        page.evaluate((scale) => {
+          document.documentElement.style.fontSize = scale === 1 ? '' : `${scale * 100}%`;
+          return [...document.querySelectorAll<HTMLElement>('[data-smoke-tiles]')].map((ex) => {
+            const [line, bank] = [...ex.querySelectorAll<HTMLElement>('[role=group]')];
+            const tiles = (g: HTMLElement) => [...g.children].filter((c) => c.classList.contains('inline-flex')) as HTMLElement[];
+            // 줄마다 늘여 맞추는 것(flex stretch)을 빼고 조각 제 높이를 잰다 — 다른 줄의 조각끼리도 같아야 한다
+            for (const g of [line!, bank!]) g.style.alignItems = 'flex-start';
+            const all = [...tiles(line!), ...tiles(bank!)];
+            const hs = all.map((t) => t.getBoundingClientRect().height);
+            for (const g of [line!, bank!]) g.style.alignItems = '';
+            const box = ex.getBoundingClientRect();
+            const out = all.filter((t) => t.getBoundingClientRect().right > box.right + 0.5 || t.getBoundingClientRect().left < box.left - 0.5).length;
+            const rows = new Set(tiles(bank!).map((t) => Math.round(t.getBoundingClientRect().top))).size;
+            // 진짜 읽기(보이지 않는 읽기 칸 빼고)가 조각 안 · 한자와 1px 이상 떨어져 있는지 (잉크 기준)
+            const furi = { count: 0, minGap: Infinity, outside: 0 };
+            for (const r of ex.querySelectorAll<HTMLElement>('[data-furi]')) {
+              const text = r.textContent ?? '';
+              if (!text.trim() || r.closest('.invisible')) continue;
+              const word = r.parentElement!;
+              const tile = word.closest('button')!.getBoundingClientRect();
+              const rr = document.createRange();
+              rr.selectNodeContents(r);
+              const rb = rr.getBoundingClientRect();
+              const base = document.createRange();
+              base.setStartAfter(r);
+              base.setEnd(word, word.childNodes.length);
+              const bb = base.getBoundingClientRect();
+              const ink = (el: Element, text: string, rect: DOMRect) => {
+                const ctx = document.createElement('canvas').getContext('2d')!;
+                const cs = getComputedStyle(el);
+                ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                const m = ctx.measureText(text);
+                const baseline = rect.bottom - m.fontBoundingBoxDescent;
+                return { top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent };
+              };
+              const baseText = [...word.childNodes].filter((n) => n !== r).map((n) => n.textContent).join('');
+              furi.count++;
+              const reading = ink(r, text, rb);
+              furi.minGap = Math.min(furi.minGap, ink(word, baseText, bb).top - reading.bottom);
+              const top = reading.top;
+              if (top < tile.top - 0.5 || rb.left < tile.left - 0.5 || rb.right > tile.right + 0.5) furi.outside++;
+            }
+            return { name: ex.dataset.smokeTiles!, rows, min: Math.min(...hs), max: Math.max(...hs), out, furi };
+          });
+        }, scale);
+      for (const scale of [1, 1.5]) {
+        const at = scale === 1 ? w : `${w} 글자 1.5배`;
+        const r = await measure(scale);
+        if (r.length !== 3) problems.push(`${at} 「크기」 예제를 ${r.length}개 찾음 (기대 3)`);
+        for (const x of r) {
+          if (x.max - x.min > 0.5) problems.push(`${at} ${x.name} 조각 높이가 다름 ${x.min.toFixed(2)}–${x.max.toFixed(2)}`);
+          if (x.out) problems.push(`${at} ${x.name} 예제 밖으로 나간 조각 ${x.out}개`);
+          if (x.name !== 'md' && x.min < 44 - 0.5) problems.push(`${at} ${x.name} 조각 높이 ${x.min.toFixed(2)} < 44`);
+          if (x.name === 'sm-ruby' && (x.furi.count < 7 || x.furi.minGap < 1 || x.furi.outside)) problems.push(`${at} sm-ruby 후리가나 ${x.furi.count}개 · 최소 틈 ${x.furi.minGap.toFixed(2)}px · 조각 밖 ${x.furi.outside}`);
+        }
+        if (scale === 1) {
+          const by = Object.fromEntries(r.map((x) => [x.name, x]));
+          if (width === 390 && density === 'app' && (by.sm?.rows ?? 99) > 3) problems.push(`${w} sm 보관함이 ${by.sm?.rows}줄 (기대 3줄 이하)`);
+          if ((by.sm?.rows ?? 99) >= (by.md?.rows ?? 0)) problems.push(`${w} sm 보관함 ${by.sm?.rows}줄이 기본 ${by.md?.rows}줄보다 적지 않음`);
+          notes.push(`${w} 보관함 md ${by.md?.rows}줄 · sm ${by.sm?.rows}줄, 높이 md ${by.md?.min.toFixed(0)} · sm ${by.sm?.min.toFixed(0)} · sm-ruby ${by['sm-ruby']?.min.toFixed(0)}`);
+        } else notes.push(`${w} 글자 1.5배 높이 sm ${r[1]?.min.toFixed(1)} · sm-ruby ${r[2]?.min.toFixed(1)}`);
+      }
+      await measure(1);
+
+      // 누르기로 옮기기 — sm · sm-ruby 예제에서 보관함 첫 조각을 답 줄로. 떠난 자리는 같은 크기의 빈 칸이라 보관함은 그대로,
+      // 답 줄은 빈 줄 최소 높이(64)에서 자라지 않고, 다시 누르면 원래 자리로
+      if (width === 390) {
+        for (const name of ['sm', 'sm-ruby']) {
+          const ex = page.locator(`[data-smoke-tiles="${name}"]`);
+          await ex.scrollIntoViewIfNeeded();
+          const line = ex.locator('[role=group]').first();
+          const bank = ex.locator('[role=group]').nth(1);
+          const total = await bank.locator('button').count();
+          const rects = () => bank.evaluate((g) => [...g.children].map((c) => { const b = c.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }));
+          const lineH = () => line.evaluate((g) => g.getBoundingClientRect().height);
+          const before = await rects();
+          const h0 = await lineH();
+          await bank.locator('button').first().click();
+          await page.waitForTimeout(700);
+          const inLine = await line.locator('button').count();
+          const after = await rects();
+          const h1 = await lineH();
+          const moved = before.filter((b, i) => b.some((v, k) => Math.abs(v - after[i]![k]!) > 0.5)).length;
+          if (inLine !== 1) problems.push(`${w} ${name} 조각을 눌렀는데 답 줄 조각 ${inLine}개 (기대 1)`);
+          if (moved) problems.push(`${w} ${name} 조각을 옮긴 뒤 보관함 자리 ${moved}개가 움직임`);
+          if (Math.abs(h1 - h0) > 0.5) problems.push(`${w} ${name} 첫 조각을 놓자 답 줄 높이가 ${h0.toFixed(1)} → ${h1.toFixed(1)}`);
+          notes.push(`${w} ${name} 답 줄 ${h0.toFixed(1)}→${h1.toFixed(1)} · 조각 ${after[0]![3]!.toFixed(1)}`);
+          await line.locator('button').first().click();
+          await page.waitForTimeout(700);
+          const back = await line.locator('button').count();
+          const bankButtons = await bank.locator('button').count();
+          if (back !== 0 || bankButtons !== total) problems.push(`${w} ${name} 답 줄 조각을 다시 눌러도 돌아가지 않음 (답 줄 ${back} · 보관함 ${bankButtons}/${total})`);
+        }
+      }
+    } catch (e) {
+      problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${w} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} AnswerLine 작은 조각: ${problems.join(', ')}`);
+  else ok(`${label} AnswerLine 작은 조각: 390 에서 sm 보관함 3줄 이하 · 기본보다 줄 수가 적음 · 조각 높이 44 이상 · 한 문제 안 조각 높이가 같음(글자 1.5배 포함) · 후리가나 틈 1px 이상 · 조각 밖 없음 · 누르기로 옮겨도 보관함 · 답 줄 높이 그대로이고 되돌림(sm · sm-ruby, app · site 밀도) · 320 · 390 예제 밖 없음 (${notes.join(', ')})`);
+}
+
+if (targets.includes('/learning/answer-line')) {
+  console.log('▸ AnswerLine 작은 조각 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await answerLineSizeChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await answerLineSizeChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
@@ -2530,6 +2954,734 @@ if (targets.includes('/marketing/rotating-words')) {
   try {
     const wk = await webkit.launch();
     await rotatingWordsChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// Menu 시트 열 때 포커스(이슈 #27) — 손가락 · 마우스로 연 시트는 면에 포커스(항목도 무엇도 :focus-visible 아님), 그 뒤 ↓ 면 첫 항목에 포커스 선,
+// 키보드(Enter)로 연 시트는 첫 항목, Esc 면 연 버튼으로. 넓은 화면의 떠 있는 메뉴(popover)는 지금처럼 첫 항목 (Chromium · WebKit, 그 페이지가 대상일 때만)
+async function menuSheetFocusChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  const errors: string[] = [];
+  type Focus = { item: string | null; panel: boolean; trigger: boolean; visible: string[] };
+  const focus = (page: Page) =>
+    page.evaluate(() => {
+      const a = document.activeElement as HTMLElement | null;
+      const name = (el: Element) => `${el.getAttribute('role') ?? el.tagName.toLowerCase()}「${(el.textContent ?? '').trim().slice(0, 12)}」`;
+      return {
+        item: a?.getAttribute('role')?.startsWith('menuitem') ? (a.textContent ?? '').trim() : null,
+        // 시트 면 — 항목 목록(role=menu)을 담은 tabIndex -1 칸
+        panel: !!a && a.tabIndex === -1 && !a.getAttribute('role') && !!a.querySelector('[role="menu"]'),
+        trigger: a?.getAttribute('aria-haspopup') === 'menu',
+        visible: [...document.querySelectorAll(':focus-visible')].map(name),
+      };
+    }) as Promise<Focus>;
+  const sheetOpen = (page: Page) => page.locator('dialog[open] [role="menu"]').waitFor();
+  const sheetClosed = (page: Page) => page.waitForFunction(() => !document.querySelector('dialog [role="menu"]'));
+
+  // 손가락 화면 390 — 시트 예제(presentation="sheet")를 손가락으로 · 키보드로 연다
+  const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    await touch.addInitScript(() => localStorage.setItem('tenseigo.theme', JSON.stringify({ theme: 'light', season: 'spring', density: 'app', reducedMotion: true })));
+    const page = await touch.newPage();
+    page.setDefaultTimeout(8000);
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    await go(page, '/overlays/menu');
+    const trigger = page.locator('button[aria-haspopup="menu"]', { hasText: '공유' });
+    await trigger.scrollIntoViewIfNeeded();
+
+    await trigger.tap();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    let f = await focus(page);
+    if (!f.panel) problems.push(`손가락으로 연 시트의 포커스가 면이 아님 (${f.item ? `항목 「${f.item}」` : '다른 곳'})`);
+    if (f.visible.length) problems.push(`손가락으로 연 시트에 :focus-visible ${f.visible.join(' · ')}`);
+    // 시트에 포커스가 있는 채로 Esc — 연 버튼으로 돌아온다
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+    f = await focus(page);
+    if (!f.trigger) problems.push('손가락으로 연 시트를 Esc 로 닫은 뒤 포커스가 연 버튼이 아님');
+
+    // ↑ 는 끝 항목으로
+    await trigger.tap();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowUp');
+    f = await focus(page);
+    if (!f.item?.startsWith('그림으로 저장')) problems.push(`손가락으로 연 뒤 ↑ 가 끝 항목으로 가지 않음 (${f.item ?? '항목 아님'})`);
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+
+    // ↓ 는 첫 항목으로 (포커스 선)
+    await trigger.tap();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowDown');
+    f = await focus(page);
+    if (!f.item?.startsWith('링크 복사')) problems.push(`손가락으로 연 뒤 ↓ 가 첫 항목으로 가지 않음 (${f.item ?? '항목 아님'})`);
+    if (!f.visible.some((v) => v.startsWith('menuitem'))) problems.push('손가락으로 연 뒤 ↓ 로 옮긴 항목에 포커스 선(:focus-visible)이 없음');
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    f = await focus(page);
+    if (!f.item?.startsWith('링크 복사')) problems.push(`키보드로 연 시트의 포커스가 첫 항목이 아님 (${f.panel ? '면' : (f.item ?? '다른 곳')})`);
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+    f = await focus(page);
+    if (!f.trigger) problems.push('키보드로 연 시트를 Esc 로 닫은 뒤 포커스가 연 버튼이 아님');
+
+    // 조사만: 손가락 화면의 떠 있는 메뉴(기본 popover)를 손가락으로 열면 첫 항목에 포커스 선이 보이는가 — 이 고침은 popover 를 바꾸지 않는다
+    const more = page.locator('button[aria-haspopup="menu"][aria-label="더 보기"]').first();
+    await more.scrollIntoViewIfNeeded();
+    await more.tap();
+    await page.locator('[role="menu"]:popover-open').waitFor();
+    await page.waitForTimeout(300);
+    f = await focus(page);
+    notes.push(`390 손가락 popover: 포커스 ${f.item ?? '항목 아님'}, :focus-visible ${f.visible.join(' · ') || '없음'}`);
+    await page.keyboard.press('Escape');
+  } catch (e) {
+    problems.push(`손가락 화면 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  await touch.close();
+
+  // 넓은 마우스 화면 — 시트 예제는 마우스로 열어도 면, 떠 있는 메뉴는 지금처럼 첫 항목(마우스 · 키보드)
+  const { page, errors: deskErrors, close } = await open(browser, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+  try {
+    page.setDefaultTimeout(8000);
+    await go(page, '/overlays/menu');
+    const share = page.locator('button[aria-haspopup="menu"]', { hasText: '공유' });
+    await share.scrollIntoViewIfNeeded();
+    await share.click();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    let f = await focus(page);
+    if (!f.panel) problems.push(`1440 마우스로 연 시트의 포커스가 면이 아님 (${f.item ?? '다른 곳'})`);
+    if (f.visible.length) problems.push(`1440 마우스로 연 시트에 :focus-visible ${f.visible.join(' · ')}`);
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+
+    const more = page.locator('button[aria-haspopup="menu"][aria-label="더 보기"]').first();
+    await more.scrollIntoViewIfNeeded();
+    await more.click();
+    await page.locator('[role="menu"]:popover-open').waitFor();
+    await page.waitForTimeout(200);
+    f = await focus(page);
+    if (f.item !== '다시 듣기') problems.push(`1440 마우스로 연 popover 의 포커스가 첫 항목이 아님 (${f.item ?? '항목 아님'})`);
+    notes.push(`1440 마우스 popover: :focus-visible ${f.visible.join(' · ') || '없음'}`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[role="menu"]:popover-open'));
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await page.locator('[role="menu"]:popover-open').waitFor();
+    await page.waitForTimeout(200);
+    f = await focus(page);
+    if (f.item !== '다시 듣기') problems.push(`1440 키보드로 연 popover 의 포커스가 첫 항목이 아님 (${f.item ?? '항목 아님'})`);
+    await page.keyboard.press('Escape');
+  } catch (e) {
+    problems.push(`1440 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  errors.push(...deskErrors);
+  await close();
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  if (problems.length) fail(`${label} Menu 시트 포커스: ${problems.join(', ')} (${notes.join(', ')})`);
+  else ok(`${label} Menu 시트 포커스: 손가락 · 마우스로 열면 면(포커스 선 없음) · 그대로 Esc 면 연 버튼 · ↑ 로 끝 항목 · ↓ 로 첫 항목(포커스 선) · 키보드로 열면 첫 항목 · Esc 면 연 버튼 · popover 는 첫 항목 그대로 (${notes.join(', ')})`);
+}
+
+if (targets.includes('/overlays/menu')) {
+  console.log('▸ Menu 시트 열 때 포커스 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await menuSheetFocusChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await menuSheetFocusChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// ListItem 긴 값(이슈 #28) — 「긴 값」 예제의 긴 글자 값은 말줄임으로 잘리고(scrollWidth > clientWidth, title 에 전체 값), 제목은 「가장 긴 어절과 제목 · 값 칸 폭 절반 중 작은 쪽」 이상(일본어 · 영어 · 언어 없음 화면 포함),
+// › 는 줄 안에 다 보이고 스위치는 줄지 않으며, 320 · 390 가로 넘침이 없다. 같은 페이지의 다른 예제는 제목이 최소 폭에 닿은 줄만 값이 줄고, 390 에서는 하나도 잘리지 않는다 — 잘리지 않으면 상자가 전과 같다 (Chromium · WebKit)
+async function listLongValueChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  for (const width of [320, 390]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+    page.setDefaultTimeout(8000);
+    const w = `${width}px`;
+    try {
+      await go(page, '/data-display/list');
+      const r = await page.evaluate(() => {
+        const INNER = 'span[class*="min-h-(--list-min-height)"]';
+        const measure = (inner: Element) => {
+          const li = inner.closest('li')!;
+          const R = li.getBoundingClientRect();
+          const [titleCol, second] = [...inner.children] as HTMLElement[];
+          const value = inner.querySelector<HTMLElement>(':scope > .truncate');
+          const chevron = inner.querySelector(':scope > svg.lucide-chevron-right');
+          const control = inner.querySelector<HTMLElement>(':scope > .shrink-0:not(svg)');
+          // 기대 최소 폭 = 띄어쓰기로 나눈 가장 긴 덩어리의 한 줄 폭(화면 언어와 관계없이) — 칸의 CSS 를 따르지 않고 따로 잰다
+          let longest = 0;
+          for (const part of titleCol!.querySelectorAll<HTMLElement>(':scope > span')) {
+            for (const seg of (part.textContent ?? '').split(/\s+/).filter(Boolean)) {
+              const probe = document.createElement('span');
+              probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+              probe.textContent = seg;
+              part.appendChild(probe);
+              longest = Math.max(longest, probe.getBoundingClientRect().width);
+              probe.remove();
+            }
+          }
+          const cs = getComputedStyle(inner);
+          const content = inner.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+          const c = chevron?.getBoundingClientRect();
+          const k = control?.getBoundingClientRect();
+          return {
+            title: titleCol!.querySelector('span')?.textContent ?? '',
+            titleW: titleCol!.getBoundingClientRect().width,
+            half: content / 2,
+            minTitle: Math.min(longest, content / 2),
+            value: value ? { truncated: value.scrollWidth > value.clientWidth + 0.5, full: value.title === value.textContent, w: value.clientWidth } : null,
+            chevronIn: c ? c.width >= 19.5 && c.right <= R.right + 0.5 && c.left >= R.left - 0.5 : null,
+            control: k && control ? { inside: k.right <= R.right + 0.5, clipped: control.scrollWidth > control.clientWidth + 0.5, w: k.width, second: second === control } : null,
+          };
+        };
+        const root = document.querySelector('[data-smoke-long-value]');
+        const long = root ? [...root.querySelectorAll(INNER)].map(measure) : [];
+        const others = [...document.querySelectorAll(`main ${INNER}`)].filter((e) => !root?.contains(e)).map(measure);
+        const rr = root?.getBoundingClientRect();
+        const out = root ? [...root.querySelectorAll('*')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > rr!.right + 1 || b.left < rr!.left - 1); }).length : -1;
+        const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        // 일본어 · 영어 · 언어 없음 화면 — 사이트 lang(ko)의 keep-all 을 물려받지 않게 예제 칸에만 lang 을 바꾸고 앞 두 줄의 글을 갈아 끼운다(측정 뒤 페이지를 닫는다).
+        // 둘째 줄은 띄어쓰기 없는 긴 제목 — 제목은 절반에서 멈추고 값이 남아야 한다
+        const langs: { lang: string; rows: ReturnType<typeof measure>[] }[] = [];
+        const VARIANTS: [string, [string, string], [string, string]][] = [
+          ['ja', ['通知設定', '毎朝7時と夜9時、週末は10時にまとめてお知らせします'], ['お知らせを受け取るメールアドレスの設定', 'sakura.takahashi.volleyball.manager@example.com']],
+          ['en', ['Team', 'Seiyo High School, class 2-3, volleyball club manager'], ['NotificationEmailAddressSettings', 'sakura.takahashi.volleyball.manager@example.com']],
+          ['', ['글자 표시', '세이요 고등학교 2학년 3반 배구부 매니저'], ['알림받을이메일주소설정입니다', 'sakura.takahashi.volleyball.manager@example.com']],
+        ];
+        if (root) {
+          const inners = [...root.querySelectorAll(INNER)];
+          for (const [lang, ...pairs] of VARIANTS) {
+            root.setAttribute('lang', lang);
+            pairs.forEach(([t, v], i) => {
+              inners[i]!.querySelector(':scope > span > span')!.textContent = t;
+              inners[i]!.querySelector(':scope > .truncate')!.textContent = v;
+            });
+            langs.push({ lang: lang || '없음', rows: inners.slice(0, 2).map(measure) });
+          }
+        }
+        return { long, others, out, over, langs };
+      });
+      for (const { lang, rows } of r.langs) {
+        const [short, longTitle] = rows as [(typeof rows)[number], (typeof rows)[number]];
+        for (const row of rows) {
+          if (row.titleW < row.minTitle - 0.5) problems.push(`${w} lang=${lang} ${row.title} 제목 칸 ${row.titleW.toFixed(1)}px < 최소 ${row.minTitle.toFixed(1)}px`);
+          if (!row.value?.truncated) problems.push(`${w} lang=${lang} ${row.title} 값이 잘리지 않음`);
+          if (row.chevronIn !== true) problems.push(`${w} lang=${lang} ${row.title} 의 › 가 줄 안에 다 보이지 않음`);
+        }
+        if (Math.abs(longTitle.titleW - longTitle.half) > 1) problems.push(`${w} lang=${lang} 긴 제목이 절반(${longTitle.half.toFixed(1)})에서 멈추지 않음 (${longTitle.titleW.toFixed(1)})`);
+        if ((longTitle.value?.w ?? 0) < 20) problems.push(`${w} lang=${lang} 긴 제목 줄의 값이 사라짐`);
+        notes.push(`${w} lang=${lang} ${short.title} ${short.titleW.toFixed(0)}px`);
+      }
+      if (r.langs.length !== 3) problems.push(`${w} 언어별 검사를 하지 못함 (${r.langs.length})`);
+      if (r.long.length !== 4) problems.push(`${w} 「긴 값」 예제 줄이 4개가 아님 (${r.long.length})`);
+      else {
+        const [team, email, goal, sw] = r.long as [(typeof r.long)[number], (typeof r.long)[number], (typeof r.long)[number], (typeof r.long)[number]];
+        for (const row of [team, email]) {
+          if (!row.value?.truncated) problems.push(`${w} ${row.title} 값이 잘리지 않음`);
+          if (!row.value?.full) problems.push(`${w} ${row.title} 값의 title 이 전체 값이 아님`);
+          if (row.chevronIn !== true) problems.push(`${w} ${row.title} 의 › 가 줄 안에 다 보이지 않음`);
+          if (row.titleW < row.minTitle - 0.5) problems.push(`${w} ${row.title} 제목 칸 ${row.titleW.toFixed(1)}px < 최소 ${row.minTitle.toFixed(1)}px`);
+        }
+        notes.push(`${w} 소속 제목 ${team.titleW.toFixed(0)}px · 값 ${team.value?.w ?? 0}px`);
+        if (goal.value?.truncated) problems.push(`${w} 짧은 값(${goal.title})이 잘림`);
+        if (goal.chevronIn !== true) problems.push(`${w} ${goal.title} 의 › 가 줄 안에 다 보이지 않음`);
+        if (!sw.control || !sw.control.second || !sw.control.inside || sw.control.clipped) problems.push(`${w} 스위치 칸이 줄었거나 줄 밖 (${JSON.stringify(sw.control)})`);
+      }
+      // 값이 잘린 줄은 제목이 최소 폭에 닿은 줄뿐이어야 한다 — 제목이 남는데 값을 자르면 다 들어가던 줄이 달라진 것이다.
+      // 390 부터는 다른 예제 어느 줄도 잘리지 않는다(전과 같은 상자). 320 의 「글자 표시」는 전에 제목이 한 글자씩 꺾이던 줄이라 이제 값이 준다
+      const cut = r.others.filter((o) => o.value?.truncated);
+      const early = cut.filter((o) => o.titleW > o.minTitle + 0.5);
+      if (early.length) problems.push(`${w} 제목 자리가 남는데 값이 잘림: ${early.map((o) => `${o.title} ${o.titleW.toFixed(1)}>${o.minTitle.toFixed(1)}`).join(', ')}`);
+      if (width > 320 && cut.length) problems.push(`${w} 다른 예제의 글자 값이 잘림 — 전과 모양이 다름: ${cut.map((o) => o.title).join(', ')}`);
+      const thin = r.others.filter((o) => o.value && o.titleW < o.minTitle - 0.5);
+      if (thin.length) problems.push(`${w} 다른 예제 제목 칸이 최소보다 좁음: ${thin.map((o) => o.title).join(', ')}`);
+      if (cut.length) notes.push(`${w} 다른 예제 중 제목 최소 폭에 닿아 값이 준 줄: ${cut.map((o) => o.title).join(', ')}`);
+      const lostChevron = r.others.filter((o) => o.chevronIn === false);
+      if (lostChevron.length) problems.push(`${w} 다른 예제의 › 가 줄 밖: ${lostChevron.map((o) => o.title).join(', ')}`);
+      if (r.out) problems.push(`${w} 「긴 값」 예제 칸 밖으로 나간 요소 ${r.out}개`);
+      if (r.over > 0) problems.push(`${w} 가로 넘침 ${r.over}px`);
+      notes.push(`${w} 다른 줄 ${r.others.length}개 확인`);
+    } catch (e) {
+      problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${w} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} ListItem 긴 값: ${problems.join(', ')}`);
+  else ok(`${label} ListItem 긴 값: 긴 글자 값 말줄임 · title 전체 값 · › 줄 안 · 제목 최소 폭 지킴(일본어 · 영어 · 언어 없음 화면 포함, 띄어쓰기 없는 긴 제목은 절반에서 멈춤) · 짧은 값 · 스위치 그대로 · 320 · 390 넘침 없음 (${notes.join(', ')})`);
+}
+
+if (targets.includes('/data-display/list')) {
+  console.log('▸ ListItem 긴 값 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await listLongValueChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await listLongValueChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// #29 그래프 말풍선 — 카드 맨 아래 그래프의 마지막 막대를 가리키거나(마우스) 골라도(End) 말풍선이 카드에 잘리지 않는다.
+// 잘림은 네 모서리(둥근 모서리만큼 안쪽)에서 elementFromPoint 가 말풍선을 돌려주는지로 본다(재는 동안만 pointer-events 를 켠다).
+// 아래가 넉넉하면 자리가 전과 같고(그래프 칸 원점 + 가리킨 점, 좌우는 칸 안으로), 화면 아래 끝이면 막대 위로 올라가 막대를 덮지 않는다
+const CHART_TIP_CASES = [
+  { path: '/backoffice/uptime-bars', mark: '[data-day]', kind: 'uptime' as const },
+  { path: '/backoffice/funnel-chart', mark: '[data-step]', kind: 'funnel' as const },
+];
+
+async function chartTooltipChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  for (const c of CHART_TIP_CASES.filter((x) => targets.includes(x.path))) {
+    for (const width of [1440, 390, 320]) {
+      const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+      page.setDefaultTimeout(8000);
+      const at = `${c.path} ${width}`;
+      try {
+        await go(page, c.path);
+        const fig = page.locator('main figure').filter({ has: page.locator('figcaption', { hasText: '카드 맨 아래에 둘 때' }) }).first();
+        const img = fig.getByRole('img').first();
+        const measure = () =>
+          img.evaluate(
+            (box, { mark, kind }) => {
+              const tip = box.querySelector<HTMLElement>('[popover]');
+              if (!tip) return null;
+              const marks = [...box.querySelectorAll<HTMLElement>(mark)];
+              const b = box.getBoundingClientRect();
+              const t = tip.getBoundingClientRect();
+              const m = marks.at(-1)!.getBoundingClientRect();
+              // 전의 자리 — 그래프가 넘기는 x · y 를 그대로 셈한다
+              const w = b.width;
+              const x = kind === 'uptime' ? ((marks.length - 0.5) / marks.length) * w : m.left - b.left + m.width / 2;
+              const y = kind === 'uptime' ? 36 : m.bottom - b.top + 4;
+              const left = b.left + Math.min(Math.max(x, 80), Math.max(80, w - 80)) - 80;
+              tip.style.pointerEvents = 'auto';
+              const k = (parseFloat(getComputedStyle(tip).borderTopLeftRadius) || 0) + 1;
+              const corners = [
+                [t.left + k, t.top + k],
+                [t.right - k, t.top + k],
+                [t.left + k, t.bottom - k],
+                [t.right - k, t.bottom - k],
+              ].map(([px, py]) => tip.contains(document.elementFromPoint(px!, py!)));
+              tip.style.pointerEvents = '';
+              // 가장 가까운 overflow 를 가린 조상(카드) 밖으로 나간 만큼 — 전에는 이만큼 잘렸다
+              let clip: Element | null = box.parentElement;
+              while (clip && getComputedStyle(clip).overflow === 'visible') clip = clip.parentElement;
+              const cr = clip?.getBoundingClientRect();
+              return {
+                open: tip.matches(':popover-open'),
+                corners,
+                dTop: t.top - (b.top + y),
+                dLeft: t.left - left,
+                overlap: t.left < m.right && t.right > m.left && t.top < m.bottom && t.bottom > m.top,
+                flipped: t.bottom <= m.top,
+                outside: cr ? Math.max(0, t.bottom - cr.bottom) : 0,
+                inView: t.top >= 0 && t.bottom <= innerHeight,
+                over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              };
+            },
+            { mark: c.mark, kind: c.kind },
+          );
+        type M = NonNullable<Awaited<ReturnType<typeof measure>>>;
+        const expectFull = (how: string, r: M | null, same: boolean) => {
+          if (!r) return void problems.push(`${at} ${how}: 말풍선이 안 뜸`);
+          if (!r.open) problems.push(`${at} ${how}: 최상위 층이 아님`);
+          if (r.corners.some((v) => !v)) problems.push(`${at} ${how}: 모서리가 가려짐 ${JSON.stringify(r.corners)}`);
+          if (r.overlap) problems.push(`${at} ${how}: 말풍선이 가리킨 막대를 덮음`);
+          if (r.over > 0) problems.push(`${at} ${how}: 가로 넘침 ${r.over}px`);
+          if (same && (Math.abs(r.dTop) > 0.5 || Math.abs(r.dLeft) > 0.5)) problems.push(`${at} ${how}: 전 자리에서 ${r.dLeft.toFixed(2)}, ${r.dTop.toFixed(2)}px 어긋남`);
+        };
+        // 아래가 넉넉할 때 — 마우스로 마지막 막대
+        await img.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        const mb = (await img.locator(c.mark).last().boundingBox())!;
+        await page.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2);
+        await page.waitForTimeout(50);
+        const hover = await measure();
+        expectFull('마우스', hover, true);
+        if (hover && width === 1440) notes.push(`${c.path.split('/').pop()} 카드 밖 ${hover.outside.toFixed(0)}px 도 보임`);
+        // 키보드 — 포커스 후 End
+        await page.mouse.move(1, 1);
+        await img.focus();
+        await page.keyboard.press('End');
+        await page.waitForTimeout(50);
+        expectFull('End 키', await measure(), true);
+        // 페이지를 굴려도 그래프 칸을 따라간다
+        await page.evaluate(() => window.scrollBy(0, 40));
+        await page.waitForTimeout(100);
+        expectFull('굴린 뒤', await measure(), true);
+        // 화면 아래 끝(그래프 칸 아래 끝 = 화면 아래 끝) — 막대 위로 올라가 화면 안
+        await img.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+        await page.waitForTimeout(100);
+        await page.keyboard.press('Home');
+        await page.keyboard.press('End');
+        await page.waitForTimeout(50);
+        const edge = await measure();
+        expectFull('화면 아래 끝', edge, false);
+        if (edge && !edge.inView) problems.push(`${at} 화면 아래 끝: 말풍선이 화면 밖`);
+        if (edge && !edge.flipped) problems.push(`${at} 화면 아래 끝: 막대 위로 올라가지 않음`);
+        await page.keyboard.press('Escape');
+        if (await img.evaluate((el) => !!el.querySelector('[popover]'))) problems.push(`${at}: Esc 로 닫히지 않음`);
+      } catch (e) {
+        problems.push(`${at}: 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+      }
+      if (errors.length) problems.push(`${at}: 콘솔 오류 ${errors.join(' | ')}`);
+      await close();
+    }
+  }
+  if (problems.length) fail(`${label} 그래프 말풍선: ${problems.join(', ')}`);
+  else ok(`${label} 그래프 말풍선: 카드 맨 아래에서도 네 모서리 보임 · 최상위 층 · 넉넉하면 전 자리(±0.5px, 마우스 · End · 굴린 뒤) · 화면 아래 끝이면 막대 위 · 막대를 덮지 않음 · 1440/390/320 가로 넘침 없음 (${notes.join(', ')})`);
+}
+
+if (CHART_TIP_CASES.some((x) => targets.includes(x.path))) {
+  console.log('▸ 그래프 말풍선 — 카드 맨 아래 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await chartTooltipChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await chartTooltipChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// #29 이어서 — ScheduleTimeline 은 말풍선이 굴림 칸에 잘리지 않으므로, 옆으로 굴려 고른 막대가 가려지면 닫히고 보이는 동안은 막대의 보이는 부분 위에 있다.
+// HeatmapGrid 첫 줄은 화면 아래 끝이면 칸 위로 올라간다. Popover API 가 없는 브라우저(showPopover 를 지운 창)에서도 고정 위치로 뜨고 오류가 없다
+const tipState = (page: Page, scope: string) =>
+  page.evaluate((sel) => {
+    const tip = document.querySelector<HTMLElement>(`${sel} [popover]`);
+    if (!tip) return null;
+    const t = tip.getBoundingClientRect();
+    tip.style.pointerEvents = 'auto';
+    const k = (parseFloat(getComputedStyle(tip).borderTopLeftRadius) || 0) + 1;
+    const seen = [
+      [t.left + k, t.top + k],
+      [t.right - k, t.top + k],
+      [t.left + k, t.bottom - k],
+      [t.right - k, t.bottom - k],
+    ].every(([x, y]) => tip.contains(document.elementFromPoint(x!, y!)));
+    tip.style.pointerEvents = '';
+    return { left: t.left, right: t.right, top: t.top, bottom: t.bottom, cx: (t.left + t.right) / 2, seen, vh: innerHeight };
+  }, scope);
+
+async function chartTooltipMoreChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  if (targets.includes('/backoffice/schedule-timeline')) {
+    for (const width of [1440, 390]) {
+      const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+      page.setDefaultTimeout(8000);
+      const at = `schedule-timeline ${width}`;
+      try {
+        await go(page, '/backoffice/schedule-timeline');
+        // 간트 예제 — 칸보다 넓어 옆으로 굴러가고, 끌어서 기간을 바꾼다
+        const scroller = page.locator('main figure').filter({ has: page.locator('figcaption', { hasText: '끌어서 기간 바꾸기' }) }).locator('.overflow-x-auto').first();
+        await scroller.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        // 첫 막대의 시작을 이름 칸 바로 오른쪽에 오게 굴리고, 그 막대의 보이는 부분 가운데를 가리킨다
+        const pick = () =>
+          scroller.evaluate((s) => {
+            const v = s.getBoundingClientRect();
+            const name = s.querySelector<HTMLElement>('.sticky')!.offsetWidth;
+            const bar = s.querySelector<HTMLElement>('[role="listitem"] > [aria-label]')!;
+            s.scrollLeft += bar.getBoundingClientRect().left - (v.left + name + 8);
+            const r = bar.getBoundingClientRect();
+            const l = Math.max(r.left, v.left + name);
+            const rr = Math.min(r.right, v.right);
+            return rr - l >= 40 ? { i: 0, x: (l + rr) / 2, y: r.top + r.height / 2 } : null;
+          });
+        const track = (i: number) =>
+          scroller.evaluate((s, n) => {
+            const v = s.getBoundingClientRect();
+            const name = s.querySelector<HTMLElement>('.sticky')!.offsetWidth;
+            const r = [...s.querySelectorAll<HTMLElement>('[role="listitem"] > [aria-label]')][n]!.getBoundingClientRect();
+            return { left: Math.max(r.left, v.left + name), right: Math.min(r.right, v.right), tl: v.left + name, tr: v.right };
+          }, i);
+        // 막대가 이름 칸 밑(왼쪽)으로 다 들어가게 굴린다
+        const scrollOut = (i: number) =>
+          scroller.evaluate((s, n) => {
+            const v = s.getBoundingClientRect();
+            const name = s.querySelector<HTMLElement>('.sticky')!.offsetWidth;
+            const r = [...s.querySelectorAll<HTMLElement>('[role="listitem"] > [aria-label]')][n]!.getBoundingClientRect();
+            s.scrollLeft += r.right - (v.left + name) + 16;
+          }, i);
+        let hidden = 0;
+        let kept = 0;
+        for (const how of ['마우스', '포커스'] as const) {
+          await page.mouse.move(1, 1);
+          const b = await pick();
+          await page.waitForTimeout(80);
+          if (!b) throw new Error('보이는 막대가 없음');
+          if (how === '마우스') await page.mouse.move(b.x, b.y);
+          else await scroller.evaluate((s, n) => [...s.querySelectorAll<HTMLElement>('[role="listitem"] > [aria-label]')][n]!.focus(), b.i);
+          await page.waitForTimeout(80);
+          if (!(await tipState(page, 'main'))?.seen) problems.push(`${at} ${how}: 말풍선이 안 보임`);
+          // 조금 굴려 막대가 아직 보이면 말풍선 가운데가 막대의 보이는 부분 위
+          await scroller.evaluate((s) => (s.scrollLeft += 12));
+          await page.waitForTimeout(150);
+          const a = await tipState(page, 'main');
+          const vis = await track(b.i);
+          if (vis.right > vis.left && (!a || a.cx < vis.left - 0.5 || a.cx > vis.right + 0.5)) problems.push(`${at} ${how}: 조금 굴린 뒤 말풍선 가운데(${a?.cx.toFixed(1)})가 보이는 막대 [${vis.left.toFixed(1)}, ${vis.right.toFixed(1)}] 밖`);
+          // 다 가려지게 굴리면 닫히거나(포커스 · 마우스 아래 막대 없음), 마우스 아래 새 막대의 말풍선이면 그 가운데가 굴림 칸의 보이는 띠 안
+          await scrollOut(b.i);
+          await page.waitForTimeout(200);
+          const gone = await track(b.i);
+          const z = await tipState(page, 'main');
+          // 넓은 화면은 끝까지 굴려도 막대가 조금 남는다 — 포커스면 말풍선이 남은 부분 위에 있어야 한다
+          // (마우스면 굴린 뒤 마우스 아래로 온 다른 막대의 말풍선일 수 있어 아래의 칸 안 검사만 한다)
+          if (gone.right > gone.left && how === '포커스') {
+            if (!z || z.cx < gone.left - 0.5 || z.cx > gone.right + 0.5) problems.push(`${at} ${how}: 끝까지 굴린 뒤 말풍선 가운데(${z?.cx.toFixed(1)})가 남은 막대 [${gone.left.toFixed(1)}, ${gone.right.toFixed(1)}] 밖`);
+            else kept++;
+          } else if (!z) hidden++;
+          else if (z.cx < gone.tl - 0.5 || z.cx > gone.tr + 0.5) problems.push(`${at} ${how}: 막대가 가려졌는데 말풍선(가운데 ${z.cx.toFixed(1)})이 굴림 칸 [${gone.tl.toFixed(1)}, ${gone.tr.toFixed(1)}] 밖에 남음`);
+          else kept++;
+        }
+        if (width === 390 && hidden === 0) problems.push(`${at}: 막대를 다 가려도 말풍선이 한 번도 닫히지 않음`);
+        notes.push(`${width}: 다 가려져 닫힘 ${hidden} · 칸 안 보이는 막대 위 ${kept}`);
+        // 끄는 동안 말풍선이 막대를 따라가고 기간이 바뀐다(굴림으로 닫히지 않음)
+        await page.mouse.move(1, 1);
+        await page.keyboard.press('Escape');
+        const d = await pick();
+        await page.waitForTimeout(80);
+        if (!d) throw new Error('보이는 막대가 없음');
+        const text = () => page.evaluate(() => document.querySelector<HTMLElement>('main [popover]')?.textContent ?? null);
+        await page.mouse.move(d.x, d.y);
+        await page.waitForTimeout(80);
+        const before = await text();
+        await page.mouse.down();
+        await page.mouse.move(d.x + 60, d.y, { steps: 6 });
+        await page.waitForTimeout(120);
+        const during = await text();
+        await page.mouse.up();
+        if (!during) problems.push(`${at}: 끄는 동안 말풍선이 사라짐`);
+        else if (during === before) problems.push(`${at}: 끌어도 말풍선 기간이 그대로 (${during})`);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (over > 0) problems.push(`${at}: 가로 넘침 ${over}px`);
+      } catch (e) {
+        problems.push(`${at}: 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+      }
+      if (errors.length) problems.push(`${at}: 콘솔 오류 ${errors.join(' | ')}`);
+      await close();
+    }
+    notes.push('ScheduleTimeline 굴려 가리면 닫히거나 칸 안 · 끄는 동안 유지');
+  }
+  if (targets.includes('/backoffice/heatmap-grid')) {
+    const { page, errors, close } = await open(browser, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+    page.setDefaultTimeout(8000);
+    try {
+      await go(page, '/backoffice/heatmap-grid');
+      const img = page.locator('main figure [role="img"]').first();
+      const cell = img.locator('[data-cell="0-5"]');
+      await img.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      let r = (await cell.boundingBox())!;
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await page.waitForTimeout(80);
+      const room = await tipState(page, 'main figure');
+      if (!room?.seen || Math.abs(room.top - (r.y + r.height + 4)) > 0.5) problems.push(`heatmap 첫 줄: 넉넉할 때 칸 아래 4px 가 아님 (${room?.top.toFixed(1)} ≠ ${(r.y + r.height + 4).toFixed(1)})`);
+      await page.mouse.move(1, 1);
+      // 첫 줄 칸 아래 끝 = 화면 아래 끝 — 그래프가 페이지 위쪽이라 굴리는 대신 창 높이를 줄인다
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(80);
+      r = (await cell.boundingBox())!;
+      await page.setViewportSize({ width: 1440, height: Math.ceil(r.y + r.height + 4) });
+      await page.waitForTimeout(150);
+      r = (await cell.boundingBox())!;
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await page.waitForTimeout(80);
+      const edge = await tipState(page, 'main figure');
+      if (!edge?.seen || edge.bottom > r.y + 0.5 || edge.bottom > edge.vh) problems.push(`heatmap 첫 줄: 화면 아래 끝에서 칸 위로 올라가지 않음 (말풍선 아래 ${edge?.bottom.toFixed(1)}, 칸 위 ${r.y.toFixed(1)})`);
+    } catch (e) {
+      problems.push(`heatmap: 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`heatmap: 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+    notes.push('HeatmapGrid 첫 줄 넉넉하면 칸 아래 · 화면 끝이면 칸 위');
+  }
+  if (targets.includes('/backoffice/uptime-bars')) {
+    const { page, errors, close } = await open(browser, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+    page.setDefaultTimeout(8000);
+    try {
+      // Popover API 가 없는 브라우저 흉내 — 함수를 지우고, popover 속성의 기본 숨김(display: none)도 그래프 말풍선만 푼다
+      await page.addInitScript(() => {
+        delete (HTMLElement.prototype as Partial<HTMLElement>).showPopover;
+        delete (HTMLElement.prototype as Partial<HTMLElement>).hidePopover;
+        document.addEventListener('DOMContentLoaded', () => {
+          const css = document.createElement('style');
+          css.textContent = '[role="img"] [popover] { display: block; }';
+          document.head.append(css);
+        });
+      });
+      await go(page, '/backoffice/uptime-bars');
+      const fig = page.locator('main figure').filter({ has: page.locator('figcaption', { hasText: '카드 맨 아래에 둘 때' }) }).first();
+      const img = fig.getByRole('img').first();
+      await img.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      const mb = (await img.locator('[data-day]').last().boundingBox())!;
+      await page.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2);
+      await page.waitForTimeout(80);
+      const s = await tipState(page, 'main figure');
+      const box = (await img.boundingBox())!;
+      if (!s?.seen) problems.push('Popover 없음: 말풍선이 안 보임');
+      else if (Math.abs(s.top - (box.y + 36)) > 0.5) problems.push(`Popover 없음: 자리가 전과 다름 (${s.top.toFixed(1)} ≠ ${(box.y + 36).toFixed(1)})`);
+    } catch (e) {
+      problems.push(`Popover 없음: 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`Popover 없음: 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+    notes.push('Popover API 없어도 고정 위치로 뜸');
+  }
+  if (problems.length) fail(`${label} 그래프 말풍선 (굴림 · 첫 줄 · Popover 없음): ${problems.join(', ')}`);
+  else if (notes.length) ok(`${label} 그래프 말풍선 (굴림 · 첫 줄 · Popover 없음): ${notes.join(' · ')}`);
+}
+
+if (['/backoffice/schedule-timeline', '/backoffice/heatmap-grid', '/backoffice/uptime-bars'].some((p) => targets.includes(p))) {
+  console.log('▸ 그래프 말풍선 — 굴림 · 첫 줄 뒤집기 · Popover 없음 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await chartTooltipMoreChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await chartTooltipMoreChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// ChatComposer 칩 줄(이슈 #33) — 넘치는 줄은 처음엔 끝 쪽만 흐리고 끝까지 밀면 처음 쪽만, Tab 으로 온 칩은 흐린 폭 안쪽에 멈추고 흐리지 않은 폭보다 긴 칩은 줄 가운데로.
+// 넘치지 않는 줄은 흐림 · 인라인 스타일 없이 전과 같은 자리, wrapSuggestions 예제는 가로로 넘치지 않고 칩이 모두 줄 안에 보이며, 뜬 뒤 칩이 움직이지 않는다 (Chromium · WebKit)
+async function composerStripChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  // 흐림은 인라인 마스크의 양 끝 색으로 읽는다 — var() 가 들어 있어 브라우저가 글을 바꾸지 않는다
+  const fogOf = (mask: string) => ({ start: /^linear-gradient\(to right, transparent /.test(mask), end: /transparent 100%\)$/.test(mask) });
+  for (const width of [300, 1440]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+    page.setDefaultTimeout(10000);
+    try {
+      await go(page, '/learning/chat-composer');
+      const strips = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('[role=group][aria-label="답변 예시"]')].map((g) => {
+            const s = g.parentElement!;
+            const S = s.getBoundingClientRect();
+            const chips = [...g.children].map((c) => {
+              const r = c.getBoundingClientRect();
+              return { left: r.left + scrollX, top: r.top + scrollY, right: r.right + scrollX, bottom: r.bottom + scrollY, w: r.width, h: r.height };
+            });
+            const box = { left: S.left + scrollX, top: S.top + scrollY, right: S.right + scrollX, bottom: S.bottom + scrollY, h: S.height };
+            const cs = getComputedStyle(s);
+            return { kind: s.closest('[data-smoke-strip]')?.getAttribute('data-smoke-strip') ?? '', box, chips, cw: s.clientWidth, sw: s.scrollWidth, style: s.getAttribute('style') ?? '', mask: s.style.maskImage || s.style.webkitMaskImage || '', computedMask: cs.maskImage !== 'none' || (cs.webkitMaskImage ?? 'none') !== 'none', scrollLeft: s.scrollLeft };
+          }),
+        );
+      const first = await strips();
+      await page.waitForTimeout(600);
+      const all = await strips();
+      // 뜬 뒤 들썩임 — 흐림은 그림만 바꾸고 자리는 바꾸지 않는다. 위쪽 box 예제가 뜬 뒤 두 줄이 되며 페이지가 밀리므로 줄 안의 자리로 본다
+      all.forEach((s, i) => {
+        const a0 = first[i];
+        if (!a0 || Math.abs(a0.box.h - s.box.h) > 0.5 || Math.abs(a0.box.right - a0.box.left - (s.box.right - s.box.left)) > 0.5) problems.push(`${width}px 줄 ${i} 크기가 뜬 뒤 바뀜`);
+        s.chips.forEach((c, j) => {
+          const a = a0?.chips[j];
+          if (!a || Math.abs(a.left - a0.box.left - (c.left - s.box.left)) > 0.5 || Math.abs(a.top - a0.box.top - (c.top - s.box.top)) > 0.5 || Math.abs(a.w - c.w) > 0.5) problems.push(`${width}px 줄 ${i} 칩 ${j} 뜬 뒤 움직임`);
+        });
+      });
+      const fog = all.find((s) => s.kind === 'fog');
+      const wrap = all.find((s) => s.kind === 'wrap');
+      if (!fog || !wrap) throw new Error('끝 흐림 · 줄 감기 예제를 찾지 못함');
+
+      // 넘치는 줄 — 처음엔 끝 쪽만
+      if (fog.sw <= fog.cw) problems.push(`${width}px 끝 흐림 예제가 넘치지 않음 (${fog.sw} ≤ ${fog.cw})`);
+      const f0 = fogOf(fog.mask);
+      if (!f0.end || f0.start || !fog.computedMask) problems.push(`${width}px 처음 흐림 ${JSON.stringify(f0)} 마스크 ${fog.computedMask} — 끝 쪽만이어야 함`);
+      if (!fog.mask.includes('var(--space-12)')) problems.push(`${width}px 흐린 폭이 space.12 가 아님 (${fog.mask})`);
+      // 끝까지 밀면 처음 쪽만
+      const fogStrip = page.locator('[data-smoke-strip="fog"] [role=group]').locator('..');
+      await fogStrip.evaluate((s) => s.scrollTo({ left: s.scrollWidth }));
+      await page.waitForTimeout(200);
+      const f1 = fogOf(await fogStrip.evaluate((s) => s.style.maskImage || s.style.webkitMaskImage || ''));
+      if (f1.end || !f1.start) problems.push(`${width}px 끝까지 민 뒤 흐림 ${JSON.stringify(f1)} — 처음 쪽만이어야 함`);
+      // Tab 으로 온 칩은 흐린 폭(space.12) 안쪽에 멈춘다. 흐리지 않은 폭(양쪽 space.12 를 뺀 자리)보다 넓은 칩은 줄 가운데로(±1px) —
+      // 셋째 칩은 일부러 긴 칩이라 두 폭 모두 가운데로 가는 길을 지난다. 처음으로 되돌리고 첫 칩에서 둘째 · 셋째로
+      await fogStrip.evaluate((s) => s.scrollTo({ left: 0 }));
+      await page.waitForTimeout(200);
+      const chipsLoc = page.locator('[data-smoke-strip="fog"] [role=group] > *');
+      await chipsLoc.nth(0).focus();
+      for (const want of [1, 2]) {
+        // WebKit 은 Tab 이 단추를 건너뛴다 — Safari 의 Option+Tab 으로 칩을 옮긴다
+        await page.keyboard.press(browser.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab');
+        await page.waitForTimeout(400);
+        const k = await page.evaluate((want) => {
+          const s = document.querySelector<HTMLElement>('[data-smoke-strip="fog"] [role=group]')!.parentElement!;
+          const a = document.activeElement!;
+          const S = s.getBoundingClientRect();
+          const r = a.getBoundingClientRect();
+          return { on: a === s.querySelector('[role=group]')!.children[want], atMax: s.scrollLeft >= s.scrollWidth - s.clientWidth - 1, fits: r.width <= s.clientWidth - 96, right: r.right, edge: S.right - 48, centre: r.left + r.width / 2, stripCentre: S.left + S.width / 2 };
+        }, want);
+        const name = `${width}px Tab 으로 온 칩 ${want}`;
+        if (!k.on) problems.push(`${name}: 그 칩으로 가지 않음`);
+        else if (want === 2 && k.fits) problems.push(`${name}: 긴 칩이 흐리지 않은 폭 안에 들어감 — 가운데로 가는 길을 검사하지 못함`);
+        else if (k.fits && !k.atMax && k.right > k.edge + 1) problems.push(`${name}: 흐린 폭 안에 멈춤 (칩 오른쪽 ${Math.round(k.right)} > ${Math.round(k.edge)})`);
+        else if (!k.fits && Math.abs(k.centre - k.stripCentre) > 1) problems.push(`${name}: 줄 가운데가 아님 (칩 가운데 ${k.centre.toFixed(1)} · 줄 가운데 ${k.stripCentre.toFixed(1)})`);
+      }
+
+      // 줄 감기 — 가로로 넘치지 않고 칩이 모두 줄 안에 보이며, 흐림 없음
+      if (wrap.sw > wrap.cw + 0.5) problems.push(`${width}px 줄 감기 예제가 가로로 넘침 (${wrap.sw} > ${wrap.cw})`);
+      if (wrap.mask || wrap.style) problems.push(`${width}px 줄 감기 예제에 흐림 · 인라인 스타일 (${wrap.style})`);
+      for (const c of wrap.chips) if (c.left < wrap.box.left - 0.5 || c.right > wrap.box.right + 0.5 || c.top < wrap.box.top - 0.5 || c.bottom > wrap.box.bottom + 0.5) problems.push(`${width}px 줄 감기 칩이 줄 밖으로 나감`);
+      if (new Set(wrap.chips.map((c) => Math.round(c.top))).size < 2) problems.push(`${width}px 줄 감기 예제가 줄을 바꾸지 않음`);
+
+      // 넓은 화면의 넘치지 않는 줄 — 흐림 · 인라인 스타일이 없고 자리는 전과 같다(줄 높이 = 칩 + space.1 × 2, 첫 칩이 space.1 안쪽)
+      if (width === 1440) {
+        const still = all.filter((s) => !s.kind && s.sw <= s.cw);
+        if (!still.length) problems.push('1440px 넘치지 않는 칩 줄을 찾지 못함');
+        for (const s of still) {
+          if (s.style) problems.push(`1440px 넘치지 않는 줄에 인라인 스타일 (${s.style})`);
+          const c = s.chips[0]!;
+          if (Math.abs(s.box.h - (c.h + 8)) > 0.5 || Math.abs(c.left - s.box.left - 4) > 0.5 || Math.abs(c.top - s.box.top - 4) > 0.5) problems.push(`1440px 넘치지 않는 줄 자리가 다름 (줄 높이 ${s.box.h} · 칩 ${c.h} · 왼쪽 ${c.left - s.box.left})`);
+        }
+      }
+    } catch (e) {
+      problems.push(`${width}px 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${width}px 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} ChatComposer 칩 줄: ${problems.join(', ')}`);
+  else ok(`${label} ChatComposer 칩 줄: 300 · 1440 에서 넘치면 처음엔 끝 쪽만(space.12) · 끝까지 밀면 처음 쪽만 흐림 · Tab 으로 온 칩은 흐린 폭 안쪽(긴 칩은 줄 가운데 ±1px) · 줄 감기는 넘침 없이 칩이 다 보임 · 넘치지 않는 줄은 흐림 없이 전과 같은 자리 · 뜬 뒤 칩이 움직이지 않음`);
+}
+
+if (targets.includes('/learning/chat-composer')) {
+  console.log('▸ ChatComposer 칩 줄 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await composerStripChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await composerStripChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

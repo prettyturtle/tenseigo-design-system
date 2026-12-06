@@ -1,7 +1,7 @@
 'use client';
 import { Check } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
-import { useCallback, useId, useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useCallback, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Button } from '../actions/Button.tsx';
 import { Icon, type LucideIcon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
@@ -59,6 +59,11 @@ export function Menu({ trigger, items, onSelect, selectedValue, label, open: ope
   const panelRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const sheet = useSheetPresentation(presentation);
+  // 키보드(Enter · Space — click 의 detail 이 0)로 열었는가. 손가락 · 마우스 · 펜으로 연 시트는 항목이 아니라 면에 포커스를 둔다 —
+  // 모바일 Safari 는 누른 버튼에 포커스를 주지 않아, 첫 항목으로 옮긴 포커스가 포커스 선으로 보여 이미 고른 것처럼 읽힌다
+  const [byKeyboard, setByKeyboard] = useState(true);
+  // 닫히면 잊는다 — 앱이 open 으로 다시 열 때(단축키 등)는 어떻게 열었는지 모르므로 예전처럼 항목에 포커스
+  if (!open && !byKeyboard) setByKeyboard(true);
   const close = useCallback(() => setOpen(false), [setOpen]);
   // 시트로 열면 바깥 누름·Esc 는 시트가 받는다
   useDismiss(open && !sheet, anchorRef, panelRef, close);
@@ -75,13 +80,16 @@ export function Menu({ trigger, items, onSelect, selectedValue, label, open: ope
     <>
       {trigger({
         ref: anchorRef,
-        onClick: () => setOpen(!open),
+        onClick: (e) => {
+          setByKeyboard(e.detail === 0);
+          setOpen(!open);
+        },
         'aria-expanded': open,
         'aria-haspopup': 'menu',
         'aria-controls': open ? id : undefined,
       })}
       {sheet ? (
-        <MenuSheet open={open} id={id} label={label} items={items} selectedValue={selectedValue} onChoose={choose} onClose={close} />
+        <MenuSheet open={open} id={id} label={label} items={items} selectedValue={selectedValue} initialFocus={byKeyboard ? 'item' : 'panel'} onChoose={choose} onClose={close} />
       ) : (
         <AnimatePresence>
           {open && (
@@ -108,14 +116,36 @@ export function Menu({ trigger, items, onSelect, selectedValue, label, open: ope
 
 /** 메뉴 항목 사이를 화살표·Home·End 로 옮긴다. onTab 을 주면 Tab 으로 나갈 때 부른다 (떠 있는 메뉴는 닫힌다) */
 export function moveMenuFocus(e: KeyboardEvent<HTMLElement>, onTab?: () => void) {
-  const list = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)')];
-  const at = list.indexOf(document.activeElement as HTMLButtonElement);
-  const to = rovingIndex(e.key, at, list.length, { orientation: 'vertical' });
-  if (to !== null) {
-    e.preventDefault();
-    list[to]?.focus();
-  } else if (e.key === 'Tab') onTab?.();
+  if (stepMenuFocus(e.currentTarget, e.key)) e.preventDefault();
+  else if (e.key === 'Tab') onTab?.();
 }
+
+/** menu 안 항목으로 포커스를 옮긴다 — 아직 항목에 없으면 ↓ · Home 은 첫 항목, ↑ · End 는 끝 항목. 받지 않는 키면 false */
+function stepMenuFocus(menu: HTMLElement, key: string) {
+  const list = [...menu.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]:not(:disabled)')];
+  const at = list.indexOf(document.activeElement as HTMLButtonElement);
+  const to = rovingIndex(key, at, list.length, { orientation: 'vertical' });
+  if (to === null) return false;
+  list[to]?.focus();
+  return true;
+}
+
+/**
+ * 면에 포커스가 있는 시트(손가락으로 열었다)에서도 화살표 · Home · End 가 항목으로 들어가게 시트 창에서 키를 받는다.
+ * 면은 항목 목록의 바깥이라 목록의 onKeyDown 까지 키가 오지 않는다
+ */
+const enterMenuFromPanel = (menu: HTMLDivElement | null) => {
+  const root = menu?.closest<HTMLElement>('dialog, [role="dialog"]');
+  if (!menu || !root) return;
+  const onKey = (e: globalThis.KeyboardEvent) => {
+    // 창에 직접 단 처리기라 React 처리기보다 먼저 불린다 — 그래서 누른 자리로만 거른다: 면(목록을 담은 쪽)에서 누른 키만 받고,
+    // 항목의 키는 목록의 onKeyDown 이, 손잡이 · 「취소」 같은 다른 버튼의 키는 그 버튼이 받는다
+    if (!(e.target instanceof Node) || !e.target.contains(menu)) return;
+    if (stepMenuFocus(menu, e.key)) e.preventDefault();
+  };
+  root.addEventListener('keydown', onKey);
+  return () => root.removeEventListener('keydown', onKey);
+};
 
 /** 열 때 포커스를 줄 항목 — 고른 항목, 없으면 첫 항목 */
 const firstValue = (items: MenuEntry[], selectedValue?: string) => {
@@ -123,13 +153,13 @@ const firstValue = (items: MenuEntry[], selectedValue?: string) => {
   return (enabled.find((x) => x.value === selectedValue) ?? enabled[0])?.value;
 };
 
-function MenuRows({ items, selectedValue, onChoose, tabbable }: { items: MenuEntry[]; selectedValue?: string; onChoose: (v: string) => void; tabbable?: boolean }) {
+function MenuRows({ items, selectedValue, onChoose, tabbable, focusOnOpen }: { items: MenuEntry[]; selectedValue?: string; onChoose: (v: string) => void; tabbable?: boolean; focusOnOpen?: boolean }) {
   const first = firstValue(items, selectedValue);
   return items.map((item, i) =>
     item === 'separator' ? (
       <div key={`s${i}`} role="separator" className="mx-2 my-1 h-px bg-border" />
     ) : (
-      <MenuRow key={item.value} item={item} first={item.value === first} tabbable={tabbable} checkable={selectedValue !== undefined} checked={item.value === selectedValue} onChoose={onChoose} />
+      <MenuRow key={item.value} item={item} first={item.value === first} focusOnOpen={focusOnOpen} tabbable={tabbable} checkable={selectedValue !== undefined} checked={item.value === selectedValue} onChoose={onChoose} />
     ),
   );
 }
@@ -203,10 +233,12 @@ export interface MenuSheetProps {
   cancelLabel?: string;
   contained?: boolean;
   onClosed?: () => void;
+  /** 열 때 포커스 — item(기본): 고른 항목, 없으면 첫 항목. panel: 시트 면(손가락 · 마우스로 열었을 때 — 항목에 포커스 선이 보이지 않게). 면에서도 ↑ ↓ · Tab 으로 항목에 들어간다 */
+  initialFocus?: 'item' | 'panel';
 }
 
 /** 아래 시트에 담은 메뉴 — 항목 목록 아래 떨어진 「취소」. ActionSheet 와 휴대폰의 Menu 가 같이 쓴다 */
-export function MenuSheet({ open, id, label, title, description, items, selectedValue, onChoose, onClose, cancelLabel, contained, onClosed }: MenuSheetProps) {
+export function MenuSheet({ open, id, label, title, description, items, selectedValue, onChoose, onClose, cancelLabel, contained, onClosed, initialFocus = 'item' }: MenuSheetProps) {
   const t = useUiText();
   return (
     <Sheet
@@ -224,8 +256,8 @@ export function MenuSheet({ open, id, label, title, description, items, selected
       }
     >
       {/* 항목 글자가 제목과 같은 줄에서 시작하게 줄 안쪽 여백만큼 내어 둔다 */}
-      <div id={id} role="menu" aria-label={label} onKeyDown={(e) => (e.key === 'Tab' ? tabOutOfMenu(e) : moveMenuFocus(e))} className="-mx-3">
-        <MenuRows items={items} selectedValue={selectedValue} onChoose={onChoose} tabbable />
+      <div ref={enterMenuFromPanel} id={id} role="menu" aria-label={label} onKeyDown={(e) => (e.key === 'Tab' ? tabOutOfMenu(e) : moveMenuFocus(e))} className="-mx-3">
+        <MenuRows items={items} selectedValue={selectedValue} onChoose={onChoose} tabbable focusOnOpen={initialFocus === 'item'} />
       </div>
     </Sheet>
   );
@@ -239,6 +271,7 @@ export function MenuRow({
   checked,
   onChoose,
   tabbable,
+  focusOnOpen = true,
 }: {
   item: MenuItem;
   first: boolean;
@@ -247,6 +280,8 @@ export function MenuRow({
   onChoose: (v: string) => void;
   /** 첫 항목을 Tab 순서에 넣는다 (시트 안 메뉴 — 떠 있는 메뉴는 열릴 때 포커스가 들어오고 Tab 이면 닫힌다) */
   tabbable?: boolean;
+  /** false 면 첫 항목이어도 열릴 때 포커스를 받지 않는다 (시트가 면에 포커스를 둘 때) */
+  focusOnOpen?: boolean;
 }) {
   const { pressProps } = usePress<HTMLButtonElement>({ disabled: item.disabled });
   const id = useId();
@@ -261,7 +296,7 @@ export function MenuRow({
       aria-labelledby={item.description ? `${id}-l` : undefined}
       aria-describedby={item.description ? `${id}-d` : undefined}
       tabIndex={tabbable && first ? 0 : -1}
-      data-autofocus={first || undefined}
+      data-autofocus={(first && focusOnOpen) || undefined}
       disabled={item.disabled}
       {...pressProps}
       onClick={() => onChoose(item.value)}

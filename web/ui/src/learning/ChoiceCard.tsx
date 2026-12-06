@@ -78,7 +78,11 @@ export interface ChoiceShellProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
 const shellLayout: Record<ChoiceShellProps['layout'], { button: string; face: string }> = {
   row: { button: 'w-full text-left', face: 'flex min-h-(--choice-min-height) items-center gap-3 py-3 pr-[calc(var(--choice-mark-size)+var(--spacing)*3)] pl-4' },
   card: { button: 'w-full', face: 'grid aspect-[3/4] place-items-center p-3' },
-  tile: { button: 'size-full', face: 'grid h-full min-h-(--choice-min-height) place-items-center px-(--choice-key-size) py-3 text-center' },
+  // tile: 왼쪽 빈 조각(::before)이 오른쪽 도장 자리와 같은 폭을 채워 글을 가운데 두고, 글이 안 들어가면 그 조각만 줄어든다(space.1 까지)
+  tile: {
+    button: 'size-full',
+    face: 'flex h-full min-h-(--choice-min-height) items-center justify-center py-3 pr-(--choice-key-size) pl-1 text-center before:basis-[calc(var(--choice-key-size)-var(--spacing))] *:max-w-full *:shrink-0',
+  },
 };
 const markPlace: Record<ChoiceShellProps['markAt'], string> = {
   end: 'top-1/2 right-2 size-(--choice-mark-size) -translate-y-1/2',

@@ -1,5 +1,7 @@
-import { AnswerLine } from '@tenseigo/ui/learning/AnswerLine';
+import { AnswerLine, type AnswerTile } from '@tenseigo/ui/learning/AnswerLine';
 import contract from '@tenseigo/ui/learning/AnswerLine.contract.json';
+import type { WordTileSize } from '@tenseigo/ui/learning/WordTile';
+import { useState } from 'react';
 import { ContractPanel, Example, PageHeader, PropsTable, Section, Variant, VariantGrid, type PageMeta } from '../../kit';
 import { SENTENCE_CODE, SentenceDemo } from './SentenceDemo.tsx';
 
@@ -17,6 +19,30 @@ const TILES = [
   { id: 'c', text: 'です' },
 ];
 const noop = () => {};
+
+// 「I eat breakfast with my family before going to school」을 섞어 둔 조각 10개
+const EN: AnswerTile[] = ['breakfast', 'I', 'school', 'with', 'eat', 'before', 'my', 'going', 'family', 'to'].map((w) => ({ id: w, text: w }));
+// 후리가나가 섞인 문제 — size="sm" 이면 후리가나 없는 조각도 같은 읽기 자리를 둔다
+const JA_SM: AnswerTile[] = [
+  { id: 'gakkou', text: '{学校|がっこう}に' },
+  { id: 'mae', text: '{行|い}く{前|まえ}に' },
+  { id: 'asagohan', text: '{朝|あさ}ごはんを' },
+  { id: 'tabemasu', text: '{食|た}べます' },
+  { id: 'kazoku', text: '{家族|かぞく}と' },
+  { id: 'watashi', text: '{私|わたし}は' },
+  { id: 'itsumo', text: 'いつも' },
+];
+
+/** 크기 비교 — 고르는 동안의 모양도 보이게 직접 눌러 볼 수 있다 */
+function SizeDemo({ tiles, size, label }: { tiles: AnswerTile[]; size: WordTileSize; label: string }) {
+  const [value, setValue] = useState<string[]>([]);
+  return (
+    <div className="flex w-full flex-col gap-2" data-smoke-tiles={label}>
+      <p className="text-caption text-text-muted">{label === 'md' ? '기본 (md)' : label === 'sm' ? 'size="sm"' : 'size="sm" · 후리가나가 섞인 문제'}</p>
+      <AnswerLine className="w-full" tiles={tiles} value={value} onChange={setValue} size={size} />
+    </div>
+  );
+}
 
 export default function AnswerLinePage() {
   return (
@@ -70,6 +96,75 @@ TAnswerLine(tiles = tiles, value = value, onChange = { value = it }, result = TA
             <AnswerLine className="w-full" tiles={TILES} value={['b', 'a', 'c']} result="wrong" onChange={noop} />
           </Variant>
         </VariantGrid>
+      </Section>
+
+      <Section
+        title="크기"
+        description="영어 문장처럼 조각이 많고 후리가나가 없는 문제는 size=&quot;sm&quot; 으로 조각을 작게 그립니다. 글자는 본문 크기, 높이는 44, 좌우 여백은 12 입니다. 문제 하나의 모든 조각(답 줄 · 보관함 · 빈 칸)이 같은 크기를 쓰고, 조각 하나라도 후리가나가 있으면 모든 조각이 읽기 자리를 두어 높이가 같습니다. 기본(md)은 그대로입니다."
+      >
+        <Example
+          title="조각 10개 — 기본과 size=&quot;sm&quot;"
+          description="같은 조각 10개를 좁은 화면에서 보면 sm 은 기본보다 보관함 줄 수가 줄어듭니다. 조각 수에 따라 크기를 저절로 바꾸지 않으니, 문제를 만들 때 고릅니다."
+          code={{
+            web: `const tiles = ['breakfast', 'I', 'school', 'with', 'eat', 'before', 'my', 'going', 'family', 'to']
+  .map((w) => ({ id: w, text: w }));
+
+<AnswerLine tiles={tiles} value={value} onChange={setValue} />
+<AnswerLine tiles={tiles} value={value} onChange={setValue} size="sm" />`,
+            swift: `let tiles = ["breakfast", "I", "school", "with", "eat", "before", "my", "going", "family", "to"]
+  .map { TAnswerTile(id: $0, text: $0) }
+
+TAnswerLine(tiles: tiles, value: $value)
+TAnswerLine(tiles: tiles, value: $value, size: .sm)`,
+            kotlin: `val tiles = listOf("breakfast", "I", "school", "with", "eat", "before", "my", "going", "family", "to")
+  .map { TAnswerTile(id = it, text = it) }
+
+TAnswerLine(tiles = tiles, value = value, onChange = { value = it })
+TAnswerLine(tiles = tiles, value = value, onChange = { value = it }, size = TWordTileSize.Sm)`,
+          }}
+        >
+          <div className="grid w-full gap-8">
+            <SizeDemo tiles={EN} size="md" label="md" />
+            <SizeDemo tiles={EN} size="sm" label="sm" />
+          </div>
+        </Example>
+        <Example
+          title="후리가나가 섞인 문제"
+          description="size=&quot;sm&quot; 에서도 후리가나는 그대로 그립니다. 「いつも」처럼 후리가나가 없는 조각도 같은 읽기 자리를 두어, 글자를 크게 해도 조각 높이가 같습니다."
+          code={{
+            web: `<AnswerLine
+  tiles={[
+    { id: 'gakkou', text: '{学校|がっこう}に' },
+    { id: 'itsumo', text: 'いつも' },
+    // …
+  ]}
+  value={value}
+  onChange={setValue}
+  size="sm"
+/>`,
+            swift: `TAnswerLine(
+  tiles: [
+    TAnswerTile(id: "gakkou", text: "{学校|がっこう}に"),
+    TAnswerTile(id: "itsumo", text: "いつも"),
+    // …
+  ],
+  value: $value,
+  size: .sm
+)`,
+            kotlin: `TAnswerLine(
+  tiles = listOf(
+    TAnswerTile(id = "gakkou", text = "{学校|がっこう}に"),
+    TAnswerTile(id = "itsumo", text = "いつも"),
+    // …
+  ),
+  value = value,
+  onChange = { value = it },
+  size = TWordTileSize.Sm,
+)`,
+          }}
+        >
+          <SizeDemo tiles={JA_SM} size="sm" label="sm-ruby" />
+        </Example>
       </Section>
 
       <Section title="속성">

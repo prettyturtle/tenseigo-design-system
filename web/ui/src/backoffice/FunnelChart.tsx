@@ -64,7 +64,7 @@ export function FunnelChart({ label, steps, format, formatRate, tone = 'accent',
   const rate = (r: number | null) => (r === null ? t.descEmpty : pct(r));
   const [ref, w] = useElementWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
-  const [tip, setTip] = useState({ x: 0, y: 0 });
+  const [tip, setTip] = useState({ x: 0, y: 0, above: 0 });
   const rows = funnelRates(steps);
   const n = rows.length;
 
@@ -73,7 +73,7 @@ export function FunnelChart({ label, steps, format, formatRate, tone = 'accent',
     if (!el || !ref.current) return;
     const box = ref.current.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    setTip({ x: r.left - box.left + r.width / 2, y: r.bottom - box.top + 4 });
+    setTip({ x: r.left - box.left + r.width / 2, y: r.bottom - box.top + 4, above: r.top - box.top - 4 });
   };
   const pick = (i: number | null) => {
     setActive(i);
@@ -125,7 +125,7 @@ export function FunnelChart({ label, steps, format, formatRate, tone = 'accent',
           </div>
         ))}
         {cur && w > 0 && (
-          <ChartTooltip x={tip.x} y={tip.y} width={w} title={cur.label}>
+          <ChartTooltip x={tip.x} y={tip.y} above={tip.above} width={w} title={cur.label}>
             <span className="font-semibold tabular-nums">{num(cur.value)}</span>
             {cur.fromPrev !== null && (
               <span className="tabular-nums">
