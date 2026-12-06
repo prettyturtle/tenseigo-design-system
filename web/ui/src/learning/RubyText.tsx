@@ -1,5 +1,5 @@
 'use client';
-import { Fragment, useLayoutEffect, useMemo, useRef, type HTMLAttributes } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
 import { graphemes } from '../lib/graphemes.ts';
 import { parseRuby, type RubySegment } from '../lib/ruby.ts';
@@ -134,4 +134,14 @@ export function RubyText({ children, segments, pron, showReading = true, progres
       <span className="pron">{pron}</span>
     </span>
   );
+}
+
+/**
+ * 글 그대로인 글(한국어 설명 등) 안의 `{漢字|かんじ}` 만 후리가나로 — 나머지는 적힌 그대로(줄바꿈 포함)이고 lang="ja" 는 그 조각에만 붙는다.
+ * SpeakerBubble · ChatThread 의 plainRuby 가 쓴다. 감싸는 블록 요소의 글자 크기를 따른다
+ * @internal 부품 안에서만 쓴다 — 쓰는 앱은 plainRuby 속성을 쓴다
+ */
+export function rubyInPlain(source: string): ReactNode[] {
+  // 조각을 다시 표기 문자열로 넘긴다 — segments 배열을 새로 만들면 다시 그릴 때마다 RubyText 의 줄 끝 맞춤(강제 레이아웃)이 다시 돈다
+  return parseRuby(source).map((s, i) => (s.reading ? <RubyText key={i}>{`{${s.text}|${s.reading}}`}</RubyText> : s.text));
 }
