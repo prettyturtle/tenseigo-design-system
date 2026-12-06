@@ -348,12 +348,31 @@
       "$type": "dimension",
       "$value": "2px",
       "$description": "아래 두께"
+    },
+    "sm": {
+      "minHeight": {
+        "$type": "dimension",
+        "$value": "44px",
+        "$description": "작은 조각(size sm) 최소 높이 — 누를 수 있는 영역 44"
+      },
+      "paddingY": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "작은 조각 위아래 여백 — 후리가나 섞인 조각이 가장 큰 본문(site 밀도 18/28)에서도 44 안에 들어 첫 조각을 놓을 때 답 줄이 자라지 않게"
+      }
     }
   },
   "answerLine": {
     "minHeight": {
       "$type": "dimension",
       "$value": "72px"
+    },
+    "sm": {
+      "minHeight": {
+        "$type": "dimension",
+        "$value": "64px",
+        "$description": "작은 조각(size sm)의 답 줄 — 조각 한 줄(44) + 위아래 여백(8 + 12)"
+      }
     }
   },
   "audioButton": {

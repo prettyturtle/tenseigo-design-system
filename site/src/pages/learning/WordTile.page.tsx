@@ -71,6 +71,37 @@ import { WordTile, type WordTileState } from '@tenseigo/ui/learning/WordTile';" 
         </VariantGrid>
       </Section>
 
+      <Section
+        title="크기"
+        description="size=&quot;sm&quot; 은 글자를 본문 크기로, 높이를 44 로, 좌우 여백을 12 로 줄입니다. 영어 문장처럼 조각이 많은 문제에 씁니다. AnswerLine 안에서는 AnswerLine 의 size 를 모든 조각이 함께 따릅니다."
+      >
+        <VariantGrid columns={3}>
+          <Variant label="md (기본)" note="type.jaLine · 최소 높이 52">
+            <WordTile text="breakfast" />
+          </Variant>
+          <Variant label='size="sm"' note="type.body · 최소 높이 44">
+            <WordTile text="breakfast" size="sm" />
+          </Variant>
+          <Variant label='size="sm" · 후리가나' note="후리가나를 그대로 그림">
+            <WordTile text="{朝|あさ}ごはんを" size="sm" />
+          </Variant>
+        </VariantGrid>
+        <Example
+          description="혼자 쓰는 조각도 size 로 크기를 고릅니다. 한 줄에 놓는 조각은 모두 같은 크기로 맞춥니다. AnswerLine 밖에서 혼자 쓰는 sm 조각은 후리가나 있는 조각과 없는 조각의 높이를 맞추지 않으니, 높이가 같아야 하면 AnswerLine 의 size 를 씁니다."
+          code={{
+            web: `<WordTile text="breakfast" size="sm" onPress={pick} />`,
+            swift: `TWordTile(text: "breakfast", size: .sm) { pick() }`,
+            kotlin: `TWordTile(text = "breakfast", size = TWordTileSize.Sm, onPress = { pick() })`,
+          }}
+        >
+          <div className="flex flex-wrap gap-2">
+            {['I', 'eat', 'breakfast'].map((w) => (
+              <WordTile key={w} text={w} size="sm" />
+            ))}
+          </div>
+        </Example>
+      </Section>
+
       <Section title="채점 상태" description="조각 하나를 눌러 고르는 문제(듣고 틀린 곳 찾기)에서 고른 조각을 채점해 보여 줍니다. 채점된 조각은 두께 없이 바닥에 붙고 더 누를 수 없습니다. 크기와 줄 높이는 그대로입니다.">
         <VariantGrid columns={3}>
           <Variant label="기본" note="state='idle'">
