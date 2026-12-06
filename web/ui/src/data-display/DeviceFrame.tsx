@@ -10,7 +10,7 @@ export type DeviceVariant = 'default' | 'realistic';
 
 // 실물 모양(realistic) 치수 — 요즘 대표 휴대폰(본체 150.0 × 71.9 mm, 화면 402 × 874 pt)의 pt. 화면 폭이 size 의 폭이 되게 1pt 를 칸 폭에서 잰다.
 // 화면 둘레 16 = 금속 테 4 + 검은 테 12. 모서리는 공식 수치가 없어 화면 55 를 쓴다.
-// hako-debt: 카메라 자리(섬) 폭 82pt 는 출시 전 유출값(약 13.5 mm)이다 — 실측값이 나오면 R.island.w 를 고친다
+// hako-debt: 카메라 자리 폭 82pt 는 제조사가 치수를 내지 않아 출시 전 유출값(약 13.5 mm)을 쓴다 — 공식 치수표나 실측으로 확인되면 R.island.w 를 고친다
 // hako-debt: 치수가 토큰이 아니라 이 표에 있다. 다른 플랫폼도 실물 모양을 그리게 되면 deviceFrame.* 크기 토큰으로 옮긴다
 const R = {
   screenW: 402,
@@ -128,13 +128,14 @@ export function DeviceFrame({ device = 'phone', size = 'md', safeArea = true, ur
             style={{ padding: pt(R.metal), borderRadius: pt(R.screenRadius + R.rim) }}
           >
             <div className="bg-(--device-frame-bezel)" style={{ padding: pt(R.rim - R.metal), borderRadius: pt(R.screenRadius + R.rim - R.metal) }}>
-              <div className="relative flex flex-col overflow-hidden bg-bg" style={{ borderRadius: pt(R.screenRadius), ...(height ? { height } : { aspectRatio: `${R.screenW} / ${R.screenH}` }), ...screenInsets }}>
+              {/* @container — 안의 내용이 재는 칸 폭(container query · cqw)이 테를 뺀 화면 폭이 되게. 1pt 는 바깥에서 이미 길이로 굳었다 */}
+              <div className="@container relative flex flex-col overflow-hidden bg-bg" style={{ borderRadius: pt(R.screenRadius), ...(height ? { height } : { aspectRatio: `${R.screenW} / ${R.screenH}` }), ...screenInsets }}>
                 {scroll === 'frame' ? (
-                  // isolate — 안의 z-index 가 상태 줄 · 섬 위로 올라오지 않게
+                  // isolate — 안의 z-index 가 상태 줄 · 카메라 자리 위로 올라오지 않게
                   <div
                     tabIndex={0}
                     data-scroll-region="y"
-                    className="isolate min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[inherit] [scrollbar-width:none] pt-(--device-safe-top) pb-(--device-safe-bottom) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                    className="isolate min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[inherit] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pt-(--device-safe-top) pb-(--device-safe-bottom) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                   >
                     {children}
                   </div>

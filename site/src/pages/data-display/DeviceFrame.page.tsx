@@ -186,6 +186,11 @@ export default function DeviceFramePage() {
               <SampleScreen />
             </DeviceFrame>
           </Variant>
+          <Variant label='realistic · safeArea={false}' note="내용이 상태 줄 밑까지">
+            <DeviceFrame variant="realistic" size="sm" safeArea={false}>
+              <SampleScreen />
+            </DeviceFrame>
+          </Variant>
         </VariantGrid>
       </Section>
       <Section title="접근성">

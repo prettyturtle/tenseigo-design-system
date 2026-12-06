@@ -124,7 +124,7 @@
     },
     "bezel": {
       "$value": "{neutral.1000}",
-      "$description": "화면 둘레 검은 테와 화면 위 카메라 섬"
+      "$description": "화면 둘레 검은 테와 화면 위 카메라 자리"
     }
   },
   "iconButton": {

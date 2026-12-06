@@ -1,4 +1,5 @@
 // DeviceFrame — 휴대폰 · 브라우저 틀, 크기, 안전 영역 흉내, 읽어 주는 이름
+import { readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -61,7 +62,7 @@ function withoutHidden(markup: string) {
 const spoken = (markup: string) => withoutHidden(markup).replace(/<[^>]+>/g, '');
 
 describe('DeviceFrame variant="realistic"', () => {
-  it('이름 그대로, 프레임 · 버튼 · 섬 · 상태 줄 · 홈 표시는 모두 장식이라 읽는 글은 내용뿐', () => {
+  it('이름 그대로, 프레임 · 버튼 · 카메라 자리 · 상태 줄 · 홈 표시는 모두 장식이라 읽는 글은 내용뿐', () => {
     const out = html({ variant: 'realistic' });
     expect(out).toContain('role="group"');
     expect(out).toContain('aria-label="휴대폰 미리보기"');
@@ -103,3 +104,15 @@ describe('DeviceFrame variant="realistic"', () => {
     expect(html({ variant: 'realistic', device: 'browser', url: 'a' })).toBe(html({ device: 'browser', url: 'a' }));
   });
 });
+
+describe('실물 모양의 크기 계산이 기대는 CSS', () => {
+  it('--device-pt 는 길이로 등록 — 안 하면 안쪽 다른 컨테이너에서 --device-safe-top 이 그 칸 폭으로 다시 계산된다', () => {
+    const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/@property --device-pt\s*\{[^}]*syntax:\s*'<length>'/);
+  });
+  it('화면도 @container — 안의 내용이 재는 칸 폭은 테를 뺀 화면 폭', () => {
+    const out = renderToStaticMarkup(h(DeviceFrame, { variant: 'realistic', children: 'x' }));
+    expect(out).toMatch(/class="@container relative flex flex-col overflow-hidden bg-bg"/);
+  });
+});
+

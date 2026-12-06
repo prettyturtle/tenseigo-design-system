@@ -1,4 +1,4 @@
-// DeviceFrame 에 실물 휴대폰 모양(look)을 더해도, 새 속성을 안 쓰면 서버 그림이 넓히기 전과 글자 하나까지 같아야 한다.
+// DeviceFrame 에 실물 휴대폰 모양(variant="realistic")을 더해도, 새 속성을 안 쓰면 서버 그림이 넓히기 전과 글자 하나까지 같아야 한다.
 // 스냅숏은 넓히기 전(0.9.0)에 찍어 두었다 — 바뀌면 기존 화면이 달라진 것이다
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
