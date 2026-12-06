@@ -134,6 +134,11 @@ export interface ChatComposerProps {
   onPick?: (suggestion: string) => void;
   /** 칩 묶음의 읽어 주는 이름 (기본 「답변 예시」) */
   suggestionsLabel?: string;
+  /**
+   * 칩이 한 줄에 다 들어가지 않으면 옆으로 밀지 않고 줄을 바꿔 감는다 (기본 false — 한 줄로 옆으로 밀고, 넘치면 더 있는 쪽 끝을 흐린다).
+   * 칩을 한눈에 다 보여야 하는 좁은 화면에서. 줄 수만큼 입력 줄이 높아진다
+   */
+  wrapSuggestions?: boolean;
   /** 입력 언어 — ja 면 입력기 · 맞춤법 검사가 일본어에 맞춰진다 */
   lang?: 'ja' | 'ko';
   /** 다 자란 줄 수. 그 뒤로는 칸 안에서 굴린다 */
@@ -184,6 +189,7 @@ export function ChatComposer({
   pickMode = 'fill',
   onPick,
   suggestionsLabel,
+  wrapSuggestions = false,
   lang = 'ja',
   maxRows = 5,
   sticky = true,
@@ -432,8 +438,9 @@ export function ChatComposer({
   return (
     <div className={cn('bg-bg px-3 pt-3 pb-[max(var(--space-3),env(safe-area-inset-bottom))]', sticky && 'sticky bottom-0', className)}>
       {suggestions && suggestions.length > 0 && (
-        <ScrollFog hideScrollbar className="mb-3">
-          <div role="group" aria-label={suggestionsLabel ?? t.composerSuggestions} className="flex w-max gap-2">
+        // 흐림이 칩 안쪽 여백에만 걸리면 잘린 칩처럼 보여 글자까지 닿게 넓게 흐린다 (#33). 감을 때도 같은 상자 — 줄보다 긴 칩 하나는 그 안에서 민다
+        <ScrollFog hideScrollbar fade="lg" className="mb-3">
+          <div role="group" aria-label={suggestionsLabel ?? t.composerSuggestions} className={wrapSuggestions ? 'flex flex-wrap gap-2' : 'flex w-max gap-2'}>
             {suggestions.map((s) => (
               <Chip key={s} variant="choice" lang={lang} toggle={pickMode === 'fill'} selected={pickMode === 'fill' && value === s} disabled={disabled || (pickMode === 'send' && responding)} onClick={(e) => pick(s, { el: e.currentTarget, keyboard: e.detail === 0 })}>
                 {s}

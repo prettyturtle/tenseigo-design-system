@@ -56,6 +56,19 @@ function SendOnPick() {
   );
 }
 
+// 화면 폭 300 휴대폰에서 한 줄에 다 들어가지 않는 답변 예시
+const MANY = ['楽しかった！', 'まあまあかな。', 'ちょっと疲れた…', 'また行きたい！'];
+
+/** 좁은 휴대폰 폭(300)의 칩 줄 — 기본은 옆으로 밀고 더 있는 쪽 끝을 흐리고, wrap 이면 줄을 바꿔 감는다 */
+function NarrowStrip({ wrap = false }: { wrap?: boolean }) {
+  const [draft, setDraft] = useState('');
+  return (
+    <div data-smoke-strip={wrap ? 'wrap' : 'fog'} className="w-full max-w-75 overflow-hidden rounded-lg border border-border bg-bg">
+      <ChatComposer sticky={false} value={draft} onValueChange={setDraft} onSend={() => setDraft('')} placeholder="日本語で話してみよう" suggestions={MANY} wrapSuggestions={wrap} />
+    </div>
+  );
+}
+
 /** 보내면 상대가 1초 동안 답하고(칸 꺼짐), 답이 끝나면 칸에 다시 커서가 온다 — 마우스 화면에서만 */
 function FocusDemo() {
   const [lines, setLines] = useState<string[]>([]);
@@ -267,6 +280,34 @@ import { ChatComposer } from '@tenseigo/ui/learning/ChatComposer';" />
           }}
         >
           <SendOnPick />
+        </Example>
+        <Example
+          title="좁은 화면의 칩 줄 — 끝 흐림"
+          description="칩이 한 줄에 다 들어가지 않으면 옆으로 밀어 봅니다. 이때 더 볼 칩이 있는 쪽 끝이 흐려집니다. 처음에는 오른쪽 끝만 흐리고, 끝까지 밀면 왼쪽 끝만 흐립니다. 흐림은 칩 글자까지 닿게 넓게 둬서, 마지막 칩이 잘린 게 아니라 더 이어진다는 것을 알 수 있습니다. 넘치지 않으면 흐림이 없고 모양은 그대로입니다. 이 예제는 폭 300 휴대폰 크기입니다."
+          code={{
+            web: `// 넘칠 때만 더 있는 쪽 끝이 흐려진다 — 따로 줄 속성은 없다
+<ChatComposer onSend={send} suggestions={['楽しかった！', 'まあまあかな。', 'ちょっと疲れた…', 'また行きたい！']} />`,
+            swift: `TChatComposer(text: $draft, suggestions: ["楽しかった！", "まあまあかな。", "ちょっと疲れた…", "また行きたい！"], onSend: send)`,
+            kotlin: `TChatComposer(
+  value = draft,
+  onValueChange = { draft = it },
+  onSend = ::send,
+  suggestions = listOf("楽しかった！", "まあまあかな。", "ちょっと疲れた…", "また行きたい！"),
+)`,
+          }}
+        >
+          <NarrowStrip />
+        </Example>
+        <Example
+          title="칩을 줄 바꿔 감기 — wrapSuggestions"
+          description="wrapSuggestions 를 켜면 칩을 옆으로 밀지 않고 줄을 바꿔 감습니다. 좁은 화면에서도 답변 예시를 한눈에 다 보여야 할 때 씁니다. 칩 줄이 늘어난 만큼 입력 줄이 높아지므로, 칩이 많으면 기본(옆으로 밀기)이 낫습니다."
+          code={{
+            web: `<ChatComposer onSend={send} suggestions={choices} wrapSuggestions />`,
+            swift: `TChatComposer(text: $draft, suggestions: choices, wrapSuggestions: true, onSend: send)`,
+            kotlin: `TChatComposer(value = draft, onValueChange = { draft = it }, onSend = ::send, suggestions = choices, wrapSuggestions = true)`,
+          }}
+        >
+          <NarrowStrip wrap />
         </Example>
         <Example
           title="칸에 포커스 주기 — autoFocus · ref"
@@ -482,7 +523,7 @@ TChatComposer(value = draft, onValueChange = { draft = it }, label = "댓글", p
             '키보드로 보내기 버튼이나 칩을 눌러 보냈으면 refocusOnSend 값과 상관없이 칸으로 갑니다. 누른 버튼이 꺼지며 포커스를 잃지 않게 하기 위해서입니다. 다만 앱이 onSend 에서 포커스를 다른 곳으로 옮겼으면 칸으로 가져오지 않습니다(기본 true 는 예전처럼 칸으로).',
             'refocusOnSend 가 false 이거나 손가락 화면의 \'auto\' 면, 답하는 동안 꺼졌던 칸이 다시 켜질 때도 autoFocus 가 커서를 다시 두지 않습니다. 휴대폰 키보드가 다시 뜨지 않게 하기 위해서입니다.',
             'autoFocus 는 화면이 뜬 뒤에 포커스를 주고 스크롤하지 않습니다. 이미 다른 칸 · 버튼에 있는 포커스는 처음에도 가져오지 않습니다.',
-            '칩 줄은 「답변 예시」 묶음으로 읽히고, 넘치면 옆으로 밀어 봅니다(ScrollFog).',
+            '칩 줄은 「답변 예시」 묶음으로 읽히고, 넘치면 옆으로 밀어 봅니다(ScrollFog). 끝 흐림은 눈에만 보이는 표시라 읽기와 Tab 순서는 그대로이고, Tab 으로 칩에 오면 칩이 흐린 폭 안쪽까지 밀려 들어옵니다. wrapSuggestions 로 줄을 바꿔 감아도 순서는 같습니다.',
             '주 버튼은 상태에 따라 「보내기」 · 「음성 모드 시작」 · 「답변 정지」로 읽힙니다. 상태가 바뀌어도 같은 버튼이라 키보드 포커스가 그 자리에 남고, 꺼진 보내기로 바뀌면 포커스가 칸으로 갑니다.',
             '상대가 답하는 중(responding)에는 Enter 로도 보내지 않지만 칸은 켜 둬서 다음 말을 미리 쓸 수 있습니다.',
             'box 가 두 줄이 되어 칸이 위로 올라가도 요소 순서는 그대로라 Tab 순서는 앞 도구 · 칸 · 뒤 도구 · 주 버튼이고, 쓰던 글과 입력기 변환이 끊기지 않습니다.',

@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'ChatComposer 에 wrapSuggestions 를 더했습니다 — 켜면 답변 예시 칩을 옆으로 밀지 않고 줄을 바꿔 감습니다. 기본(옆으로 밀기)에서 좁은 화면에 칩이 넘칠 때 마지막 칩이 잘린 것처럼 보이던 것도 고쳤습니다 — 더 있는 쪽 끝을 칩 글자까지 닿게 넓게 흐리고(ScrollFog fade="lg", space.12), 넘치지 않으면 지금 모양 그대로입니다', page: '/learning/chat-composer' },
       { type: 'changed', text: 'DeviceFrame 문서에서 실물 모양(variant="realistic") 예제를 첫 예제 바로 아래로 올리고, 기본 모양 · 실물 모양을 언제 쓰는지(화면 내용 확인 미리보기 · 앱 소개 화면)를 적었습니다. 「크기」에도 실물 모양 기본(safeArea 켬)을 더했습니다', page: '/data-display/device-frame' },
     ],
   },
