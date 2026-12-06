@@ -63,7 +63,8 @@ public struct TTimePicker: View {
       } trigger: { toggle, _ in
         FieldTrigger(label: label, value: shown.isEmpty ? nil : Self.format(shown, t, hourCycle), placeholder: placeholder ?? t.timePlaceholder, icon: .clock, status: status, open: open, help: help, lines: nil, action: toggle)
           .accessibilityFocused($triggerFocused)
-      }, announces: open || triggerFocused
+      }
+      .attachedToField(), announces: open || triggerFocused
     )
   }
 

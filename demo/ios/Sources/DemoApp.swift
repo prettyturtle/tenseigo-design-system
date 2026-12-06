@@ -57,6 +57,7 @@ struct RootView: View {
 
 /// 개발 빌드의 실행 인자 — UI 테스트가 시작 화면과 모드를 고정한다. 출시 빌드에서는 늘 비어 있어 평소처럼 스플래시부터, 모드는 기기를 따른다.
 /// `-demo.start fresh|login|home`(처음 켠 상태 · 로그인 화면 · 로그인한 홈) · `-demo.theme light|dark` · `-demo.season spring|…` · `-demo.language ko|ja`
+/// `home` 으로 로그인을 건너뛰는 길은 데모 · 테스트 전용이다 — 쓰는 앱에 옮기지 않는다
 struct DemoLaunch {
   enum Start: String { case fresh, login, home }
 

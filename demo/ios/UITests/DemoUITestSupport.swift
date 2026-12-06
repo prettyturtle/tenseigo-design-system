@@ -110,7 +110,7 @@ enum DemoAudit {
     }
   }
 
-  /// 계약이 한 줄 말줄임을 정한 자리(.hako/plans/a11y-policy.md 규칙 4) — 잘린 글 검사를 건너뛴다. 부품은 그대로 두고 근거 계약 항목을 함께 적는다
+  /// 계약이 한 줄 말줄임을 정한 자리(ios/Catalog/A11Y-AUDIT.md 규칙 4) — 잘린 글 검사를 건너뛴다. 부품은 그대로 두고 근거 계약 항목을 함께 적는다
   private static let oneLine: [(type: XCUIElement.ElementType, label: String, why: String)] = [
     (.button, "전체 삭제", "TButton — Button.contract a11y.largeText 「한 줄 유지」"),
     (.button, "장바구니 담기", "TBottomCTA 의 TButton — Button.contract a11y.largeText 「한 줄 유지」"),

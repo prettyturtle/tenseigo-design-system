@@ -66,23 +66,26 @@ import Testing
     #expect(tall.maxY == 800 - TenseigoSpace.s3 && tall.minY == 720 + TenseigoSpace.s2)
   }
 
-  /// 칸 아래 목록 폭은 트리거 폭 — 창이 좁으면 창 안쪽까지
-  @Test func listWidthFollowsTheTrigger() {
-    #expect(PanelPopover.listWidth(anchor: 345, window: 393) == 345)
-    #expect(PanelPopover.listWidth(anchor: 600, window: 393) == 393 - TenseigoSpace.s3 * 2)
+  /// 칸 겹침 폭 — 칸 폭 이상, 내용만큼, 창 안쪽까지(웹 minWidth: 칸 폭 · w-max · maxWidth)
+  @Test func fieldPanelWidthIsAtLeastTheField() {
+    let limit = PanelPopover.fieldMaxWidth(window: 393)
+    #expect(limit == 393 - TenseigoSpace.s3 * 2)
+    #expect(FieldPanelWidth.width(ideal: 120, min: 345, max: limit) == 345)
+    #expect(FieldPanelWidth.width(ideal: 360, min: 200, max: limit) == 360)
+    #expect(FieldPanelWidth.width(ideal: 900, min: 200, max: limit) == limit)
   }
 
-  /// 열림 전 모양 — 목록은 트리거 쪽 4pt, 팝오버는 0.96 에 트리거 쪽 가장자리를 붙든 채 4pt. 동작 줄이기면 제자리
+  /// 열림 전 모양 — 칸 겹침은 트리거 쪽 4pt, 팝오버는 0.96 에 트리거 쪽 가장자리를 붙든 채 4pt. 동작 줄이기면 제자리
   @Test func hiddenTransformComesFromTheTriggerSide() {
-    let list = PanelPopover.hiddenTransform(side: .bottom, height: 100, listbox: true, opening: true, reduceMotion: false)
+    let list = PanelPopover.hiddenTransform(side: .bottom, height: 100, field: true, opening: true, reduceMotion: false)
     #expect(list == CGAffineTransform(translationX: 0, y: -TenseigoSpace.s1))
-    #expect(PanelPopover.hiddenTransform(side: .top, height: 100, listbox: true, opening: true, reduceMotion: false).ty == TenseigoSpace.s1)
-    #expect(PanelPopover.hiddenTransform(side: .bottom, height: 100, listbox: true, opening: false, reduceMotion: false) == .identity)
-    let pop = PanelPopover.hiddenTransform(side: .bottom, height: 100, listbox: false, opening: true, reduceMotion: false)
+    #expect(PanelPopover.hiddenTransform(side: .top, height: 100, field: true, opening: true, reduceMotion: false).ty == TenseigoSpace.s1)
+    #expect(PanelPopover.hiddenTransform(side: .bottom, height: 100, field: true, opening: false, reduceMotion: false) == .identity)
+    let pop = PanelPopover.hiddenTransform(side: .bottom, height: 100, field: false, opening: true, reduceMotion: false)
     #expect(pop.a == PanelPopover.openFrom)
     // 위 가장자리(가운데에서 -50)가 트리거 쪽으로 4pt 만 떨어져 있다
     #expect(abs((-50 * pop.d + pop.ty) - (-50 - TenseigoSpace.s1)) < 0.001)
-    #expect(PanelPopover.hiddenTransform(side: .bottom, height: 100, listbox: false, opening: true, reduceMotion: true) == .identity)
+    #expect(PanelPopover.hiddenTransform(side: .bottom, height: 100, field: false, opening: true, reduceMotion: true) == .identity)
   }
 
   @Test func panelWidthStaysInsideNarrowWindows() {

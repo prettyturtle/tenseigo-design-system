@@ -113,7 +113,7 @@ final class CatalogPagesUITests: XCTestCase {
 
   private static let audits: XCUIAccessibilityAuditType = [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .dynamicType, .textClipped, .trait]
 
-  /// 판정해 건너뛰는 검사 결과 하나 — 페이지 · 검사 종류 · 요소 이름이 모두 맞아야 한다. 규칙 번호는 .hako/plans/a11y-policy.md
+  /// 판정해 건너뛰는 검사 결과 하나 — 페이지 · 검사 종류 · 요소 이름이 모두 맞아야 한다. 규칙 번호는 ios/Catalog/A11Y-AUDIT.md
   private struct Skip {
     let page: String
     let type: XCUIAccessibilityAuditType
@@ -158,7 +158,8 @@ final class CatalogPagesUITests: XCTestCase {
     Skip(page: "component:Toast", type: .textClipped, labels: ["새 버전 안내", "모두 닫기", "放課後"], rule: 4),
     // TCopyButton 은 TButtonStyle(같은 ButtonShell)로 그린다
     Skip(page: "component:JsonViewer", type: .textClipped, labels: ["경로 복사", "값 복사"], rule: 4),
-    // TSocialButton 도 ButtonShell 을 쓴다 — 단 SocialButton 계약 largeText 에는 「한 줄 유지」가 없어 Button 계약과 어긋난다(계약을 맞출 일이 남음)
+    // TSocialButton 도 ButtonShell 을 쓴다 — 단 SocialButton 계약 largeText 에는 「한 줄 유지」가 없어 Button 계약과 어긋난다
+    // hako-debt: 계약과 구현이 어긋난 채 건너뜀 — 계약에 「한 줄 유지」를 더할지, 큰 글자에서 줄을 바꿀지 사람이 정하면 이 줄을 지운다
     Skip(page: "component:SocialButton", type: .textClipped, labels: ["카카오 로그인", "로그인", "Google 계정으로 로그인", "Google 계정으로 계속"], rule: 4),
 
     // 규칙 4 — 계약이 한 줄 말줄임을 정한 자리

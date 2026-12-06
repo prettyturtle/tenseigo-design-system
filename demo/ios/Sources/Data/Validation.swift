@@ -17,6 +17,7 @@ enum DemoValidation {
   }
 
   /// 데모 로그인 — 서버가 없으므로 형식이 맞는 이메일과 가입 규칙을 지킨 비밀번호면 들어가고, 아니면 로그인 실패를 보인다
+  /// 실제 인증이 아니다 — 쓰는 앱은 이 판정을 옮기지 말고 서버 응답으로 정한다
   static func canSignIn(email: String, password: String) -> Bool {
     Self.email(email) == nil && Self.password(password) == nil
   }

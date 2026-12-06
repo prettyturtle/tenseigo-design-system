@@ -80,6 +80,7 @@ public struct TTreeSelect: View {
             FieldTrigger(label: label, value: shown(t), placeholder: placeholder ?? t.select, icon: .chevronDown, status: status, open: open, help: help, action: toggle)
               .accessibilityFocused($triggerFocused)
           }
+          .attachedToField()
         }
       }, announces: open || triggerFocused
     )

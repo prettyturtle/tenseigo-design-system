@@ -36,4 +36,14 @@ import Testing
     #expect(TTabBar.mark(.count(3)) != nil)
     #expect(TTabBar.mark(.dot) != nil)
   }
+
+  /// 화면 아래 붙은 키보드만 막대를 접는다 — 하드웨어 키보드(화면 밖) · 떠 있는 키보드 · 닫힘 · 높이 0 · 화면 모름은 그대로
+  @Test func onlyADockedKeyboardFoldsTheBar() {
+    let h: CGFloat = 852
+    #expect(TTabBar.keyboardDocked(frame: CGRect(x: 0, y: h - 336, width: 393, height: 336), screenHeight: h))
+    #expect(!TTabBar.keyboardDocked(frame: CGRect(x: 0, y: h, width: 393, height: 336), screenHeight: h))
+    #expect(!TTabBar.keyboardDocked(frame: CGRect(x: 0, y: h - 55, width: 393, height: 0), screenHeight: h))
+    #expect(!TTabBar.keyboardDocked(frame: CGRect(x: 200, y: 300, width: 320, height: 260), screenHeight: 1180))
+    #expect(!TTabBar.keyboardDocked(frame: CGRect(x: 0, y: h - 336, width: 393, height: 336), screenHeight: nil))
+  }
 }

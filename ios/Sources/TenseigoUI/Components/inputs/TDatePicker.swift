@@ -56,7 +56,8 @@ public struct TDatePicker: View {
       } trigger: { toggle, _ in
         FieldTrigger(label: label, value: shown, placeholder: placeholder ?? Self.placeholder(granularity, t), icon: .calendarDays, status: status, open: open, help: help, lines: nil, action: toggle)
           .accessibilityFocused($triggerFocused)
-      }, announces: open || triggerFocused
+      }
+      .attachedToField(), announces: open || triggerFocused
     )
     .tenseigoHaptic(.selection, trigger: picks)
     .onChange(of: open) { _, now in
@@ -255,8 +256,8 @@ struct FieldTrigger: View {
           .frame(maxWidth: .infinity, alignment: .leading)
         TIcon(icon, size: .md).foregroundStyle(ts.colors.textMuted)
       }
-      // 여러 줄로 자랐을 때 상자 끝에 글자가 붙지 않게 — 한 줄은 상자 최소 높이(48 · 백오피스 36) 안이라 기본 모양은 그대로
-      .padding(.vertical, TenseigoSpace.s1)
+      // 여러 줄로 자랄 수 있는 칸만 — 자랐을 때 상자 끝에 글자가 붙지 않게(한 줄은 상자 최소 높이 48 · 백오피스 36 안이라 기본 모양은 그대로)
+      .padding(.vertical, lines == nil ? TenseigoSpace.s1 : 0)
       .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
       .modifier(FieldBox(status: status, focused: open))
       .contentShape(Rectangle())
