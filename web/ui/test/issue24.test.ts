@@ -116,3 +116,28 @@ describe('plainRuby — 글 그대로인 줄 안의 {漢字|かんじ} 만 후�
     expect(group(out, '지민')).toContain('{a|b} 그대로');
   });
 });
+
+describe('rubyInPlain — 표기 경계 (parseRuby 가 바뀌면 여기서 드러난다)', () => {
+  const bubble = (line: string, faded?: boolean) => html(h(SpeakerBubble, { name: '튜터', line, plain: true, plainRuby: true, revealable: false, faded }));
+  it('닫히지 않은 표기 · 빈 읽기는 글 그대로', () => {
+    for (const line of ['{今日|きょう は', '{a|} 라고']) {
+      const out = bubble(line);
+      expect(out).toContain(line.replace(/\|/g, '|'));
+      expect(out).not.toContain('lang="ja"');
+    }
+  });
+  it('붙은 두 조각은 후리가나 두 개', () => {
+    const out = bubble('{今日|きょう}{天気|てんき}');
+    expect(count(out, 'lang="ja"')).toBe(2);
+    expect(out).toContain('きょう');
+    expect(out).toContain('てんき');
+  });
+  it('세로줄이 둘이면 첫 세로줄 뒤가 모두 읽기', () => {
+    expect(bubble('{a|b|c}')).toContain('b|c');
+  });
+  it('faded 와 함께 써도 후리가나 · 바깥 글 그대로', () => {
+    const out = bubble('「{名前|なまえ}」라고 말해 봐', true);
+    expect(count(out, 'lang="ja"')).toBe(1);
+    expect(out).toContain('라고 말해 봐');
+  });
+});

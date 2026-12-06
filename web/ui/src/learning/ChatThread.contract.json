@@ -26,7 +26,7 @@
     { "name": "label", "type": "string", "default": "'대화'", "description": "대화 기록의 읽어 주는 이름" },
     { "name": "composer", "type": "slot", "description": "아래 입력 자리 — 보통 ChatComposer (입력칸 · 마이크 · 답변 예시 칩)" },
     { "name": "plain", "type": "boolean", "default": "false", "description": "일반 채팅 — 대사를 {漢字|かんじ} 로 풀지 않고 글 그대로(줄바꿈 유지), 상대 말도 가리지 않는다(revealable 기본 false). 메시지의 plain 이 있으면 그 말은 메시지 값을 따른다" },
-    { "name": "plainRuby", "type": "boolean", "default": "false", "description": "plain 인 말(메시지 plain 으로 켠 말 포함) 안의 {漢字|かんじ} 만 후리가나로 그린다 — 나머지 글 · 줄바꿈 · 본문(type.body) 크기는 그대로, 일본어(lang=ja · 일본어 글꼴)는 후리가나 조각에만. 말풍선 · 글 문단(otherStyle text) 모두. 한국어 설명에 일본어 낱말을 섞는 학습 대화에. 메시지의 plainRuby 가 이긴다" },
+    { "name": "plainRuby", "type": "boolean", "default": "false", "description": "plain 인 말(메시지 plain 으로 켠 말 포함) 안의 {漢字|かんじ} 만 후리가나로 그린다 — 나머지 글 · 줄바꿈 · 본문(type.body) 크기는 그대로, 일본어(lang=ja · 일본어 글꼴)는 후리가나 조각에만. 후리가나가 든 줄만 그 높이만큼 늘어나고 다른 줄의 행간은 body 그대로다(모든 줄에 후리가나 자리를 미리 잡지 않는다). 말풍선 · 글 문단(otherStyle text) 모두. 한국어 설명에 일본어 낱말을 섞는 학습 대화에. 메시지의 plainRuby 가 이긴다" },
     { "name": "otherStyle", "type": "'bubble' | 'text'", "default": "'bubble'", "description": "상대 말 모양 — bubble 말풍선 · 얼굴 · 이름 · text 말풍선 · 얼굴 · 이름 없이 글 문단(늘 보임). 상대가 한 명뿐이라 이름이 위 막대에 있는 AI 튜터 화면처럼" },
     { "name": "showMeIdentity", "type": "boolean", "default": "true", "description": "false 면 내 말풍선의 이름 · 얼굴을 그리지 않는다 (시각 · 상태 줄도 말풍선 끝에 맞춘다)" },
     { "name": "fitMine", "type": "boolean", "default": "false", "description": "true 면 내 말풍선 폭을 글 길이만큼 — 최대 폭은 그대로 칸의 88%" },
