@@ -25,6 +25,7 @@
  *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구, 영어 문장(wordLang="en")은 낱말만 lang="en" (Chromium · WebKit)
  *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - Resizable stackBelow: 1280 에서 나란히(목록 패널에 Tab 이 멈추지 않음), 390 에서 위아래(손잡이 숨김 · Tab 제외 · 첫 패널만 안에서 스크롤하며 Tab 으로 감 · 가로 넘침 없음 · 저장한 크기 그대로), 다시 넓으면 크기 그대로 · 패널의 Tab 멈춤이 풀림 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - 글 그대로인 줄 안의 후리가나(plainRuby): ChatThread 섞은 대화 · SpeakerBubble 예제에서 한국어 글에는 lang 이 없고 후리가나 조각에만 lang="ja" · 읽기, 줄바꿈 그대로, 읽기가 윗줄로 삐져나가지 않음, 320 · 390 넘침 없음, 일본어 대사 줄(plain: false)은 후리가나 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -1424,6 +1425,94 @@ if (targets.includes('/learning/word-entry')) {
   try {
     const wk = await webkit.launch();
     await wordEntryLangChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// 글 그대로인 줄 안의 후리가나(이슈 #24, plainRuby) — 한국어 글에는 lang="ja" 가 없고 후리가나 조각에만 있으며 읽기가 붙고, 줄바꿈이 그대로,
+// 읽기가 글 칸 위로 삐져나가지 않고, 320 · 390 에서 넘침이 없다. 대화 예제는 plain: false 인 일본어 대사 줄도 후리가나로 그리는지 본다
+const PLAIN_RUBY = [
+  { path: '/learning/chat-thread', sel: '[data-smoke-mixed]', name: 'ChatThread 섞은 대화', jaLine: true },
+  { path: '/learning/speaker-bubble', sel: '[data-smoke-plain-ruby]', name: 'SpeakerBubble plainRuby', jaLine: false },
+];
+async function plainRubyChecks(browser: Browser, label: string) {
+  for (const t of PLAIN_RUBY.filter((x) => targets.includes(x.path))) {
+    const problems: string[] = [];
+    for (const width of [320, 390]) {
+      const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+      try {
+        await go(page, t.path);
+        const root = page.locator(t.sel);
+        await root.scrollIntoViewIfNeeded();
+        const r = await root.evaluate((el) => {
+          const span = el.querySelector<HTMLElement>('.text-body.whitespace-pre-wrap');
+          if (!span) return null;
+          const rubies = [...span.querySelectorAll<HTMLElement>('[lang]')];
+          const texts: Text[] = [];
+          const walk = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) texts.push(n as Text);
+          // 후리가나 조각(.furi-w) 밖인데 lang="ja" 안에 든 글 — 한국어 글이 일본어로 읽히는 것
+          const jaOutside = texts.filter((n) => n.parentElement!.closest('[lang]')?.getAttribute('lang') === 'ja' && !n.parentElement!.closest('.furi-w')).map((n) => n.textContent);
+          const box = span.getBoundingClientRect();
+          const readings = rubies.map((r) => r.querySelector<HTMLElement>('[data-furi]'));
+          const rect = el.getBoundingClientRect();
+          const out = [...el.querySelectorAll('*')].filter((e) => {
+            const b = e.getBoundingClientRect();
+            return b.width > 0 && (b.right > rect.right + 1 || b.left < rect.left - 1);
+          }).length;
+          const jaGroup = [...el.querySelectorAll<HTMLElement>('[role=group]')].find((g) => g.querySelector('.text-ja-line'));
+          return {
+            outerLang: span.closest('[lang]')?.getAttribute('lang') ?? '',
+            selfLang: span.getAttribute('lang'),
+            langs: rubies.map((r) => r.getAttribute('lang')),
+            readings: readings.map((f) => ({ text: f?.textContent ?? '', hidden: f?.getAttribute('aria-hidden') === 'true', top: f ? f.getBoundingClientRect().top - box.top : -1 })),
+            jaOutside,
+            newline: texts.filter((n) => !n.parentElement!.closest('[data-furi]')).some((n) => n.textContent!.includes('\n')),
+            literal: /\{[^}]*\|/.test(span.textContent ?? ''),
+            out,
+            docOver: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            jaLine: jaGroup ? { furi: jaGroup.querySelectorAll('.text-ja-line [lang="ja"] [data-furi]').length } : null,
+          };
+        });
+        const w = `${width}px`;
+        if (!r) problems.push(`${w} 글 그대로인 대사 칸을 찾지 못함`);
+        else {
+          if (r.selfLang || r.outerLang.startsWith('ja')) problems.push(`${w} 바깥 글 칸이 일본어로 읽힘 (lang=${r.selfLang ?? r.outerLang})`);
+          if (!r.langs.length) problems.push(`${w} 후리가나 조각이 없음`);
+          if (r.langs.some((l) => l !== 'ja')) problems.push(`${w} 글 칸 안 lang 이 ja 가 아닌 요소 (${r.langs.join(',')})`);
+          if (r.jaOutside.length) problems.push(`${w} 후리가나 조각 밖 글이 lang="ja" 안에 있음 «${r.jaOutside.join('')}»`);
+          for (const f of r.readings) {
+            if (!f.text) problems.push(`${w} 후리가나 조각에 읽기가 없음`);
+            else if (!f.hidden) problems.push(`${w} 읽기 «${f.text}» 가 화면 읽기에 노출됨`);
+            else if (f.top < -0.5) problems.push(`${w} 읽기 «${f.text}» 가 글 칸 위로 ${(-f.top).toFixed(1)}px 삐져나감(윗줄과 겹침)`);
+          }
+          if (!r.newline) problems.push(`${w} 줄바꿈이 사라짐`);
+          if (r.literal) problems.push(`${w} {漢字|かんじ} 표기가 글 그대로 남음`);
+          if (r.out) problems.push(`${w} 예제 칸 밖으로 나간 요소 ${r.out}개`);
+          if (r.docOver > 0) problems.push(`${w} 문서 가로 넘침 ${r.docOver}px`);
+          if (t.jaLine && !r.jaLine?.furi) problems.push(`${w} plain: false 인 일본어 대사 줄에 후리가나가 없음`);
+        }
+      } catch (e) {
+        problems.push(`${width}px 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+      }
+      if (errors.length) problems.push(`${width}px 콘솔 오류 ${errors.join(' | ')}`);
+      await close();
+    }
+    if (problems.length) fail(`${label} ${t.name}: ${problems.join(', ')}`);
+    else ok(`${label} ${t.name}: 한국어 글에는 lang 이 없고 후리가나 조각에만 lang="ja" · 읽기(화면 읽기에서 숨김) · 줄바꿈 그대로 · 읽기가 윗줄로 삐져나가지 않음 · 320 · 390 넘침 없음${t.jaLine ? ' · 일본어 대사 줄(plain: false)은 후리가나' : ''}`);
+  }
+}
+
+if (PLAIN_RUBY.some((x) => targets.includes(x.path))) {
+  console.log('▸ 글 그대로인 줄 안의 후리가나 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await plainRubyChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await plainRubyChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

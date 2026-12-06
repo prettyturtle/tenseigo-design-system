@@ -11,7 +11,7 @@ import { cn } from '../lib/cn.ts';
 import { useMotionTokens } from '../lib/motion.ts';
 import { fill } from '../lib/uiText.ts';
 import { useLearnText, useUiText } from '../theme/UiTextProvider.tsx';
-import { RubyText } from './RubyText.tsx';
+import { RubyText, rubyInPlain } from './RubyText.tsx';
 import { SpeakerBubble, type SpeakerTone } from './SpeakerBubble.tsx';
 
 export interface ChatMessage {
@@ -51,6 +51,10 @@ export interface ChatMessage {
   data?: Readonly<Record<string, string | undefined>>;
   /** 임시 줄 — 기다리는 동안 맨 끝에 두는 뼈대 말풍선처럼 곧 사라질 줄. 새 말 판정(animateNew) · 「새 메시지 보기」의 기준점으로 삼지 않아 그 앞에 붙는 말도 새 말로 본다. 줄에 aria-busy 가 붙는다 */
   transient?: boolean;
+  /** 이 말만 일반 채팅 글로(true) · 후리가나 대사로(false). 안 주면 대화의 plain 을 따른다 — 한국어 설명과 일본어 대사를 한 대화에 섞을 때 */
+  plain?: boolean;
+  /** 이 말이 plain 일 때 `{漢字|かんじ}` 만 후리가나로 그릴지. 안 주면 대화의 plainRuby 를 따른다 — 학습자가 친 글처럼 { | } 를 글 그대로 둘 말은 false */
+  plainRuby?: boolean;
 }
 
 export type ChatMessageStatus = 'sending' | 'sent' | 'read' | 'failed';
@@ -67,6 +71,8 @@ export interface ChatThreadProps {
   composer?: ReactNode;
   /** 일반 채팅 — 대사를 `{漢字|かんじ}` 로 풀지 않고 글 그대로 그리며, 상대 말도 가리지 않는다(revealable 기본 false) */
   plain?: boolean;
+  /** plain 인 말(말마다 plain 으로 켠 말 포함) 안의 `{漢字|かんじ}` 만 후리가나로 — 나머지 글 · 줄바꿈 · 본문 크기는 그대로 (기본 false) */
+  plainRuby?: boolean;
   /** 상대 말 모양 — bubble 말풍선 · 얼굴 · 이름(기본) · text 말풍선 · 얼굴 · 이름 없이 글 문단(늘 보임). 상대가 한 명뿐인 AI 튜터처럼 이름이 위 막대에 있을 때 */
   otherStyle?: 'bubble' | 'text';
   /** false 면 내 말풍선의 이름 · 얼굴을 그리지 않는다 (기본 true) */
@@ -209,7 +215,7 @@ function StatusLine({ msg, me, aside }: { msg: ChatMessage; me: boolean; aside: 
 }
 
 /** 상대 말을 글 문단으로 — 말풍선 · 얼굴 · 이름 없이 늘 보인다 (otherStyle="text") */
-function TextLine({ msg, plain, faded }: { msg: ChatMessage; plain: boolean; faded?: boolean }) {
+function TextLine({ msg, plain, plainRuby, faded }: { msg: ChatMessage; plain: boolean; plainRuby: boolean; faded?: boolean }) {
   const L = useLearnText();
   // 확정 전이면 대사 글자만 옅게 — SpeakerBubble faded 와 같은 규칙(바탕이 없으니 글자만). 안 주면 DOM 이 예전 그대로
   const ink = (content: ReactNode) =>
@@ -218,7 +224,7 @@ function TextLine({ msg, plain, faded }: { msg: ChatMessage; plain: boolean; fad
     <div role={msg.name ? 'group' : undefined} aria-label={msg.name ? fill(L.bubbleOf, { name: msg.name }) : undefined} className="w-full min-w-0">
       {msg.quote && <Quote quote={msg.quote} me={false} />}
       {plain ? (
-        <span className="block text-body whitespace-pre-wrap wrap-break-word">{ink(msg.line)}</span>
+        <span className="block text-body whitespace-pre-wrap wrap-break-word">{ink(plainRuby ? rubyInPlain(msg.line) : msg.line)}</span>
       ) : (
         <span className="block text-ja-line">{ink(<RubyText>{msg.line}</RubyText>)}</span>
       )}
@@ -241,6 +247,7 @@ export function ChatThread({
   label,
   composer,
   plain = false,
+  plainRuby = false,
   otherStyle = 'bubble',
   showMeIdentity = true,
   fitMine = false,
@@ -421,8 +428,10 @@ export function ChatThread({
     const aside = !text && !(me && !showMeIdentity);
     // 확정 전 말은 말풍선 바탕과 대사 글자만 옅게 — 한 번이라도 옅었던 말은 false 를 넘겨 또렷해질 때 색이 스르륵 바뀌게
     const faded = msg.pending ? true : wasPending.current.has(msg.id) ? false : undefined;
+    const plainHere = msg.plain ?? plain;
+    const rubyHere = plainHere && (msg.plainRuby ?? plainRuby);
     const bubble = text ? (
-      <TextLine msg={msg} plain={plain} faded={faded} />
+      <TextLine msg={msg} plain={plainHere} plainRuby={rubyHere} faded={faded} />
     ) : (
       <SpeakerBubble
         name={msg.name ?? (me ? (meName ?? t.chatMe) : '')}
@@ -432,8 +441,9 @@ export function ChatThread({
         line={msg.line}
         pron={msg.pron}
         meaning={msg.meaning}
-        revealable={me ? false : (msg.revealable ?? !plain)}
-        plain={plain || undefined}
+        revealable={me ? false : (msg.revealable ?? !plainHere)}
+        plain={plainHere || undefined}
+        plainRuby={rubyHere || undefined}
         quote={msg.quote && <Quote quote={msg.quote} me={me} />}
         footer={msg.footer}
         side={msg.side}
