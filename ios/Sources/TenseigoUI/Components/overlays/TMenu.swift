@@ -66,6 +66,11 @@ public struct TMenu<Trigger: View>: View {
   /// 시트로 연 동안은 시트 갈래를 지킨다 — 열린 채 회전 · 창 크기가 바뀌어 auto 의 갈래가 바뀌면 시트가 사라지므로.
   /// 말풍선 메뉴(시스템 Menu)는 화면 폭이 바뀌면 시스템이 스스로 닫는다
   @State private var frozenSheet: Bool?
+  /// 키보드(Return · Space)로 연 것인가 — 트리거에 포커스가 있고 그 키를 누른 직후일 때만(웹은 click 횟수 0 으로 가린다).
+  /// 포커스만 보면 키보드로 닫은 뒤 손가락으로 다시 누를 때도 키보드로 잘못 가린다
+  @State private var openedByKeyboard = false
+  @State private var keyPressed = false
+  @FocusState private var triggerFocused: Bool
   @Environment(\.horizontalSizeClass) private var sizeClass
 
   /// `label` 은 읽어 주는 이름(예: 「더 보기」)
@@ -88,12 +93,21 @@ public struct TMenu<Trigger: View>: View {
   public var body: some View {
     if Self.usesSheet(presentation, compact: sizeClass == .compact, frozen: frozenSheet) {
       trigger {
+        openedByKeyboard = triggerFocused && keyPressed
+        keyPressed = false
         frozenSheet = true
         sheetOpen = true
       }
+        .focused($triggerFocused)
+        .onKeyPress(keys: [.return, .space]) { _ in
+          keyPressed = true
+          return .ignored
+        }
+        .onChange(of: triggerFocused) { _, focused in if !focused { keyPressed = false } }
         .modifier(ActionSheetModifier(
           isPresented: $sheetOpen, contained: false, label: label, title: nil, description: nil,
-          actions: items, selectedValue: selectedValue, cancelLabel: nil, onClosed: { frozenSheet = nil }, onSelect: choose
+          actions: items, selectedValue: selectedValue, cancelLabel: nil, openFocus: Self.sheetFocus(openedByKeyboard: openedByKeyboard),
+          onClosed: { frozenSheet = nil }, onSelect: choose
         ))
         .tenseigoHaptic(.selection, trigger: tick)
     } else {
@@ -104,6 +118,11 @@ public struct TMenu<Trigger: View>: View {
   /// 시트로 열지 — auto 는 휴대폰처럼 좁은 화면에서만. 시트로 연 동안(frozen)은 그 갈래 그대로
   nonisolated static func usesSheet(_ p: Presentation, compact: Bool, frozen: Bool? = nil) -> Bool {
     frozen ?? (p == .sheet || (p == .auto && compact))
+  }
+
+  /// 시트로 열 때 포커스 — 키보드로 열면 고른(없으면 첫) 항목에 키보드 포커스, 손가락 · 포인터로 열면 키보드 포커스는 옮기지 않는다(포커스 고리가 이미 고른 것처럼 보이지 않게). VoiceOver 는 어느 쪽이든 그 항목으로
+  nonisolated static func sheetFocus(openedByKeyboard: Bool) -> MenuOpenFocus {
+    openedByKeyboard ? .item : .voiceOver
   }
 
   private var popoverMenu: some View {

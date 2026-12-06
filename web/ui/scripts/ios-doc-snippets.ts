@@ -223,8 +223,9 @@ export function wrap(s: Snippet, name: string, free: ReadonlySet<string>): Wrapp
   let target = body;
   let depth = 0;
   for (const line of code.split('\n')) {
-    // 환경 값(ts)을 읽는 let 은 body 안에 둔다 — 멤버 초기값에서는 환경을 읽을 수 없다
-    if (depth === 0) target = FILE_LEVEL.test(line) ? fileLevel : MEMBER.test(line) && !/^let\s.*\bts\./.test(line) ? members : body;
+    // 환경 값(ts)을 읽는 let 은 body 안에 둔다 — 멤버 초기값에서는 환경을 읽을 수 없다.
+    // `.` 으로 시작하는 줄은 앞 줄에 이어 붙는 수식어라 앞 줄의 자리(멤버 · body)에 그대로 둔다
+    if (depth === 0 && !line.trim().startsWith('.')) target = FILE_LEVEL.test(line) ? fileLevel : MEMBER.test(line) && !/^let\s.*\bts\./.test(line) ? members : body;
     target.push(line);
     const stripped = line.replace(/"(?:[^"\\]|\\.)*"/g, '').replace(/\/\/.*$/, '');
     depth = Math.max(0, depth + (stripped.match(/[{([]/g) ?? []).length - (stripped.match(/[})\]]/g) ?? []).length);

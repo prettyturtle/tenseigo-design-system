@@ -34,6 +34,7 @@ public struct TAnswerLine: View {
   private let result: TAnswerResult?
   private let placeholder: String?
   private let disabled: Bool
+  private let size: TWordTileSize
   @Namespace private var fly
   @State private var shakes = 0
   @State private var moves = 0
@@ -41,14 +42,16 @@ public struct TAnswerLine: View {
   @State private var shown: [String]
   @Environment(\.tenseigo) private var ts
 
-  /// `tiles` 의 순서가 각 조각의 원래 자리다. `value` 는 답 줄에 놓인 조각 id(놓은 순서). `disabled` 는 채점 뒤처럼 더 고칠 수 없을 때
-  public init(tiles: [TAnswerTile], value: Binding<[String]>, result: TAnswerResult? = nil, placeholder: String? = nil, disabled: Bool = false) {
+  /// `tiles` 의 순서가 각 조각의 원래 자리다. `value` 는 답 줄에 놓인 조각 id(놓은 순서). `disabled` 는 채점 뒤처럼 더 고칠 수 없을 때.
+  /// `size` 는 답 줄 · 보관함 · 빈 칸 모든 조각의 크기 — sm 은 영어 문장처럼 조각이 많은 문제용이고, 조각 수로 저절로 바뀌지 않는다
+  public init(tiles: [TAnswerTile], value: Binding<[String]>, result: TAnswerResult? = nil, placeholder: String? = nil, disabled: Bool = false, size: TWordTileSize = .md) {
     self.tiles = tiles
     _value = value
     _shown = State(initialValue: value.wrappedValue)
     self.result = result
     self.placeholder = placeholder
     self.disabled = disabled
+    self.size = size
   }
 
   public var body: some View {
@@ -56,6 +59,7 @@ public struct TAnswerLine: View {
       answerRow
       bank
     }
+    .environment(\.wordTileGroup, WordTileGroup(size: size, ruby: Self.hasRuby(tiles)))
     .disabled(disabled)
     .tenseigoHaptic(.selection, trigger: moves)
     .tenseigoHaptic(.success, trigger: result, when: Self.becamePass)
@@ -73,6 +77,14 @@ public struct TAnswerLine: View {
   private func graded(_ now: TAnswerResult?) {
     if now == .wrong && !ts.reduceMotion { shakes += 1 }
     announce()
+  }
+
+  /// 무리에 후리가나 조각이 하나라도 있나 — sm 이면 후리가나 없는 조각도 읽기 자리를 둔다
+  nonisolated static func hasRuby(_ tiles: [TAnswerTile]) -> Bool { tiles.contains { Ruby.hasReading($0.text) } }
+
+  /// 빈 답 줄도 조각 한 줄 높이를 미리 차지한다
+  nonisolated static func lineMinHeight(_ size: TWordTileSize) -> CGFloat {
+    size == .sm ? TenseigoComponent.AnswerLine.smMinHeight : TenseigoComponent.AnswerLine.minHeight
   }
 
   nonisolated static func becamePass(_ old: TAnswerResult?, _ new: TAnswerResult?) -> Bool { old != new && (new == .correct || new == .partial) }
@@ -93,7 +105,7 @@ public struct TAnswerLine: View {
     .padding(.top, TenseigoSpace.s2)
     .padding(.bottom, TenseigoSpace.s3)
     .padding(.trailing, TenseigoSpace.s16)
-    .frame(maxWidth: .infinity, minHeight: TenseigoComponent.AnswerLine.minHeight, alignment: .topLeading)
+    .frame(maxWidth: .infinity, minHeight: Self.lineMinHeight(size), alignment: .topLeading)
     // 채점 색 바뀜은 밑줄에만 — 웹 transition-shadow 와 같다(도장은 스스로 찍힌다)
     .overlay(alignment: .bottom) { Rectangle().fill(underline).frame(height: ChoiceLook.graded).animation(TenseigoEase.standard(TenseigoDuration.base), value: result) }
     .overlay(alignment: .topTrailing) { stamp.offset(y: -TenseigoSpace.s2) }

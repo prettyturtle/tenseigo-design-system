@@ -51,6 +51,7 @@ public struct TChatComposer<Mic: View>: View {
   private let stopLabel: String?
   private let suggestions: [String]
   private let suggestionsLabel: String?
+  private let wrapSuggestions: Bool
   private let pickMode: PickMode
   private let lang: TenseigoLanguage
   private let maxRows: Int
@@ -88,7 +89,8 @@ public struct TChatComposer<Mic: View>: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   /// `onSend` 는 앞뒤 공백을 뺀 글로 부른다 — 보낸 뒤 칸은 비워진다. `mic` 은 칸 앞 자리(보통 마이크 버튼, box 에서는 뒤 도구 맨 앞). `lang` 은 입력 언어(일본어면 자동 고침을 끈다).
-  /// `suggestionsLabel` 은 칩 묶음의 읽어 주는 이름(기본 「답변 예시」). `disabled` 는 칸 · 칩까지 끄고, `sendDisabled` 는 보내기만 끈다 —
+  /// `suggestionsLabel` 은 칩 묶음의 읽어 주는 이름(기본 「답변 예시」). `wrapSuggestions` 는 칩 줄을 옆으로 밀지 않고 줄을 바꿔 감는다 — 줄보다 긴 칩은 말줄임(…)으로 자른다.
+  /// `disabled` 는 칸 · 칩까지 끄고, `sendDisabled` 는 보내기만 끈다 —
   /// 상대가 답하는 동안 이어서 칠 수 있게(칸을 끄면 매 턴 키보드가 내려간다).
   /// `autoFocus` 는 처음 뜰 때(그리고 disabled 가 풀릴 때) 포커스가 아무 데도 없으면 칸에 커서를 둔다 — 다른 칸의 포커스는 빼앗지 않는다. 키보드가 화면을 가리는 아이폰에서는 앱이 끈다.
   /// `focused` 는 앱이 칸에 포커스를 주고 읽는 자리(`@FocusState`).
@@ -106,6 +108,7 @@ public struct TChatComposer<Mic: View>: View {
     stopLabel: String? = nil,
     suggestions: [String] = [],
     suggestionsLabel: String? = nil,
+    wrapSuggestions: Bool = false,
     pickMode: PickMode = .fill,
     lang: TenseigoLanguage = .ja,
     maxRows: Int = 5,
@@ -132,6 +135,7 @@ public struct TChatComposer<Mic: View>: View {
     self.stopLabel = stopLabel
     self.suggestions = suggestions
     self.suggestionsLabel = suggestionsLabel
+    self.wrapSuggestions = wrapSuggestions
     self.pickMode = pickMode
     self.lang = lang
     self.maxRows = Swift.max(1, maxRows)
@@ -157,14 +161,7 @@ public struct TChatComposer<Mic: View>: View {
     let focused = focus.wrappedValue
     VStack(alignment: .leading, spacing: TenseigoSpace.s3) {
       if !suggestions.isEmpty {
-        ScrollView(.horizontal, showsIndicators: false) {
-          HStack(spacing: TenseigoSpace.s2) {
-            ForEach(suggestions, id: \.self) { s in
-              chip(s)
-                .environment(\.locale, Locale(identifier: lang == .ja ? "ja_JP" : "ko_KR"))
-            }
-          }
-        }
+        suggestionRow
         // 바깥 화면(TAppScreen)의 끌어내려 키보드 내리기가 칩을 옆으로 굴릴 때 걸리지 않게
         .scrollDismissesKeyboard(.never)
         .accessibilityElement(children: .contain)
@@ -206,6 +203,26 @@ public struct TChatComposer<Mic: View>: View {
     // 주 버튼이 꺼질 때(정지 → 빈 칸의 보내기) 그 버튼에 있던 키보드 포커스는 칸으로 — 바뀌는 주 버튼에서만(보내서 꺼지는 것은 send 의 refocus 가 맡는다)
     .onChange(of: st.enabled) { _, now in
       if morph, !now, !disabled, actionFocused { focus.wrappedValue = true }
+    }
+  }
+
+  /// 답변 예시 줄 — 기본은 옆으로 밀고 넘치면 더 있는 쪽 끝을 글자까지 닿게 넓게 흐린다(TScrollFog 가 곧 가로 ScrollView). 감을 때는 ScrollView 없이 줄을 바꾸고 줄보다 긴 칩은 말줄임
+  @ViewBuilder private var suggestionRow: some View {
+    if wrapSuggestions {
+      TFlowLayout(spacing: TenseigoSpace.s2) { suggestionChips }
+        .environment(\.tenseigoChipTruncates, true)
+    } else {
+      // hako-debt: 키보드로 칩을 옮겨 가면 시스템이 보이게만 밀어 끝 칩이 흐림 밑에 걸칠 수 있다(웹 scroll-padding 없음) — 키보드 사용 보고가 오면 포커스된 칩을 ScrollViewReader 로 가운데까지 민다
+      TScrollFog(hideScrollbar: true, fade: .lg) {
+        HStack(spacing: TenseigoSpace.s2) { suggestionChips }
+      }
+    }
+  }
+
+  private var suggestionChips: some View {
+    ForEach(suggestions, id: \.self) { s in
+      chip(s)
+        .environment(\.locale, Locale(identifier: lang == .ja ? "ja_JP" : "ko_KR"))
     }
   }
 

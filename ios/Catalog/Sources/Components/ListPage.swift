@@ -1,12 +1,13 @@
 import SwiftUI
 import TenseigoUI
 
-/// 목록 — inset · plain, 앞 칸 · 설명 · 뒤 칸 · ›, 고른 줄, 따로 눌리는 뒤 칸, 위험 · 비활성
+/// 목록 — inset · plain, 앞 칸 · 설명 · 뒤 칸 · ›, 긴 값 말줄임, 고른 줄, 따로 눌리는 뒤 칸, 위험 · 비활성
 struct ListPage: View {
   @Environment(\.tenseigo) private var ts
   @State private var script = "furi"
   @State private var last = ""
   @State private var notify = true
+  @State private var lessonAlert = true
 
   var body: some View {
     CatalogScroll {
@@ -21,6 +22,14 @@ struct ListPage: View {
           TListItem("로그아웃", leading: { TIcon(.logOut) }, destructive: true) { last = "로그아웃" }
         }
         Text(last.isEmpty ? "아직 누르지 않았습니다." : "누른 줄: \(last)").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+      }
+      CatalogSection(title: "긴 값", note: "뒤 칸에 글자로 준 값이 줄에 다 들어가지 않으면 끝을 말줄임표로 자릅니다. 제목은 가장 긴 어절보다 좁아지지 않고(제목 · 값 칸 폭의 절반까지), › 는 늘 다 보입니다. 화면 낭독기는 잘린 값도 처음부터 끝까지 읽습니다. 스위치 같은 부품은 줄이지 않습니다.") {
+        TList(header: "프로필") {
+          TListItem("소속", trailing: { Text("세이요 고등학교 2학년 3반 배구부 매니저") }, chevron: true) { last = "소속" }
+          TListItem("이메일", trailing: { Text("sakura.takahashi.volleyball.manager@example.com") }, chevron: true) { last = "이메일" }
+          TListItem("학습 목표", trailing: { Text("하루 15분") }, chevron: true) { last = "학습 목표" }
+          TListItem("수업 시작 10분 전에 알림 받기", trailing: { TSwitch("수업 알림", checked: $lessonAlert, hideLabel: true) })
+        }
       }
       CatalogSection(title: "고른 줄", note: "목록에서 하나를 고르면 그 줄 바탕이 accentSoft 입니다. 둥근 칸이라 왼쪽 막대는 쓰지 않습니다.") {
         TList(header: "글자 표시") {

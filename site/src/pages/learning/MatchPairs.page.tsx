@@ -104,7 +104,7 @@ export default function MatchPairsPage() {
             web: `<div className="w-full max-w-75">
   <MatchPairs pairs={[{ id: 'konnichiwa', word: 'こんにちは', pron: '곤니치와', meaning: '안녕하세요' }, …]} />
 </div>`,
-            swift: `TMatchPairs(pairs: [MatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"), …])
+            swift: `TMatchPairs(pairs: [TMatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"), …])
   .frame(maxWidth: 300)`,
             kotlin: `TMatchPairs(
   pairs = listOf(MatchPair(id = "konnichiwa", word = "こんにちは", pron = "곤니치와", meaning = "안녕하세요"), …),

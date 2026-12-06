@@ -1,4 +1,5 @@
 import SwiftUI
+import TenseigoUI
 
 // 문서 예제를 감쌀 때 쓰는 가짜 자료 — 예제 밖(앱 쪽)에 있는 목록 자료를 ForEach · List 에 넘기려고 둔다.
 // 컴파일만 하고 실행하지 않는다(DocSnippetsTests).
@@ -18,4 +19,9 @@ struct DocItem: Identifiable, Hashable {
 extension Text {
   /// Text(word) — 가짜 항목을 글로
   init(_ item: DocItem) { self.init(verbatim: "") }
+}
+
+extension TWordEntry where Badge == EmptyView, Footer == EmptyView {
+  /// TWordEntry(word, layout:) — 가짜 항목을 낱말 자료로
+  init(_ item: DocItem, layout: TWordEntryLayout = .horizontal) { self.init(TWordData(word: "", meaning: ""), layout: layout) }
 }

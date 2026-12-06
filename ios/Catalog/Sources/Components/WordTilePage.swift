@@ -16,6 +16,18 @@ struct WordTilePage: View {
           TWordTile(text: "かわいい").disabled(true)
         }
       }
+      CatalogSection(title: "크기", note: "sm 은 본문 크기 글자 · 높이 44 로, 영어 문장처럼 조각이 많은 문제에 씁니다. 후리가나는 그대로 그립니다. 혼자 쓰는 sm 조각은 후리가나 있는 조각과 높이를 맞추지 않으니, 맞춰야 하면 TAnswerLine 의 size 를 씁니다.") {
+        TFlowLayout(spacing: TenseigoSpace.s2) {
+          TWordTile(text: "breakfast")
+          TWordTile(text: "breakfast", size: .sm)
+          TWordTile(text: "{朝|あさ}ごはんを", size: .sm)
+        }
+        TFlowLayout(spacing: TenseigoSpace.s2) {
+          ForEach(["I", "eat", "breakfast"], id: \.self) { w in
+            TWordTile(text: w, size: .sm) {}
+          }
+        }
+      }
       CatalogSection(title: "틀린 곳 찾기", note: "조각 하나를 누르면 채점합니다. 틀린 곳은 정답 칠, 잘못 고른 조각은 오답 칠로 바닥에 붙습니다.") {
         TFlowLayout(spacing: TenseigoSpace.s2) {
           ForEach(tiles.indices, id: \.self) { i in

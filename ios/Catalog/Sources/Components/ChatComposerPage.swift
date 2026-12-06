@@ -11,6 +11,8 @@ struct ChatComposerPage: View {
   @State private var replying = false
   @State private var plainReplying = false
   @State private var quick = ""
+  @State private var stripDraft = ""
+  @State private var wrapDraft = ""
   @State private var comment = ""
   @State private var listening = false
   @State private var focusDraft = ""
@@ -28,6 +30,14 @@ struct ChatComposerPage: View {
       }
       CatalogSection(title: "바로 보내기", note: "pickMode: .send 면 칩을 누르는 순간 보냅니다.") {
         TChatComposer(text: $quick, suggestions: ["はい", "いいえ"], pickMode: .send, onSend: { sent.append($0) })
+      }
+      CatalogSection(title: "좁은 화면의 칩 줄 — 끝 흐림", note: "칩이 한 줄에 다 들어가지 않으면 옆으로 밀어 봅니다. 더 볼 칩이 있는 쪽 끝이 글자까지 닿게 넓게 흐려집니다. 처음에는 오른쪽 끝만 흐리고, 끝까지 밀면 왼쪽 끝만 흐립니다. 넘치지 않으면 흐림이 없습니다.") {
+        TChatComposer(text: $stripDraft, placeholder: "日本語で話してみよう", suggestions: ["楽しかった！", "まあまあかな。", "えっと、ちょっと考えさせて…", "また行きたい！"], onSend: { sent.append($0); stripDraft = "" })
+          .frame(maxWidth: 300) // tokens-only: 문서 예시(NarrowStrip)와 같은 폭
+      }
+      CatalogSection(title: "칩을 줄 바꿔 감기 — wrapSuggestions", note: "wrapSuggestions: true 면 칩을 옆으로 밀지 않고 줄을 바꿔 감습니다. 칩 줄이 늘어난 만큼 입력 줄이 높아집니다. 줄보다 긴 칩은 줄 폭에 맞춰 끝을 말줄임표로 자릅니다.") {
+        TChatComposer(text: $wrapDraft, placeholder: "日本語で話してみよう", suggestions: ["楽しかった！", "まあまあかな。", "ちょっと疲れた…", "また行きたい！", "えっと、ちょっと考えさせて…でも本当に楽しかったから、また一緒に行きたいな"], wrapSuggestions: true, onSend: { sent.append($0); wrapDraft = "" })
+          .frame(maxWidth: 300) // tokens-only: 문서 예시(NarrowStrip)와 같은 폭
       }
       CatalogSection(title: "댓글", note: "한국어 입력 · 네 줄까지 자랍니다.") {
         TChatComposer(text: $comment, label: "댓글", placeholder: "댓글을 입력해 주세요", sendLabel: "등록", lang: .ko, maxRows: 4, onSend: { sent.append($0) })

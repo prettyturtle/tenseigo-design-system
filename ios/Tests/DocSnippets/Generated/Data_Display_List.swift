@@ -23,9 +23,9 @@ struct DocSnippet_Data_Display_List_2: View {
   var body: some View {
     TList(header: "프로필") {
       // 글자 값은 한 줄로, 넘치면 끝을 말줄임 — 제목은 가장 긴 어절(제목 · 값 칸 폭의 절반까지) 아래로 줄지 않는다
-      TListItem("소속", trailing: { Text(profile.team) }, chevron: true) { <#T##…##EmptyView#> }
-      TListItem("이메일", trailing: { Text(profile.email) }, chevron: true) { <#T##…##EmptyView#> }
-      TListItem("수업 시작 10분 전에 알림 받기", trailing: { TSwitch("수업 알림", isOn: $on, hideLabel: true) })
+      TListItem("소속", trailing: { Text(<#T##profile.team##String#>) }, chevron: true) { <#T##…##EmptyView#> }
+      TListItem("이메일", trailing: { Text(<#T##profile.email##String#>) }, chevron: true) { <#T##…##EmptyView#> }
+      TListItem("수업 시작 10분 전에 알림 받기", trailing: { TSwitch("수업 알림", checked: <#$notify#>, hideLabel: true) })
     }
   }
 }

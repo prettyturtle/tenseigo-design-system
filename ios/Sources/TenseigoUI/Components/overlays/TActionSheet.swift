@@ -36,6 +36,8 @@ struct ActionSheetModifier: ViewModifier {
   let cancelLabel: String?
   /// 넓은 화면에서 팝오버로 바꿀지 — TMenu 가 시트로 열 때는 TMenu 가 이미 골랐으므로 바꾸지 않는다
   var adaptsToPopover = false
+  /// 열 때 포커스 — ActionSheet 는 기본값(VoiceOver 만 첫 행동), 시트로 연 TMenu 는 어떻게 열었는지에 따라
+  var openFocus: MenuOpenFocus = .voiceOver
   let onClosed: (() -> Void)?
   let onSelect: (String) -> Void
   /// 열 때 고른 모양(팝오버인지) — 닫힐 때까지 지킨다
@@ -72,7 +74,7 @@ struct ActionSheetModifier: ViewModifier {
 
   /// 줄 안쪽 여백만큼 내어 두어 이름이 제목과 같은 줄에서 시작한다
   private var rows: some View {
-    MenuRows(items: actions, selectedValue: selectedValue) { value in
+    MenuRows(items: actions, selectedValue: selectedValue, openFocus: openFocus) { value in
       onSelect(value)
       isPresented.wrappedValue = false
     }
@@ -92,13 +94,21 @@ struct ActionSheetModifier: ViewModifier {
   }
 }
 
+/// 시트 안 메뉴를 열 때 포커스를 옮길 곳 — voiceOver: VoiceOver 만 첫 행동(ActionSheet · 손가락으로 연 TMenu) · item: 키보드 포커스와 VoiceOver 를 고른 항목(없으면 첫 행동)으로(키보드로 연 TMenu).
+/// 손가락으로 열 때 VoiceOver 를 시트에 두지 않는다 — iPhone 시트의 첫 요소가 「시트 닫기」 손잡이라 두 번 탭하면 바로 닫힌다
+enum MenuOpenFocus: Sendable {
+  case voiceOver, item
+}
+
 /// 메뉴 줄들 — 시트 안 메뉴(ActionSheet · 시트로 연 TMenu). 진동은 여기서 내지 않는다(ActionSheet 계약은 진동 없음, 시트로 연 TMenu 는 TMenu 가 낸다)
 struct MenuRows: View {
   let items: [TMenuEntry]
   let selectedValue: String?
+  var openFocus: MenuOpenFocus = .voiceOver
   let onChoose: (String) -> Void
   /// 열리면 VoiceOver 를 첫 행동으로 — 시트 머리(제목)부터 읽히지 않게(TDialog 의 처음 포커스와 같은 방식)
   @AccessibilityFocusState private var focused: Int?
+  @FocusState private var keyFocused: Int?
   @Environment(\.tenseigo) private var ts
 
   var body: some View {
@@ -115,18 +125,37 @@ struct MenuRows: View {
             isOn.wrappedValue.toggle()
           }
           .accessibilityFocused($focused, equals: i)
+          .focused($keyFocused, equals: i)
         case .item:
           MenuRow(entry: entry, marked: selectedValue != nil, on: entry.value == selectedValue) {
             onChoose(entry.value)
           }
           .accessibilityFocused($focused, equals: i)
+          .focused($keyFocused, equals: i)
         }
       }
     }
     .task {
+      let target = Self.openTargets(openFocus, items: items, selectedValue: selectedValue)
       // 시트가 올라온 뒤에 옮긴다 — 너무 이르면 시스템이 시트 첫 요소로 다시 가져간다
       try? await Task.sleep(for: .seconds(TenseigoDuration.base))
-      focused = Self.firstAction(items)
+      focused = target.voiceOver
+      if let key = target.keyboard { keyFocused = key }
+    }
+  }
+
+  /// 열 때 VoiceOver · 키보드 포커스를 옮길 줄(nil 이면 옮기지 않는다)
+  nonisolated static func openTargets(_ mode: MenuOpenFocus, items: [TMenuEntry], selectedValue: String? = nil) -> (voiceOver: Int?, keyboard: Int?) {
+    switch mode {
+    case .voiceOver: return (firstAction(items), nil)
+    case .item:
+      // 웹 firstValue 와 같이 — 고른 항목이 있으면 그 줄, 없으면 고를 수 있는 첫 항목
+      let selected = items.indices.first { i in
+        guard case .item = items[i].kind, !items[i].disabled else { return false }
+        return selectedValue != nil && items[i].value == selectedValue
+      }
+      let target = selected ?? firstAction(items)
+      return (target, target)
     }
   }
 

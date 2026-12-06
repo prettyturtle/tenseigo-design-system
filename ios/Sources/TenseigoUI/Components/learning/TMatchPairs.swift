@@ -30,7 +30,8 @@ public struct TMatchStats: Sendable, Equatable {
 
 /// 짝 맞추기 — 왼쪽 낱말 줄과 오른쪽 뜻 줄에서 하나씩 누른다. 짝이면 둘 다 정답 칠(○)로 남아 더 누를 수 없고,
 /// 아니면 둘 다 오답 모양(좌우 흔들림 뒤 ✓)을 잠깐 보이고 돌아온다. 칸은 모두 같은 높이다(후리가나 · 발음 줄로 낱말 칸이 높아도 줄이 어긋나지 않는다).
-/// 같은 줄에서 다시 누르면 고른 것을 바꾸고, 고른 칸을 또 누르면 풀린다. 결과는 화면 읽기로 알린다
+/// 같은 줄에서 다시 누르면 고른 것을 바꾸고, 고른 칸을 또 누르면 풀린다. 결과는 화면 읽기로 알린다.
+/// 칸은 열 폭을 넘지 않고 긴 글은 칸 안에서 줄을 바꾼다. 부품 폭이 container.matchPairs 보다 좁으면 낱말을 body 크기 · jaLine 굵기로 그린다
 public struct TMatchPairs: View {
   private enum Side { case word, meaning }
 
@@ -49,6 +50,8 @@ public struct TMatchPairs: View {
   @State private var picks = 0
   @State private var hits = 0
   @State private var misses = 0
+  /// 부품이 받은 폭 — 화면 폭이 아니라 담는 칸 폭(웹 @container)
+  @State private var width: CGFloat?
   @Environment(\.tenseigo) private var ts
 
   /// `seed` 는 뜻 줄을 섞는 씨앗(같으면 늘 같은 순서 — 웹과 같은 수열). 낱말 줄은 넘긴 순서 그대로. `matched` 를 주면 맞힌 짝을 부모가 가진다
@@ -71,6 +74,8 @@ public struct TMatchPairs: View {
       ForEach(pairs) { p in cell(.word, p) }
       ForEach(meanings) { p in cell(.meaning, p) }
     }
+    // hako-debt: 첫 그림은 폭을 몰라 큰 글자로 그리고 폭을 받은 뒤 바꾼다 — 좁은 칸에서 첫 화면에 글자 크기가 튄다는 보고가 오면 Layout 안에서 글자 단계를 고른다
+    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     .accessibilityElement(children: .contain)
     .accessibilityLabel("\(t.matchPairs) — \(wordsLabel ?? t.matchWords) · \(meaningsLabel ?? t.matchMeanings)")
     .tenseigoHaptic(.selection, trigger: picks)
@@ -91,7 +96,10 @@ public struct TMatchPairs: View {
     let name = side == .word ? Ruby.plain(p.word) : p.meaning
     return ChoiceShell(state: s, layout: .tile, markAt: .tile, haptics: false, selectedOnly: true, label: (side == .word ? Text(TRubyText.japanese(name)) : Text(name)) + Text(result.map { ", \($0)" } ?? ""), onSelect: { press(side, p.id) }) {
       if side == .word {
-        TRubyText(p.word, pron: p.pron)
+        VStack(alignment: .leading, spacing: 0) {
+          TRubyText(p.word, style: Self.wordStyle(width: width, ts.type), weight: ts.type.jaLine.weight, readingRoom: false)
+          if let pron = p.pron { Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron) }
+        }
       } else {
         Text(p.meaning).tenseigoText(ts.type.body, weight: .semibold)
       }
@@ -135,6 +143,16 @@ public struct TMatchPairs: View {
       wrongToken += 1
       AccessibilityNotification.Announcement(t.matchMiss).post()
     }
+  }
+
+  // MARK: 좁은 칸 — 웹 @max-match-pairs
+
+  /// 부품 폭이 다섯 글자 낱말이 jaLine 으로 들어가는 가장 좁은 폭보다 좁은가
+  nonisolated static func narrow(_ width: CGFloat) -> Bool { width < TenseigoContainer.matchPairs }
+
+  /// 낱말 글자 크기 — 좁으면 body, 아니면(폭을 아직 모를 때도) jaLine. 굵기는 늘 jaLine 것을 쓴다
+  nonisolated static func wordStyle(width: CGFloat?, _ type: TenseigoTypeScale) -> TenseigoTextStyle {
+    width.map(narrow) == true ? type.body : type.jaLine
   }
 
   // MARK: 씨앗 섞기 — 웹 lib/random 의 mulberry32 + Fisher–Yates 와 같은 순서

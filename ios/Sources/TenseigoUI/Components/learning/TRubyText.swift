@@ -22,6 +22,9 @@ enum Ruby {
     return out
   }
 
+  /// 자리만 잡는 읽기(전각 빈칸) — 후리가나 없는 조각이 후리가나 조각과 높이를 맞출 때
+  static let blankReading = "\u{3000}"
+
   /// 후리가나를 뺀 글자 — 읽어 주는 이름 · 비교용
   static func plain(_ source: String) -> String { parse(source).map(\.text).joined() }
 
@@ -83,8 +86,9 @@ enum Ruby {
 /// 읽기와 한자 사이 틈은 ts.type.rubyGap, 읽기는 본문의 rubyScale 배 · rubyWeight. 글자 크기는 `style`(기본 일본어 대사 jaLine — 행간이 넓어 읽기 자리가 있다).
 /// 노래방 강조는 `progress`(말한 비율) 또는 `timings` + `currentTime`(글자마다 시작 초). 화면 읽기는 읽기 없이 글자와 발음 줄을 읽는다.
 public struct TRubyText: View {
-  private let segments: [Ruby.Segment]
+  private var segments: [Ruby.Segment]
   private let style: TenseigoTextStyle?
+  private var weight: Font.Weight?
   private let pron: String?
   private let showReading: Bool
   private let progress: Double?
@@ -103,11 +107,18 @@ public struct TRubyText: View {
     self.currentTime = currentTime
   }
 
+  /// 부품 안에서만 — `weight` 는 단계와 다른 굵기, `readingRoom` 이면 후리가나 없는 글도 보이지 않는 읽기 줄을 둔다(한 무리의 높이를 맞출 때. 웹 전각 빈칸 읽기와 같다)
+  init(_ source: String, style: TenseigoTextStyle, weight: Font.Weight?, readingRoom: Bool) {
+    self.init(source, style: style)
+    self.weight = weight
+    if readingRoom && !Ruby.hasReading(source) { segments = [Ruby.Segment(text: Ruby.plain(source), reading: Ruby.blankReading)] }
+  }
+
   public var body: some View {
     let total = segments.reduce(0) { $0 + $1.text.count }
     let spoken = Ruby.spokenCount(total: total, progress: progress, timings: timings, currentTime: currentTime)
     VStack(alignment: .leading, spacing: 0) {
-      RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil)
+      RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil, weight: weight)
         // 접근성 모양을 글 한 장으로 바꾼다 — .ignore 요소는 바깥(ChatThread 대사 줄)이 accessibilityElement 를 다시 걸면 글자 칸이 낱낱이 새어 나온다
         .accessibilityRepresentation { RubySpoken(label: Text(Self.japanese(segments.map(\.text).joined()))) }
       if let pron {
@@ -134,6 +145,8 @@ struct RubyLine: View {
   let showReading: Bool
   let spoken: Int?
   let revealed: Int?
+  /// 단계와 다른 굵기(없으면 style 그대로)
+  var weight: Font.Weight? = nil
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
@@ -179,7 +192,7 @@ struct RubyLine: View {
       ForEach(units) { u in
         let hidden = revealed.map { u.id >= $0 } ?? false
         base(u)
-          .tenseigoText(style, family: family)
+          .tenseigoText(style, family: family, weight: weight)
           .overlay(alignment: .top) {
             if let r = u.reading {
               Text(r)
@@ -187,6 +200,8 @@ struct RubyLine: View {
                 .foregroundStyle(ts.colors.furigana)
                 .fixedSize()
                 .offset(y: m.halfLeading - gap - rubyFont.lineHeight)
+                // 자리만 잡는 빈 읽기는 그리지 않는다 — 잉크 없는 글을 접근성 검사가 대비 1:1 로 읽는다
+                .modifier(Unrevealed(hidden: r == Ruby.blankReading))
             }
           }
           // 아직 안 보일 칸은 자리만 잡고 그리지 않는다 — 투명한 글이 화면 글로 남지 않게(접근성 검사가 대비 1:1 로 읽음). 띄어쓰기 칸도 잉크가 없어 같은 오판이 난다

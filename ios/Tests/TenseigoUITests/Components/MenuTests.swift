@@ -33,6 +33,31 @@ import Testing
     #expect(MenuRows.firstAction(items) == 2)
     #expect(MenuRows.firstAction([.separator]) == nil)
   }
+
+  /// 키보드로 연 시트만 키보드 포커스를 옮긴다 — 손가락 · 포인터로 열면 VoiceOver 만(웹 #27)
+  @Test func onlyKeyboardOpenMovesKeyboardFocus() {
+    #expect(TMenu<EmptyView>.sheetFocus(openedByKeyboard: true) == .item)
+    #expect(TMenu<EmptyView>.sheetFocus(openedByKeyboard: false) == .voiceOver)
+  }
+
+  /// 열 때 옮길 포커스 — 키보드로 연 메뉴는 키보드 · VoiceOver 둘 다, 손가락으로 연 메뉴와 ActionSheet 는 VoiceOver 만 첫 항목
+  @Test func openTargetsPerMode() {
+    let items: [TMenuEntry] = [.separator, .item(value: "a", label: "가", disabled: true), .item(value: "b", label: "나")]
+    let key = MenuRows.openTargets(.item, items: items)
+    #expect(key.voiceOver == 2 && key.keyboard == 2)
+    let touch = MenuRows.openTargets(.voiceOver, items: items)
+    #expect(touch.voiceOver == 2 && touch.keyboard == nil)
+  }
+
+  /// 키보드로 열면 고른 항목으로 — 웹 firstValue 와 같이(꺼진 항목은 고른 값이어도 건너뛴다)
+  @Test func keyboardOpenPrefersTheSelectedItem() {
+    let items: [TMenuEntry] = [.item(value: "new", label: "새 글"), .item(value: "old", label: "오래된 글"), .item(value: "off", label: "꺼짐", disabled: true)]
+    #expect(MenuRows.openTargets(.item, items: items, selectedValue: "old").keyboard == 1)
+    #expect(MenuRows.openTargets(.item, items: items, selectedValue: "off").keyboard == 0)
+    #expect(MenuRows.openTargets(.item, items: items, selectedValue: "gone").keyboard == 0)
+    // 손가락으로 연 메뉴는 예전대로 첫 항목에 VoiceOver
+    #expect(MenuRows.openTargets(.voiceOver, items: items, selectedValue: "old").voiceOver == 0)
+  }
 }
 
 @Suite struct MenuFrozenBranch {

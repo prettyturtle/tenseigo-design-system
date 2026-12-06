@@ -17,9 +17,8 @@ struct DocSnippet_Learning_AnswerLine_1: View {
 struct DocSnippet_Learning_AnswerLine_2: View {
   @Environment(\.tenseigo) private var ts
   let tiles = ["breakfast", "I", "school", "with", "eat", "before", "my", "going", "family", "to"]
+    .map { TAnswerTile(id: $0, text: $0) }
   var body: some View {
-    EmptyView()
-      .map { TAnswerTile(id: $0, text: $0) }
 
     TAnswerLine(tiles: tiles, value: <#$value#>)
     TAnswerLine(tiles: tiles, value: <#$value#>, size: .sm)

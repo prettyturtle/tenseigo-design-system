@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// 끝 흐림 — 넘치는 칩 줄 · 넘치지 않는 줄 · 스크롤 막대 숨김
+/// 끝 흐림 — 넘치는 칩 줄 · 넓게 흐림 · 넘치지 않는 줄 · 스크롤 막대 숨김
 struct ScrollFogPage: View {
   @State private var picked = "전체"
 
@@ -11,6 +11,11 @@ struct ScrollFogPage: View {
     CatalogScroll {
       CatalogSection(title: "넘치는 줄", note: "더 볼 것이 있는 쪽 끝만 흐립니다. 처음엔 끝 쪽, 밀면 양쪽, 끝까지 밀면 처음 쪽이 흐려집니다.") {
         TScrollFog {
+          chips(topics)
+        }
+      }
+      CatalogSection(title: "넓게 흐림 — fade", note: "fade: .lg 면 space.8 대신 space.12 폭으로 흐립니다. 칩처럼 안쪽 여백이 있는 칸은 좁게 흐리면 흐림이 여백과 테두리에만 걸려 잘린 칸처럼 보입니다. 넓게 흐리면 글자까지 흐려져 더 이어진다는 것이 드러납니다. ChatComposer 의 답변 예시 줄이 이 모양입니다.") {
+        TScrollFog(hideScrollbar: true, fade: .lg) {
           chips(topics)
         }
       }

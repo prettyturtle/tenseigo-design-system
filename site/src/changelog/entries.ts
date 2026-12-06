@@ -36,6 +36,13 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI WordEntry 에 layout(.horizontal · .stacked)을 더했습니다(웹 0.11.0 과 같음) — .stacked 면 일본어 표현도 앞 칸 없이 글 칸 맨 위에 후리가나와 함께 두고 그 아래에 발음 · 뜻 · 장면을 쌓습니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/word-entry' },
+      { type: 'fixed', text: 'SwiftUI Menu 를 키보드(Return · Space)로 시트로 열면 고른 항목(없으면 첫 항목)에 키보드 포커스를 둡니다(웹 0.11.0 과 같음) — 손가락으로 열면 전처럼 키보드 포커스는 옮기지 않고 VoiceOver 만 첫 항목에서 시작합니다. 아이폰 시트의 첫 요소가 「시트 닫기」 손잡이라 VoiceOver 를 시트에 두지 않습니다', page: '/overlays/menu' },
+      { type: 'fixed', text: 'SwiftUI ListItem 의 뒤 칸 글자 값이 길면 한 줄에서 끝을 말줄임표로 자릅니다(웹 0.11.0 과 같음) — 제목은 가장 긴 어절(제목 · 값 칸 폭의 절반까지)보다 좁아지지 않고 › 는 늘 보이며, VoiceOver 는 값 전체를 읽습니다. 뷰로 준 값은 줄이지 않습니다', page: '/data-display/list' },
+      { type: 'added', text: 'SwiftUI AnswerLine · WordTile 에 작은 조각(size: .sm)을 더했습니다(웹 0.11.0 과 같음) — 글자는 본문 크기 · 굵기 500, 최소 높이 44, 좌우 여백 12 이고, AnswerLine 에 주면 모든 조각이 따릅니다. 한 문제에 후리가나 조각이 있으면 없는 조각도 읽기 자리를 둬 높이가 같습니다', page: '/learning/word-tile' },
+      { type: 'fixed', text: 'SwiftUI MatchPairs 가 좁은 칸에서 칸이 열 밖으로 밀리던 것을 고쳤습니다(웹 0.11.0 과 같음) — 글이 안 들어갈 때만 왼쪽 여백을 줄이고, 담는 폭이 296 보다 좁으면 낱말을 본문 크기로 씁니다(새 토큰 TenseigoContainer.matchPairs)', page: '/learning/match-pairs' },
+      { type: 'added', text: 'SwiftUI ScrollFog 에 fade(.md · .lg)를, ChatComposer 에 wrapSuggestions 를 더했습니다(웹 0.11.0 과 같음) — wrapSuggestions 면 칩을 줄을 바꿔 감고 줄보다 긴 칩은 줄 폭에서 말줄임합니다. 주지 않으면 지금처럼 한 줄로 옆으로 밉니다', page: '/learning/chat-composer' },
+      { type: 'changed', text: 'SwiftUI ChatComposer 의 답변 예시 칩 줄이 넘치면 더 볼 칩이 있는 쪽 끝을 글자까지 닿게 넓게(space.12) 흐립니다(웹 0.11.0 과 같음) — 넘치지 않으면 전과 같습니다', page: '/learning/chat-composer' },
       { type: 'added', text: 'SwiftUI DeviceFrame 에 variant(.default · .realistic)를 더했습니다(웹 0.10.0 과 같음) — .realistic 은 요즘 대표 휴대폰 비율의 금속 테 · 옆 버튼 · 카메라 자리 · 상태 줄 · 홈 표시를 그리고, 칸이 좁으면 모든 치수가 같은 비율로 줄어듭니다. 주지 않으면 지금 모양 그대로입니다', page: '/data-display/device-frame' },
       { type: 'changed', text: 'SwiftUI RotatingWords 의 자리 폭이 지금 낱말을 따라갑니다(slotWidth 기본 .current) — 바뀔 때 폭이 부드럽게 늘고 줄어 뒤 글이 따라옵니다. 예전처럼 가장 긴 낱말 폭에 고정하려면 slotWidth: .longest 를 줍니다', page: '/marketing/rotating-words' },
       { type: 'fixed', text: 'SwiftUI RotatingWords 가 가운데 맞춤에서 앞뒤 빈칸을 잃던 것과, 큰 글자에서 앞 글 · 뒤 글이 글자마다 접히던 것을 고쳤습니다 — 줄이 모자라면 조각째 다음 줄로 갑니다', page: '/marketing/rotating-words' },

@@ -213,7 +213,7 @@
   },
   "platform": {
     "web": "Popover 와 같은 FloatingPanel (popover=manual) + role=menu, 화살표 키 이동",
-    "swiftui": "TMenu(label:presentation:items:selectedValue:onSelect:trigger:) + TMenuEntry(.item · .toggle · .separator) — 시스템 Menu { Button(role: .destructive) … ; 고르기 메뉴 · 켜고 끄기는 Toggle 체크(켜고 끄기는 menuActionDismissBehavior(.disabled)) } 이고 트리거는 모양만(누름은 시스템 메뉴가 받는다). 항목 아이콘은 같은 lucide 그림을 템플릿 그림으로 옮긴다. presentation auto · sheet 는 .tActionSheet 와 같은 시트. 시트로 연 동안은 갈래를 얼려 열린 채 회전 · 창 크기가 바뀌어도 시트가 사라지지 않는다(시스템 메뉴는 화면 폭이 바뀌면 시스템이 스스로 닫는다)",
+    "swiftui": "TMenu(label:presentation:items:selectedValue:onSelect:trigger:) + TMenuEntry(.item · .toggle · .separator) — 시스템 Menu { Button(role: .destructive) … ; 고르기 메뉴 · 켜고 끄기는 Toggle 체크(켜고 끄기는 menuActionDismissBehavior(.disabled)) } 이고 트리거는 모양만(누름은 시스템 메뉴가 받는다). 항목 아이콘은 같은 lucide 그림을 템플릿 그림으로 옮긴다. presentation auto · sheet 는 .tActionSheet 와 같은 시트. 시트로 연 동안은 갈래를 얼려 열린 채 회전 · 창 크기가 바뀌어도 시트가 사라지지 않는다(시스템 메뉴는 화면 폭이 바뀌면 시스템이 스스로 닫는다). 시트로 열 때 키보드(Return · Space)로 열었으면 고른(없으면 첫) 항목에 키보드 포커스를 두고, 손가락으로 열었으면 키보드 포커스는 옮기지 않고 VoiceOver 만 첫 항목에서 시작한다 — 아이폰 시트의 첫 요소가 「시트 닫기」 손잡이라 VoiceOver 를 시트에 두면 두 번 탭에 바로 닫힌다",
     "compose": "DropdownMenu(expanded, onDismissRequest) + DropdownMenuItem(leadingIcon, trailingIcon = 체크, colors = 위험은 danger), 모양·그림자는 토큰으로 덮음",
     "notes": [
       "시스템 메뉴의 열림 움직임은 플랫폼 기본을 따른다 — 웹만 계약의 snappy 를 직접 구현",

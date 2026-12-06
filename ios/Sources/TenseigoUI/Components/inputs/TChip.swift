@@ -27,6 +27,7 @@ public struct TChip: View {
   @Environment(\.tenseigo) private var ts
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.tenseigoChipTruncates) private var truncates
 
   /// 고름을 앱이 들고 있는 칩. `count` 는 필터 칩 오른쪽 개수 — 자리 구분을 넣은 글자로 줘도 된다
   public init(_ label: String, variant: Variant = .choice, icon: TIcon? = nil, size: Size = .md, selected: Binding<Bool>, count: (any CustomStringConvertible)? = nil) {
@@ -71,7 +72,7 @@ public struct TChip: View {
       action?()
     } label: {
       HStack(spacing: TenseigoSpace.s2) {
-        Text(label).tenseigoText(style, weight: .medium).lineLimit(wraps ? nil : 1).fixedSize(horizontal: !wraps, vertical: true)
+        Text(label).tenseigoText(style, weight: .medium).lineLimit(wraps ? nil : 1).fixedSize(horizontal: Self.holdsLabelWidth(wraps: wraps, truncates: truncates), vertical: true)
         if let count {
           Text(count).tenseigoText(style, weight: .medium).monospacedDigit().lineLimit(1).fixedSize()
             .foregroundStyle(selected ? AnyShapeStyle(p.fg.opacity(Self.countSelectedOpacity)) : AnyShapeStyle(ts.colors.textMuted))
@@ -177,6 +178,11 @@ public struct TChip: View {
     size.isAccessibilitySize
   }
 
+  /// 글자를 제 폭 그대로 둘지 — 큰 글자에서 줄을 바꾸거나, 감는 줄(tenseigoChipTruncates)에서 줄 폭에 맞춰 말줄임할 때만 줄어든다
+  nonisolated static func holdsLabelWidth(wraps: Bool, truncates: Bool) -> Bool {
+    !wraps && !truncates
+  }
+
   /// 읽어 주는 이름 — 글자 + 개수
   /// 읽어 주는 특성 — 고르는 칩은 늘 토글 단추(웹 aria-pressed), 골랐으면 선택됨도. 행동 칩은 그냥 단추
   nonisolated static func traits(toggle: Bool, selected: Bool) -> AccessibilityTraits {
@@ -187,4 +193,9 @@ public struct TChip: View {
   nonisolated static func accessibilityText(label: String, count: String?) -> String {
     [label, count].compactMap(\.self).joined(separator: " ")
   }
+}
+
+extension EnvironmentValues {
+  /// 칩이 받은 폭보다 길면 글을 한 줄 말줄임(…)으로 자른다 — 감는 칩 줄(TChatComposer wrapSuggestions)이 켠다. 기본은 제 폭 그대로
+  @Entry var tenseigoChipTruncates = false
 }

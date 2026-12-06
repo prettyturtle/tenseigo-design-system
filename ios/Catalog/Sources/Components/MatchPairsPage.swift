@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// MatchPairs — 짝 맞추기 · 맞힌 짝 제어
+/// MatchPairs — 짝 맞추기 · 맞힌 짝 제어 · 좁은 칸
 struct MatchPairsPage: View {
   @Environment(\.tenseigo) private var ts
   @State private var round = 1
@@ -12,6 +12,12 @@ struct MatchPairsPage: View {
     TMatchPair(id: "inu", word: "{犬|いぬ}", pron: "이누", meaning: "개"),
     TMatchPair(id: "hana", word: "{花|はな}", pron: "하나", meaning: "꽃"),
     TMatchPair(id: "mizu", word: "{水|みず}", pron: "미즈", meaning: "물"),
+  ]
+  private let greetings = [
+    TMatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"),
+    TMatchPair(id: "hajimemashite", word: "{初|はじ}めまして", pron: "하지메마시테", meaning: "처음 뵙겠습니다"),
+    TMatchPair(id: "arigatou", word: "ありがとう", pron: "아리가토", meaning: "고마워요"),
+    TMatchPair(id: "sumimasen", word: "すみません", pron: "스미마셍", meaning: "실례합니다"),
   ]
 
   var body: some View {
@@ -30,6 +36,17 @@ struct MatchPairsPage: View {
         Text("맞힌 짝 \(matched.count) / \(pairs.count)").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
         TButton("처음으로", variant: .ghost, size: .sm) { matched = ["inu", "hana"] }
           .disabled(matched == ["inu", "hana"])
+      }
+      CatalogSection(title: "좁은 칸", note: "담는 폭이 좁을 때입니다. 글이 안 들어가면 도장 자리가 없는 왼쪽 여백을 줄여 쓰고, 그래도 넘치면 칸 안에서 줄을 바꿉니다. 폭이 296pt 보다 좁으면 낱말 글자를 한 단계 작게 그립니다.") {
+        Text("폭 300").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+        TMatchPairs(pairs: greetings, defaultMatched: ["hajimemashite"])
+          .frame(width: 300) // tokens-only: 확인용 폭
+        Text("폭 288").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+        TMatchPairs(pairs: greetings)
+          .frame(width: 288) // tokens-only: 확인용 폭
+        Text("폭 248").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+        TMatchPairs(pairs: greetings)
+          .frame(width: 248) // tokens-only: 확인용 폭
       }
     }
   }

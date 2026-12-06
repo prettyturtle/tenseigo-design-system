@@ -27,30 +27,34 @@ public struct TWordData: Identifiable, Sendable, Equatable {
 
 /// 단어장의 한 줄 — TList 안에 둔다. 앞에 글자(후리가나 + 발음 줄), 가운데 뜻과 처음 만난 장면, 뒤에 품사 태그와 발음 듣기.
 /// 줄 자체는 누르지 않는다(안에 듣기 버튼이 있다). `playing` 을 주면 듣기 버튼이 그 상태를 그리고, 재생(AVSpeechSynthesizer 등)은 부르는 쪽이 한다.
-/// `lang` 이 일본어가 아니면(영어 구 · 문장 등) 앞 칸 없이 글 칸에 표시 · 품사, 표현, 뜻, 설명을 쌓고 뒤 칸에는 듣기만 둔다
+/// `lang` 이 일본어가 아니면(영어 구 · 문장 등) 앞 칸 없이 글 칸에 표시 · 품사, 표현, 뜻, 설명을 쌓고 뒤 칸에는 듣기만 둔다.
+/// 일본어도 `layout: .stacked` 면 같은 쌓인 모양 — 후리가나 표현이 글 칸 맨 위에서 칸 폭으로 줄을 바꾼다
 public struct TWordEntry<Badge: View, Footer: View>: View {
   private let data: TWordData
   private let pron: String?
   private let lang: String
+  private let layout: TWordEntryLayout
   private let playing: Binding<TAudioButtonPlaying>?
   private let badge: Badge
   private let footer: Footer
   @Environment(\.tenseigo) private var ts
 
   /// `badge` 는 뒤 칸 맨 앞 작은 표시(예: 「새 어휘」 TBadge), `footer` 는 장면 아래 덧붙는 줄(팁 · 자라난 말).
-  /// `lang` 은 표현의 언어(BCP 47, 예: "en") — "ja" 로 시작하거나 비면 일본어 모양. footer(예문)의 언어는 부르는 쪽이 단다
-  public init(_ data: TWordData, pron: String? = nil, lang: String = "ja", playing: Binding<TAudioButtonPlaying>? = nil, @ViewBuilder badge: () -> Badge = { EmptyView() }, @ViewBuilder footer: () -> Footer = { EmptyView() }) {
+  /// `lang` 은 표현의 언어(BCP 47, 예: "en") — "ja" 로 시작하거나 비면 일본어 모양. footer(예문)의 언어는 부르는 쪽이 단다.
+  /// `layout` 은 일본어 표현을 놓는 자리 — 낱말과 문장을 섞은 목록이면 모든 줄에 `.stacked` 를 주어 뜻 칸 시작을 맞춘다. 일본어가 아니면 보지 않는다
+  public init(_ data: TWordData, pron: String? = nil, lang: String = "ja", layout: TWordEntryLayout = .horizontal, playing: Binding<TAudioButtonPlaying>? = nil, @ViewBuilder badge: () -> Badge = { EmptyView() }, @ViewBuilder footer: () -> Footer = { EmptyView() }) {
     self.data = data
     self.pron = pron
     self.lang = lang
+    self.layout = layout
     self.playing = playing
     self.badge = badge()
     self.footer = footer()
   }
 
   /// 자료를 낱낱이 넘길 때
-  public init(word: String, meaning: String, pron: String? = nil, pos: String? = nil, lang: String = "ja", audioSrc: URL? = nil, playing: Binding<TAudioButtonPlaying>? = nil, firstScene: String? = nil, @ViewBuilder badge: () -> Badge = { EmptyView() }, @ViewBuilder footer: () -> Footer = { EmptyView() }) {
-    self.init(TWordData(word: word, meaning: meaning, pos: pos, audioSrc: audioSrc, firstScene: firstScene), pron: pron, lang: lang, playing: playing, badge: badge, footer: footer)
+  public init(word: String, meaning: String, pron: String? = nil, pos: String? = nil, lang: String = "ja", layout: TWordEntryLayout = .horizontal, audioSrc: URL? = nil, playing: Binding<TAudioButtonPlaying>? = nil, firstScene: String? = nil, @ViewBuilder badge: () -> Badge = { EmptyView() }, @ViewBuilder footer: () -> Footer = { EmptyView() }) {
+    self.init(TWordData(word: word, meaning: meaning, pos: pos, audioSrc: audioSrc, firstScene: firstScene), pron: pron, lang: lang, layout: layout, playing: playing, badge: badge, footer: footer)
   }
 
   // 빈 칸은 넘기지 않는다 — TListItem 이 빈 설명 · 뒤 칸 몫의 간격을 두지 않게(웹은 있을 때만 넘김)
@@ -60,10 +64,10 @@ public struct TWordEntry<Badge: View, Footer: View>: View {
   private var japanese: Bool { WordEntryRules.isJapanese(lang) }
 
   @ViewBuilder public var body: some View {
-    if !japanese {
-      // 일본어가 아닌 표현 — 뒤 칸에는 듣기만 남겨 좁은 폰에서도 글 칸 폭을 지킨다
+    if WordEntryRules.isStacked(lang: lang, layout: layout) {
+      // 쌓인 모양 — 뒤 칸에는 듣기만 남겨 좁은 폰에서도 글 칸 폭을 지킨다
       if hasAudio {
-        stacked { WordAudio(data: data, playing: playing, ja: false) }
+        stacked { WordAudio(data: data, playing: playing, ja: japanese) }
       } else {
         stacked { EmptyView() }
       }
@@ -99,7 +103,7 @@ public struct TWordEntry<Badge: View, Footer: View>: View {
     }
   }
 
-  /// 일본어가 아닌 표현의 줄 — 앞 칸 없이 제목 칸에 표시 · 품사 / 표현 / 발음 / 뜻을 쌓는다(웹 title)
+  /// 쌓인 줄(일본어가 아닌 표현 · layout stacked) — 앞 칸 없이 제목 칸에 표시 · 품사 / 표현 / 발음 / 뜻을 쌓는다(웹 title)
   @ViewBuilder
   private func stacked(@ViewBuilder trailing: () -> some View) -> some View {
     let title = VStack(alignment: .leading, spacing: 0) {
@@ -113,8 +117,15 @@ public struct TWordEntry<Badge: View, Footer: View>: View {
             .padding(.bottom, TenseigoSpace.s1)
         }
       }
-      // 후리가나 표기를 읽지 않고 글자 그대로 — 화면 읽기가 표현의 언어로 읽게 언어를 단다
-      Text(WordEntryRules.expression(data.word, lang: lang)).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text)
+      if japanese {
+        // 앞 칸과 달리 칸 폭에서 줄을 바꾸고, 바뀐 줄만큼 세로로 늘어난다
+        TRubyText(data.word).foregroundStyle(ts.colors.text)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .fixedSize(horizontal: false, vertical: true)
+      } else {
+        // 후리가나 표기를 읽지 않고 글자 그대로 — 화면 읽기가 표현의 언어로 읽게 언어를 단다
+        Text(WordEntryRules.expression(data.word, lang: lang)).tenseigoText(ts.type.body).foregroundStyle(ts.colors.text)
+      }
       if let pron { Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron) }
       Text(data.meaning).tenseigoText(ts.type.body).foregroundStyle(ts.colors.textMuted)
     }
@@ -132,12 +143,22 @@ public struct TWordEntry<Badge: View, Footer: View>: View {
   }
 }
 
+/// TWordEntry 의 일본어 표현을 놓는 자리 — horizontal 은 앞 칸에 표현 폭 그대로, stacked 는 글 칸 맨 위에 쌓는다
+public enum TWordEntryLayout: Sendable, CaseIterable {
+  case horizontal, stacked
+}
+
 /// 화면과 테스트가 같이 쓰는 규칙
 enum WordEntryRules {
   /// 일본어 모양인가 — "ja" 로 시작하는 태그(ja-JP · ja-Latn)와 빈 값(웹 /^ja(-|$)/i). Locale.identifier 꼴(ja_JP)도 일본어로 본다
   nonisolated static func isJapanese(_ lang: String) -> Bool {
     let l = lang.lowercased()
     return l.isEmpty || l == "ja" || l.hasPrefix("ja-") || l.hasPrefix("ja_")
+  }
+
+  /// 쌓인 모양인가 — 일본어가 아닌 표현은 layout 과 상관없이 늘 쌓는다
+  nonisolated static func isStacked(lang: String, layout: TWordEntryLayout) -> Bool {
+    !isJapanese(lang) || layout == .stacked
   }
 
   /// 듣기 버튼 이름의 낱말 — 일본어는 후리가나를 뺀 글자, 아니면 표기를 풀지 않고 그대로

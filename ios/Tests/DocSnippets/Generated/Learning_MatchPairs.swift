@@ -27,7 +27,7 @@ struct DocSnippet_Learning_MatchPairs_2: View {
 struct DocSnippet_Learning_MatchPairs_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
-    TMatchPairs(pairs: [MatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"), <#…#>])
+    TMatchPairs(pairs: [TMatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"), <#…#>])
       .frame(maxWidth: 300)
   }
 }

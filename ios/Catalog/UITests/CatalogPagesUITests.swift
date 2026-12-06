@@ -184,6 +184,9 @@ final class CatalogPagesUITests: XCTestCase {
     Skip(page: "component:StickerBook", type: .textClipped, labels: ["사쿠라와 처음 반말", "2027년 칠석", "2027년 꽃구경"], rule: 4),
     // CharacterCard 계약 largeText 「한 줄 넘치면 말줄임(이름)」
     Skip(page: "component:CharacterCard", type: .textClipped, labels: ["사쿠라"], rule: 4),
+    // List 계약 anatomy.trailing 「문자열 · 숫자 값만 한 줄로, 넘치면 끝을 말줄임(…)으로 자른다」 — 「긴 값」 예시의 두 값, 그리고 다 보이는데도
+    // 한 줄 제한(lineLimit 1)만으로 잡히는 짧은 값(TopBar 「先輩に挨拶」 과 같은 오탐)
+    Skip(page: "component:List", type: .textClipped, labels: ["세이요 고등학교 2학년 3반 배구부 매니저", "sakura.takahashi.volleyball.manager@example.com", "하루 15분", "한자 + 후리가나"], rule: 4),
     // TTruncate — 정한 줄 수에서 자르는 것이 부품의 일(Truncate 계약 platform.swiftui .lineLimit(n))
     Skip(page: "component:Truncate", type: .textClipped, labels: ["처음 만난 동아리 선배에게 인사하는 장면입니다."], prefix: true, rule: 4),
     // TabBar 계약 largeText 「라벨은 한 줄 — 넘치면 줄임표」, 길게 누르면 확대 HUD

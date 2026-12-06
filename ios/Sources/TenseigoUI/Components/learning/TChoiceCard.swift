@@ -236,8 +236,7 @@ struct ChoiceShell<Content: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .aspectRatio(ChoiceGeometry.cardAspect, contentMode: .fit)
     case .tile:
-      c.multilineTextAlignment(.center)
-        .padding(.horizontal, TenseigoComponent.Choice.keySize)
+      TileInset { c.multilineTextAlignment(.center) }
         .padding(.vertical, TenseigoSpace.s3)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .frame(minHeight: TenseigoComponent.Choice.minHeight)
@@ -264,6 +263,40 @@ struct ChoiceShell<Content: View>: View {
     .padding(tile ? TenseigoSpace.s1 : TenseigoSpace.s2)
     .allowsHitTesting(false)
     .accessibilityHidden(true)
+  }
+}
+
+/// 격자 칸(tile)의 좌우 여백 — 오른쪽은 늘 도장 자리(choice.keySize). 왼쪽도 같은 폭이라 글이 칸 가운데 오고,
+/// 글이 안 들어갈 때만 왼쪽을 space.1 까지 줄인 뒤 그래도 넘치면 남은 폭 안에서 줄을 바꾼다(웹 ChoiceShell tile 의 줄어드는 ::before)
+struct TileInset: Layout {
+  /// 칸 폭 `width` 에 알맞은 폭 `content` 인 글을 둘 때의 왼쪽 여백 — keySize(가운데) … space.1
+  nonisolated static func leading(width: CGFloat, content: CGFloat) -> CGFloat {
+    Swift.min(TenseigoComponent.Choice.keySize, Swift.max(TenseigoSpace.s1, width - TenseigoComponent.Choice.keySize - content))
+  }
+
+  /// 왼쪽 여백과 내용 크기 — 폭을 정해 주지 않으면(ideal) 줄이지 않는다
+  private func fit(_ width: CGFloat?, _ v: LayoutSubview) -> (leading: CGFloat, size: CGSize) {
+    let ideal = v.sizeThatFits(.unspecified)
+    guard let width else { return (TenseigoComponent.Choice.keySize, ideal) }
+    let leading = Self.leading(width: width, content: ideal.width)
+    let room = Swift.max(0, width - leading - TenseigoComponent.Choice.keySize)
+    if ideal.width <= room + TFlowLayout.tolerance { return (leading, ideal) }
+    return (leading, v.sizeThatFits(ProposedViewSize(width: room, height: nil)))
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let v = subviews.first else { return .zero }
+    let f = fit(proposal.width, v)
+    return CGSize(width: proposal.width ?? f.leading + f.size.width + TenseigoComponent.Choice.keySize, height: f.size.height)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    guard let v = subviews.first else { return }
+    let f = fit(bounds.width, v)
+    let room = bounds.width - f.leading - TenseigoComponent.Choice.keySize
+    // 남는 폭은 양쪽에 반씩 — 글이 들어가는 칸은 예전처럼 가운데
+    let x = bounds.minX + f.leading + Swift.max(0, room - f.size.width) / 2
+    v.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(f.size))
   }
 }
 

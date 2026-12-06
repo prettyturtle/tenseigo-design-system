@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// WordEntry — 단어장 줄 · 일본어가 아닌 표현(lang) · 낱말 팝오버
+/// WordEntry — 단어장 줄 · 일본어가 아닌 표현(lang) · 쌓은 모양(layout) · 낱말 팝오버
 struct WordEntryPage: View {
   @State private var speech = CatalogSpeech()
   /// 영어 표현 — 웹 문서의 PHRASES 와 같은 자료
@@ -12,6 +12,12 @@ struct WordEntryPage: View {
   private let words = [
     TWordData(word: "{先輩|せんぱい}", meaning: "선배", pos: "명사", firstScene: "입학식 날"),
     TWordData(word: "{一緒|いっしょ}", meaning: "함께", pos: "부사", firstScene: "점심시간"),
+  ]
+  /// 낱말과 문장이 섞인 목록 — 웹 문서의 MIXED 와 같은 자료(듣기는 앞 둘만)
+  private let mixed = [
+    (data: TWordData(word: "{今日|きょう}", meaning: "오늘", pos: "명사", firstScene: "입학식"), audio: true),
+    (data: TWordData(word: "よろしくお{願|ねが}いします", meaning: "잘 부탁합니다", pos: "문장", firstScene: "입학식"), audio: true),
+    (data: TWordData(word: "{一緒|いっしょ}に{帰|かえ}りませんか", meaning: "같이 돌아가지 않을래요?", pos: "문장", firstScene: "첫 쉬는 시간"), audio: false),
   ]
   private let today = TWordData(word: "{今日|きょう}", meaning: "오늘", pos: "명사")
   private let go = TWordData(word: "{行|い}", meaning: "가다", pos: "동사", firstScene: "등굣길")
@@ -32,6 +38,13 @@ struct WordEntryPage: View {
             } footer: {
               Text(english(p.example))
             }
+          }
+        }
+      }
+      CatalogSection(title: "쌓은 모양 — layout", note: "일본어 표현은 기본으로 앞 칸에 글자 폭 그대로 놓여, 낱말과 문장이 섞이면 뜻이 시작하는 자리와 줄 사이 선이 줄마다 달라집니다. 모든 줄에 layout: .stacked 를 주면 후리가나가 붙은 표현을 글 칸 맨 위에 두고(긴 문장은 칸 폭에서 줄을 바꿈) 그 아래에 뜻과 장면을 쌓아, 줄마다 같은 자리에서 시작합니다. 품사는 표현 위 한 줄로 옮기고 뒤에는 듣기 버튼만 남깁니다.") {
+        TList(header: "배운 말") {
+          ForEach(mixed, id: \.data.id) { m in
+            TWordEntry(m.data, layout: .stacked, playing: m.audio ? speech.binding(m.data.word) : nil)
           }
         }
       }
