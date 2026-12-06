@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'DeviceFrame 에 실물 휴대폰 모양(variant="realistic")을 더했습니다 — 요즘 대표 휴대폰의 비율을 따라 금속 테 · 옆 버튼 · 화면 위 카메라 자리 · 상태 줄 · 홈 표시를 그리고, 로고 · 상표는 그리지 않습니다. 화면 폭은 size 의 폭(md 390 · sm 320)이고 칸이 더 좁으면 모든 치수가 같은 비율로 줄어듭니다. safeArea 는 상태 줄 · 홈 표시 자리만큼 비우고, 끄면 내용이 상태 줄 밑까지 깔립니다. 기기 몸체는 밝게 · 어둡게와 상관없이 어둡고(새 토큰 deviceFrame.*), 태블릿(lg) · 브라우저는 기본 모양 그대로입니다. 주지 않으면 지금 모양 그대로입니다', page: '/data-display/device-frame' },
+    ],
+  },
+  {
     version: '0.9.0',
     date: '2026-12-06',
     items: [

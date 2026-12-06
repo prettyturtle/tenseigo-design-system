@@ -26,6 +26,7 @@
  *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - Resizable stackBelow: 1280 에서 나란히(목록 패널에 Tab 이 멈추지 않음), 390 에서 위아래(손잡이 숨김 · Tab 제외 · 첫 패널만 안에서 스크롤하며 Tab 으로 감 · 가로 넘침 없음 · 저장한 크기 그대로), 다시 넓으면 크기 그대로 · 패널의 Tab 멈춤이 풀림 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - 글 그대로인 줄 안의 후리가나(plainRuby): ChatThread 섞은 대화 · SpeakerBubble 예제에서 한국어 글에는 lang 이 없고 후리가나 조각에만 lang="ja" · 읽기, 줄바꿈 그대로, 읽기가 윗줄로 삐져나가지 않음, 320 · 390 넘침 없음, 일본어 대사 줄(plain: false)은 후리가나 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - DeviceFrame 실물 모양: md · sm 화면 비율 402:874(±1%) · 카메라 자리 가운데 · 상태 줄이 내용과 겹치지 않음 · 1440 에서 화면 폭 390 · 320 · 1440/390/320 가로 넘침 없음 · 뜬 뒤 들썩임 없음 · 어둡게에서 상태 줄 글자만 바뀌고 금속 테는 그대로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -2169,6 +2170,96 @@ if (targets.some((p) => p.includes('/backoffice/resizable'))) {
   try {
     const wk = await webkit.launch();
     await resizableStackChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// 요소 스크린숏에서 문서 사이트의 붙는 위 막대가 틀 위쪽을 덮지 않게
+const hideTopBar = 'body header.sticky { visibility: hidden; }';
+
+// DeviceFrame 실물 모양 — 「실물 모양」 예제의 md · sm 틀을 잰다. 화면 칸 = 굴림 칸의 부모, 그 자식은 [굴림 칸, 상태 줄, 카메라 자리, 홈 표시]
+async function deviceFrameRealisticChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  for (const width of [1440, 390, 320]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+    page.setDefaultTimeout(8000);
+    try {
+      await go(page, '/data-display/device-frame');
+      const fig = page.locator('main figure').filter({ has: page.locator('figcaption', { hasText: '실물 모양' }) }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const measure = () =>
+        fig.getByRole('group', { name: '휴대폰 미리보기' }).evaluateAll((groups) =>
+          groups.map((g) => {
+            const scroll = g.querySelector<HTMLElement>('[data-scroll-region="y"]')!;
+            const screen = scroll.parentElement!;
+            const [, bar, island] = [...screen.children] as HTMLElement[];
+            const r = (e: Element) => e.getBoundingClientRect();
+            const s = r(screen);
+            const content = scroll.firstElementChild!;
+            return {
+              group: r(g).toJSON() as DOMRect,
+              parentWidth: r(g.parentElement!).width,
+              screenW: s.width,
+              ratio: s.height / s.width,
+              islandOff: r(island!).left + r(island!).width / 2 - (s.left + s.width / 2),
+              barBottom: r(bar!).bottom,
+              contentTop: r(content).top,
+              barColor: getComputedStyle(bar!).color,
+              metal: getComputedStyle(screen.parentElement!.parentElement!).backgroundImage,
+            };
+          }),
+        );
+      const first = await measure();
+      if (first.length !== 2) throw new Error(`실물 모양 틀이 ${first.length}개`);
+      for (const [i, m] of first.entries()) {
+        const name = i === 0 ? 'md' : 'sm';
+        if (Math.abs(m.ratio / (874 / 402) - 1) > 0.01) problems.push(`${width} ${name}: 화면 비율 ${m.ratio.toFixed(4)} (402:874 = ${(874 / 402).toFixed(4)})`);
+        if (Math.abs(m.islandOff) > 0.5) problems.push(`${width} ${name}: 카메라 자리가 가운데에서 ${m.islandOff.toFixed(2)}px`);
+        if (m.contentTop < m.barBottom - 0.5) problems.push(`${width} ${name}: 내용(${m.contentTop.toFixed(1)})이 상태 줄(${m.barBottom.toFixed(1)}) 밑으로 들어감`);
+        if (m.group.width > m.parentWidth + 0.5) problems.push(`${width} ${name}: 틀 ${m.group.width.toFixed(1)} 이 칸 ${m.parentWidth.toFixed(1)} 보다 넓음`);
+        if (width === 1440 && Math.abs(m.screenW - (i === 0 ? 390 : 320)) > 0.5) problems.push(`${width} ${name}: 화면 폭 ${m.screenW.toFixed(1)}`);
+      }
+      notes.push(`${width}: 화면 ${first.map((m) => m.screenW.toFixed(1)).join(' · ')}`);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (over > 0) problems.push(`${width}: 가로 넘침 ${over}px`);
+      // 뜬 뒤 들썩임 — 잠시 뒤 틀 상자가 그대로인지
+      await page.waitForTimeout(600);
+      const later = await measure();
+      for (const [i, m] of later.entries()) {
+        const a = first[i]!.group;
+        const moved = Math.max(Math.abs(m.group.x - a.x), Math.abs(m.group.y - a.y), Math.abs(m.group.width - a.width), Math.abs(m.group.height - a.height));
+        if (moved > 0.5) problems.push(`${width}: 뜬 뒤 틀이 ${moved.toFixed(1)}px 움직임`);
+      }
+      if (width === 1440) {
+        if (SHOTS) await fig.screenshot({ path: join(SHOTS, `site-device-frame-realistic-light-${label.toLowerCase()}.png`), style: hideTopBar });
+        await fig.getByRole('radio', { name: '어둡게' }).click();
+        await page.waitForTimeout(800);
+        const dark = await measure();
+        if (dark[0]!.barColor === first[0]!.barColor) problems.push(`어둡게: 상태 줄 글자색이 그대로 (${dark[0]!.barColor})`);
+        if (dark[0]!.metal !== first[0]!.metal) problems.push('어둡게: 금속 테 색이 모드를 따라 바뀜');
+        if (SHOTS) await fig.screenshot({ path: join(SHOTS, `site-device-frame-realistic-dark-${label.toLowerCase()}.png`), style: hideTopBar });
+      }
+    } catch (e) {
+      problems.push(`${width}: 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${width}: 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} DeviceFrame realistic: ${problems.join(', ')}`);
+  else ok(`${label} DeviceFrame realistic: 화면 402:874 ±1% · 카메라 자리 가운데 · 상태 줄과 내용 안 겹침 · 1440/390/320 가로 넘침 없음 · 뜬 뒤 들썩임 없음 · 어둡게에서 상태 줄만 바뀜 (${notes.join(', ')})`);
+}
+
+if (targets.some((p) => p.includes('/data-display/device-frame'))) {
+  console.log('▸ DeviceFrame 실물 모양 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await deviceFrameRealisticChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await deviceFrameRealisticChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

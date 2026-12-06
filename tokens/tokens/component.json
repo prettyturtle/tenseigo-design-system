@@ -111,6 +111,22 @@
       }
     }
   },
+  "deviceFrame": {
+    "$type": "color",
+    "$description": "DeviceFrame 실물 휴대폰 모양(variant=\"realistic\")의 기기 몸체. 실제 기기처럼 밝게 · 어둡게 모드와 계절을 따르지 않는다",
+    "metal": {
+      "$value": "{neutral.900}",
+      "$description": "금속 테 · 옆 버튼의 어두운 면"
+    },
+    "metalHighlight": {
+      "$value": "{neutral.600}",
+      "$description": "금속 테 · 옆 버튼에 빛이 닿는 면, 테 안쪽 선"
+    },
+    "bezel": {
+      "$value": "{neutral.1000}",
+      "$description": "화면 둘레 검은 테와 화면 위 카메라 섬"
+    }
+  },
   "iconButton": {
     "size": {
       "$type": "dimension",
