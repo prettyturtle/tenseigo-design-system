@@ -43,8 +43,8 @@ function Tile({ side, pair, state, result, onPress, disabled }: { side: Side; pa
     <ChoiceShell state={state} layout="tile" markAt="tile" haptics={false} aria-pressed={state === 'selected'} disabled={disabled} onSelect={onPress}>
       {side === 'word' ? (
         <span className="block">
-          {/* 담는 폭이 256 보다 좁으면 한 단계 작게 — 다섯 글자 낱말이 한 줄에 들어가도록 */}
-          <span className="block text-ja-line @max-3xs:text-body">
+          {/* 담는 폭이 container.matchPairs(다섯 글자 낱말이 jaLine 으로 들어가는 가장 좁은 폭)보다 좁으면 body 크기로, 굵기는 jaLine 그대로(500) */}
+          <span className="block text-ja-line @max-match-pairs:text-body @max-match-pairs:font-medium">
             <RubyText>{pair.word}</RubyText>
           </span>
           {pair.pron && (
@@ -84,6 +84,7 @@ export interface MatchPairsProps {
  * 아니면 둘 다 「오답」 패턴(좌우 흔들림 뒤 ✓)을 잠깐 보이고 돌아온다. 칠·누름·도장은 ChoiceCard 와 같은 껍데기(ChoiceShell)다.
  * 두 줄의 칸 높이는 같게 맞춘다(auto-rows-fr) — 후리가나·발음 줄로 낱말 칸이 높아도 줄끼리 어긋나지 않는다.
  * 줄 칸은 minmax(0, 1fr)(grid-cols-1)라 긴 글이 칸을 줄 밖으로 밀지 않고 칸 안에서 줄을 바꾼다. 좁은 칸의 여백은 ChoiceShell tile 이 맡는다.
+ * 뿌리는 @container 라 내용 폭을 따르는 부모(w-fit · 가운데 맞춘 flex 줄) 안에서 0 으로 줄지 않게 담는 칸 폭을 채운다(w-full).
  * 같은 줄에서 다시 누르면 고른 것을 바꾸고, 고른 칸을 또 누르면 풀린다. 결과는 앱 공용 알림 영역(announce)으로 읽어 준다
  */
 export function MatchPairs({ pairs, seed = 1, matched: matchedProp, defaultMatched = [], onMatchedChange, onComplete, wordsLabel, meaningsLabel, disabled, className }: MatchPairsProps) {
@@ -135,7 +136,7 @@ export function MatchPairs({ pairs, seed = 1, matched: matchedProp, defaultMatch
   const resultOf = (state: ChoiceState) => (state === 'correct' ? L.correct : state === 'wrong' ? L.wrong : undefined);
 
   return (
-    <div role="group" aria-label={t.matchPairs} className={cn('@container grid grid-cols-2 gap-3', className)}>
+    <div role="group" aria-label={t.matchPairs} className={cn('@container grid w-full grid-cols-2 gap-3', className)}>
       <div role="group" aria-label={wordsLabel ?? t.matchWords} className="grid auto-rows-fr grid-cols-1 gap-2">
         {pairs.map((p) => {
           const s = stateOf('word', p.id);
