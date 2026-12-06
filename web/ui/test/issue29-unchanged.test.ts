@@ -1,5 +1,6 @@
-// #29(카드 안 그래프 말풍선이 잘림) — 말풍선을 고쳐도 가리키지 않은 그래프의 서버 그림은 글자 하나까지 같아야 한다.
-// 스냅숏은 고치기 전(0.10.0)에 찍어 두었다 — 바뀌면 기존 화면이 달라진 것이다
+// #29(카드 안 그래프 말풍선이 잘림) — 그래프 몸체 마크업이 그대로인지만 본다: 가리키지 않은 그래프의 서버 그림은 글자 하나까지 같아야 한다.
+// 말풍선은 가리켰을 때만 그려져 서버 그림에 없으므로 말풍선 자체의 회귀는 여기서 잡지 못한다 — issue29.test.ts 와 스모크(그래프 말풍선)가 맡는다.
+// 스냅숏은 고치기 전(0.10.0)에 찍어 두었다 — 바뀌면 기존 화면이 달라진 것이다 (스냅숏 이름이 바뀌지 않게 describe · it 이름은 그대로 둔다)
 import { createElement as h, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';

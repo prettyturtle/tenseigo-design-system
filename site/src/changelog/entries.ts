@@ -35,9 +35,8 @@ export interface Release {
 export const releases: Release[] = [
   {
     version: NEXT,
-    upgrade: ['그래프 말풍선이 잘리지 않게 Card 에 !overflow-visible 같은 덮어쓰기를 넣어 두었다면 지워도 됩니다. 말풍선이 화면 맨 위 층에 떠서 카드 모서리 둥글림이 그대로 살아납니다'],
     items: [
-      { type: 'fixed', text: '그래프 말풍선(UptimeBars · FunnelChart · HeatmapGrid · ScatterChart · BarChart · LineChart · ScheduleTimeline)이 Card 처럼 overflow 를 가린 조상 안에서 잘리던 것을 고쳤습니다 — 말풍선이 화면 맨 위 층에 떠서 잘리지 않고, 자리가 넉넉하면 지금과 같은 자리입니다. 막대 아래에 뜨는 말풍선은 화면 아래 끝에 닿으면 막대 위로 올라갑니다', page: '/backoffice/uptime-bars' },
+      { type: 'fixed', text: '그래프 말풍선(UptimeBars · FunnelChart · HeatmapGrid · ScatterChart · BarChart · LineChart · ScheduleTimeline)이 Card 처럼 overflow 를 가린 조상 안에서 잘리던 것을 고쳤습니다 — 말풍선이 화면 맨 위 층에 떠서 잘리지 않고, 자리가 넉넉하면 지금과 같은 자리입니다. 막대 아래에 뜨는 말풍선은 화면 아래 끝에 닿으면 막대 위로 올라갑니다. ScheduleTimeline 은 옆으로 굴려 막대가 가려지면 말풍선을 닫고, 칸이 화면보다 넓으면 말풍선을 화면 안으로 당깁니다. UptimeBars · FunnelChart 문서에 카드 맨 아래 예제가 있습니다. 말풍선 때문에 Card 에 !overflow-visible 같은 덮어쓰기를 넣어 두었다면 지워도 됩니다(그대로 두어도 동작은 같습니다)', page: '/backoffice/uptime-bars' },
     ],
   },
   {
