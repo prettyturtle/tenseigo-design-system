@@ -58,6 +58,34 @@ export default function ScrollFogPage() {
             </ScrollFog>
           </div>
         </Example>
+        <Example
+          title="넓게 흐림 — fade"
+          align="stretch"
+          description="fade 를 lg 로 두면 space.8 대신 space.12 폭으로 흐립니다. 칩처럼 안쪽 여백이 있는 칸은 좁게 흐리면 흐림이 여백과 테두리에만 걸려 잘린 칸처럼 보입니다. 넓게 흐리면 글자까지 흐려져 더 이어진다는 것이 드러납니다. ChatComposer 의 답변 예시 줄이 이 모양입니다."
+          code={{
+            web: `<ScrollFog hideScrollbar fade="lg">
+  <div className="flex w-max gap-2">
+    {topics.map((t) => <Chip key={t} variant="filter">{t}</Chip>)}
+  </div>
+</ScrollFog>`,
+            swift: `TScrollFog(fade: .lg) {
+  HStack(spacing: .tSpace2) {
+    ForEach(topics, id: \\.self) { TChip($0, variant: .filter) }
+  }
+}`,
+            kotlin: `TScrollFog(fade = FogFade.Lg) {
+  Row(horizontalArrangement = Arrangement.spacedBy(TSpace.s2)) {
+    topics.forEach { TChip(text = it, variant = TChipVariant.Filter) }
+  }
+}`,
+          }}
+        >
+          <div className="w-full max-w-sm">
+            <ScrollFog hideScrollbar fade="lg">
+              <Chips />
+            </ScrollFog>
+          </div>
+        </Example>
       </Section>
       <Section title="상태">
         <VariantGrid columns={2}>
@@ -81,7 +109,7 @@ export default function ScrollFogPage() {
         <A11yNotes
           items={[
             '흐림은 눈에만 보이는 신호입니다. 읽어 주기는 줄의 칸을 모두 그대로 읽습니다.',
-            '칸에 포커스가 오면 흐린 폭(space.8)만큼 안쪽에 멈춰 가려지지 않습니다(scroll-padding).',
+            '칸에 포커스가 오면 흐린 폭(space.8, fade="lg" 면 space.12)만큼 안쪽에 멈춰 가려지지 않습니다(scroll-padding). 흐리지 않은 폭보다 넓은 칸은 줄 가운데로 옵니다.',
             '스크롤 상태는 화면이 뜬 뒤에 재므로 서버 첫 그림에는 흐림이 없어 하이드레이션이 어긋나지 않습니다. 손가락 밀기 말고도 Tab · 트랙패드 · Shift+휠로 밀 수 있습니다.',
           ]}
         />

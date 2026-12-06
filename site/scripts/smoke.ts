@@ -36,6 +36,8 @@
  *     화면 아래 끝이면 막대 위로 · 막대를 덮지 않음 · 1440/390/320 가로 넘침 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *     ScheduleTimeline 은 옆으로 굴려 막대가 가려지면 말풍선이 닫히고 보이는 동안은 막대 위 · 끄는 동안 유지, HeatmapGrid 첫 줄은 화면 끝이면 칸 위로,
  *     Popover API 가 없는 창에서도 같은 자리에 뜸 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - ChatComposer 칩 줄(이슈 #33): 300 · 1440 에서 넘치면 처음엔 끝 쪽만 · 끝까지 밀면 처음 쪽만 흐림(space.12), Tab 으로 온 칩은 흐린 폭 안쪽(긴 칩은 줄 가운데 ±1px), wrapSuggestions 는 넘침 없이 칩이 다 보임,
+ *     넘치지 않는 줄은 흐림 없이 전과 같은 자리, 뜬 뒤 칩이 움직이지 않음 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -3406,6 +3408,122 @@ if (['/backoffice/schedule-timeline', '/backoffice/heatmap-grid', '/backoffice/u
   try {
     const wk = await webkit.launch();
     await chartTooltipMoreChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// ChatComposer 칩 줄(이슈 #33) — 넘치는 줄은 처음엔 끝 쪽만 흐리고 끝까지 밀면 처음 쪽만, Tab 으로 온 칩은 흐린 폭 안쪽에 멈추고 흐리지 않은 폭보다 긴 칩은 줄 가운데로.
+// 넘치지 않는 줄은 흐림 · 인라인 스타일 없이 전과 같은 자리, wrapSuggestions 예제는 가로로 넘치지 않고 칩이 모두 줄 안에 보이며, 뜬 뒤 칩이 움직이지 않는다 (Chromium · WebKit)
+async function composerStripChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  // 흐림은 인라인 마스크의 양 끝 색으로 읽는다 — var() 가 들어 있어 브라우저가 글을 바꾸지 않는다
+  const fogOf = (mask: string) => ({ start: /^linear-gradient\(to right, transparent /.test(mask), end: /transparent 100%\)$/.test(mask) });
+  for (const width of [300, 1440]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+    page.setDefaultTimeout(10000);
+    try {
+      await go(page, '/learning/chat-composer');
+      const strips = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('[role=group][aria-label="답변 예시"]')].map((g) => {
+            const s = g.parentElement!;
+            const S = s.getBoundingClientRect();
+            const chips = [...g.children].map((c) => {
+              const r = c.getBoundingClientRect();
+              return { left: r.left + scrollX, top: r.top + scrollY, right: r.right + scrollX, bottom: r.bottom + scrollY, w: r.width, h: r.height };
+            });
+            const box = { left: S.left + scrollX, top: S.top + scrollY, right: S.right + scrollX, bottom: S.bottom + scrollY, h: S.height };
+            const cs = getComputedStyle(s);
+            return { kind: s.closest('[data-smoke-strip]')?.getAttribute('data-smoke-strip') ?? '', box, chips, cw: s.clientWidth, sw: s.scrollWidth, style: s.getAttribute('style') ?? '', mask: s.style.maskImage || s.style.webkitMaskImage || '', computedMask: cs.maskImage !== 'none' || (cs.webkitMaskImage ?? 'none') !== 'none', scrollLeft: s.scrollLeft };
+          }),
+        );
+      const first = await strips();
+      await page.waitForTimeout(600);
+      const all = await strips();
+      // 뜬 뒤 들썩임 — 흐림은 그림만 바꾸고 자리는 바꾸지 않는다. 위쪽 box 예제가 뜬 뒤 두 줄이 되며 페이지가 밀리므로 줄 안의 자리로 본다
+      all.forEach((s, i) => {
+        const a0 = first[i];
+        if (!a0 || Math.abs(a0.box.h - s.box.h) > 0.5 || Math.abs(a0.box.right - a0.box.left - (s.box.right - s.box.left)) > 0.5) problems.push(`${width}px 줄 ${i} 크기가 뜬 뒤 바뀜`);
+        s.chips.forEach((c, j) => {
+          const a = a0?.chips[j];
+          if (!a || Math.abs(a.left - a0.box.left - (c.left - s.box.left)) > 0.5 || Math.abs(a.top - a0.box.top - (c.top - s.box.top)) > 0.5 || Math.abs(a.w - c.w) > 0.5) problems.push(`${width}px 줄 ${i} 칩 ${j} 뜬 뒤 움직임`);
+        });
+      });
+      const fog = all.find((s) => s.kind === 'fog');
+      const wrap = all.find((s) => s.kind === 'wrap');
+      if (!fog || !wrap) throw new Error('끝 흐림 · 줄 감기 예제를 찾지 못함');
+
+      // 넘치는 줄 — 처음엔 끝 쪽만
+      if (fog.sw <= fog.cw) problems.push(`${width}px 끝 흐림 예제가 넘치지 않음 (${fog.sw} ≤ ${fog.cw})`);
+      const f0 = fogOf(fog.mask);
+      if (!f0.end || f0.start || !fog.computedMask) problems.push(`${width}px 처음 흐림 ${JSON.stringify(f0)} 마스크 ${fog.computedMask} — 끝 쪽만이어야 함`);
+      if (!fog.mask.includes('var(--space-12)')) problems.push(`${width}px 흐린 폭이 space.12 가 아님 (${fog.mask})`);
+      // 끝까지 밀면 처음 쪽만
+      const fogStrip = page.locator('[data-smoke-strip="fog"] [role=group]').locator('..');
+      await fogStrip.evaluate((s) => s.scrollTo({ left: s.scrollWidth }));
+      await page.waitForTimeout(200);
+      const f1 = fogOf(await fogStrip.evaluate((s) => s.style.maskImage || s.style.webkitMaskImage || ''));
+      if (f1.end || !f1.start) problems.push(`${width}px 끝까지 민 뒤 흐림 ${JSON.stringify(f1)} — 처음 쪽만이어야 함`);
+      // Tab 으로 온 칩은 흐린 폭(space.12) 안쪽에 멈춘다. 흐리지 않은 폭(양쪽 space.12 를 뺀 자리)보다 넓은 칩은 줄 가운데로(±1px) —
+      // 셋째 칩은 일부러 긴 칩이라 두 폭 모두 가운데로 가는 길을 지난다. 처음으로 되돌리고 첫 칩에서 둘째 · 셋째로
+      await fogStrip.evaluate((s) => s.scrollTo({ left: 0 }));
+      await page.waitForTimeout(200);
+      const chipsLoc = page.locator('[data-smoke-strip="fog"] [role=group] > *');
+      await chipsLoc.nth(0).focus();
+      for (const want of [1, 2]) {
+        // WebKit 은 Tab 이 단추를 건너뛴다 — Safari 의 Option+Tab 으로 칩을 옮긴다
+        await page.keyboard.press(browser.browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab');
+        await page.waitForTimeout(400);
+        const k = await page.evaluate((want) => {
+          const s = document.querySelector<HTMLElement>('[data-smoke-strip="fog"] [role=group]')!.parentElement!;
+          const a = document.activeElement!;
+          const S = s.getBoundingClientRect();
+          const r = a.getBoundingClientRect();
+          return { on: a === s.querySelector('[role=group]')!.children[want], atMax: s.scrollLeft >= s.scrollWidth - s.clientWidth - 1, fits: r.width <= s.clientWidth - 96, right: r.right, edge: S.right - 48, centre: r.left + r.width / 2, stripCentre: S.left + S.width / 2 };
+        }, want);
+        const name = `${width}px Tab 으로 온 칩 ${want}`;
+        if (!k.on) problems.push(`${name}: 그 칩으로 가지 않음`);
+        else if (want === 2 && k.fits) problems.push(`${name}: 긴 칩이 흐리지 않은 폭 안에 들어감 — 가운데로 가는 길을 검사하지 못함`);
+        else if (k.fits && !k.atMax && k.right > k.edge + 1) problems.push(`${name}: 흐린 폭 안에 멈춤 (칩 오른쪽 ${Math.round(k.right)} > ${Math.round(k.edge)})`);
+        else if (!k.fits && Math.abs(k.centre - k.stripCentre) > 1) problems.push(`${name}: 줄 가운데가 아님 (칩 가운데 ${k.centre.toFixed(1)} · 줄 가운데 ${k.stripCentre.toFixed(1)})`);
+      }
+
+      // 줄 감기 — 가로로 넘치지 않고 칩이 모두 줄 안에 보이며, 흐림 없음
+      if (wrap.sw > wrap.cw + 0.5) problems.push(`${width}px 줄 감기 예제가 가로로 넘침 (${wrap.sw} > ${wrap.cw})`);
+      if (wrap.mask || wrap.style) problems.push(`${width}px 줄 감기 예제에 흐림 · 인라인 스타일 (${wrap.style})`);
+      for (const c of wrap.chips) if (c.left < wrap.box.left - 0.5 || c.right > wrap.box.right + 0.5 || c.top < wrap.box.top - 0.5 || c.bottom > wrap.box.bottom + 0.5) problems.push(`${width}px 줄 감기 칩이 줄 밖으로 나감`);
+      if (new Set(wrap.chips.map((c) => Math.round(c.top))).size < 2) problems.push(`${width}px 줄 감기 예제가 줄을 바꾸지 않음`);
+
+      // 넓은 화면의 넘치지 않는 줄 — 흐림 · 인라인 스타일이 없고 자리는 전과 같다(줄 높이 = 칩 + space.1 × 2, 첫 칩이 space.1 안쪽)
+      if (width === 1440) {
+        const still = all.filter((s) => !s.kind && s.sw <= s.cw);
+        if (!still.length) problems.push('1440px 넘치지 않는 칩 줄을 찾지 못함');
+        for (const s of still) {
+          if (s.style) problems.push(`1440px 넘치지 않는 줄에 인라인 스타일 (${s.style})`);
+          const c = s.chips[0]!;
+          if (Math.abs(s.box.h - (c.h + 8)) > 0.5 || Math.abs(c.left - s.box.left - 4) > 0.5 || Math.abs(c.top - s.box.top - 4) > 0.5) problems.push(`1440px 넘치지 않는 줄 자리가 다름 (줄 높이 ${s.box.h} · 칩 ${c.h} · 왼쪽 ${c.left - s.box.left})`);
+        }
+      }
+    } catch (e) {
+      problems.push(`${width}px 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${width}px 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} ChatComposer 칩 줄: ${problems.join(', ')}`);
+  else ok(`${label} ChatComposer 칩 줄: 300 · 1440 에서 넘치면 처음엔 끝 쪽만(space.12) · 끝까지 밀면 처음 쪽만 흐림 · Tab 으로 온 칩은 흐린 폭 안쪽(긴 칩은 줄 가운데 ±1px) · 줄 감기는 넘침 없이 칩이 다 보임 · 넘치지 않는 줄은 흐림 없이 전과 같은 자리 · 뜬 뒤 칩이 움직이지 않음`);
+}
+
+if (targets.includes('/learning/chat-composer')) {
+  console.log('▸ ChatComposer 칩 줄 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await composerStripChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await composerStripChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

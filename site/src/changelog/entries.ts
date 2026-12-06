@@ -37,6 +37,9 @@ export const releases: Release[] = [
     version: NEXT,
     items: [
       { type: 'added', text: 'AnswerLine · WordTile 에 작은 조각(size="sm")을 더했습니다 — 글자는 본문 크기, 최소 높이 44, 좌우 여백 12 라 영어 문장처럼 조각이 많은 문제에서 보관함 줄 수가 줄어듭니다. AnswerLine 에 주면 답 줄 · 보관함 · 빈 칸 모든 조각이 함께 따르고, 조각 하나라도 후리가나가 있으면 모든 조각이 읽기 자리를 두어 높이가 같습니다. 주지 않으면 지금 그대로입니다', page: '/learning/answer-line' },
+      { type: 'added', text: 'ChatComposer 에 wrapSuggestions 를 더했습니다 — 켜면 답변 예시 칩을 옆으로 밀지 않고 줄을 바꿔 감습니다. 줄보다 긴 칩이 있으면 감은 칩 묶음 전체가 옆으로 밀립니다. 주지 않으면 지금처럼 한 줄로 옆으로 밉니다', page: '/learning/chat-composer' },
+      { type: 'fixed', text: 'ChatComposer 의 답변 예시 칩이 좁은 화면에서 넘칠 때 마지막 칩이 잘린 것처럼 보이던 것을 고쳤습니다 — 더 있는 쪽 끝을 칩 글자까지 닿게 space.12 폭으로 흐립니다. 넘치지 않으면 지금 모양 그대로입니다', page: '/learning/chat-composer' },
+      { type: 'added', text: 'ScrollFog 에 흐린 폭을 고르는 fade 를 더했습니다 — md(기본, space.8) · lg(space.12). 주지 않으면 흐림 모양은 지금과 같습니다. 그리고 Tab 으로 온 칸이 흐리지 않은 폭보다 넓으면 줄 가운데로 굴립니다(전에는 WebKit 에서 칸 끝이 줄 밖으로 나갔습니다)', page: '/data-display/scroll-fog' },
       { type: 'changed', text: 'DeviceFrame 문서에서 실물 모양(variant="realistic") 예제를 첫 예제 바로 아래로 올리고, 기본 모양 · 실물 모양을 언제 쓰는지(화면 내용 확인 미리보기 · 앱 소개 화면)를 적었습니다. 「크기」에도 실물 모양 기본(safeArea 켬)을 더했습니다', page: '/data-display/device-frame' },
       { type: 'added', text: 'WordEntry 에 layout 을 더했습니다 — layout="stacked" 면 일본어 표현도 앞 칸 없이 글 칸 맨 위에 후리가나와 함께 두고(긴 문장은 줄바꿈) 그 아래에 뜻과 장면을 쌓아, 낱말과 문장을 섞은 목록에서도 뜻이 시작하는 자리와 줄 사이 선이 줄마다 같습니다. 품사 · 표시는 표현 위 한 줄로 옮기고 뒤에는 듣기 버튼만 남깁니다. 주지 않으면 지금 그대로입니다', page: '/learning/word-entry' },
       { type: 'fixed', text: 'Menu 를 시트로 열 때(presentation="sheet", 휴대폰의 "auto") 손가락이나 마우스로 열면 첫 항목에 포커스 선이 그려져 이미 고른 것처럼 보이던 것을 고쳤습니다 — 이제 시트에 포커스를 두고, ↓ 를 누르면 항목으로 들어갑니다(Tab 은 손잡이를 거쳐). 키보드로 열면 지금처럼 첫 항목(또는 고른 항목)에 포커스가 갑니다', page: '/overlays/menu' },

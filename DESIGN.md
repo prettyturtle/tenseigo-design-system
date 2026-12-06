@@ -345,7 +345,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | Truncate | 긴 글을 N줄로 자르고 정말 넘칠 때만 「더 보기 / 접기」 | ● | ● | ● |
 | Prose | 약관·도움말·문법 메모 같은 긴 글에 글자·간격 토큰을 입히는 상자 | ● | ● | ● |
 | Carousel | 옆으로 밀어 넘기는 카드 묶음 + 아래 점. 자동 재생은 기본으로 끔 | ● | ● | |
-| ScrollFog | 가로로 넘치는 줄의 더 볼 것이 있는 쪽 끝만 흐림 | ● | ● | |
+| ScrollFog | 가로로 넘치는 줄의 더 볼 것이 있는 쪽 끝만 흐림(기본 space.8, 안쪽 여백이 있는 칩 줄은 `fade="lg"` 로 space.12) | ● | ● | |
 | RollingNumber · Countdown | 값이 바뀌면 굴러가는 숫자(성적 숫자 패턴) · 끝나는 때까지 남은 시간(서버 그림은 serverNow 기준) | ● | ● | |
 | RelativeTime | 「방금·3분 전·어제·11월 3일」 — 서버 첫 그림은 날짜, 화면이 뜬 뒤 상대 시간 | ● | | ● |
 | SwipeActions | 목록 한 줄을 밀어 동작을 드러냄 — 같은 동작이 「더 보기」 메뉴에도 있어 밀기만이 유일한 길이 아님. 고른 줄 · 올림 · 누름 바탕은 「더 보기」 칸까지 밀리는 줄 전체에 | ● | | |
@@ -404,7 +404,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | **CharacterAvatar** | 3D 캐릭터 얼굴. 표정·말하기 상태를 받습니다. |
 | **ChatThread** | AI 회화 연습의 대화. SpeakerBubble 이 상대 · 나 차례로 쌓이고, 입력 중 표시와 「새 메시지 보기」가 있습니다. 시각은 넘긴 글자 그대로. 상대 말을 글 문단으로(`otherStyle="text"`) · 내 이름과 얼굴 숨기기 · 내 말 글 길이 맞춤 · 이어 말하기(`continued`). 위로 올려 앞쪽 대화를 불러와도(`onLoadOlder`) 보던 자리를 지킵니다. 새 말이 아래에서 차례로 올라오게(`animateNew`) · 확정 전 말을 글자 없이 옅게(`pending`) · 줄에 앱 표시(메시지 `className` · `data`). 맨 끝 뼈대 같은 임시 줄(`transient`)은 새 말 판정의 기준점이 아닙니다. |
 | **TypewriterText** | 비주얼 노벨처럼 한 글자씩 나타나는 대사 — 후리가나 낱말은 통째로, 누르면 끝까지, 화면 읽기는 처음부터 전부. |
-| **ChatComposer** | AI 회화 입력 줄 — 답변 예시 칩, 마이크, 자라는 여러 줄 칸, 보내기(입력기 조합 중 Enter 는 보내지 않음). ChatThread 의 composer 자리에. 앱이 칸에 포커스를 줄 때는 `autoFocus` · `ref`(스크롤 없음). 버튼을 품는 상자 `variant="box"`(앞 도구 `leading` · 뒤 도구 `trailing`, 한 줄 ↔ 두 줄), 주 버튼 음성 모드 `onVoiceMode` · 정지 `responding` · `onStop`. 보낸 뒤 칸에 커서를 다시 둘지 `refocusOnSend`(기본 true · false · `'auto'` = 마우스 화면에서만). |
+| **ChatComposer** | AI 회화 입력 줄 — 답변 예시 칩, 마이크, 자라는 여러 줄 칸, 보내기(입력기 조합 중 Enter 는 보내지 않음). ChatThread 의 composer 자리에. 앱이 칸에 포커스를 줄 때는 `autoFocus` · `ref`(스크롤 없음). 버튼을 품는 상자 `variant="box"`(앞 도구 `leading` · 뒤 도구 `trailing`, 한 줄 ↔ 두 줄), 주 버튼 음성 모드 `onVoiceMode` · 정지 `responding` · `onStop`. 보낸 뒤 칸에 커서를 다시 둘지 `refocusOnSend`(기본 true · false · `'auto'` = 마우스 화면에서만). 답변 예시 칩 줄은 넘치면 옆으로 밀고 더 있는 쪽 끝을 흐리며, `wrapSuggestions` 면 줄을 바꿔 감는다. |
 | **SpeechResult** | 말하기 결과 — 낱말마다 판정 칠(WordTile 채점 칠, 비슷함은 점선, 누락 `missing` 은 칠 없는 짧은 점선 + 옅은 글자), 점수, 내 녹음·대사 다시 듣기. 표 칸에는 글자만 모양(`variant="compact"`). |
 | **WordEntry · WordPopover** | 어휘 하나를 단어장 목록 한 줄과 문장 속 낱말 팝오버로 — 후리가나·뜻·품사·발음·처음 만난 장면. 일본어가 아닌 표현(WordEntry `lang`)은 후리가나 없이 표현·뜻·예문을 위아래로 쌓는다. 일본어 표현도 `layout="stacked"` 면 후리가나와 함께 같은 모양으로 쌓는다. |
 | **StickerBook · DailySchedule · ShareCard** | 스티커 수첩(받음·실루엣·연도 도장) · 오늘의 일과 세 칸 도장(다 채우면 「참 잘했어요」) · 상장·졸업장·연속 등교를 누를 때만 이미지로 저장·공유. |
