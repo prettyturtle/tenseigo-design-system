@@ -36,6 +36,8 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'changed', text: 'SwiftUI RotatingWords 의 자리 폭이 지금 낱말을 따라갑니다(slotWidth 기본 .current) — 바뀔 때 폭이 부드럽게 늘고 줄어 뒤 글이 따라옵니다. 예전처럼 가장 긴 낱말 폭에 고정하려면 slotWidth: .longest 를 줍니다', page: '/marketing/rotating-words' },
+      { type: 'fixed', text: 'SwiftUI RotatingWords 가 가운데 맞춤에서 앞뒤 빈칸을 잃던 것과, 큰 글자에서 앞 글 · 뒤 글이 글자마다 접히던 것을 고쳤습니다 — 줄이 모자라면 조각째 다음 줄로 갑니다', page: '/marketing/rotating-words' },
       { type: 'fixed', text: 'SwiftUI Dialog 의 onClosed 에서 다음 창을 열면 뜨지 않던 것을 고쳤습니다 — 앞 창이 완전히 내려간 뒤에 onClosed 를 부릅니다', page: '/overlays/dialog' },
       { type: 'fixed', text: 'SwiftUI Tooltip 의 말풍선이 감싼 굴림 칸의 가장자리 space.3 안으로 당겨져, 화면 끝이나 아이패드 나눈 화면의 칸 끝에서도 잘리거나 옆 칸에 가려지지 않습니다', page: '/overlays/tooltip' },
       { type: 'fixed', text: 'SwiftUI ChatThread 대사 줄의 후리가나 대사(TRubyText)가 VoiceOver 에서 글자마다 따로 읽히던 것을 고쳤습니다 — 대사 전체를 한 번에 일본어로 읽습니다', page: '/learning/chat-thread' },
@@ -141,6 +143,7 @@ export const releases: Release[] = [
       { type: 'fixed', text: 'DESIGN.md 「컴포넌트 목록」에 제 항목이 없던 부품 60개(Select · Tabs · Menu · Checkbox · Card · Tooltip · 도장 · 관리 화면의 FilterBar · CommandPalette 등)의 항목을 더하고, 「Toggle」 · 「Chart」 처럼 없는 이름으로 적혀 있던 것을 실제 이름(Switch · LineChart · BarChart · DonutChart)으로 고쳤습니다. 쓰는 앱의 AI 가 목록에서 못 찾아 부품을 다시 만드는 일을 막습니다' },
     ],
     upgrade: [
+      'SwiftUI TRotatingWords 의 자리를 예전처럼 가장 긴 낱말 폭에 고정하려면(가운데 맞춘 제목 등) slotWidth: .longest 를 더합니다',
       'SwiftUI TSpeechResult.Judge 로 빠짐없는 switch 를 쓴 코드가 있으면 새 판정 .missing 의 칸을 더합니다',
       'SwiftUI TChatComposer 를 상대가 답하는 동안 보내기를 막으려고 disabled: true 로 두던 곳은 sendDisabled: true 로 바꿉니다 — disabled 는 칸까지 꺼 키보드가 내려갑니다',
       'SwiftUI TSignaturePad.Value 를 저장하는 앱은 aspect 도 함께 저장합니다. 없으면 예전처럼 칸에 맞춰 그립니다',
