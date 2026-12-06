@@ -38,6 +38,7 @@ export const releases: Release[] = [
     items: [
       { type: 'changed', text: 'DeviceFrame 문서에서 실물 모양(variant="realistic") 예제를 첫 예제 바로 아래로 올리고, 기본 모양 · 실물 모양을 언제 쓰는지(화면 내용 확인 미리보기 · 앱 소개 화면)를 적었습니다. 「크기」에도 실물 모양 기본(safeArea 켬)을 더했습니다', page: '/data-display/device-frame' },
       { type: 'added', text: 'WordEntry 에 layout 을 더했습니다 — layout="stacked" 면 일본어 표현도 앞 칸 없이 글 칸 맨 위에 후리가나와 함께 두고(긴 문장은 줄바꿈) 그 아래에 뜻과 장면을 쌓아, 낱말과 문장을 섞은 목록에서도 뜻이 시작하는 자리와 줄 사이 선이 줄마다 같습니다. 품사 · 표시는 표현 위 한 줄로 옮기고 뒤에는 듣기 버튼만 남깁니다. 주지 않으면 지금 그대로입니다', page: '/learning/word-entry' },
+      { type: 'fixed', text: 'Menu 를 시트로 열 때(presentation="sheet", 휴대폰의 "auto") 손가락이나 마우스로 열면 첫 항목에 포커스 선이 그려져 이미 고른 것처럼 보이던 것을 고쳤습니다 — 이제 시트에 포커스를 두고, ↓ 를 누르면 항목으로 들어갑니다(Tab 은 손잡이를 거쳐). 키보드로 열면 지금처럼 첫 항목(또는 고른 항목)에 포커스가 갑니다', page: '/overlays/menu' },
     ],
   },
   {

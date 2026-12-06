@@ -2664,5 +2664,154 @@ if (targets.includes('/marketing/rotating-words')) {
   }
 }
 
+// Menu 시트 열 때 포커스(이슈 #27) — 손가락 · 마우스로 연 시트는 면에 포커스(항목도 무엇도 :focus-visible 아님), 그 뒤 ↓ 면 첫 항목에 포커스 선,
+// 키보드(Enter)로 연 시트는 첫 항목, Esc 면 연 버튼으로. 넓은 화면의 떠 있는 메뉴(popover)는 지금처럼 첫 항목 (Chromium · WebKit, 그 페이지가 대상일 때만)
+async function menuSheetFocusChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  const errors: string[] = [];
+  type Focus = { item: string | null; panel: boolean; trigger: boolean; visible: string[] };
+  const focus = (page: Page) =>
+    page.evaluate(() => {
+      const a = document.activeElement as HTMLElement | null;
+      const name = (el: Element) => `${el.getAttribute('role') ?? el.tagName.toLowerCase()}「${(el.textContent ?? '').trim().slice(0, 12)}」`;
+      return {
+        item: a?.getAttribute('role')?.startsWith('menuitem') ? (a.textContent ?? '').trim() : null,
+        // 시트 면 — 항목 목록(role=menu)을 담은 tabIndex -1 칸
+        panel: !!a && a.tabIndex === -1 && !a.getAttribute('role') && !!a.querySelector('[role="menu"]'),
+        trigger: a?.getAttribute('aria-haspopup') === 'menu',
+        visible: [...document.querySelectorAll(':focus-visible')].map(name),
+      };
+    }) as Promise<Focus>;
+  const sheetOpen = (page: Page) => page.locator('dialog[open] [role="menu"]').waitFor();
+  const sheetClosed = (page: Page) => page.waitForFunction(() => !document.querySelector('dialog [role="menu"]'));
+
+  // 손가락 화면 390 — 시트 예제(presentation="sheet")를 손가락으로 · 키보드로 연다
+  const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    await touch.addInitScript(() => localStorage.setItem('tenseigo.theme', JSON.stringify({ theme: 'light', season: 'spring', density: 'app', reducedMotion: true })));
+    const page = await touch.newPage();
+    page.setDefaultTimeout(8000);
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    await go(page, '/overlays/menu');
+    const trigger = page.locator('button[aria-haspopup="menu"]', { hasText: '공유' });
+    await trigger.scrollIntoViewIfNeeded();
+
+    await trigger.tap();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    let f = await focus(page);
+    if (!f.panel) problems.push(`손가락으로 연 시트의 포커스가 면이 아님 (${f.item ? `항목 「${f.item}」` : '다른 곳'})`);
+    if (f.visible.length) problems.push(`손가락으로 연 시트에 :focus-visible ${f.visible.join(' · ')}`);
+    // 시트에 포커스가 있는 채로 Esc — 연 버튼으로 돌아온다
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+    f = await focus(page);
+    if (!f.trigger) problems.push('손가락으로 연 시트를 Esc 로 닫은 뒤 포커스가 연 버튼이 아님');
+
+    // ↑ 는 끝 항목으로
+    await trigger.tap();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowUp');
+    f = await focus(page);
+    if (!f.item?.startsWith('그림으로 저장')) problems.push(`손가락으로 연 뒤 ↑ 가 끝 항목으로 가지 않음 (${f.item ?? '항목 아님'})`);
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+
+    // ↓ 는 첫 항목으로 (포커스 선)
+    await trigger.tap();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowDown');
+    f = await focus(page);
+    if (!f.item?.startsWith('링크 복사')) problems.push(`손가락으로 연 뒤 ↓ 가 첫 항목으로 가지 않음 (${f.item ?? '항목 아님'})`);
+    if (!f.visible.some((v) => v.startsWith('menuitem'))) problems.push('손가락으로 연 뒤 ↓ 로 옮긴 항목에 포커스 선(:focus-visible)이 없음');
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    f = await focus(page);
+    if (!f.item?.startsWith('링크 복사')) problems.push(`키보드로 연 시트의 포커스가 첫 항목이 아님 (${f.panel ? '면' : (f.item ?? '다른 곳')})`);
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+    f = await focus(page);
+    if (!f.trigger) problems.push('키보드로 연 시트를 Esc 로 닫은 뒤 포커스가 연 버튼이 아님');
+
+    // 조사만: 손가락 화면의 떠 있는 메뉴(기본 popover)를 손가락으로 열면 첫 항목에 포커스 선이 보이는가 — 이 고침은 popover 를 바꾸지 않는다
+    const more = page.locator('button[aria-haspopup="menu"][aria-label="더 보기"]').first();
+    await more.scrollIntoViewIfNeeded();
+    await more.tap();
+    await page.locator('[role="menu"]:popover-open').waitFor();
+    await page.waitForTimeout(300);
+    f = await focus(page);
+    notes.push(`390 손가락 popover: 포커스 ${f.item ?? '항목 아님'}, :focus-visible ${f.visible.join(' · ') || '없음'}`);
+    await page.keyboard.press('Escape');
+  } catch (e) {
+    problems.push(`손가락 화면 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  await touch.close();
+
+  // 넓은 마우스 화면 — 시트 예제는 마우스로 열어도 면, 떠 있는 메뉴는 지금처럼 첫 항목(마우스 · 키보드)
+  const { page, errors: deskErrors, close } = await open(browser, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+  try {
+    page.setDefaultTimeout(8000);
+    await go(page, '/overlays/menu');
+    const share = page.locator('button[aria-haspopup="menu"]', { hasText: '공유' });
+    await share.scrollIntoViewIfNeeded();
+    await share.click();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    let f = await focus(page);
+    if (!f.panel) problems.push(`1440 마우스로 연 시트의 포커스가 면이 아님 (${f.item ?? '다른 곳'})`);
+    if (f.visible.length) problems.push(`1440 마우스로 연 시트에 :focus-visible ${f.visible.join(' · ')}`);
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+
+    const more = page.locator('button[aria-haspopup="menu"][aria-label="더 보기"]').first();
+    await more.scrollIntoViewIfNeeded();
+    await more.click();
+    await page.locator('[role="menu"]:popover-open').waitFor();
+    await page.waitForTimeout(200);
+    f = await focus(page);
+    if (f.item !== '다시 듣기') problems.push(`1440 마우스로 연 popover 의 포커스가 첫 항목이 아님 (${f.item ?? '항목 아님'})`);
+    notes.push(`1440 마우스 popover: :focus-visible ${f.visible.join(' · ') || '없음'}`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[role="menu"]:popover-open'));
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await page.locator('[role="menu"]:popover-open').waitFor();
+    await page.waitForTimeout(200);
+    f = await focus(page);
+    if (f.item !== '다시 듣기') problems.push(`1440 키보드로 연 popover 의 포커스가 첫 항목이 아님 (${f.item ?? '항목 아님'})`);
+    await page.keyboard.press('Escape');
+  } catch (e) {
+    problems.push(`1440 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  errors.push(...deskErrors);
+  await close();
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  if (problems.length) fail(`${label} Menu 시트 포커스: ${problems.join(', ')} (${notes.join(', ')})`);
+  else ok(`${label} Menu 시트 포커스: 손가락 · 마우스로 열면 면(포커스 선 없음) · 그대로 Esc 면 연 버튼 · ↑ 로 끝 항목 · ↓ 로 첫 항목(포커스 선) · 키보드로 열면 첫 항목 · Esc 면 연 버튼 · popover 는 첫 항목 그대로 (${notes.join(', ')})`);
+}
+
+if (targets.includes('/overlays/menu')) {
+  console.log('▸ Menu 시트 열 때 포커스 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await menuSheetFocusChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await menuSheetFocusChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
 console.log(failures.length ? `\n✗ ${failures.length}건 실패` : '\n✓ 스모크 검사 통과');
 process.exit(failures.length ? 1 : 0);
