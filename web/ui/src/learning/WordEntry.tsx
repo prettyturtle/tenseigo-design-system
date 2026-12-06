@@ -53,30 +53,37 @@ export interface WordEntryProps extends WordData {
    * 띄어쓰기 언어 기준이다 — zh 같은 다른 CJK 는 글꼴 · 줄바꿈 토큰이 아직 없다. footer(예문)의 lang 은 부르는 쪽이 단다
    */
   lang?: string;
+  /**
+   * 일본어 표현을 놓는 자리. 기본 horizontal — 앞 칸에 표현 폭 그대로.
+   * stacked 는 일본어가 아닌 표현과 같은 쌓인 모양으로 — 앞 칸 없이 글 칸 맨 위에 후리가나 표현(칸 폭에서 줄바꿈), 그 아래 뜻 · 설명. badge · 품사는 표현 위 한 줄, 뒤 칸에는 듣기만.
+   * 앞 칸 폭이 줄마다 달라 낱말과 문장을 섞은 목록에서 뜻 칸 시작과 줄 선이 어긋날 때, 목록의 모든 줄에 같은 값을 준다. 일본어가 아니면 늘 쌓인 모양이라 보지 않는다
+   */
+  layout?: 'horizontal' | 'stacked';
   className?: string;
 }
 
 /**
  * 단어장의 한 줄 — List 안에 둔다. 앞에 글자(후리가나), 가운데 뜻과 처음 만난 장면, 뒤에 품사 태그와 발음 듣기.
- * 일본어가 아닌 표현(lang)은 앞 칸 없이 글 칸에 표시(badge · 품사) · 표현 · 뜻 · 설명을 차례로 쌓고, 뒤 칸에는 듣기만 둔다 — 좁은 폰에서도 글 칸 폭을 지킨다.
+ * 일본어가 아닌 표현(lang)과 layout="stacked" 는 앞 칸 없이 글 칸에 표시(badge · 품사) · 표현 · 뜻 · 설명을 차례로 쌓고, 뒤 칸에는 듣기만 둔다 — 좁은 폰에서도 글 칸 폭을 지킨다.
  * 줄 자체는 누르지 않는다 (안에 듣기 버튼이 있다 — ListItem 규칙).
  */
-export function WordEntry({ word, meaning, pos, audioSrc, playing, onPlayingChange, firstScene, pron, badge, footer, lang = 'ja', className }: WordEntryProps) {
+export function WordEntry({ word, meaning, pos, audioSrc, playing, onPlayingChange, firstScene, pron, badge, footer, lang = 'ja', layout, className }: WordEntryProps) {
   const t = useUiText();
   const scene = firstScene ? fill(t.wordFirstScene, { scene: firstScene }) : undefined;
   const ja = !lang || /^ja(-|$)/i.test(lang);
+  const stacked = !ja || layout === 'stacked';
   return (
     <ListItem
       className={className}
       leading={
-        ja && (
+        !stacked && (
           <RubyText className="text-ja-line text-text" pron={pron}>
             {word}
           </RubyText>
         )
       }
       title={
-        ja ? (
+        !stacked ? (
           meaning
         ) : (
           <>
@@ -86,9 +93,13 @@ export function WordEntry({ word, meaning, pos, audioSrc, playing, onPlayingChan
                 {pos && <Tag size="sm">{pos}</Tag>}
               </span>
             )}
-            <span lang={lang} className="block wrap-break-word">
-              {word}
-            </span>
+            {ja ? (
+              <RubyText className="block text-ja-line">{word}</RubyText>
+            ) : (
+              <span lang={lang} className="block wrap-break-word">
+                {word}
+              </span>
+            )}
             {pron && <span className="pron">{pron}</span>}
             <span className="block text-text-muted">{meaning}</span>
           </>
@@ -105,7 +116,7 @@ export function WordEntry({ word, meaning, pos, audioSrc, playing, onPlayingChan
         )
       }
       trailing={
-        ja ? (
+        !stacked ? (
           (badge || pos || audioSrc || onPlayingChange) && (
             <span className="flex items-center gap-3">
               {badge}
@@ -114,7 +125,7 @@ export function WordEntry({ word, meaning, pos, audioSrc, playing, onPlayingChan
             </span>
           )
         ) : (
-          (audioSrc || onPlayingChange) && <WordAudio word={word} audioSrc={audioSrc} playing={playing} onPlayingChange={onPlayingChange} ja={false} />
+          (audioSrc || onPlayingChange) && <WordAudio word={word} audioSrc={audioSrc} playing={playing} onPlayingChange={onPlayingChange} ja={ja} />
         )
       }
     />

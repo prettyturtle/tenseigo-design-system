@@ -21,6 +21,7 @@
  *   - Tabs panelHeight: 기본은 탭을 바꿔도 패널 자리 높이 그대로, selected 는 짧은 탭에서 자리가 줄고(직전 높이에서 이어서, 동작 줄이기면 즉시) 탭 줄은 화면에서 제자리 (Chromium · WebKit)
  *   - MicButton 크기: sm · md · lg 지름 40 · 56 · 72 와 아이콘 16 · 20 · 24, level 1 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상 (Chromium · WebKit)
  *   - WordEntry 영어 표현(lang): 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래, 글 칸이 줄 폭의 50% 이상(뒤 칸에 밀리지 않음), 줄 밖으로 나간 것 없음 (Chromium · WebKit)
+ *   - WordEntry 일본어 쌓기(layout="stacked"): 320 · 390 에서 낱말 · 문장을 섞은 줄의 표현 · 뜻 · 줄 사이 선 시작이 같음(±1px), 일본어 글꼴 · 줄 높이 · 후리가나가 글 칸 안, 넘침 · 뜬 뒤 들썩임 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구, 영어 문장(wordLang="en")은 낱말만 lang="en" (Chromium · WebKit)
  *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
@@ -1428,6 +1429,133 @@ if (targets.includes('/learning/word-entry')) {
   try {
     const wk = await webkit.launch();
     await wordEntryLangChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// WordEntry 일본어 쌓기(이슈 #26, layout="stacked") — 낱말과 문장을 섞은 목록에서 표현 · 뜻이 시작하는 자리와 줄 사이 선이 줄마다 같고(±1px),
+// 표현은 lang="ja" · 일본어 글꼴 · 일본어 줄 높이에 후리가나가 붙으며 읽기가 줄 · 글 칸 밖으로 나가지 않고, 320 · 390 에서 넘침이 없고, 뜬 뒤 들썩이지 않는다
+async function wordEntryStackedChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  for (const width of [320, 390]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+    try {
+      await go(page, '/learning/word-entry');
+      const fig = page.locator('main figure').filter({ hasText: '낱말과 문장을 섞은 목록' }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const measure = () =>
+        fig.locator('li').evaluateAll((lis) =>
+          lis.map((li) => {
+            const L = li.getBoundingClientRect();
+            const expr = li.querySelector<HTMLElement>('[lang="ja"]')!;
+            const meaning = expr.parentElement!.querySelector<HTMLElement>(':scope > .text-text-muted')!;
+            const textStart = (el: Element) => {
+              const r = document.createRange();
+              r.selectNodeContents(el);
+              return r.getClientRects()[0]?.left ?? NaN;
+            };
+            // 줄 사이 선은 글 칸(min-h 를 가진 칸)이 긋는다 — 그 칸의 왼쪽 끝이 선의 시작
+            const col = li.querySelector<HTMLElement>('[class*="min-h-(--list-min-height)"]')!.getBoundingClientRect();
+            const block = expr.parentElement!.getBoundingClientRect();
+            // 읽기 ↔ 한자 틈은 잉크로 잰다(범위 상자는 글꼴 ascent · descent 를 포함한다) — 후리가나 검사(rubyChecks)와 같은 방법
+            const ink = (el: Element, text: string, rect: DOMRect) => {
+              const ctx = document.createElement('canvas').getContext('2d')!;
+              const cs = getComputedStyle(el);
+              ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+              const m = ctx.measureText(text);
+              const baseline = rect.bottom - m.fontBoundingBoxDescent;
+              return { top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent };
+            };
+            const furi = [...expr.querySelectorAll<HTMLElement>('[data-furi]')].map((r) => {
+              const rr = document.createRange();
+              rr.selectNodeContents(r);
+              const R = rr.getBoundingClientRect();
+              const word = r.parentElement!;
+              const base = document.createRange();
+              base.setStartAfter(r);
+              base.setEnd(word, word.childNodes.length);
+              const baseText = [...word.childNodes].filter((n) => n !== r).map((n) => n.textContent).join('');
+              const gap = ink(word, baseText, base.getBoundingClientRect()).top - ink(r, r.textContent ?? '', R).bottom;
+              return { text: r.textContent ?? '', hidden: r.getAttribute('aria-hidden') === 'true', left: R.left, right: R.right, top: R.top, gap };
+            });
+            // 기본 모양(앞 칸) 일본어 줄과 같은 글꼴 · 크기 · 줄 높이인지 — 같은 문서의 「단어장 목록」 예제와 비교한다
+            const ref = [...document.querySelectorAll('main figure')].find((f) => f.textContent?.includes('단어장 목록'))?.querySelector('li [lang="ja"]');
+            const font = (el: Element | null | undefined) => {
+              if (!el) return '';
+              const cs = getComputedStyle(el);
+              return `${cs.fontFamily}|${cs.fontSize}|${cs.lineHeight}`;
+            };
+            const out = [...li.querySelectorAll('*')].filter((e) => {
+              const r = e.getBoundingClientRect();
+              return r.width > 0 && (r.right > L.right + 1 || r.left < L.left - 1);
+            }).length;
+            return {
+              text: expr.textContent ?? '',
+              exprX: textStart(expr),
+              meaningX: textStart(meaning),
+              exprBottom: expr.getBoundingClientRect().bottom,
+              meaningTop: meaning.getBoundingClientRect().top,
+              dividerX: col.left,
+              jp: !!ref && font(expr) === font(ref),
+              furi,
+              blockL: block.left,
+              blockR: block.right,
+              rowTop: L.top,
+              rect: [L.left, L.top, L.width, L.height].map((n) => Math.round(n * 2) / 2).join(','),
+              out,
+            };
+          }),
+        );
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
+      const rows = await measure();
+      const docOver = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (docOver > 0) problems.push(`${width}px 문서가 가로로 ${docOver}px 넘침`);
+      if (rows.length < 3) problems.push(`${width}px 줄을 찾지 못함 (${rows.length})`);
+      const spread = (k: 'exprX' | 'meaningX' | 'dividerX') => Math.max(...rows.map((r) => r[k])) - Math.min(...rows.map((r) => r[k]));
+      for (const k of ['exprX', 'meaningX', 'dividerX'] as const) {
+        const s = spread(k);
+        if (!(s <= 1)) problems.push(`${width}px ${{ exprX: '표현', meaningX: '뜻', dividerX: '줄 사이 선' }[k]} 시작이 줄마다 ${s.toFixed(1)}px 다름`);
+      }
+      for (const r of rows) {
+        const name = `${width}px «${r.text.slice(0, 8)}»`;
+        if (r.out) problems.push(`${name} 줄 밖으로 나간 요소 ${r.out}개`);
+        if (!r.jp) problems.push(`${name} 표현이 일본어 글꼴 · 줄 높이가 아님`);
+        if (r.meaningTop < r.exprBottom - 0.5) problems.push(`${name} 뜻이 표현 아래에 있지 않음`);
+        if (!r.furi.length) problems.push(`${name} 후리가나가 없음`);
+        for (const f of r.furi) {
+          if (!f.text || !f.hidden) problems.push(`${name} 읽기 «${f.text}» 가 비었거나 화면 읽기에서 숨지 않음`);
+          if (f.left < r.blockL - 0.6 || f.right > r.blockR + 0.6) problems.push(`${name} 읽기 «${f.text}» 가 글 칸 밖`);
+          if (f.top < r.rowTop) problems.push(`${name} 읽기 «${f.text}» 가 줄 위로 삐져나감`);
+          if (!(f.gap >= 1)) problems.push(`${name} 읽기 «${f.text}» 와 한자 틈 ${f.gap.toFixed(2)}px (1 미만)`);
+        }
+      }
+      // 뜬 뒤 들썩임 — 글꼴이 다 실린 뒤 잠시 기다려도 줄 상자가 그대로
+      await page.waitForTimeout(700);
+      const later = await measure();
+      const moved = later.filter((r, i) => r.rect !== rows[i]?.rect).length;
+      if (moved) problems.push(`${width}px 뜬 뒤 줄 ${moved}개가 움직임`);
+      if (width === 320) await shot(page, `word-entry-stacked-${label.toLowerCase()}-320`, false);
+    } catch (e) {
+      problems.push(`${width}px 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${width}px 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} WordEntry 일본어 쌓기: ${problems.join(', ')}`);
+  else ok(`${label} WordEntry 일본어 쌓기: 320 · 390 에서 표현 · 뜻 · 줄 사이 선의 시작이 줄마다 같음(±1px) · 일본어 글꼴 · 줄 높이 · 후리가나가 글 칸 안 · 뜻이 표현 아래 · 넘침 없음 · 뜬 뒤 들썩임 없음`);
+}
+
+if (targets.includes('/learning/word-entry')) {
+  console.log('▸ WordEntry 일본어 쌓기 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await wordEntryStackedChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await wordEntryStackedChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

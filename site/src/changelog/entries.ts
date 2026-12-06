@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'WordEntry 에 layout 을 더했습니다 — layout="stacked" 면 일본어 표현도 앞 칸 없이 글 칸 맨 위에 후리가나째로 두고(긴 문장은 줄바꿈) 그 아래에 뜻과 장면을 쌓아, 낱말과 문장을 섞은 목록에서도 뜻이 시작하는 자리와 줄 사이 선이 줄마다 같습니다. 품사 · 표시는 표현 위 한 줄로 옮기고 뒤에는 듣기 버튼만 남깁니다. 주지 않으면 지금 그대로입니다', page: '/learning/word-entry' },
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-12-06',
     upgrade: ['RotatingWords 의 바뀌는 자리를 예전처럼 가장 긴 낱말 폭에 고정해야 하는 화면(가운데 맞춘 제목처럼 낱말이 바뀔 때 줄이 흔들리면 안 되는 곳)에는 slotWidth="longest" 를 줍니다. 주지 않으면 자리가 지금 낱말 폭을 따라가고 뒤 글이 함께 움직입니다. 기본 모양에서는 낱말이 줄을 바꾸지 않아 줄보다 긴 낱말 · 구절은 잘리므로, 좁은 화면에서 그런 낱말이 있으면 짧게 줄이거나 slotWidth="longest" 를 줍니다'],
