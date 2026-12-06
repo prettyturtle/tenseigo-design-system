@@ -60,6 +60,7 @@ export function useModalDialog(rootRef: RefObject<HTMLElement | null>, open: boo
     const target = initialFocus(root);
     const quiet = quietFocus?.(target) ?? false;
     // showModal 이 이미 그 요소(창 안 첫 포커스 자리)에 포커스를 줬으면 다시 줘도 표시가 바뀌지 않으므로 한 번 놓는다
+    // 이 놓기는 blur · focus 한 쌍(relatedTarget 없음)을 더 내보내고, portal 을 거쳐 조상의 onBlur · onFocus 까지 올라간다
     if (quiet && document.activeElement === target) target.blur();
     target.focus({ preventScroll: true, ...(quiet && { focusVisible: false }) });
     return () => {

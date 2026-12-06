@@ -2576,6 +2576,26 @@ async function menuSheetFocusChecks(browser: Browser, label: string) {
     let f = await focus(page);
     if (!f.panel) problems.push(`손가락으로 연 시트의 포커스가 면이 아님 (${f.item ? `항목 「${f.item}」` : '다른 곳'})`);
     if (f.visible.length) problems.push(`손가락으로 연 시트에 :focus-visible ${f.visible.join(' · ')}`);
+    // 시트에 포커스가 있는 채로 Esc — 연 버튼으로 돌아온다
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+    f = await focus(page);
+    if (!f.trigger) problems.push('손가락으로 연 시트를 Esc 로 닫은 뒤 포커스가 연 버튼이 아님');
+
+    // ↑ 는 끝 항목으로
+    await trigger.tap();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowUp');
+    f = await focus(page);
+    if (!f.item?.startsWith('그림으로 저장')) problems.push(`손가락으로 연 뒤 ↑ 가 끝 항목으로 가지 않음 (${f.item ?? '항목 아님'})`);
+    await page.keyboard.press('Escape');
+    await sheetClosed(page);
+
+    // ↓ 는 첫 항목으로 (포커스 선)
+    await trigger.tap();
+    await sheetOpen(page);
+    await page.waitForTimeout(300);
     await page.keyboard.press('ArrowDown');
     f = await focus(page);
     if (!f.item?.startsWith('링크 복사')) problems.push(`손가락으로 연 뒤 ↓ 가 첫 항목으로 가지 않음 (${f.item ?? '항목 아님'})`);
@@ -2648,7 +2668,7 @@ async function menuSheetFocusChecks(browser: Browser, label: string) {
   await close();
   if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
   if (problems.length) fail(`${label} Menu 시트 포커스: ${problems.join(', ')} (${notes.join(', ')})`);
-  else ok(`${label} Menu 시트 포커스: 손가락 · 마우스로 열면 면(포커스 선 없음) · ↓ 로 첫 항목(포커스 선) · 키보드로 열면 첫 항목 · Esc 면 연 버튼 · popover 는 첫 항목 그대로 (${notes.join(', ')})`);
+  else ok(`${label} Menu 시트 포커스: 손가락 · 마우스로 열면 면(포커스 선 없음) · 그대로 Esc 면 연 버튼 · ↑ 로 끝 항목 · ↓ 로 첫 항목(포커스 선) · 키보드로 열면 첫 항목 · Esc 면 연 버튼 · popover 는 첫 항목 그대로 (${notes.join(', ')})`);
 }
 
 if (targets.includes('/overlays/menu')) {

@@ -36,7 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
-      { type: 'fixed', text: 'Menu 를 시트로 열 때(presentation="sheet", 휴대폰의 "auto") 손가락이나 마우스로 열면 첫 항목에 포커스 선이 그려져 이미 고른 것처럼 보이던 것을 고쳤습니다 — 이제 시트에 포커스를 두고, ↓ · Tab 을 누르면 항목으로 들어갑니다. 키보드로 열면 지금처럼 첫 항목(또는 고른 항목)에 포커스가 갑니다', page: '/overlays/menu' },
+      { type: 'fixed', text: 'Menu 를 시트로 열 때(presentation="sheet", 휴대폰의 "auto") 손가락이나 마우스로 열면 첫 항목에 포커스 선이 그려져 이미 고른 것처럼 보이던 것을 고쳤습니다 — 이제 시트에 포커스를 두고, ↓ 를 누르면 항목으로 들어갑니다(Tab 은 손잡이를 거쳐). 키보드로 열면 지금처럼 첫 항목(또는 고른 항목)에 포커스가 갑니다', page: '/overlays/menu' },
     ],
   },
   {
