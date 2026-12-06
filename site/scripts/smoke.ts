@@ -1550,21 +1550,22 @@ async function matchPairsNarrowChecks(browser: Browser, label: string) {
           // 296(container.matchPairs) 이상은 jaLine 그대로, 그 아래만 작아진다
           if (cw >= 296 ? fs !== big : fs >= big) problems.push(`${cw}px 낱말 크기 ${fs} (300px 에서 ${big})`);
           sizes.push(`${cw}:${fs}/${Math.max(...n.cells.map((c) => c.h)).toFixed(0)}`);
-          if (cw === 296) {
-            // 한 줄을 꽉 채운 낱말에 도장 — 맞힘(初めまして)은 그대로, 오답은 こんにちは · 고마워요 를 눌러 만든다
-            const full = n.cells.filter((c) => c.ja && c.intoKey > -1);
-            if (!full.length) problems.push('296px 에서 한 줄을 꽉 채운 낱말이 없음 — 도장 겹침을 볼 수 없음');
-            const box = page.locator('[data-smoke-narrow]').first();
-            await box.getByRole('button', { name: /こんにちは/ }).click();
-            await box.getByRole('button', { name: /고마워요/ }).click();
-            await page.waitForTimeout(150);
-            const g = (await page.evaluate(matchPairsMeasure)).narrow[0]!;
-            const stamped = g.cells.filter((c) => c.stamped);
-            if (stamped.length < 4) problems.push(`296px 도장이 찍힌 칸 ${stamped.length}개 (맞힘 2 · 오답 2 이어야)`);
-            checkCells('296px 도장', stamped);
-            notes.push(`도장 상자와 글 겹침 최대 ${Math.max(...stamped.map((c) => c.stampOverlap)).toFixed(1)}px(도장 자리 선 안쪽)`);
-          }
         }
+        // 한 줄을 꽉 채운 낱말에 도장 — 296 으로 돌려 둔 뒤 맞힘(初めまして)은 그대로, 오답은 こんにちは · 고마워요 를 눌러 만든다.
+        // 폭 바꾸기를 다 끝낸 뒤에 누른다: 오답 칠이 바뀌는 동안 칸이 296 을 넘나들면 WebKit 이 가끔 줄인 글자 전의 칸 높이(129)를 다음 폭 변경까지 남긴다(이슈 #32 조사, 엔진 결함)
+        await page.evaluate(() => ((document.querySelector('[data-smoke-narrow]') as HTMLElement).style.maxWidth = '296px'));
+        await page.waitForTimeout(150);
+        const full = (await page.evaluate(matchPairsMeasure)).narrow[0]!.cells.filter((c) => c.ja && c.intoKey > -1);
+        if (!full.length) problems.push('296px 에서 한 줄을 꽉 채운 낱말이 없음 — 도장 겹침을 볼 수 없음');
+        const box = page.locator('[data-smoke-narrow]').first();
+        await box.getByRole('button', { name: /こんにちは/ }).click();
+        await box.getByRole('button', { name: /고마워요/ }).click();
+        await page.waitForTimeout(150);
+        const g = (await page.evaluate(matchPairsMeasure)).narrow[0]!;
+        const stamped = g.cells.filter((c) => c.stamped);
+        if (stamped.length < 4) problems.push(`296px 도장이 찍힌 칸 ${stamped.length}개 (맞힘 2 · 오답 2 이어야)`);
+        checkCells('296px 도장', stamped);
+        notes.push(`도장 상자와 글 겹침 최대 ${Math.max(...stamped.map((c) => c.stampOverlap)).toFixed(1)}px(도장 자리 선 안쪽)`);
         notes.push(`폭:낱말 크기/칸 높이 ${sizes.join(' ')}`);
       }
     } catch (e) {
