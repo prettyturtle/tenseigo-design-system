@@ -2175,5 +2175,105 @@ if (targets.some((p) => p.includes('/backoffice/resizable'))) {
   }
 }
 
+// 재생만 하는 AudioClipPlayer(이슈 #25, review={false}) — 문서 예제의 세 플레이어에 유사도 배지 · 「들린 말」이 없고, 보통 모양은 재생 버튼 · 시간이 있으며,
+// 목소리도 다시 생성도 없는 플레이어는 아래 줄이 없고, 320 · 390 에서 예제 칸 밖으로 나간 것이 없으며, 재생 · 속도 버튼을 눌러도 요소가 0.5px 넘게 움직이지 않는다 (Chromium · WebKit)
+async function plainClipChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  let played = 0;
+  for (const width of [320, 390]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: true });
+    page.setDefaultTimeout(8000);
+    const w = `${width}px`;
+    try {
+      await go(page, '/backoffice/audio-clip-player');
+      const root = page.locator('[data-smoke-plain-player]');
+      await root.scrollIntoViewIfNeeded();
+      // 파일 길이를 읽어 재생 버튼이 켜질 때까지
+      await root.locator('[role=group] button[aria-label$=" 재생"]:not([disabled])').first().waitFor();
+      const r = await root.evaluate((el) => {
+        const players = [...el.querySelectorAll<HTMLElement>(':scope > [role=group]')];
+        const rect = el.getBoundingClientRect();
+        return {
+          players: players.map((g) => ({
+            label: g.getAttribute('aria-label'),
+            review: /일치|점수 없음|들린 말|인식 통과|인식 미달|유사도/.test(g.textContent ?? '') || !!g.querySelector('mark, [title*="유사도"], .w-23'),
+            play: !!g.querySelector('button[aria-label$=" 재생"]'),
+            time: /\d:\d\d\.\d \/ \d:\d\d\.\d/.test(g.textContent ?? ''),
+            rows: g.querySelectorAll(':scope > div').length,
+            voice: g.querySelector<HTMLElement>('[title="ElevenLabs · 미오"]')?.getBoundingClientRect().width ?? 0,
+          })),
+          out: [...el.querySelectorAll('*')].filter((e) => {
+            const b = e.getBoundingClientRect();
+            return b.width > 0 && (b.right > rect.right + 1 || b.left < rect.left - 1);
+          }).length,
+          rootOut: rect.right - document.documentElement.clientWidth,
+        };
+      });
+      const [first, voiced, compact] = r.players;
+      if (r.players.length !== 3 || !first || !voiced || !compact) problems.push(`${w} 플레이어가 3개가 아님 (${r.players.length})`);
+      else {
+        for (const p of r.players) if (p.review) problems.push(`${w} ${p.label} 에 유사도 배지나 「들린 말」이 남음`);
+        for (const p of [first, voiced]) if (!p.play || !p.time) problems.push(`${w} ${p.label} 에 재생 버튼(${p.play}) · 시간(${p.time})이 없음`);
+        if (!compact.play) problems.push(`${w} ${compact.label} 에 재생 버튼이 없음`);
+        if (first.rows !== 1) problems.push(`${w} 목소리 · 다시 생성이 없는데 아래 줄이 있음 (줄 ${first.rows}개)`);
+        if (voiced.rows !== 2 || voiced.voice <= 0) problems.push(`${w} 목소리 이름 줄이 안 보임 (줄 ${voiced.rows}개, 폭 ${voiced.voice})`);
+      }
+      if (r.out) problems.push(`${w} 예제 칸 밖으로 나간 요소 ${r.out}개`);
+      if (r.rootOut > 0) problems.push(`${w} 예제 칸이 화면 밖으로 ${r.rootOut}px 나감`);
+
+      // 들썩임: 재생 · 속도 버튼을 눌러도 SVG 밖 요소의 상자가 그대로
+      const boxes = () =>
+        root.evaluate((el) =>
+          [...el.querySelectorAll<HTMLElement>('*')]
+            .filter((e) => !e.closest('svg'))
+            .map((e) => {
+              const b = e.getBoundingClientRect();
+              return [b.left, b.top, b.width, b.height];
+            }),
+        );
+      const before = await boxes();
+      const firstPlayer = root.locator(':scope > [role=group]').first();
+      await firstPlayer.locator('button[aria-label$=" 재생"]').click();
+      await page.waitForTimeout(500);
+      const playing = await firstPlayer.locator('button[aria-label$=" 일시정지"]').count();
+      if (playing) played++;
+      const during = await boxes();
+      await firstPlayer.getByRole('button', { name: /재생 속도/ }).click();
+      await page.waitForTimeout(150);
+      const afterRate = await boxes();
+      for (const [name, now] of [
+        ['재생 중', during],
+        ['속도 바꾼 뒤', afterRate],
+      ] as const) {
+        if (now.length !== before.length) problems.push(`${w} ${name} 요소 수가 바뀜 (${before.length} → ${now.length})`);
+        else {
+          const moved = now.reduce((m, b, i) => Math.max(m, ...b.map((v, k) => Math.abs(v - before[i]![k]!))), 0);
+          if (moved > 0.5) problems.push(`${w} ${name} 요소가 ${moved.toFixed(1)}px 움직임`);
+        }
+      }
+    } catch (e) {
+      problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${w} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} AudioClipPlayer review={false}: ${problems.join(', ')}`);
+  else ok(`${label} AudioClipPlayer review={false}: 유사도 배지 · 「들린 말」 없음 · 재생 버튼 · 시간 있음 · 빈 아래 줄 없음 · 목소리 줄 보임 · 320 · 390 넘침 없음 · 재생 · 속도 눌러도 들썩임 없음 (실제 재생 ${played}/2)`);
+}
+
+if (targets.includes('/backoffice/audio-clip-player')) {
+  console.log('▸ 재생만 하는 AudioClipPlayer (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await plainClipChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await plainClipChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
 console.log(failures.length ? `\n✗ ${failures.length}건 실패` : '\n✓ 스모크 검사 통과');
 process.exit(failures.length ? 1 : 0);

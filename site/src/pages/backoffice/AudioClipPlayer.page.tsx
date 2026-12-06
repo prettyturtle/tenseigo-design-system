@@ -25,6 +25,7 @@ const props: PropRow[] = [
   { name: 'error', type: 'string', description: '실패 이유' },
   { name: 'onRegenerate', type: '() => void', description: '다시 생성 (없으면 버튼 없음)' },
   { name: 'compact', type: 'boolean', default: 'false', description: '한 줄짜리 — 대사 행 편집기 안' },
+  { name: 'review', type: 'boolean', default: 'true', description: '유사도 배지와 「들린 말」 줄을 보인다. false 면 재생만 — score · expected · transcript 를 줘도 그리지 않고, 목소리 · 다시 생성은 주면 그대로' },
   { name: 'rates', type: 'number[]', description: '재생 속도 버튼 (예: [0.75, 1, 1.25, 1.5]) — 누를 때마다 다음 속도. 없으면 버튼이 없다' },
   { name: 'defaultRate · onRateChange', type: 'number · (rate) => void', description: '처음 속도(기본: rates 에 1 이 있으면 1) · 바뀐 속도를 받아 사용자 설정에 저장' },
 ];
@@ -97,6 +98,20 @@ export default function AudioClipPlayerPage() {
           <AudioClipPlayer label="대사 5 음성" src={clipUrl(5, 2)} peaks={clipPeaks(5)} duration={2} score={0.93} expected="今日も部活？" transcript="今日も部活？" rates={[0.75, 1, 1.25, 1.5]} />
           <AudioClipPlayer compact label="대사 6 음성" src={clipUrl(6, 2.2)} peaks={clipPeaks(6)} duration={2.2} rates={[0.75, 1, 1.5]} className="w-full max-w-md" />
         </Example>
+        <Example
+          align="stretch"
+          title="재생만 (review={false})"
+          description="음성 생성 기록처럼 들어 보기만 하는 화면에서 씁니다. 유사도 배지와 「들린 말」 줄이 빠집니다. 목소리 이름과 다시 생성 버튼은 주면 그대로 보이고, 둘 다 없으면 아래 줄이 없습니다. 칸이 좁으면 속도 버튼이 다음 줄 오른쪽으로 내려갑니다."
+          code={`<AudioClipPlayer review={false} label="요청 12 음성" src={clip.url} peaks={clip.peaks} duration={2.4} rates={[0.75, 1, 1.25, 1.5]} />
+<AudioClipPlayer review={false} label="요청 13 음성" src={…} peaks={…} duration={1.8} voice="ElevenLabs · 미오" rates={[0.75, 1, 1.25, 1.5]} />
+<AudioClipPlayer review={false} compact label="요청 14 음성" src={…} peaks={…} duration={2.2} rates={[0.75, 1, 1.5]} />`}
+        >
+          <div data-smoke-plain-player className="flex w-full flex-col gap-3">
+            <AudioClipPlayer review={false} className="w-full" label="요청 12 음성" src={clipUrl(12, 2.4)} peaks={clipPeaks(12)} duration={2.4} rates={[0.75, 1, 1.25, 1.5]} />
+            <AudioClipPlayer review={false} className="w-full" label="요청 13 음성" src={clipUrl(13, 1.8)} peaks={clipPeaks(13)} duration={1.8} voice="ElevenLabs · 미오" rates={[0.75, 1, 1.25, 1.5]} />
+            <AudioClipPlayer review={false} compact className="w-full max-w-md" label="요청 14 음성" src={clipUrl(14, 2.2)} peaks={clipPeaks(14)} duration={2.2} rates={[0.75, 1, 1.5]} />
+          </div>
+        </Example>
       </Section>
       <Section title="상태" description="상태마다 파형 칸의 높이는 같습니다. 생성 중이면 재생이 꺼지고 다시 생성 버튼이 폭을 지킨 채 로딩이 됩니다.">
         <VariantGrid columns={2}>
@@ -128,6 +143,7 @@ export default function AudioClipPlayerPage() {
           items={[
             '재생 버튼 이름이 「재생 · 일시정지」로 바뀝니다. 파형은 slider 라 Tab 으로 들어와 ←→ 0.5초, Home · End, Space · Enter 로 재생합니다.',
             '점수 배지는 색과 함께 아이콘·「인식 통과/미달」 글자를 읽어 줍니다. 기준값은 배지 설명(title)에 있습니다.',
+            'review={false} 면 점수 · 기준 · 들린 말을 읽어 주지 않습니다. 생성 중에는 보이는 글 없이 「생성 중…」만 읽어 줍니다.',
             '재생 속도 버튼은 「재생 속도, 1.25배」로 읽습니다. 속도는 파일을 바꿔도(다시 생성) 그대로 유지합니다.',
             '진행 표시는 SVG 잘라내기로만 바뀌고 시간 칸은 폭이 고정이라 재생 중에 레이아웃이 움직이지 않습니다.',
           ]}

@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'AudioClipPlayer 에 review 를 더했습니다 — review={false} 면 유사도 배지와 「들린 말」 줄 없이 재생만 합니다(보통 · 한 줄 모두). 목소리 이름과 다시 생성은 주면 그대로 보이고, 둘 다 없으면 아래 줄을 그리지 않습니다. 주지 않으면 지금 그대로입니다', page: '/backoffice/audio-clip-player' },
+    ],
+  },
+  {
     version: '0.9.0',
     date: '2026-12-06',
     items: [
