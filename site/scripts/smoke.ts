@@ -2536,7 +2536,7 @@ if (targets.includes('/marketing/rotating-words')) {
   }
 }
 
-// ListItem 긴 값(이슈 #28) — 「긴 값」 예제의 긴 글자 값은 말줄임으로 잘리고(scrollWidth > clientWidth, title 에 전체 값), 제목은 「가장 긴 어절과 줄 폭 절반 중 작은 쪽」 이상,
+// ListItem 긴 값(이슈 #28) — 「긴 값」 예제의 긴 글자 값은 말줄임으로 잘리고(scrollWidth > clientWidth, title 에 전체 값), 제목은 「가장 긴 어절과 제목 · 값 칸 폭 절반 중 작은 쪽」 이상(일본어 · 영어 · 언어 없음 화면 포함),
 // › 는 줄 안에 다 보이고 스위치는 줄지 않으며, 320 · 390 가로 넘침이 없다. 같은 페이지의 다른 예제는 제목이 최소 폭에 닿은 줄만 값이 줄고, 390 에서는 하나도 잘리지 않는다 — 잘리지 않으면 상자가 전과 같다 (Chromium · WebKit)
 async function listLongValueChecks(browser: Browser, label: string) {
   const problems: string[] = [];
@@ -2556,12 +2556,18 @@ async function listLongValueChecks(browser: Browser, label: string) {
           const value = inner.querySelector<HTMLElement>(':scope > .truncate');
           const chevron = inner.querySelector(':scope > svg.lucide-chevron-right');
           const control = inner.querySelector<HTMLElement>(':scope > .shrink-0:not(svg)');
-          // 제목 칸의 최소 내용 폭(가장 긴 어절) — 같은 칸을 복제해 min-content 로 잰다
-          const probe = titleCol!.cloneNode(true) as HTMLElement;
-          probe.style.cssText = 'position:absolute;visibility:hidden;width:min-content;min-width:0';
-          inner.appendChild(probe);
-          const minContent = probe.getBoundingClientRect().width;
-          probe.remove();
+          // 기대 최소 폭 = 띄어쓰기로 나눈 가장 긴 덩어리의 한 줄 폭(화면 언어와 관계없이) — 칸의 CSS 를 따르지 않고 따로 잰다
+          let longest = 0;
+          for (const part of titleCol!.querySelectorAll<HTMLElement>(':scope > span')) {
+            for (const seg of (part.textContent ?? '').split(/\s+/).filter(Boolean)) {
+              const probe = document.createElement('span');
+              probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+              probe.textContent = seg;
+              part.appendChild(probe);
+              longest = Math.max(longest, probe.getBoundingClientRect().width);
+              probe.remove();
+            }
+          }
           const cs = getComputedStyle(inner);
           const content = inner.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
           const c = chevron?.getBoundingClientRect();
@@ -2569,7 +2575,8 @@ async function listLongValueChecks(browser: Browser, label: string) {
           return {
             title: titleCol!.querySelector('span')?.textContent ?? '',
             titleW: titleCol!.getBoundingClientRect().width,
-            minTitle: Math.min(minContent, content / 2),
+            half: content / 2,
+            minTitle: Math.min(longest, content / 2),
             value: value ? { truncated: value.scrollWidth > value.clientWidth + 0.5, full: value.title === value.textContent, w: value.clientWidth } : null,
             chevronIn: c ? c.width >= 19.5 && c.right <= R.right + 0.5 && c.left >= R.left - 0.5 : null,
             control: k && control ? { inside: k.right <= R.right + 0.5, clipped: control.scrollWidth > control.clientWidth + 0.5, w: k.width, second: second === control } : null,
@@ -2580,18 +2587,50 @@ async function listLongValueChecks(browser: Browser, label: string) {
         const others = [...document.querySelectorAll(`main ${INNER}`)].filter((e) => !root?.contains(e)).map(measure);
         const rr = root?.getBoundingClientRect();
         const out = root ? [...root.querySelectorAll('*')].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > rr!.right + 1 || b.left < rr!.left - 1); }).length : -1;
-        return { long, others, out, over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+        const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        // 일본어 · 영어 · 언어 없음 화면 — 사이트 lang(ko)의 keep-all 을 물려받지 않게 예제 칸에만 lang 을 바꾸고 앞 두 줄의 글을 갈아 끼운다(측정 뒤 페이지를 닫는다).
+        // 둘째 줄은 띄어쓰기 없는 긴 제목 — 제목은 절반에서 멈추고 값이 남아야 한다
+        const langs: { lang: string; rows: ReturnType<typeof measure>[] }[] = [];
+        const VARIANTS: [string, [string, string], [string, string]][] = [
+          ['ja', ['通知設定', '毎朝7時と夜9時、週末は10時にまとめてお知らせします'], ['お知らせを受け取るメールアドレスの設定', 'sakura.takahashi.volleyball.manager@example.com']],
+          ['en', ['Team', 'Seiyo High School, class 2-3, volleyball club manager'], ['NotificationEmailAddressSettings', 'sakura.takahashi.volleyball.manager@example.com']],
+          ['', ['글자 표시', '세이요 고등학교 2학년 3반 배구부 매니저'], ['알림받을이메일주소설정입니다', 'sakura.takahashi.volleyball.manager@example.com']],
+        ];
+        if (root) {
+          const inners = [...root.querySelectorAll(INNER)];
+          for (const [lang, ...pairs] of VARIANTS) {
+            root.setAttribute('lang', lang);
+            pairs.forEach(([t, v], i) => {
+              inners[i]!.querySelector(':scope > span > span')!.textContent = t;
+              inners[i]!.querySelector(':scope > .truncate')!.textContent = v;
+            });
+            langs.push({ lang: lang || '없음', rows: inners.slice(0, 2).map(measure) });
+          }
+        }
+        return { long, others, out, over, langs };
       });
+      for (const { lang, rows } of r.langs) {
+        const [short, longTitle] = rows as [(typeof rows)[number], (typeof rows)[number]];
+        for (const row of rows) {
+          if (row.titleW < row.minTitle - 0.5) problems.push(`${w} lang=${lang} ${row.title} 제목 칸 ${row.titleW.toFixed(1)}px < 최소 ${row.minTitle.toFixed(1)}px`);
+          if (!row.value?.truncated) problems.push(`${w} lang=${lang} ${row.title} 값이 잘리지 않음`);
+          if (row.chevronIn !== true) problems.push(`${w} lang=${lang} ${row.title} 의 › 가 줄 안에 다 보이지 않음`);
+        }
+        if (Math.abs(longTitle.titleW - longTitle.half) > 1) problems.push(`${w} lang=${lang} 긴 제목이 절반(${longTitle.half.toFixed(1)})에서 멈추지 않음 (${longTitle.titleW.toFixed(1)})`);
+        if ((longTitle.value?.w ?? 0) < 20) problems.push(`${w} lang=${lang} 긴 제목 줄의 값이 사라짐`);
+        notes.push(`${w} lang=${lang} ${short.title} ${short.titleW.toFixed(0)}px`);
+      }
+      if (r.langs.length !== 3) problems.push(`${w} 언어별 검사를 하지 못함 (${r.langs.length})`);
       if (r.long.length !== 4) problems.push(`${w} 「긴 값」 예제 줄이 4개가 아님 (${r.long.length})`);
       else {
-        const [name, email, goal, sw] = r.long as [(typeof r.long)[number], (typeof r.long)[number], (typeof r.long)[number], (typeof r.long)[number]];
-        for (const row of [name, email]) {
+        const [team, email, goal, sw] = r.long as [(typeof r.long)[number], (typeof r.long)[number], (typeof r.long)[number], (typeof r.long)[number]];
+        for (const row of [team, email]) {
           if (!row.value?.truncated) problems.push(`${w} ${row.title} 값이 잘리지 않음`);
           if (!row.value?.full) problems.push(`${w} ${row.title} 값의 title 이 전체 값이 아님`);
           if (row.chevronIn !== true) problems.push(`${w} ${row.title} 의 › 가 줄 안에 다 보이지 않음`);
           if (row.titleW < row.minTitle - 0.5) problems.push(`${w} ${row.title} 제목 칸 ${row.titleW.toFixed(1)}px < 최소 ${row.minTitle.toFixed(1)}px`);
         }
-        notes.push(`${w} 이름 제목 ${name.titleW.toFixed(0)}px · 값 ${name.value?.w ?? 0}px`);
+        notes.push(`${w} 소속 제목 ${team.titleW.toFixed(0)}px · 값 ${team.value?.w ?? 0}px`);
         if (goal.value?.truncated) problems.push(`${w} 짧은 값(${goal.title})이 잘림`);
         if (goal.chevronIn !== true) problems.push(`${w} ${goal.title} 의 › 가 줄 안에 다 보이지 않음`);
         if (!sw.control || !sw.control.second || !sw.control.inside || sw.control.clipped) problems.push(`${w} 스위치 칸이 줄었거나 줄 밖 (${JSON.stringify(sw.control)})`);
@@ -2617,7 +2656,7 @@ async function listLongValueChecks(browser: Browser, label: string) {
     await close();
   }
   if (problems.length) fail(`${label} ListItem 긴 값: ${problems.join(', ')}`);
-  else ok(`${label} ListItem 긴 값: 긴 글자 값 말줄임 · title 전체 값 · › 줄 안 · 제목 최소 폭 지킴 · 짧은 값 · 스위치 그대로 · 320 · 390 넘침 없음 (${notes.join(', ')})`);
+  else ok(`${label} ListItem 긴 값: 긴 글자 값 말줄임 · title 전체 값 · › 줄 안 · 제목 최소 폭 지킴(일본어 · 영어 · 언어 없음 화면 포함, 띄어쓰기 없는 긴 제목은 절반에서 멈춤) · 짧은 값 · 스위치 그대로 · 320 · 390 넘침 없음 (${notes.join(', ')})`);
 }
 
 if (targets.includes('/data-display/list')) {

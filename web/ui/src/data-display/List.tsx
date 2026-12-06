@@ -80,8 +80,9 @@ export function ListItem({ title, description, leading, trailing, trailingAction
           leading ? 'ml-3' : 'pl-4',
         )}
       >
-        {/* 값 글자 줄에서는 제목이 가장 긴 어절(줄 폭의 절반까지)보다 좁아지지 않는다 — 최소 폭을 자동(min-width: auto)으로 두고, 그 상한을 width 로 준다(flex-1 이라 너비 자체엔 안 쓰인다) */}
-        <span className={textValue ? 'w-1/2 flex-1' : 'min-w-0 flex-1'}>
+        {/* 값 글자 줄에서는 제목이 가장 긴 어절(제목 · 값 칸 폭의 절반까지)보다 좁아지지 않는다 — 최소 폭을 자동(min-width: auto)으로 두고, 그 상한을 width 로 준다(flex-1 이라 너비 자체엔 안 쓰인다).
+            break-keep 은 일본어 · 영어 화면에서도 최소 폭을 한 글자가 아닌 어절로 — 칸보다 긴 어절은 wrap-break-word 로 끊는다 */}
+        <span className={textValue ? 'w-1/2 flex-1 break-keep wrap-break-word' : 'min-w-0 flex-1'}>
           <span className={cn('block text-body', destructive ? 'text-danger' : 'text-text',)}>{title}</span>
           {description && <span className="mt-1 block text-caption text-text-muted">{description}</span>}
         </span>
