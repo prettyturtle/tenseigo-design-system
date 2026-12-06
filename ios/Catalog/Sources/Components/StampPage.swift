@@ -25,11 +25,19 @@ struct StampPage: View {
       }
       CatalogSection(title: "색", note: "정답 · 틀림 · 강조 · 글자색과 계절 넷입니다. 정하지 않으면 도장 정의의 색을 씁니다.") {
         // 아주 큰 글자에서는 두 줄로 — 좁은 칸에서 이름이 잘리지 않게
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: TenseigoSpace.s3), count: dynamicTypeSize.isAccessibilitySize ? 2 : 4), spacing: TenseigoSpace.s4) {
-          ForEach(TStampTone.allCases, id: \.self) { tone in
-            VStack(spacing: TenseigoSpace.s1) {
-              TStamp(stamp: .maru, size: TenseigoSpace.s12, tone: tone, animate: false)
-              Text(tone.rawValue).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).accessibilityHidden(true)
+        // 지연 격자가 아니라 줄마다 HStack — 큰 글자에서 화면 밖으로 밀린 칸이 지워지면 접근성 검사가 「큰 글자 일부 미지원」으로 읽는다
+        let tones = TStampTone.allCases
+        let perRow = dynamicTypeSize.isAccessibilitySize ? 2 : 4
+        VStack(spacing: TenseigoSpace.s4) {
+          ForEach(Array(stride(from: 0, to: tones.count, by: perRow)), id: \.self) { row in
+            HStack(spacing: TenseigoSpace.s3) {
+              ForEach(tones[row..<min(row + perRow, tones.count)], id: \.self) { tone in
+                VStack(spacing: TenseigoSpace.s1) {
+                  TStamp(stamp: .maru, size: TenseigoSpace.s12, tone: tone, animate: false)
+                  Text(tone.rawValue).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity)
+              }
             }
           }
         }

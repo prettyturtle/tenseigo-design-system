@@ -21,6 +21,8 @@ struct TeacherMarksPage: View {
             VStack(spacing: TenseigoSpace.s1) {
               TStamp(stamp: m.0, size: TenseigoSpace.s16, delay: Double(i) * TenseigoDuration.base * 1000)
               Text(m.1).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).multilineTextAlignment(.center)
+                // 격자 줄 높이를 다른 폭으로 잰 뒤 줄여 말줄임하지 않게 — 필요한 줄 수만큼 늘린다
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
             }
           }

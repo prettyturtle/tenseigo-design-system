@@ -76,8 +76,8 @@ public struct TProgressDots: View {
       }
     }
     .frame(width: Self.width(total: total), height: size, alignment: .leading)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(label ?? ts.messages.learn.progress)
+    // TProgress 와 같다 — 읽기 영역만 44 로 넓힌다(점 높이 10 은 그대로)
+    .modifier(ProgressSemantics(label: label ?? ts.messages.learn.progress))
     .accessibilityValue(Self.valueText(total: total, current: current, results: results, learn: ts.messages.learn))
     .accessibilityAddTraits(.updatesFrequently)
   }

@@ -1,8 +1,10 @@
 import SwiftUI
 import TenseigoUI
 
-/// 결제 — 주문 요약 · 결제 수단 · 약관 동의 → 확인 창 → 처리 중 → 결과 화면
+/// 결제 — 주문 요약 · 결제 수단 · 약관 동의 → 확인 창 → 처리 중 → 결과 화면.
+/// `lines` 가 nil 이면 장바구니 전체를 결제하고 끝나면 장바구니에서 뺀다. 바로 구매는 그 줄만 결제하고 장바구니는 그대로 둔다
 struct CheckoutScreen: View {
+  let lines: [DemoCartLine]?
   @Environment(DemoStore.self) private var store
   @Environment(\.tenseigo) private var ts
   @Environment(\.dismiss) private var dismiss
@@ -19,19 +21,21 @@ struct CheckoutScreen: View {
   ]
 
   var body: some View {
-    let total = store.cartTotal
-    let ready = Self.allRequired(terms.filter(\.required).map(\.id), agreed: agreed)
+    let order = lines ?? store.cart
+    let total = store.total(order)
+    let ready = DemoValidation.allRequired(terms.filter(\.required).map(\.id), agreed: agreed)
     TAppScreen {
-      TTopBar(title: "결제", onBack: { dismiss() })
+      // 처리 중에는 나가지 못하게 — 나간 뒤에 결제가 끝나 떠난 화면 위로 결과가 열리지 않게
+      TTopBar(title: "결제", onBack: paying ? nil : { dismiss() }, swipeBack: !paying)
     } bottom: {
-      TBottomCTA(helper: tried && !ready ? "필수 약관에 동의해 주세요." : nil, primary: .init("\(DemoFormat.won(total)) 결제하기", loading: paying, disabled: store.cart.isEmpty) {
+      TBottomCTA(helper: tried && !ready ? "필수 약관에 동의해 주세요." : nil, primary: .init("\(DemoFormat.won(total)) 결제하기", loading: paying, disabled: order.isEmpty) {
         tried = true
         if ready { confirming = true }
       })
     } content: {
       VStack(alignment: .leading, spacing: TenseigoSpace.s6) {
         TList(header: "주문 내용") {
-          ForEach(store.cart) { line in
+          ForEach(order) { line in
             if let c = store.lookup(line.classID) {
               TListItem(c.title, description: "\(line.plan.label) × \(line.quantity)", trailing: {
                 Text(DemoFormat.won(store.price(of: line))).monospacedDigit().tenseigoText(ts.type.label).foregroundStyle(ts.colors.text)
@@ -58,36 +62,42 @@ struct CheckoutScreen: View {
       TDialogAction(value: "pay", label: "결제하기", role: .confirm),
     ], onRequestClose: { reason in
       confirming = false
-      if reason == "pay" { Task { await pay(total) } }
+      if reason == "pay" { Task { await pay(order, total) } }
     })
   }
 
   /// 결제하는 척 — 처리 중을 잠깐 보이고 결과 화면으로
-  private func pay(_ total: Double) async {
+  private func pay(_ order: [DemoCartLine], _ total: Double) async {
     paying = true
     try? await Task.sleep(for: .seconds(TenseigoDuration.deliberate * 2))
     paying = false
-    store.cart = []
-    nav.push(.done(total))
-  }
-
-  /// 필수 항목을 모두 골랐는가
-  nonisolated static func allRequired(_ required: [String], agreed: [String]) -> Bool {
-    Set(required).isSubset(of: Set(agreed))
+    if lines == nil {
+      let paid = Set(order.map(\.id))
+      store.cart.removeAll { paid.contains($0.id) }
+    }
+    nav.push(.done(paid: total, classID: order.first?.classID))
   }
 }
 
-/// 결제 결과 — 성공 화면 + 홈으로 · 클래스 시작하기
+/// 결제 결과 — 성공 화면 + 첫 장면 시작하기(산 클래스 상세로) · 홈으로. 위 막대는 닫기만 — 뒤로 가면 이미 끝난 결제 화면이 나온다
 struct PaymentDoneScreen: View {
   let paid: Double
   let home: () -> Void
+  /// 산 클래스로 — 없으면(산 것을 모를 때) 「홈으로」 하나만
+  let start: (() -> Void)?
 
   var body: some View {
     TAppScreen {
-      EmptyView()
+      TTopBar(title: "결제 완료", onClose: home)
     } content: {
-      TResult(variant: .success, title: "결제가 끝났어요", description: "\(DemoFormat.won(paid))을 결제했어요. 지금 바로 첫 장면을 시작해 보세요.", primary: .init("첫 장면 시작하기", action: home), secondary: .init("홈으로", action: home), headingLevel: 1)
-        .padding(.top, TenseigoSpace.s16)
+      if let start {
+        TResult(variant: .success, title: "결제가 끝났어요", description: "\(DemoFormat.won(paid))을 결제했어요. 지금 바로 첫 장면을 시작해 보세요.", primary: .init("첫 장면 시작하기", action: start), secondary: .init("홈으로", action: home))
+          .padding(.top, TenseigoSpace.s16)
+      } else {
+        TResult(variant: .success, title: "결제가 끝났어요", description: "\(DemoFormat.won(paid))을 결제했어요.", primary: .init("홈으로", action: home))
+          .padding(.top, TenseigoSpace.s16)
+      }
     }
+    .navigationBarBackButtonHidden(true)
   }
 }

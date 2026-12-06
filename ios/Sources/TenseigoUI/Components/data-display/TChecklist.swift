@@ -36,6 +36,7 @@ public struct TChecklist: View {
   private let items: [TChecklistItem]
   private let onItemChange: ((String, Bool) -> Void)?
   @Environment(\.tenseigo) private var ts
+  @Environment(\.legibilityWeight) private var legibility
 
   /// 읽기 전용 — ✓ · ○ 표시만
   public init(title: String? = nil, ordered: Bool = false, showProgress: Bool = false, items: [TChecklistItem]) {
@@ -126,13 +127,17 @@ public struct TChecklist: View {
     if item.done {
       TIcon(.circleCheck, size: .md).foregroundStyle(ts.colors.success)
     } else {
-      ZStack {
-        TIcon(.circle, size: .md).foregroundStyle(ts.colors.textSubtle)
-        if ordered {
-          Text(String(index + 1)).tenseigoText(ts.type.caption, weight: .semibold).monospacedDigit().foregroundStyle(ts.colors.textMuted)
-            .dynamicTypeSize(.large)
+      TIcon(.circle, size: .md).foregroundStyle(ts.colors.textSubtle)
+        .overlay {
+          if ordered {
+            // 번호는 고정 크기 동그라미 그림의 일부라 글 요소가 아니라 그림으로 그린다 — 큰 글자 설정에 커지지 않고, 줄 이름은 옆 글이 읽는다
+            let m = TenseigoTextMetrics(ts.type.caption, family: .sans, dynamicTypeSize: .large, weight: .semibold, legibility: legibility)
+            let number = Text(String(index + 1)).font(Font(m.font as CTFont)).tracking(m.tracking).monospacedDigit().foregroundStyle(ts.colors.textMuted)
+            Canvas { context, canvas in
+              context.draw(number, at: CGPoint(x: canvas.width / 2, y: canvas.height / 2))
+            }
+          }
         }
-      }
     }
   }
 

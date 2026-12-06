@@ -85,6 +85,7 @@ public struct TMultiSelect: View {
           } trigger: { toggle, _ in
             field(picked, show: toggle)
           }
+          .listbox()
         }
       }
       .tenseigoHaptic(.selection, trigger: tick)

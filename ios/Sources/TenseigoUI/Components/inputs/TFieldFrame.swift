@@ -60,22 +60,8 @@ public struct TFieldFrame<Content: View>: View {
       }
       content
       if !collapsed {
-        HStack(alignment: .top, spacing: TenseigoSpace.s1) {
-          // 오류 · 성공 표시는 옆 도움말 글이 같은 뜻을 읽는다 — 그림은 이름 없는 요소로 남지 않게 뺀다
-          if let glyph { TIcon(glyph, size: .sm).frame(height: helpLine).accessibilityHidden(true) }
-          if let help {
-            Text(help).tenseigoText(ts.type.caption).fixedSize(horizontal: false, vertical: true)
-              .frame(maxWidth: .infinity, alignment: .leading)
-          } else {
-            Spacer(minLength: 0)
-          }
-          if let aside { Text(aside).monospacedDigit().tenseigoText(ts.type.caption).fixedSize() }
-        }
-        .foregroundStyle(tone)
-        .frame(minHeight: reserveHelp ? Self.helpMinHeight(ts.type.caption, line: helpLine) : nil, alignment: .top)
-        .animation(TenseigoEase.standard(TenseigoDuration.fast), value: status)
-        // 자리만 잡은 빈 줄은 읽기에서 뺀다 — 이름 없는 빈 요소로 남아 VoiceOver 가 멈춘다
-        .accessibilityHidden(describesItself || (help == nil && glyph == nil && aside == nil))
+        // 숨김(false)을 덧걸면 안쪽 아이콘의 숨김까지 풀려 이름 없는 요소가 된다 — 숨길 때만 건다(describesItself 는 칸마다 고정이라 갈래가 바뀌지 않는다)
+        if describesItself { helpRow(glyph).accessibilityHidden(true) } else { helpRow(glyph) }
       }
     }
     .accessibilityElement(children: .contain)
@@ -84,6 +70,24 @@ public struct TFieldFrame<Content: View>: View {
     .onChange(of: help) { _, now in
       if announces, let now { AccessibilityNotification.Announcement(now).post() }
     }
+  }
+
+  private func helpRow(_ glyph: TIcon.Name?) -> some View {
+    HStack(alignment: .top, spacing: TenseigoSpace.s1) {
+      // 오류 · 성공 표시는 옆 도움말 글이 같은 뜻을 읽는다 — 그림은 이름 없는 요소로 남지 않게 뺀다
+      if let glyph { TIcon(glyph, size: .sm).frame(height: helpLine).accessibilityHidden(true) }
+      if let help {
+        Text(help).tenseigoText(ts.type.caption).fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      } else {
+        // 자리만 잡은 빈 줄은 읽기에서 뺀다 — 이름 없는 빈 요소로 남아 VoiceOver 가 멈춘다
+        Spacer(minLength: 0).accessibilityHidden(true)
+      }
+      if let aside { Text(aside).monospacedDigit().tenseigoText(ts.type.caption).fixedSize() }
+    }
+    .foregroundStyle(tone)
+    .frame(minHeight: reserveHelp ? Self.helpMinHeight(ts.type.caption, line: helpLine) : nil, alignment: .top)
+    .animation(TenseigoEase.standard(TenseigoDuration.fast), value: status)
   }
 
   /// 도움말 한 줄 높이 — 큰 글자 설정까지 반영한 caption 행간(아이콘을 첫 줄 가운데에 두는 데 쓴다)

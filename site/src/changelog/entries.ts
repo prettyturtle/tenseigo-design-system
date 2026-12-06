@@ -36,6 +36,17 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'fixed', text: 'SwiftUI Avatar · Checklist 의 머리글자와 번호를 그림으로 그려, 큰 글자 설정에서도 동그라미가 그대로이고 VoiceOver 는 이름만 한 번 읽습니다', page: '/data-display/avatar' },
+      { type: 'fixed', text: 'SwiftUI Brand · PhotoAttach · QRCode 가 큰 글자에서 말줄임 대신 줄을 바꾸고 칸이 자랍니다(기본 크기는 그대로)', page: '/marketing/brand' },
+      { type: 'fixed', text: 'SwiftUI DatePicker · TimePicker 의 값이 큰 글자에서 잘리지 않고 줄을 바꿉니다', page: '/inputs/date-picker' },
+      { type: 'fixed', text: 'SwiftUI CharacterCard · SpeakerBubble · RubyText 의 아직 안 보이는 글이 VoiceOver 와 접근성 검사에 남지 않습니다(자리만 잡고 그리지 않음)', page: '/learning/speaker-bubble' },
+      { type: 'fixed', text: 'SwiftUI ChatThread 의 읽음 표시가 그림과 글을 한 요소로 읽고, ProgressDots 의 읽기 영역이 44 로 넓어졌습니다(점 크기는 그대로)', page: '/learning/chat-thread' },
+      { type: 'fixed', text: 'SwiftUI RadioTaisoCard 날짜 칸이 아주 큰 글자에서 두 자리 날짜를 말줄임하지 않도록 글자 크기 상한을 둡니다', page: '/stamps/radio-taiso-card' },
+      { type: 'fixed', text: '시작하기의 Swift 패키지 설치 예시가 0.2.x 에 묶여 있던 것을 지금 판(0.8)으로 고쳤습니다 — 판의 minor 가 올라가면 예시도 함께 올리도록 검사합니다', page: '/foundations/getting-started' },
+      { type: 'fixed', text: 'SwiftUI Popover(HelpTip · DatePicker · TimePicker · MultiSelect · ActionSheet 말풍선 · NotificationCenter 포함)가 iOS 26 이후에도 계약의 둥근 패널과 움직임(트리거 쪽 4pt · 0.96 에서 커짐)으로 열립니다 — 시스템 팝오버의 유리 면 · 부풀어 오르는 움직임 대신 직접 그립니다', page: '/overlays/popover' },
+      { type: 'fixed', text: 'SwiftUI MultiSelect 목록이 웹처럼 칸 폭에 맞춰 칸 앞쪽 아래에 붙고, 투명도 + 4pt 로 열립니다(전에는 가운데에 내용 폭으로 좁게 떴습니다)', page: '/inputs/multi-select' },
+      { type: 'fixed', text: 'SwiftUI TabBar 가 화면 키보드가 떠 있는 동안 접혀, 키보드 위로 따라 올라와 내용 자리를 줄이지 않습니다(시스템 탭 막대와 같다)', page: '/navigation/tab-bar' },
+      { type: 'fixed', text: 'SwiftUI TextField 비밀번호 칸을 바깥 .focused(_:equals:) 로 고르면(이메일 칸 onNext 로 다음 칸 등) 키보드만 뜨고 칸에 초점이 가지 않던 것을 고쳤습니다', page: '/inputs/text-field' },
       { type: 'added', text: 'SwiftUI SpeechResult 에 낱말의 언어 wordLang 을 더했습니다 — 일본어가 아닌 문장이면 언어를 넘깁니다(예: "en"). 낱말과 받아 적는 중인 글만 VoiceOver 가 그 언어 발음으로 읽고, 판정 글자 · 「인식된 말 없음」은 화면 언어 그대로입니다. 후리가나 표기를 읽지 않고 글자 그대로 기본 글꼴로 그리며, 기본 모양 · 글자만 모양 둘 다 됩니다', page: '/learning/speech-result' },
       { type: 'added', text: 'SwiftUI SpeechResult 에 누락 판정(judge: .missing)과 표 칸에 넣는 글자만 모양(variant: .compact)을 더했습니다 — 글자만 모양은 놓인 칸(TTable 등)의 글자 스타일을 물려받고, 밑줄 굵기 · 간격은 시스템 그대로입니다', page: '/learning/speech-result' },
       { type: 'added', text: 'SwiftUI ChatComposer 에 refocusOnSend(.always · .never · .auto)를 더했습니다 — .never 면 보낸 뒤 칸에서 커서를 빼 키보드를 내리고, .auto 면 하드웨어 키보드를 쓸 때만 칸에 둡니다. 키보드로 보내기 버튼 · 칩을 눌렀으면 어느 값이든 칸으로 돌아갑니다 — 기본값에서도 그렇게 바뀌었습니다(전에는 꺼진 버튼에서 포커스가 사라졌습니다)', page: '/learning/chat-composer' },

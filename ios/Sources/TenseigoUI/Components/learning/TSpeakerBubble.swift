@@ -126,8 +126,8 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
               placeholder.opacity(shown ? 0 : 1)
                 .animation(TenseigoEase.standard(TenseigoDuration.base), value: shown)
             }
+            // 가린 동안은 조각마다 자리만 잡고 그리지 않는다(piece) — 투명한 글은 접근성 검사가 대비 1:1 · 잘린 글로 읽는다
             content
-              .opacity(shown ? 1 : 0)
               .accessibilityHidden(!shown)
           }
           if hasFooter || revealable {
@@ -192,7 +192,7 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
   @ViewBuilder
   private var content: some View {
     VStack(alignment: .leading, spacing: 0) {
-      quote
+      quote.modifier(Unrevealed(hidden: !shown))
       if plain {
         piece(1) { lineInk(Text(line).tenseigoText(ts.type.body).fixedSize(horizontal: false, vertical: true)) }
         if let pron { piece(3) { Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron) } }
@@ -227,12 +227,20 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
     return copy
   }
 
-  /// 펼칠 때 step × stagger 만큼 늦게 아래에서 올라온다(동작 줄이기는 투명도만)
+  /// 펼칠 때 step × stagger 만큼 늦게 아래에서 올라온다(동작 줄이기는 투명도만). 가린 동안은 같은 조각을 자리만 잡아 두고 그리지 않는다
   private func piece(_ step: Int, @ViewBuilder _ v: () -> some View) -> some View {
-    v()
-      .opacity(shown ? 1 : 0)
-      .offset(y: shown || ts.reduceMotion ? 0 : TenseigoSpace.s1 * 1.5)
-      .animation(TenseigoEase.standard(TenseigoDuration.slow).delay(TenseigoMotion.stagger * Double(step)), value: shown)
+    let view = v()
+    let open = shown
+    let rise = TenseigoEase.standard(TenseigoDuration.slow).delay(TenseigoMotion.stagger * Double(step))
+    return ZStack(alignment: .topLeading) {
+      if open {
+        view.transition(.opacity.combined(with: .offset(y: ts.reduceMotion ? 0 : TenseigoSpace.s1 * 1.5)))
+      } else {
+        view.hidden()
+      }
+    }
+    // 움직임은 펼칠 때만 — 닫을 때는 전처럼 바로 사라진다
+    .transaction(value: open) { t in if open { t.animation = rise } }
   }
 
   private var toggle: some View {
@@ -241,10 +249,11 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
       let next = !shown
       if let external { external.wrappedValue = next } else { own = next }
     } label: {
-      // 두 이름을 같은 칸에 겹쳐 두어 바뀌어도 버튼 폭이 그대로다
+      // 두 이름을 숨겨 깔아 버튼 폭을 잡고 보이는 이름은 하나만 — 투명한 글을 두면 그려지지 않은 글이 잘린 글로 검사된다
       ZStack {
-        HStack(spacing: TenseigoSpace.s2) { TIcon(.eye, size: .sm); Text(l.reveal) }.opacity(shown ? 0 : 1)
-        HStack(spacing: TenseigoSpace.s2) { TIcon(.eyeOff, size: .sm); Text(l.hide) }.opacity(shown ? 1 : 0)
+        toggleLabel(.eye, l.reveal).hidden()
+        toggleLabel(.eyeOff, l.hide).hidden()
+        if shown { toggleLabel(.eyeOff, l.hide) } else { toggleLabel(.eye, l.reveal) }
       }
       .tenseigoText(ts.type.caption, weight: .semibold)
       .foregroundStyle(ts.colors.accentStrong)
@@ -258,6 +267,10 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
     .accessibilityLabel(shown ? l.hide : l.reveal)
     // 가린 대사는 읽지 않으니 확정 전 상태는 이 버튼이 읽는다
     .accessibilityValue(shown ? "" : chatLine?.note ?? "")
+  }
+
+  private func toggleLabel(_ icon: TIcon.Name, _ text: String) -> some View {
+    HStack(spacing: TenseigoSpace.s2) { TIcon(icon, size: .sm); Text(text) }
   }
 }
 

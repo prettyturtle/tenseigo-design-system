@@ -39,8 +39,49 @@ targets:
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: ${TENSEIGO_TEAM}
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+  # 화면 밖 규칙(가격 · 검색 · 입력 검사 · 장바구니 · 피드 실패 차례)을 고정 — Swift Testing, 앱을 띄워 그 안에서 돈다
+  TenseigoDemoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+        type: syncedFolder
+    dependencies:
+      - target: TenseigoDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tenseigo.demo.tests
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ${TENSEIGO_TEAM}
+  # 큰 흐름(처음 켜기 → 결제 → 홈) · 탭 상태 · 화면마다 접근성 검사(performAccessibilityAudit).
+  # 시작 화면 · 모드는 개발 빌드 실행 인자(-demo.start 등, DemoApp.swift 의 DemoLaunch)로 고정한다
+  TenseigoDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        type: syncedFolder
+    dependencies:
+      - target: TenseigoDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tenseigo.demo.uitests
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TenseigoDemo
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ${TENSEIGO_TEAM}
 schemes:
+  # 확인: cd demo/ios && xcodegen && xcodebuild test -project TenseigoDemo.xcodeproj -scheme TenseigoDemo -destination 'platform=iOS Simulator,name=<기기>'
   TenseigoDemo:
     build:
       targets:
         TenseigoDemo: all
+        TenseigoDemoTests: [test]
+        TenseigoDemoUITests: [test]
+    test:
+      targets:
+        - TenseigoDemoTests
+        - TenseigoDemoUITests

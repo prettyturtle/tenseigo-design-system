@@ -30,6 +30,8 @@ public struct TPopover<Content: View, Trigger: View>: View {
   private let trigger: (_ toggle: @escaping () -> Void, _ isOpen: Bool) -> Trigger
   /// 열림을 트리거에 읽기 값으로 붙일지 — 트리거가 열림을 받아 스스로 싣는 꼴이면 붙이지 않는다
   private let announcesState: Bool
+  /// 칸 아래 목록 겹침(TMultiSelect) — 트리거 폭 · 앞쪽 맞춤 · 목록 열림 움직임
+  private var isListbox = false
   @State private var own = false
   @Environment(\.tenseigo) private var ts
 
@@ -86,8 +88,8 @@ public struct TPopover<Content: View, Trigger: View>: View {
     trigger({ open.wrappedValue.toggle() }, open.wrappedValue)
       .modifier(OptionalAccessibilityValue(value: state))
       .background {
-        PanelPopover(isPresented: open, placement: placement, align: align) { maxWidth, _ in
-          AnyView(PopoverPanel(title: title, label: label, maxWidth: maxWidth) {
+        PanelPopover(isPresented: open, placement: placement, align: align, listbox: isListbox) { maxWidth, _ in
+          AnyView(PopoverPanel(title: title, label: label, maxWidth: maxWidth, fills: isListbox) {
             content { open.wrappedValue = false }
           })
         }
@@ -108,6 +110,13 @@ public struct TPopover<Content: View, Trigger: View>: View {
         .presentationBackground(ts.colors.surfaceRaised)
       }
     #endif
+  }
+
+  /// 칸 아래 목록으로 띄운다 — 웹 Select 목록처럼 칸 폭에 맞춰 칸 앞쪽에 붙고, 투명도 + 4pt 로 열린다
+  func listbox() -> Self {
+    var copy = self
+    copy.isListbox = true
+    return copy
   }
 
   #if !os(iOS)
@@ -131,30 +140,40 @@ public struct TPopover<Content: View, Trigger: View>: View {
 }
 
 /// 떠 있는 패널의 내용 — space.4 여백, 폭은 내용만큼(최대 maxWidth). 제목은 label, 내용은 기본으로 caption · textMuted.
-/// iOS 에서 면(surfaceRaised · border · radius.lg · 그림자 2)은 PanelPopoverBackground 가 그린다 — 시스템이 내용 칸을 자기 모서리로 자를 수 있어 여기는 투명하게 둔다(그 밖은 시스템 .popover 의 presentationBackground)
+/// iOS 에서 면(surfaceRaised · border · radius.lg · 그림자 2)은 PanelSurface 가 그린다(그 밖은 시스템 .popover 의 presentationBackground)
 struct PopoverPanel<Content: View>: View {
   let title: String?
   let label: String?
   let maxWidth: CGFloat
+  /// 받은 폭을 다 채운다(칸 아래 목록) — 아니면 내용 폭
+  var fills = false
   @ViewBuilder let content: Content
   @Environment(\.tenseigo) private var ts
 
   var body: some View {
-    // 웹 w-max · max-w — 짧으면 내용 폭, 길면 최대 폭에서 줄을 바꾼다
-    CappedWidth(max: maxWidth - TenseigoSpace.s4 * 2) {
-      VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
-        if let title {
-          Text(title).tenseigoText(ts.type.label).foregroundStyle(ts.colors.text)
-            .accessibilityAddTraits(.isHeader)
-        }
-        content
-          .tenseigoDefaultFont(ts.type.caption)
-          .foregroundStyle(ts.colors.textMuted)
+    Group {
+      if fills {
+        stack.frame(maxWidth: .infinity, alignment: .leading)
+      } else {
+        // 웹 w-max · max-w — 짧으면 내용 폭, 길면 최대 폭에서 줄을 바꾼다
+        CappedWidth(max: maxWidth - TenseigoSpace.s4 * 2) { stack }
       }
     }
     .padding(TenseigoSpace.s4)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(SheetPanel<EmptyView, EmptyView>.name(title: title, label: label))
+  }
+
+  private var stack: some View {
+    VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
+      if let title {
+        Text(title).tenseigoText(ts.type.label).foregroundStyle(ts.colors.text)
+          .accessibilityAddTraits(.isHeader)
+      }
+      content
+        .tenseigoDefaultFont(ts.type.caption)
+        .foregroundStyle(ts.colors.textMuted)
+    }
   }
 }
 
@@ -168,14 +187,16 @@ struct OptionalAccessibilityValue: ViewModifier {
 }
 
 #if os(iOS)
-/// 트리거 뒤에 깔려 UIKit 팝오버를 띄운다. SwiftUI .popover 에는 꼭지를 끄는 길이 없어서다.
-/// 화면 안으로 당기기 · 바깥 누름 닫기 · VoiceOver 초점 이동과 복귀는 시스템 팝오버 그대로 두고, 꼭지와 바탕만 바꾼다
+/// 트리거 뒤에 깔려 떠 있는 패널을 띄운다 — 시스템 팝오버 대신 직접 그리는 표시(UIPresentationController)다.
+/// 시스템 팝오버는 iOS 26 부터 바탕 클래스를 무시하고 자기 유리 면 · 부풀어 오르는 움직임으로 그려, 면 · 자리 · 움직임을 모두 여기서 정한다(웹 placeFloating 과 같은 규칙)
 struct PanelPopover: UIViewControllerRepresentable {
   @Binding var isPresented: Bool
   let placement: TPopoverPlacement
   let align: TPopoverAlign
   /// 닫히는 움직임이 끝난 뒤(코드로 닫든 바깥 누름이든)
   var onClosed: (() -> Void)? = nil
+  /// 칸 아래 목록 — 트리거 폭 · 앞쪽 맞춤 · 투명도 + 4pt 움직임(Select 목록). 아니면 내용 폭 · 0.96 에서 커지는 팝오버 움직임
+  var listbox = false
   /// 패널을 그린다 — 받는 값은 패널 최대 폭과 창 높이(목록 높이 상한을 정할 때)
   let panel: (_ maxWidth: CGFloat, _ windowHeight: CGFloat) -> AnyView
 
@@ -213,20 +234,43 @@ struct PanelPopover: UIViewControllerRepresentable {
     }
   }
 
-  /// 팝오버가 붙을 자리(트리거 좌표). 꼭지 없는 팝오버는 이 자리의 가운데 위나 아래에 붙으므로,
-  /// 가로는 패널 가운데가 올 곳(start 면 패널 앞쪽 끝이 트리거 앞쪽 끝에 맞게 — 오른쪽에서 왼쪽으로 쓰는 말이면 오른쪽), 세로는 트리거와 패널 사이 gap 만큼의 띠다.
-  /// 폭 1 — 빈 사각형이면 UIKit 이 트리거 전체를 자리로 쓴다
-  nonisolated static func sourceRect(_ side: TPopoverPlacement, _ align: TPopoverAlign, anchor: CGRect, panelWidth: CGFloat, layoutDirection: LayoutDirection = .leftToRight, gap: CGFloat = TenseigoSpace.s2) -> CGRect {
-    let left = anchor.minX + panelWidth / 2
-    let right = anchor.maxX - panelWidth / 2
+  /// 패널 자리(창 좌표) — 고른 쪽으로 트리거에서 gap 띄우고, 가로는 맞춤대로(start 면 패널 앞쪽 끝 = 트리거 앞쪽 끝, 오른쪽에서 왼쪽으로 쓰는 말이면 오른쪽) 두되 칸 가장자리 margin 안으로 당긴다.
+  /// 그쪽 자리가 패널보다 작으면 높이를 자리만큼 줄인다(내용이 구른다)
+  nonisolated static func frame(_ side: TPopoverPlacement, _ align: TPopoverAlign, anchor: CGRect, panel: CGSize, viewport: CGRect, layoutDirection: LayoutDirection = .leftToRight, gap: CGFloat = TenseigoSpace.s2, margin: CGFloat = TenseigoSpace.s3) -> CGRect {
     let rtl = layoutDirection == .rightToLeft
-    let x = switch align {
-    case .start: rtl ? right : left
-    case .center: anchor.midX
-    case .end: rtl ? left : right
+    let raw = switch align {
+    case .start: rtl ? anchor.maxX - panel.width : anchor.minX
+    case .center: anchor.midX - panel.width / 2
+    case .end: rtl ? anchor.minX : anchor.maxX - panel.width
     }
-    return CGRect(x: x - 0.5, y: side == .bottom ? anchor.maxY : anchor.minY - gap, width: 1, height: gap)
+    let x = min(max(raw, viewport.minX + margin), max(viewport.minX + margin, viewport.maxX - margin - panel.width))
+    let room = side == .bottom ? viewport.maxY - margin - anchor.maxY - gap : anchor.minY - gap - viewport.minY - margin
+    let height = min(panel.height, max(0, room))
+    let y = side == .bottom ? anchor.maxY + gap : anchor.minY - gap - height
+    return CGRect(x: x, y: y, width: panel.width, height: height)
   }
+
+  /// 칸 아래 목록의 폭 — 트리거 폭, 창이 좁으면 창 안쪽 margin 까지(웹 minWidth: 칸 폭)
+  nonisolated static func listWidth(anchor: CGFloat, window: CGFloat, margin: CGFloat = TenseigoSpace.s3) -> CGFloat {
+    min(anchor, window - margin * 2)
+  }
+
+  /// 열리기 전 · 닫힌 뒤의 모양 — 목록은 트리거 쪽 4pt 에서 내려오고(닫힐 때는 투명도만), 팝오버는 트리거 쪽 가장자리를 붙든 채 0.96 에서 커지며 4pt 다가오고 0.98 로 사라진다.
+  /// 동작 줄이기면 투명도만(제자리)
+  nonisolated static func hiddenTransform(side: TPopoverPlacement, height: CGFloat, listbox: Bool, opening: Bool, reduceMotion: Bool) -> CGAffineTransform {
+    if reduceMotion { return .identity }
+    // 트리거 쪽 — 아래로 열리면 위(-), 위로 열리면 아래(+)
+    let toward: CGFloat = side == .bottom ? -1 : 1
+    if listbox { return opening ? CGAffineTransform(translationX: 0, y: toward * TenseigoSpace.s1) : .identity }
+    let scale = opening ? openFrom : closeTo
+    // 가운데 기준 축소로 트리거 쪽 가장자리가 밀려난 만큼 되돌려 그 가장자리를 붙든다
+    let hold = toward * (1 - scale) * height / 2
+    let shift = opening ? toward * TenseigoSpace.s1 : 0
+    return CGAffineTransform(translationX: 0, y: hold + shift).scaledBy(x: scale, y: scale)
+  }
+
+  nonisolated static let openFrom: CGFloat = 0.96 // tokens-only: 웹 Popover 의 여는 시작 크기(토큰 없음)
+  nonisolated static let closeTo: CGFloat = 0.98 // tokens-only: 웹 Popover 의 닫히는 끝 크기(토큰 없음)
 
   /// 패널 최대 폭 — 좁은 창이면 창 폭에서 space.6 을 뺀 만큼(웹 min(maxWidth, 100vw - space.6))
   nonisolated static func maxWidth(window: CGFloat) -> CGFloat {
@@ -279,7 +323,7 @@ struct PanelPopover: UIViewControllerRepresentable {
     @objc private func escape() { escaped?() }
   }
 
-  @MainActor final class Coordinator: NSObject, UIPopoverPresentationControllerDelegate {
+  @MainActor final class Coordinator: NSObject, UIViewControllerTransitioningDelegate {
     var parent: PanelPopover
     var environment = EnvironmentValues()
     weak var anchor: Anchor?
@@ -291,10 +335,16 @@ struct PanelPopover: UIViewControllerRepresentable {
     /// 떠 있는 키보드 틀(창 좌표) — 패널 안 입력칸이 키보드를 올리면 그 위로 자리를 다시 잡는다
     private var keyboard: CGRect?
     private var keyboardObservers: [NSObjectProtocol] = []
+    /// 패널이 지금 붙은 쪽 — 여닫는 움직임이 그쪽에서 온다
+    private(set) var side: TPopoverPlacement = .bottom
+    /// 열기 전 VoiceOver 초점 — 닫히면 돌려준다
+    private var priorFocus: Any?
 
     init(_ parent: PanelPopover) {
       self.parent = parent
     }
+
+    var reduceMotion: Bool { environment.tenseigo.reduceMotion }
 
     private func watchKeyboard() {
       guard keyboardObservers.isEmpty else { return }
@@ -322,7 +372,7 @@ struct PanelPopover: UIViewControllerRepresentable {
     }
 
     func sync() {
-      // 시스템이 우리 모르게 내렸거나 띄우지 못한 호스팅은 버린다 — 남겨 두면 다시 열리지 않는다
+      // 우리 모르게 내려갔거나 띄우지 못한 호스팅은 버린다 — 남겨 두면 다시 열리지 않는다
       if let h = host, h.presentingViewController == nil, !h.isBeingPresented { host = nil }
       if !parent.isPresented {
         close()
@@ -359,20 +409,18 @@ struct PanelPopover: UIViewControllerRepresentable {
       // 창의 안전 영역은 받지 않고, 키보드가 패널을 덮으면 그만큼만 안쪽으로 줄인다
       host.safeAreaRegions = .keyboard
       host.sizingOptions = .preferredContentSize
-      host.preferredContentSize = host.sizeThatFits(in: window.bounds.size)
-      host.modalPresentationStyle = .popover
-      guard let popover = host.popoverPresentationController else { return }
-      popover.delegate = self
-      popover.popoverBackgroundViewClass = PanelPopoverBackground.self
-      popover.sourceView = anchor.view
-      popover.popoverLayoutMargins = UIEdgeInsets(top: TenseigoSpace.s3, left: TenseigoSpace.s3, bottom: TenseigoSpace.s3, right: TenseigoSpace.s3)
+      host.preferredContentSize = host.sizeThatFits(in: CGSize(width: panelWidthLimit(window), height: window.bounds.height))
+      host.modalPresentationStyle = .custom
+      host.transitioningDelegate = self
       host.resized = { [weak self] in self?.place() }
       host.escaped = { [weak self] in self?.closeByUser() }
       self.host = host
-      style(host)
+      priorFocus = UIAccessibility.focusedElement(using: .notificationVoiceOver)
       watchKeyboard()
-      place()
-      anchor.present(host, animated: true)
+      anchor.present(host, animated: true) {
+        UIAccessibility.post(notification: .screenChanged, argument: host.view)
+      }
+      style(host)
     }
 
     private func close() {
@@ -390,34 +438,51 @@ struct PanelPopover: UIViewControllerRepresentable {
       unwatchKeyboard()
       guard host.presentingViewController != nil else { return }
       closing = true
+      let focus = priorFocus
+      priorFocus = nil
       host.dismiss(animated: true) { [weak self] in
         self?.closing = false
+        if let focus { UIAccessibility.post(notification: .layoutChanged, argument: focus) }
         self?.parent.onClosed?()
         self?.sync()
       }
     }
 
-    private func closeByUser() {
+    /// 바깥 누름 · Esc · VoiceOver 닫기 몸짓 — 열림 바인딩도 되돌린다
+    func closeByUser() {
       close()
       parent.isPresented = false
     }
 
-    /// 열린 쪽 · 맞춤에 따라 붙을 자리를 정한다 — 뒤집기는 여기서 고르고 시스템에는 그 한쪽만 허락한다
+    /// 크기 · 키보드가 바뀌면 자리를 다시 잡는다
     private func place() {
-      guard let host, let popover = host.popoverPresentationController, let source = anchor?.view, let window = source.window else { return }
-      let size = host.preferredContentSize
-      let viewport = PanelPopover.viewport(window: window.bounds, safe: window.safeAreaInsets, keyboard: keyboard)
-      let side = PanelPopover.side(parent.placement, anchor: source.convert(source.bounds, to: window), panelHeight: size.height, viewport: viewport)
-      popover.permittedArrowDirections = side == .bottom ? .up : .down
-      popover.sourceRect = PanelPopover.sourceRect(side, parent.align, anchor: source.bounds, panelWidth: size.width, layoutDirection: environment.layoutDirection)
-      popover.containerView?.setNeedsLayout()
+      guard let container = host?.presentationController?.containerView else { return }
+      container.setNeedsLayout()
+      container.layoutIfNeeded()
+    }
+
+    /// 패널이 받을 수 있는 폭 — 목록은 트리거 폭, 팝오버는 최대 폭
+    private func panelWidthLimit(_ window: UIWindow) -> CGFloat {
+      if parent.listbox, let source = anchor?.view { return PanelPopover.listWidth(anchor: source.bounds.width, window: window.bounds.width) }
+      return PanelPopover.maxWidth(window: window.bounds.width)
+    }
+
+    /// 표시 칸(창 전체) 안의 패널 자리 — 쪽 고르기 · 뒤집기 · 당기기는 웹 placeFloating 규칙
+    func panelFrame(in container: UIView) -> CGRect {
+      guard let host, let source = anchor?.view, let window = source.window else { return .zero }
+      var size = host.preferredContentSize
+      if parent.listbox { size.width = panelWidthLimit(window) }
+      let trigger = source.convert(source.bounds, to: container)
+      let viewport = PanelPopover.viewport(window: container.bounds, safe: window.safeAreaInsets, keyboard: keyboard)
+      side = PanelPopover.side(parent.placement, anchor: trigger, panelHeight: size.height, viewport: viewport)
+      return PanelPopover.frame(side, parent.listbox ? .start : parent.align, anchor: trigger, panel: size, viewport: viewport, layoutDirection: environment.layoutDirection)
     }
 
     /// 새 호스팅은 트리거 쪽 환경을 모르므로 통째로 건넨다 — 토큰 · 모드 · 언어 · 앱이 넣은 값까지 트리거 자리와 같다
     private func root() -> AnyView {
-      let bounds = (anchor?.view.window ?? host?.view.window)?.bounds
+      let window = anchor?.view.window ?? host?.view.window
       return AnyView(
-        parent.panel(PanelPopover.maxWidth(window: bounds?.width ?? .infinity), bounds?.height ?? .infinity)
+        parent.panel(window.map(panelWidthLimit) ?? TenseigoComponent.Popover.maxWidth, window?.bounds.height ?? .infinity)
           .environment(\.self, environment)
       )
     }
@@ -426,28 +491,126 @@ struct PanelPopover: UIViewControllerRepresentable {
       let ts = environment.tenseigo
       // 패널 안 UIKit 부품(입력칸 · 키보드)도 같은 밝기로
       host.overrideUserInterfaceStyle = ts.theme == .dark ? .dark : .light
-      PanelPopoverBackground.style = PanelPopoverBackground.Style(ts)
+      // 열린 채로 모드(밝기 · 계절)가 바뀌면 면도 바로 바꾼다
+      (host.presentationController as? PanelPresentation)?.surface.apply(PanelSurface.Style(ts))
     }
 
-    // 아이폰(좁은 화면)에서도 시트로 바꾸지 않고 말풍선 그대로
-    func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle {
-      .none
+    func presentationController(forPresented presented: UIViewController, presenting: UIViewController?, source: UIViewController) -> UIPresentationController? {
+      let presentation = PanelPresentation(presentedViewController: presented, presenting: presenting, coordinator: self)
+      presentation.surface.apply(PanelSurface.Style(environment.tenseigo))
+      presentation.outsideLabel = environment.tenseigo.messages.ui.close
+      return presentation
     }
 
-    // 바깥 누름으로 시스템이 닫으면 열림 바인딩을 되돌린다(코드로 닫을 때는 불리지 않는다)
-    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
-      host = nil
-      closing = false
-      unwatchKeyboard()
-      parent.isPresented = false
-      parent.onClosed?()
+    func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+      PanelAnimator(opening: true, coordinator: self)
+    }
+
+    func animationController(forDismissed dismissed: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+      PanelAnimator(opening: false, coordinator: self)
+    }
+
+    /// 여닫는 움직임 — 팝오버 열림은 snappy, 목록 열림 · 동작 줄이기는 fast enter, 닫힘은 fast exit
+    func motion(opening: Bool) -> Animation {
+      guard opening else { return TenseigoEase.exit(TenseigoDuration.fast) }
+      return parent.listbox || reduceMotion ? TenseigoEase.enter(TenseigoDuration.fast) : environment.tenseigo.springs.snappy
     }
   }
 }
 
-/// 시스템 팝오버의 바탕 — 꼭지 없이(높이 0) 둥근 면을 그린다: surfaceRaised · border 1 · radius.lg · 그림자 2(웹 shadow-2 = elevation[1]).
-/// UIKit 이 클래스만 받아 직접 만들므로 색은 띄우기 직전에 `style` 로 넘긴다 — 팝오버는 한 번에 하나만 뜬다
-final class PanelPopoverBackground: UIPopoverBackgroundView {
+/// 떠 있는 패널의 표시 — 창 전체 칸 위에 패널 면을 놓고, 나머지는 바깥 누름 자리(누르면 닫힘)로 덮는다.
+/// 칸은 VoiceOver 모달 — 열린 동안 패널과 바깥 닫기만 읽는다(시스템 팝오버와 같다)
+final class PanelPresentation: UIPresentationController {
+  let surface = PanelSurface()
+  private let outside = UIView()
+  private weak var coordinator: PanelPopover.Coordinator?
+
+  var outsideLabel: String? {
+    get { outside.accessibilityLabel }
+    set { outside.accessibilityLabel = newValue }
+  }
+
+  init(presentedViewController: UIViewController, presenting: UIViewController?, coordinator: PanelPopover.Coordinator) {
+    self.coordinator = coordinator
+    super.init(presentedViewController: presentedViewController, presenting: presenting)
+    outside.backgroundColor = .clear
+    outside.isAccessibilityElement = true
+    outside.accessibilityTraits = .button
+    outside.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tappedOutside)))
+  }
+
+  override var presentedView: UIView? { surface }
+
+  override func presentationTransitionWillBegin() {
+    super.presentationTransitionWillBegin()
+    guard let containerView else { return }
+    outside.frame = containerView.bounds
+    outside.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    containerView.insertSubview(outside, at: 0)
+    containerView.accessibilityViewIsModal = true
+    surface.embed(presentedViewController.view)
+  }
+
+  override var frameOfPresentedViewInContainerView: CGRect {
+    guard let containerView, let coordinator else { return .zero }
+    return coordinator.panelFrame(in: containerView)
+  }
+
+  override func containerViewWillLayoutSubviews() {
+    super.containerViewWillLayoutSubviews()
+    // 움직이는 동안(transform 이 걸린 채)에도 맞도록 frame 대신 bounds · center 로 놓는다
+    let f = frameOfPresentedViewInContainerView
+    surface.bounds = CGRect(origin: .zero, size: f.size)
+    surface.center = CGPoint(x: f.midX, y: f.midY)
+  }
+
+  @objc private func tappedOutside() {
+    coordinator?.closeByUser()
+  }
+}
+
+/// 여닫는 움직임 — 토큰 Animation 을 UIKit 에 그대로 건넨다(UIView.animate(_:changes:))
+final class PanelAnimator: NSObject, UIViewControllerAnimatedTransitioning {
+  private let opening: Bool
+  private weak var coordinator: PanelPopover.Coordinator?
+
+  init(opening: Bool, coordinator: PanelPopover.Coordinator) {
+    self.opening = opening
+    self.coordinator = coordinator
+  }
+
+  func transitionDuration(using context: UIViewControllerContextTransitioning?) -> TimeInterval {
+    opening ? TenseigoDuration.base : TenseigoDuration.fast
+  }
+
+  func animateTransition(using context: UIViewControllerContextTransitioning) {
+    MainActor.assumeIsolated {
+      guard let view = context.view(forKey: opening ? .to : .from) else {
+        context.completeTransition(!context.transitionWasCancelled)
+        return
+      }
+      let listbox = coordinator?.parent.listbox ?? false
+      let reduce = coordinator?.reduceMotion ?? false
+      let side = coordinator?.side ?? .bottom
+      let motion = coordinator?.motion(opening: opening) ?? TenseigoEase.standard(TenseigoDuration.fast)
+      let hidden = PanelPopover.hiddenTransform(side: side, height: view.bounds.height, listbox: listbox, opening: opening, reduceMotion: reduce)
+      if opening {
+        context.containerView.addSubview(view)
+        view.alpha = 0
+        view.transform = hidden
+      }
+      UIView.animate(motion) {
+        view.alpha = opening ? 1 : 0
+        view.transform = opening ? .identity : hidden
+      } completion: {
+        context.completeTransition(!context.transitionWasCancelled)
+      }
+    }
+  }
+}
+
+/// 패널 면 — surfaceRaised · border 1 · radius.lg · 그림자 2(웹 shadow-2 = elevation[1]). 내용은 둥근 모서리로 자른다
+final class PanelSurface: UIView {
   struct Style {
     let fill: UIColor
     let border: UIColor
@@ -460,42 +623,29 @@ final class PanelPopoverBackground: UIPopoverBackgroundView {
     }
   }
 
-  /// 열린 채로 모드(밝기 · 계절)가 바뀌면 떠 있는 바탕도 바로 바꾼다
-  static var style = Style(TenseigoEnvironment()) {
-    didSet { live?.apply() }
-  }
-
-  private static weak var live: PanelPopoverBackground?
-  private var direction: UIPopoverArrowDirection = .up
-  private var offset: CGFloat = 0
-
-  override class func arrowHeight() -> CGFloat { 0 }
-  override class func arrowBase() -> CGFloat { 0 }
-  override class func contentViewInsets() -> UIEdgeInsets { .zero }
-  override class var wantsDefaultContentAppearance: Bool { false }
-
-  // 꼭지가 없으니 UIKit 이 알려 주는 방향 · 자리는 받아 두기만 한다
-  override var arrowDirection: UIPopoverArrowDirection {
-    get { direction }
-    set { direction = newValue }
-  }
-
-  override var arrowOffset: CGFloat {
-    get { offset }
-    set { offset = newValue }
-  }
+  private let clip = UIView()
 
   override init(frame: CGRect) {
     super.init(frame: frame)
     layer.cornerRadius = TenseigoRadius.lg
     layer.cornerCurve = .continuous
     layer.borderWidth = 1
-    Self.live = self
-    apply()
+    clip.layer.cornerRadius = TenseigoRadius.lg
+    clip.layer.cornerCurve = .continuous
+    clip.clipsToBounds = true
+    clip.frame = bounds
+    clip.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    addSubview(clip)
   }
 
   required init?(coder: NSCoder) {
     fatalError("init(coder:) is not supported")
+  }
+
+  func embed(_ content: UIView) {
+    content.frame = clip.bounds
+    content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    clip.addSubview(content)
   }
 
   override func layoutSubviews() {
@@ -503,8 +653,7 @@ final class PanelPopoverBackground: UIPopoverBackgroundView {
     layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: TenseigoRadius.lg).cgPath
   }
 
-  private func apply() {
-    let s = Self.style
+  func apply(_ s: Style) {
     layer.backgroundColor = s.fill.cgColor
     layer.borderColor = s.border.cgColor
     layer.shadowColor = UIColor.black.cgColor // tokens-only: 그림자 색은 검정에 elevation 투명도만 싣는다(SwiftUI .shadow(color: .black) 와 같다)

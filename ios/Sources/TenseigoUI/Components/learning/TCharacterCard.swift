@@ -117,14 +117,14 @@ struct UnlockTile<Art: View, Marks: View, Name: View>: View {
           }
           .overlay(alignment: .topLeading) { marks }
           .accessibilityHidden(true)
-        // 이름 칸 — 잠김 · 해금 두 모양을 겹쳐 두어 높이가 그대로다
+        // 이름 칸 — 잠김 · 해금 두 모양을 겹쳐 두어 높이가 그대로다. 안 보이는 쪽은 그리지 않는다(투명한 글은 접근성 검사가 잘린 글로 읽는다)
         ZStack {
-          name.opacity(unlocked ? 1 : 0)
+          name.modifier(Unrevealed(hidden: !unlocked))
           VStack(spacing: 0) {
             Text(verbatim: "？？？").tenseigoText(ts.type.label).foregroundStyle(ts.colors.textSubtle)
             if let hint { Text(hint).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted) }
           }
-          .opacity(unlocked ? 0 : 1)
+          .modifier(Unrevealed(hidden: unlocked))
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)

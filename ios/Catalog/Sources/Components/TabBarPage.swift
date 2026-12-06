@@ -33,8 +33,9 @@ private struct TabBarDemo: View {
         StepperRow(value: $unread)
       }
       CatalogSection(title: "화면 아래에 붙이기", note: "앱에서는 TAppScreen 의 bottom 이나 .safeAreaInset(edge: .bottom) 에 둡니다. 바탕을 홈 표시줄까지 칠합니다. 큰 글자에서 라벨은 한 줄 줄임표이고 막대는 함께 높아집니다.") {
+        // 아주 큰 글자를 하한으로만 — 한 크기로 묶으면 기기 글자를 더 키워도 따라 커지지 않는다
         TTabBar(items: items, defaultValue: "lesson", safeArea: false)
-          .dynamicTypeSize(.accessibility1)
+          .dynamicTypeSize(.accessibility1...)
       }
     }
   }

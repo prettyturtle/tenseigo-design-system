@@ -260,11 +260,13 @@ private struct AddTile: View {
   var body: some View {
     VStack(spacing: TenseigoSpace.s1) {
       TIcon(.imagePlus, size: .lg)
-      Text(text).tenseigoText(ts.type.caption)
+      Text(text).tenseigoText(ts.type.caption).multilineTextAlignment(.center)
     }
+    .padding(TenseigoSpace.s2)
     .foregroundStyle(ts.colors.textMuted)
     .frame(maxWidth: .infinity)
-    .frame(height: side)
+    // 높이 88 은 최소 — 큰 글자에서 글이 줄을 바꾸면 칸이 자라 잘리지 않는다
+    .frame(minHeight: side)
     .background(ts.colors.surface2, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
     .overlay { RoundedRectangle(cornerRadius: TenseigoRadius.md).strokeBorder(ts.colors.borderStrong, style: StrokeStyle(lineWidth: 1, dash: [TenseigoSpace.s1])) }
     .contentShape(RoundedRectangle(cornerRadius: TenseigoRadius.md))

@@ -177,8 +177,8 @@ struct RubyLine: View {
                 .offset(y: m.halfLeading - gap - rubyFont.lineHeight)
             }
           }
-          // 아직 안 보일 칸은 자리만 잡고 그리지 않는다 — 투명한 글이 화면 글로 남지 않게(접근성 검사가 대비 1:1 로 읽음)
-          .modifier(Unrevealed(hidden: hidden))
+          // 아직 안 보일 칸은 자리만 잡고 그리지 않는다 — 투명한 글이 화면 글로 남지 않게(접근성 검사가 대비 1:1 로 읽음). 띄어쓰기 칸도 잉크가 없어 같은 오판이 난다
+          .modifier(Unrevealed(hidden: hidden || u.text.allSatisfy(\.isWhitespace)))
       }
     }
     .padding(.top, hasReading ? overflow : 0)
@@ -197,8 +197,8 @@ struct RubyLine: View {
   }
 }
 
-/// 자리는 그대로 두고 그리지 않는다
-private struct Unrevealed: ViewModifier {
+/// 자리는 그대로 두고 그리지 않는다 — 겹쳐 둔 두 모양 중 안 보이는 쪽에도 쓴다(opacity 0 은 접근성 검사가 글로 읽는다)
+struct Unrevealed: ViewModifier {
   let hidden: Bool
 
   func body(content: Content) -> some View {

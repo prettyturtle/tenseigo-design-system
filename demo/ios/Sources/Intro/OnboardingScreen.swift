@@ -28,8 +28,8 @@ struct OnboardingScreen: View {
       TCarousel("소개", index: $page, peek: false, controls: false) {
         ForEach(Array(pages.enumerated()), id: \.offset) { i, p in
           VStack(spacing: TenseigoSpace.s6) {
-            // 장에 들어올 때마다 다시 찍는다
-            TStamp(stamp: p.stamp, size: TenseigoSpace.s16 * 2, animate: page == i, decorative: true)
+            // 장에 들어올 때마다 다시 찍는다. 크기는 도장 기본값 — 간격 토큰을 곱해 크기로 쓰지 않는다
+            TStamp(stamp: p.stamp, animate: page == i, decorative: true)
               .id("\(i)-\(page == i)")
             VStack(spacing: TenseigoSpace.s2) {
               Text(p.title).tenseigoText(ts.type.title).foregroundStyle(ts.colors.text).accessibilityAddTraits(.isHeader)

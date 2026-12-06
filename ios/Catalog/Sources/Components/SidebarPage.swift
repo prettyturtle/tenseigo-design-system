@@ -26,7 +26,8 @@ struct SidebarPage: View {
           sections: sections,
           value: $value,
           collapsed: collapsed,
-          header: { Text("Tenseigo").tenseigoText(ts.type.headline).foregroundStyle(ts.colors.text).lineLimit(1) },
+          // 접힌 64 폭에서만 한 줄로 자른다 — 펼친 막대는 큰 글자에서 줄을 바꿔 이름이 잘리지 않게
+          header: { Text("Tenseigo").tenseigoText(ts.type.headline).foregroundStyle(ts.colors.text).lineLimit(collapsed ? 1 : nil) },
           footer: { TButton(collapsed ? "펼치기" : "접기", variant: .ghost, size: .sm, leadingIcon: collapsed ? .panelLeftOpen : .panelLeftClose) {
             // 바깥 틀(모서리 자르기 · 테두리)도 막대 폭과 같은 움직임으로 — 부품 안 움직임만으로는 틀이 먼저 새 폭으로 튄다
             withAnimation(ts.reduceMotion ? nil : TenseigoEase.emphasized(TenseigoDuration.slow)) { collapsed.toggle() }

@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// 알림 — 안 읽은 것은 점 아이콘, 누르면 읽음, 밀어서 지우기 · 읽음 표시, 「모두 읽음」
+/// 알림 — 읽지 않은 것은 점 아이콘, 누르면 읽음. 밀거나 길게 눌러 삭제 · 읽음으로 표시, 「모두 읽음으로 표시」
 struct NotificationsScreen: View {
   @Environment(DemoStore.self) private var store
   @Environment(\.tenseigo) private var ts
@@ -11,7 +11,7 @@ struct NotificationsScreen: View {
     VStack(spacing: 0) {
       TTopBar(title: "알림", align: .start, actions: {
         if store.unread > 0 {
-          TButton("모두 읽음", variant: .ghost, size: .sm) { for i in store.notices.indices { store.notices[i].read = true } }
+          TButton("모두 읽음으로 표시", variant: .ghost, size: .sm) { for i in store.notices.indices { store.notices[i].read = true } }
         }
       })
       if store.notices.isEmpty {
@@ -28,12 +28,14 @@ struct NotificationsScreen: View {
             }) {
               markRead(n.id, true)
             }
-            .swipeActions(edge: .trailing) {
-              Button(role: .destructive) { delete(n) } label: { Label("지우기", systemImage: "trash") }
-            }
-            .swipeActions(edge: .leading) {
-              Button { markRead(n.id, !n.read) } label: { Label(n.read ? "안 읽음" : "읽음", systemImage: n.read ? "envelope.badge" : "envelope.open") }
-                .tint(ts.colors.accentStrong)
+            // 점 아이콘은 모양 · 색뿐이라 읽어 주지 않는다 — 읽지 않음을 값으로 알린다
+            .accessibilityValue(n.read ? "" : "읽지 않음")
+            .swipeActions(edge: .trailing) { deleteButton(n) }
+            .swipeActions(edge: .leading) { readButton(n) }
+            // 밀기를 모르는 사람 · 화면 읽기 사용자도 같은 동작을
+            .contextMenu {
+              readButton(n)
+              deleteButton(n)
             }
           }
         }
@@ -46,13 +48,23 @@ struct NotificationsScreen: View {
     .toolbar(.hidden, for: .navigationBar)
   }
 
+  private func deleteButton(_ n: DemoNotice) -> some View {
+    Button(role: .destructive) { delete(n) } label: { Label("삭제", systemImage: "trash") }
+      .tint(ts.colors.danger)
+  }
+
+  private func readButton(_ n: DemoNotice) -> some View {
+    Button { markRead(n.id, !n.read) } label: { Label(n.read ? "읽지 않음" : "읽음으로 표시", systemImage: n.read ? "envelope.badge" : "envelope.open") }
+      .tint(ts.colors.accentStrong)
+  }
+
   private func markRead(_ id: String, _ read: Bool) {
     if let i = store.notices.firstIndex(where: { $0.id == id }) { store.notices[i].read = read }
   }
 
   private func delete(_ n: DemoNotice) {
     store.notices.removeAll { $0.id == n.id }
-    toast.show("알림을 지웠어요", action: TToastAction(label: "되돌리기") {
+    toast.show("알림을 삭제했어요", action: TToastAction(label: "되돌리기") {
       store.notices.append(n)
       store.notices.sort { $0.date > $1.date }
     })

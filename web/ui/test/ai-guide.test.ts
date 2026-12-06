@@ -42,6 +42,18 @@ describe('AI-GUIDE.md', () => {
     for (const [, cat, name] of paths) expect(existsSync(`${ui}src/${cat}/${name}.tsx`), `${cat}/${name}`).toBe(true);
   });
 
+  it('Swift 패키지 설치 예시가 지금 판의 minor 를 가리킨다', () => {
+    // 0.x 의 minor 는 쓰는 쪽 코드를 고쳐야 할 수 있어 upToNextMinor 로 묶는다 — 판이 올라가면 예시도 함께 올린다
+    const repo = `${ui}../../`;
+    const [major, minor] = (JSON.parse(readFileSync(`${ui}package.json`, 'utf8')) as { version: string }).version.split('.');
+    const want = `.upToNextMinor(from: "${major}.${minor}.0")`;
+    for (const file of ['README.md', 'site/src/pages/foundations/GettingStarted.page.tsx']) {
+      const pins = [...readFileSync(`${repo}${file}`, 'utf8').matchAll(/\.upToNextMinor\(from: "[^"]+"\)/g)].map((m) => m[0]);
+      expect(pins.length, `${file} 에 설치 예시가 없음`).toBeGreaterThan(0);
+      for (const pin of pins) expect(pin, file).toBe(want);
+    }
+  });
+
   it('SwiftUI 앱에 붙이는 연결 한 줄도 README · 시작하기 페이지와 같다', () => {
     const blocks = [...guide.matchAll(/```md\n(.+)\n```/g)].map((m) => m[1]!);
     const line = blocks.find((b) => b.startsWith('SwiftUI'));

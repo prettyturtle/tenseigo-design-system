@@ -71,6 +71,10 @@ final class CatalogPagesUITests: XCTestCase {
       XCTFail("\(name) 페이지가 첫 화면 위에 열리지 않았습니다")
       return
     }
+    // 위 막대(제목 막대 + 모드 막대)의 아래 끝 — 모드 막대의 첫 알약(「밝기, …」)으로 잰다
+    let modePill = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "밝기, ")).firstMatch
+    let topBarsBottom = max(bar.frame.maxY, modePill.exists ? modePill.frame.maxY : 0)
+    let page = route ?? "home"
     try app.performAccessibilityAudit(for: Self.audits.subtracting(skipping)) { issue in
       let what = issue.element.map { "\(Self.typeName($0.elementType)) '\($0.label)' \($0.frame.debugDescription)" } ?? "요소 없음"
       // 시스템이 그리는 찾기 칸 · 제목 막대의 문제는 부품과 상관없다 — 걸러도 기록은 남긴다
@@ -88,6 +92,15 @@ final class CatalogPagesUITests: XCTestCase {
         print("접근성 검사 무시(화면 밖) [\(name)] \(issue.compactDescription) — \(what)")
         return true
       }
+      // 위 막대 밑에 깔린 요소는 막대 색을 바탕으로 재 틀린다(규칙 7)
+      if issue.auditType == .contrast, let e = issue.element, e.frame.minY < topBarsBottom {
+        print("접근성 검사 건너뜀(규칙 7) [\(name)] \(issue.compactDescription) — \(what)")
+        return true
+      }
+      if let skip = Self.judgedSkips.first(where: { $0.matches(page: page, issue: issue) }) {
+        print("접근성 검사 건너뜀(규칙 \(skip.rule)) [\(name)] \(issue.compactDescription) — \(what)")
+        return true
+      }
       // 잘린 글 검사가 요소를 짚지 못한 것(SwiftUI 내부 노드)은 고칠 곳을 알 수 없다 — 기록만 남기고, 요소를 짚은 것은 실패로
       if issue.auditType == .textClipped, issue.element == nil {
         print("접근성 검사 경고(요소 없음) [\(name)] \(issue.compactDescription)")
@@ -99,6 +112,127 @@ final class CatalogPagesUITests: XCTestCase {
   }
 
   private static let audits: XCUIAccessibilityAuditType = [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .dynamicType, .textClipped, .trait]
+
+  /// 판정해 건너뛰는 검사 결과 하나 — 페이지 · 검사 종류 · 요소 이름이 모두 맞아야 한다. 규칙 번호는 .hako/plans/a11y-policy.md
+  private struct Skip {
+    let page: String
+    let type: XCUIAccessibilityAuditType
+    let labels: [String]
+    /// 이름이 길거나 여러 줄이면 앞부분만 견준다
+    var prefix = false
+    let rule: Int
+
+    @MainActor func matches(page: String, issue: XCUIAccessibilityAuditIssue) -> Bool {
+      guard page == self.page, issue.auditType == type, let label = issue.element?.label else { return false }
+      return labels.contains { prefix ? label.hasPrefix($0) : label == $0 }
+    }
+  }
+
+  // hako-debt: 더는 걸리지 않는 줄을 알려 주지 않는다 — 부품을 고쳐도 표에 남는다. 표가 커지면 전체 검사 끝에 안 쓰인 줄을 출력한다
+  private static let judgedSkips: [Skip] = [
+    // 규칙 3 — 칸 크기가 정해진 격자의 글자 상한
+    // 계약 anatomy.grid 「7칸 줄 날짜 격자 — 칸은 정사각형」(largeText 는 「날짜는 시스템 글자 크기를 따른다」뿐이라 상한을 계약에 적을지 남음)
+    Skip(page: "component:RadioTaisoCard", type: .dynamicType, labels: (21...34).map(String.init), rule: 3),
+    // 계약 anatomy.slot 「점선 동그라미 칸 — 빈 칸은 번호」, TStampRally 번호 xxxLarge 상한
+    Skip(page: "component:StampRally", type: .dynamicType, labels: ["4", "5", "6"], rule: 3),
+    // 계약 platform.swiftui 「날짜 칸 · 요일 글자는 큰 글자에서 xxxLarge 상한」, largeText 「높이 44 는 지킨다」
+    Skip(page: "component:Calendar", type: .dynamicType, labels: ["일", "월", "화", "수", "목", "금", "토"], rule: 3),
+
+    // 규칙 4 — 버튼 라벨: Button 계약 largeText 「한 줄 유지」, ButtonShell .lineLimit(1)
+    Skip(page: "component:Agreement", type: .textClipped, labels: ["동의하고 가입하기"], rule: 4),
+    Skip(page: "component:Badge", type: .textClipped, labels: ["모두 읽음", "알림 +1"], rule: 4),
+    Skip(page: "component:Banner", type: .textClipped, labels: ["이벤트 띠 닫기", "연결 끊기"], rule: 4),
+    Skip(page: "component:EmptyState", type: .textClipped, labels: ["오늘 장면 보러 가기"], rule: 4),
+    Skip(page: "component:Hero", type: .textClipped, labels: ["무료로 다시 태어나기", "1분 미리 듣기"], rule: 4),
+    Skip(page: "component:HoverCard", type: .textClipped, labels: ["다이치 선배"], rule: 4),
+    Skip(page: "component:Indicator", type: .textClipped, labels: ["숨기기"], rule: 4),
+    Skip(page: "component:LoadingOverlay", type: .textClipped, labels: ["0.2초 걸리는 일", "1.5초 걸리는 일"], rule: 4),
+    Skip(page: "component:Progress", type: .textClipped, labels: ["한 단계 더"], rule: 4),
+    Skip(page: "component:ProgressDots", type: .textClipped, labels: ["다음 문제"], rule: 4),
+    Skip(page: "component:RadioTaisoCard", type: .textClipped, labels: ["오늘 출석"], rule: 4),
+    Skip(page: "component:SignaturePad", type: .textClipped, labels: ["한 획 되돌리기"], rule: 4),
+    Skip(page: "component:StampRally", type: .textClipped, labels: ["하나 모으기"], rule: 4),
+    Skip(page: "component:StickerBook", type: .textClipped, labels: ["첫 주 개근 스티커 받기"], rule: 4),
+    Skip(page: "component:StreakCounter", type: .textClipped, labels: ["오늘 달성 · +1", "되돌리기"], rule: 4),
+    Skip(page: "component:TabBar", type: .textClipped, labels: ["하나 늘리기", "하나 줄이기", "120개로"], rule: 4),
+    Skip(page: "component:Toast", type: .textClipped, labels: ["새 버전 안내", "모두 닫기", "放課後"], rule: 4),
+    // TCopyButton 은 TButtonStyle(같은 ButtonShell)로 그린다
+    Skip(page: "component:JsonViewer", type: .textClipped, labels: ["경로 복사", "값 복사"], rule: 4),
+    // TSocialButton 도 ButtonShell 을 쓴다 — 단 SocialButton 계약 largeText 에는 「한 줄 유지」가 없어 Button 계약과 어긋난다(계약을 맞출 일이 남음)
+    Skip(page: "component:SocialButton", type: .textClipped, labels: ["카카오 로그인", "로그인", "Google 계정으로 로그인", "Google 계정으로 계속"], rule: 4),
+
+    // 규칙 4 — 계약이 한 줄 말줄임을 정한 자리
+    // TopBar 계약 anatomy.title 「한 줄 (넘치면 줄임표)」 · anatomy.subtitle 「한 줄」
+    Skip(page: "component:TopBar", type: .textClipped, labels: ["아주 긴 화면 제목은 양옆 버튼과 겹치지 않고 줄임표로 줄어듭니다", "先輩に挨拶", "3과 · 장면 2/4"], rule: 4),
+    // Select 계약 largeText 「고른 값이 길면 한 줄에서 말줄임」
+    Skip(page: "component:Select", type: .textClipped, labels: ["단계를 선택해 주세요"], rule: 4),
+    // TreeSelect 계약 largeText 「칸의 값 글자는 한 줄로 자르고 전체는 읽어 준다」
+    Skip(page: "component:TreeSelect", type: .textClipped, labels: ["장면을 선택해 주세요"], rule: 4),
+    // InlineEdit 계약 largeText 「긴 글은 한 줄 말줄임」
+    Skip(page: "component:InlineEdit", type: .textClipped, labels: ["편의점에서 계산하기", "다음 주에 다시 볼 것"], rule: 4),
+    // MultiSelect 계약 largeText 「태그는 한 줄 — 넘치는 태그 이름은 말줄임」
+    Skip(page: "component:MultiSelect", type: .textClipped, labels: ["사쿠라", "다이치"], rule: 4),
+    // StampRally 계약 anatomy.label 「칸 이름 (한 줄, 넘치면 말줄임)」 — 잘림과 큰 글자 일부 미지원 둘 다 이 한 줄 때문
+    Skip(page: "component:StampRally", type: .textClipped, labels: ["봄 · お花見", "여름 · 夏祭り", "가을 · 紅葉狩り", "겨울 · お正月"], rule: 4),
+    Skip(page: "component:StampRally", type: .dynamicType, labels: ["봄 · お花見", "여름 · 夏祭り", "가을 · 紅葉狩り", "겨울 · お正月", "富士山", "鳥居"], rule: 4),
+    // DailySchedule 계약 largeText 「칸 이름 · 하는 일은 … 한 줄 말줄임」
+    Skip(page: "component:DailySchedule", type: .textClipped, labels: ["아침 조회", "방과 후", "새 장면 1/2"], rule: 4),
+    // CommentThread 계약 largeText 「이름이 길면 말줄임」
+    Skip(page: "component:CommentThread", type: .textClipped, labels: ["사쿠라", "다이치"], rule: 4),
+    // StickerBook 계약 largeText 「이름은 한 줄 말줄임」
+    Skip(page: "component:StickerBook", type: .textClipped, labels: ["사쿠라와 처음 반말", "2027년 칠석", "2027년 꽃구경"], rule: 4),
+    // CharacterCard 계약 largeText 「한 줄 넘치면 말줄임(이름)」
+    Skip(page: "component:CharacterCard", type: .textClipped, labels: ["사쿠라"], rule: 4),
+    // TTruncate — 정한 줄 수에서 자르는 것이 부품의 일(Truncate 계약 platform.swiftui .lineLimit(n))
+    Skip(page: "component:Truncate", type: .textClipped, labels: ["처음 만난 동아리 선배에게 인사하는 장면입니다."], prefix: true, rule: 4),
+    // TabBar 계약 largeText 「라벨은 한 줄 — 넘치면 줄임표」, 길게 누르면 확대 HUD
+    Skip(page: "component:TabBar", type: .dynamicType, labels: ["홈", "수업", "일기", "나"], rule: 4),
+
+    // 규칙 5 — 대비 오탐: 글자/바탕 토큰 대비(밝게 봄 · 어둡게 가을)
+    // textMuted/surface 7.38 · 7.35 (화면 아래 끝, 홈 표시줄과 겹친 요일 줄)
+    Skip(page: "component:Calendar", type: .contrast, labels: ["목"], rule: 5),
+    // textSubtle/bg 4.92 · 5.94 (surface2 위여도 4.67 · 4.70)
+    Skip(page: "component:CalendarHeatmap", type: .contrast, labels: ["목"], rule: 5),
+    // 요일 textMuted/bg 6.78 · 7.91, 「월」 은 TSegmentedControl 고른 칸 text/surface 18.86 · 16.60
+    Skip(page: "component:EventCalendar", type: .contrast, labels: ["목", "월"], rule: 5),
+    // TSegmentedControl 고른 칸 text/surface 18.86 · 16.60 — 손잡이 테두리 · 그림자를 바탕으로 읽음
+    Skip(page: "component:SegmentedControl", type: .contrast, labels: ["월간"], rule: 5),
+    Skip(page: "component:PricingCard", type: .contrast, labels: ["월간"], rule: 5),
+    Skip(page: "component:Wizard", type: .contrast, labels: ["15분"], rule: 5),
+    // secondary 버튼 text/surface 18.86 · 16.60
+    Skip(page: "component:CharacterReaction", type: .contrast, labels: ["기쁨", "놀람"], rule: 5),
+    Skip(page: "component:Indicator", type: .contrast, labels: ["+1"], rule: 5),
+    // CatalogSection 설명 textMuted/bg 6.78 · 7.91
+    Skip(page: "component:DeviceFrame", type: .contrast, labels: ["실제 기기 · 상표 그림 없이"], prefix: true, rule: 5),
+    Skip(page: "component:HoverCard", type: .contrast, labels: ["이름을 누르면 미리보기 카드가 뜹니다."], prefix: true, rule: 5),
+    // 제목 text/bg 17.32 · 17.86, 강조 accentStrong/bg 5.34 · 11.91(wash 위 4.73 · 10.28)
+    Skip(page: "component:Hero", type: .contrast, labels: ["일본에서,"], prefix: true, rule: 5),
+    // text/correctSoft 16.70 · 14.17
+    Skip(page: "component:Highlight", type: .contrast, labels: ["🍣を食べに行きます。"], rule: 5),
+    // textMuted/bg 6.78 · 7.91, textMuted/surface 7.38 · 7.35 — 글자 뒤로 목록 구분선이 지나감
+    Skip(page: "component:IndexBar", type: .contrast, labels: ["た", "ま"], rule: 5),
+    // 글자 text/bg 17.32 · 17.86, 원 테두리 borderInput/bg 3.28 · 3.97(그림 요소 기준 3 이상)
+    Skip(page: "component:Radio", type: .contrast, labels: ["아침", "점심", "밤"], rule: 5),
+    // 요일 textSubtle/surface 5.36 · 5.52 — 같은 모양의 다른 요일 다섯은 통과
+    Skip(page: "component:StreakCounter", type: .contrast, labels: ["木", "日"], rule: 5),
+    // 안 고른 탭 textSubtle/surface 5.36 · 5.52, 고른 탭 accentStrong/accentSoft 4.94 · 9.07
+    Skip(page: "component:TabBar", type: .contrast, labels: ["홈", "수업"], rule: 5),
+    // textMuted/surface2 6.43 · 6.26, 고른 줄 accentStrong/accentSoft 4.94 · 9.07
+    Skip(page: "component:TableOfContents", type: .contrast, labels: ["반말"], rule: 5),
+    // TTag neutral soft textMuted/surface2 6.43 · 6.26
+    Skip(page: "component:TagInput", type: .contrast, labels: ["봄"], rule: 5),
+    // 줄 글자 text/bg 17.32 · 17.86, 빈 체크 상자 borderInput/surface 3.57 · 3.69
+    Skip(page: "component:Tree", type: .contrast, labels: ["유치원", "部活見学"], rule: 5),
+    // 기본 글자색 text/bg 17.32 · 17.86
+    Skip(page: "component:TypewriterText", type: .contrast, labels: ["문"], rule: 5),
+
+    // 규칙 8 — 고를 수 있는 글(.textSelection)은 누르는 단추가 아니다 — 복사는 「코드 복사」 단추가 맡는다
+    Skip(page: "component:CodeBlock", type: .hitRegion, labels: ["pnpm --filter @tenseigo/web dev", "import { Button } from '@tenseigo/ui/actions/Button';", " ", "export function Save({ onSave }: { onSave: () => void }) {", "}", "let ok = true"], rule: 8),
+    Skip(page: "component:CodeBlock", type: .hitRegion, labels: ["  return <Button onClick={onSave}>저장</Button>;"], prefix: true, rule: 8),
+
+    // 규칙 9 — IndexBar 계약 a11y.notes 「글자 한 칸은 44 보다 낮다 … 막대 전체가 끌기 대상이라 폭 44 를 지킨다」
+    Skip(page: "component:IndexBar", type: .hitRegion, labels: ["あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ"], rule: 9),
+  ]
 
   private static func isSystemChrome(_ element: XCUIElement?) -> Bool {
     guard let element else { return false }

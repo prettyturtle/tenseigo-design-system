@@ -12,6 +12,7 @@ public struct TAvatar<Face: View>: View {
   private let tone: TAvatarTone
   private let decorative: Bool
   @Environment(\.tenseigo) private var ts
+  @Environment(\.legibilityWeight) private var legibility
 
   /// 그림 주소(`src`)나 머리글자로 그리는 얼굴. `decorative` 는 옆에 이름이 글자로 있을 때 — 읽기에서 뺀다
   public init(name: String, size: TAvatarSize = .md, src: String? = nil, initials: String? = nil, tone: TAvatarTone = .accent, decorative: Bool = false) where Face == EmptyView {
@@ -61,18 +62,24 @@ public struct TAvatar<Face: View>: View {
         Circle().strokeBorder(ts.colors.accentStrong.opacity(TAvatarRules.accentRingOpacity), lineWidth: 1)
       }
     }
-    .foregroundStyle(tone == .accent ? ts.colors.accentStrong : ts.colors.text)
+    .foregroundStyle(ink)
     .modifier(AvatarAccessibility(name: name, decorative: decorative))
   }
+
+  private var ink: Color { tone == .accent ? ts.colors.accentStrong : ts.colors.text }
 
   private var initialsView: some View {
     let text = initials ?? TAvatarRules.initials(of: name)
     let look = TAvatarRules.initialsLook(size)
+    let style = ts.type[keyPath: look.style]
     // 머리글자는 원 크기에 맞춘 고정 비율 — 큰 글자 설정을 따르지 않는다(원 안에서 넘치지 않게)
-    return Text(text)
-      .tenseigoText(ts.type[keyPath: look.style], family: TAvatarRules.isCJK(text) ? .jp : .sans, weight: look.weight ?? ts.type[keyPath: look.style].weight)
-      .lineLimit(1)
-      .dynamicTypeSize(.large)
+    let m = TenseigoTextMetrics(style, family: TAvatarRules.isCJK(text) ? .jp : .sans, dynamicTypeSize: .large, weight: look.weight ?? style.weight, legibility: legibility)
+    let glyph = Text(text).font(Font(m.font as CTFont)).tracking(m.tracking).foregroundStyle(ink)
+    // 머리글자는 얼굴 그림의 일부라 글 요소가 아니라 그림으로 그린다(TNameSeal 과 같다) — 이름은 원 하나가 읽는다
+    return Canvas { context, canvas in
+      context.draw(glyph, at: CGPoint(x: canvas.width / 2, y: canvas.height / 2))
+    }
+    .accessibilityHidden(true)
   }
 }
 

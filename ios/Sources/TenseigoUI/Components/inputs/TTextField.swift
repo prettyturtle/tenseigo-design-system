@@ -249,7 +249,7 @@ final class EditProbe {
   private var generation = 0
   #if os(iOS)
   /// 비밀번호 보기를 바꾸는 동안 첫 응답자를 맡는 보이지 않는 칸(KeyboardHolder)
-  weak var holder: UITextField?
+  weak var holder: HolderField?
   /// 칸을 갈아 끼우기 전 커서 — 새 칸이 편집을 시작하면 되돌린다
   var swapCaret: Int?
   #endif
@@ -286,6 +286,8 @@ final class EditProbe {
     h.keyboardType = keyboard
     h.textContentType = contentType
     h.inputAccessoryView = f.inputAccessoryView
+    h.accepting = true
+    defer { h.accepting = false }
     guard h.becomeFirstResponder() else { return false }
     swapCaret = at
     return true
@@ -486,7 +488,7 @@ private struct TextInput: View {
     .modifier(FieldShake(kind: shakeKind ?? .inputError, trigger: shakes))
     #if os(iOS)
     .background {
-      if isPassword && !field.readOnly { KeyboardHolder(probe: probe).accessibilityHidden(true) }
+      if isPassword && !field.readOnly { KeyboardHolder(probe: probe).focusable(false).accessibilityHidden(true) }
     }
     #endif
   }
@@ -759,8 +761,8 @@ private struct TextInput: View {
 private struct KeyboardHolder: UIViewRepresentable {
   let probe: EditProbe
 
-  func makeUIView(context: Context) -> UITextField {
-    let f = UITextField(frame: .zero)
+  func makeUIView(context: Context) -> HolderField {
+    let f = HolderField(frame: .zero)
     f.autocorrectionType = .no
     f.spellCheckingType = .no
     f.inlinePredictionType = .no
@@ -773,11 +775,18 @@ private struct KeyboardHolder: UIViewRepresentable {
     return f
   }
 
-  func updateUIView(_ f: UITextField, context: Context) {
+  func updateUIView(_ f: HolderField, context: Context) {
     probe.holder = f
   }
 
-  func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextField, context: Context) -> CGSize? { .zero }
+  func sizeThatFits(_ proposal: ProposedViewSize, uiView: HolderField, context: Context) -> CGSize? { .zero }
+}
+
+/// 붙잡이 칸 — 붙잡는 순간(hold)에만 첫 응답자가 될 수 있다.
+/// 그 밖에는 앱이 바깥 .focused(…, equals:) 로 비밀번호 칸을 고를 때 SwiftUI 가 이 숨은 칸에 초점을 주어 키보드만 뜨고 칸은 비어 있었다
+final class HolderField: UITextField {
+  var accepting = false
+  override var canBecomeFirstResponder: Bool { accepting && super.canBecomeFirstResponder }
 }
 #endif
 

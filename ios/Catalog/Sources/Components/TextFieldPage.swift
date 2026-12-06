@@ -15,6 +15,10 @@ struct TextFieldPage: View {
   @State private var biz = ""
   @State private var amount = ""
   @State private var intro = ""
+  @State private var loginEmail = ""
+  @State private var loginPw = ""
+  @FocusState private var loginFocus: LoginField?
+  private enum LoginField { case account, password }
 
   var body: some View {
     CatalogScroll {
@@ -57,6 +61,12 @@ struct TextFieldPage: View {
       }
       CatalogSection(title: "앞 아이콘 · 자리 비우기", note: "도움말 줄 자리를 비우면 촘촘한 곳에 둘 수 있습니다.") {
         TTextField("한 줄 소개", value: $intro, reserveHelp: false, leadingIcon: TIcon(.pencil), clearable: true)
+      }
+      CatalogSection(title: "다음 칸으로", note: "onNext 를 주면 반환 키가 「다음」이 되고, 바깥의 .focused 로 다음 칸에 초점을 넘깁니다.") {
+        TTextField("로그인 이메일", value: $loginEmail, keyboard: .emailAddress, contentType: .username, onNext: { loginFocus = .password })
+          .focused($loginFocus, equals: .account)
+        TTextField("로그인 비밀번호", variant: .password, value: $loginPw, contentType: .password, submitLabel: .go)
+          .focused($loginFocus, equals: .password)
       }
     }
   }

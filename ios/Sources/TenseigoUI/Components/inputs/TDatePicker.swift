@@ -54,7 +54,7 @@ public struct TDatePicker: View {
         panel(selected: selected, close: close)
           .padding(TenseigoSpace.s3)
       } trigger: { toggle, _ in
-        FieldTrigger(label: label, value: shown, placeholder: placeholder ?? Self.placeholder(granularity, t), icon: .calendarDays, status: status, open: open, help: help, action: toggle)
+        FieldTrigger(label: label, value: shown, placeholder: placeholder ?? Self.placeholder(granularity, t), icon: .calendarDays, status: status, open: open, help: help, lines: nil, action: toggle)
           .accessibilityFocused($triggerFocused)
       }, announces: open || triggerFocused
     )
@@ -239,6 +239,8 @@ struct FieldTrigger: View {
   let status: TFieldStatus
   let open: Bool
   let help: String?
+  /// 값 글자 줄 수 — 기본은 한 줄 말줄임(TreeSelect 계약). 계약이 줄 수를 정하지 않은 DatePicker · TimePicker 는 nil(큰 글자에서 줄을 바꿔 상자가 자란다)
+  var lines: Int? = 1
   let action: () -> Void
   @Environment(\.tenseigo) private var ts
 
@@ -249,10 +251,12 @@ struct FieldTrigger: View {
           .monospacedDigit()
           .tenseigoText(ts.type.body)
           .foregroundStyle(value == nil ? ts.colors.textSubtle : ts.colors.text)
-          .lineLimit(1)
+          .lineLimit(lines)
           .frame(maxWidth: .infinity, alignment: .leading)
         TIcon(icon, size: .md).foregroundStyle(ts.colors.textMuted)
       }
+      // 여러 줄로 자랐을 때 상자 끝에 글자가 붙지 않게 — 한 줄은 상자 최소 높이(48 · 백오피스 36) 안이라 기본 모양은 그대로
+      .padding(.vertical, TenseigoSpace.s1)
       .padding(.horizontal, TenseigoComponent.TextField.paddingX(ts.density))
       .modifier(FieldBox(status: status, focused: open))
       .contentShape(Rectangle())

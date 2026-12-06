@@ -1,7 +1,8 @@
 import SwiftUI
 import TenseigoUI
 
-/// 클래스 상세 — 그림 넘기기 · 제목 · 별점 · 가격 · 소개(접기) · 아래 버튼(장바구니 · 바로 구매) · 수강 기간 시트
+/// 클래스 상세 — 그림 넘기기 · 제목 · 별점 · 가격 · 소개(접기) · 아래 버튼(장바구니 · 바로 구매) · 수강 기간 시트.
+/// 바로 구매는 고른 한 줄만 결제하고 장바구니는 건드리지 않는다
 struct ClassDetailScreen: View {
   let classID: String
   @Environment(DemoStore.self) private var store
@@ -13,8 +14,8 @@ struct ClassDetailScreen: View {
   @State private var plan = DemoPlan.month1.rawValue
   /// 시트에서 고른 뒤 할 일 — 장바구니에 담기 · 바로 결제
   @State private var buyNow = false
-  /// 시트가 다 닫힌 뒤 결제 화면으로 — 닫히는 중에 화면을 넘기면 넘김이 버려진다
-  @State private var pendingCheckout = false
+  /// 시트가 다 닫힌 뒤 결제할 줄 — 닫히는 중에 화면을 넘기면 넘김이 버려진다
+  @State private var pendingCheckout: [DemoCartLine]?
   @Environment(DemoNavigator.self) private var nav
 
   var body: some View {
@@ -29,16 +30,10 @@ struct ClassDetailScreen: View {
             ForEach(Array(item.art.enumerated()), id: \.offset) { _, s in ClassArt(stamp: s, ratio: 4.0 / 3.0) }
           }
           VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
-            HStack(spacing: TenseigoSpace.s1) {
-              TTag(item.level, tone: .accent, size: .sm)
-              ForEach(item.tags, id: \.self) { TTag($0, size: .sm) }
-            }
+            TTagGroup(tags: [TTagItem(item.level, tone: .accent)] + item.tags.map { TTagItem($0) }, lines: 2, size: .sm)
             Text(item.title).tenseigoText(ts.type.title).foregroundStyle(ts.colors.text).accessibilityAddTraits(.isHeader)
             Text("\(item.teacher) 선생님").tenseigoText(ts.type.label).foregroundStyle(ts.colors.textMuted)
-            HStack(spacing: TenseigoSpace.s2) {
-              TRating("평균 평가", value: item.rating, size: .sm)
-              Text("\(DemoFormat.oneDecimal(item.rating)) · 리뷰 \(item.reviews)개").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
-            }
+            ClassRatingLine(item: item)
           }
           TPrice(amount: item.price, original: item.original, size: .lg)
           TDivider()
@@ -49,9 +44,9 @@ struct ClassDetailScreen: View {
         }
       }
       .tSheet(isPresented: $planOpen, title: "수강 기간", description: "기간이 길수록 한 달 값이 싸져요.", showClose: true, onClosed: {
-        if pendingCheckout {
-          pendingCheckout = false
-          nav.push(.checkout)
+        if let lines = pendingCheckout {
+          pendingCheckout = nil
+          nav.push(.checkout(lines))
         }
       }, footer: {
         TButton(buyNow ? "결제하러 가기" : "장바구니에 담기", size: .lg, block: true) { confirm(item) }
@@ -61,7 +56,12 @@ struct ClassDetailScreen: View {
         }, value: $plan, hideLabel: true)
       }
     } else {
-      TEmptyState(icon: .searchX, title: "클래스를 찾지 못했어요", description: "목록에서 다시 골라 주세요.")
+      TAppScreen {
+        TTopBar(title: "클래스", onBack: { dismiss() })
+      } content: {
+        TResult(variant: .notFound, title: "클래스를 찾지 못했어요", description: "목록에서 다시 선택해 주세요.", primary: .init("목록으로") { dismiss() })
+          .padding(.top, TenseigoSpace.s16)
+      }
     }
   }
 
@@ -71,12 +71,17 @@ struct ClassDetailScreen: View {
   }
 
   private func confirm(_ item: DemoClass) {
-    store.add(item.id, plan: DemoPlan(rawValue: plan) ?? .month1)
+    let chosen = DemoPlan(rawValue: plan) ?? .month1
     planOpen = false
     if buyNow {
-      pendingCheckout = true
+      pendingCheckout = [DemoCartLine(classID: item.id, plan: chosen)]
+      return
+    }
+    let viewCart = TToastAction(label: "장바구니 보기") { nav.push(.cart) }
+    if store.add(item.id, plan: chosen) {
+      toast.show("장바구니에 담았어요", tone: .success, icon: .check, action: viewCart)
     } else {
-      toast.show("장바구니에 담았어요", tone: .success, icon: .check)
+      toast.show("이미 담은 클래스예요", action: viewCart)
     }
   }
 }

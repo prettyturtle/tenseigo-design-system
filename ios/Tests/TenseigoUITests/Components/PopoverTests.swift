@@ -35,24 +35,54 @@ import Testing
     #expect(PanelPopover.side(.bottom, anchor: CGRect(x: 0, y: 300, width: 40, height: 20), panelHeight: 900, viewport: viewport) == .bottom)
   }
 
-  /// 붙을 자리 — 가로는 패널 가운데가 올 곳(start 면 패널 왼쪽 = 트리거 왼쪽), 세로는 트리거와 패널 사이 space.2 띠
-  @Test func sourceRectLinesThePanelUpWithTheTrigger() {
-    let trigger = CGRect(x: 0, y: 0, width: 40, height: 20)
-    let below = PanelPopover.sourceRect(.bottom, .start, anchor: trigger, panelWidth: 200)
-    #expect(below.midX == 100 && below.minY == 20 && below.height == TenseigoSpace.s2)
-    #expect(PanelPopover.sourceRect(.bottom, .center, anchor: trigger, panelWidth: 200).midX == 20)
-    #expect(PanelPopover.sourceRect(.bottom, .end, anchor: trigger, panelWidth: 200).midX == -60)
-    let above = PanelPopover.sourceRect(.top, .start, anchor: trigger, panelWidth: 200)
-    #expect(above.maxY == 0 && above.minY == -TenseigoSpace.s2)
-    #expect(!below.isEmpty && !above.isEmpty)
+  /// 패널 자리 — 고른 쪽으로 space.2 띄우고, start 는 패널 앞쪽 = 트리거 앞쪽, end 는 뒤쪽끼리, center 는 가운데끼리
+  @Test func frameLinesThePanelUpWithTheTrigger() {
+    let viewport = CGRect(x: 0, y: 0, width: 400, height: 800)
+    let trigger = CGRect(x: 100, y: 100, width: 140, height: 20)
+    let size = CGSize(width: 100, height: 80)
+    let below = PanelPopover.frame(.bottom, .start, anchor: trigger, panel: size, viewport: viewport)
+    #expect(below == CGRect(x: 100, y: 120 + TenseigoSpace.s2, width: 100, height: 80))
+    #expect(PanelPopover.frame(.bottom, .center, anchor: trigger, panel: size, viewport: viewport).midX == trigger.midX)
+    #expect(PanelPopover.frame(.bottom, .end, anchor: trigger, panel: size, viewport: viewport).maxX == trigger.maxX)
+    #expect(PanelPopover.frame(.top, .start, anchor: trigger, panel: size, viewport: viewport).maxY == trigger.minY - TenseigoSpace.s2)
   }
 
   /// 오른쪽에서 왼쪽으로 쓰는 말이면 start · end 가 뒤바뀐다 — start 는 패널 오른쪽 = 트리거 오른쪽
-  @Test func sourceRectFollowsRightToLeft() {
-    let trigger = CGRect(x: 0, y: 0, width: 40, height: 20)
-    #expect(PanelPopover.sourceRect(.bottom, .start, anchor: trigger, panelWidth: 200, layoutDirection: .rightToLeft).midX == -60)
-    #expect(PanelPopover.sourceRect(.bottom, .end, anchor: trigger, panelWidth: 200, layoutDirection: .rightToLeft).midX == 100)
-    #expect(PanelPopover.sourceRect(.bottom, .center, anchor: trigger, panelWidth: 200, layoutDirection: .rightToLeft).midX == 20)
+  @Test func frameFollowsRightToLeft() {
+    let viewport = CGRect(x: 0, y: 0, width: 400, height: 800)
+    let trigger = CGRect(x: 100, y: 100, width: 140, height: 20)
+    let size = CGSize(width: 100, height: 80)
+    #expect(PanelPopover.frame(.bottom, .start, anchor: trigger, panel: size, viewport: viewport, layoutDirection: .rightToLeft).maxX == trigger.maxX)
+    #expect(PanelPopover.frame(.bottom, .end, anchor: trigger, panel: size, viewport: viewport, layoutDirection: .rightToLeft).minX == trigger.minX)
+  }
+
+  /// 칸 가장자리 space.3 안으로 당기고, 그쪽 자리가 모자라면 높이를 자리만큼 줄인다
+  @Test func frameStaysInsideTheViewport() {
+    let viewport = CGRect(x: 0, y: 0, width: 400, height: 800)
+    let size = CGSize(width: 200, height: 80)
+    #expect(PanelPopover.frame(.bottom, .end, anchor: CGRect(x: 0, y: 100, width: 40, height: 20), panel: size, viewport: viewport).minX == TenseigoSpace.s3)
+    #expect(PanelPopover.frame(.bottom, .start, anchor: CGRect(x: 380, y: 100, width: 20, height: 20), panel: size, viewport: viewport).maxX == 400 - TenseigoSpace.s3)
+    let tall = PanelPopover.frame(.bottom, .start, anchor: CGRect(x: 0, y: 700, width: 40, height: 20), panel: CGSize(width: 200, height: 300), viewport: viewport)
+    #expect(tall.maxY == 800 - TenseigoSpace.s3 && tall.minY == 720 + TenseigoSpace.s2)
+  }
+
+  /// 칸 아래 목록 폭은 트리거 폭 — 창이 좁으면 창 안쪽까지
+  @Test func listWidthFollowsTheTrigger() {
+    #expect(PanelPopover.listWidth(anchor: 345, window: 393) == 345)
+    #expect(PanelPopover.listWidth(anchor: 600, window: 393) == 393 - TenseigoSpace.s3 * 2)
+  }
+
+  /// 열림 전 모양 — 목록은 트리거 쪽 4pt, 팝오버는 0.96 에 트리거 쪽 가장자리를 붙든 채 4pt. 동작 줄이기면 제자리
+  @Test func hiddenTransformComesFromTheTriggerSide() {
+    let list = PanelPopover.hiddenTransform(side: .bottom, height: 100, listbox: true, opening: true, reduceMotion: false)
+    #expect(list == CGAffineTransform(translationX: 0, y: -TenseigoSpace.s1))
+    #expect(PanelPopover.hiddenTransform(side: .top, height: 100, listbox: true, opening: true, reduceMotion: false).ty == TenseigoSpace.s1)
+    #expect(PanelPopover.hiddenTransform(side: .bottom, height: 100, listbox: true, opening: false, reduceMotion: false) == .identity)
+    let pop = PanelPopover.hiddenTransform(side: .bottom, height: 100, listbox: false, opening: true, reduceMotion: false)
+    #expect(pop.a == PanelPopover.openFrom)
+    // 위 가장자리(가운데에서 -50)가 트리거 쪽으로 4pt 만 떨어져 있다
+    #expect(abs((-50 * pop.d + pop.ty) - (-50 - TenseigoSpace.s1)) < 0.001)
+    #expect(PanelPopover.hiddenTransform(side: .bottom, height: 100, listbox: false, opening: true, reduceMotion: true) == .identity)
   }
 
   @Test func panelWidthStaysInsideNarrowWindows() {

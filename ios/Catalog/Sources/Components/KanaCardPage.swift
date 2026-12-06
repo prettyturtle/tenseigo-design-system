@@ -16,9 +16,14 @@ struct KanaCardPage: View {
           TAudioButton(playing: speech.binding(kana[answer]), label: "소리 듣기")
           TButton("다시", variant: .ghost, size: .sm, leadingIcon: TIcon(.rotateCcw)) { picked = nil }
         }
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: TenseigoSpace.s3), GridItem(.flexible())], spacing: TenseigoSpace.s3) {
-          ForEach(kana.indices, id: \.self) { i in
-            TKanaCard(kana: kana[i], index: i + 1, state: state(i)) { picked = i }
+        // 지연 격자가 아니라 줄마다 HStack — 큰 글자에서 화면 밖으로 밀린 칸이 지워지면 접근성 검사가 「큰 글자 일부 미지원」으로 읽는다
+        VStack(spacing: TenseigoSpace.s3) {
+          ForEach(Array(stride(from: 0, to: kana.count, by: 2)), id: \.self) { row in
+            HStack(spacing: TenseigoSpace.s3) {
+              ForEach(row..<min(row + 2, kana.count), id: \.self) { i in
+                TKanaCard(kana: kana[i], index: i + 1, state: state(i)) { picked = i }
+              }
+            }
           }
         }
       }

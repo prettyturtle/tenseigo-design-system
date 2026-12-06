@@ -9,8 +9,9 @@ struct SplashScreen: View {
 
   var body: some View {
     VStack(spacing: TenseigoSpace.s4) {
+      // 아래에서 한 칸 떠오른다 — 누름 크기(pressScale) 같은 다른 뜻의 토큰을 빌리지 않고 거리는 간격 토큰으로
       TBrand(size: .md)
-        .scaleEffect(shown || ts.reduceMotion ? 1 : ts.springs.pressScale)
+        .offset(y: shown || ts.reduceMotion ? 0 : TenseigoSpace.s3)
       Text("한 장면씩, 오늘의 일본어").tenseigoText(ts.type.label).foregroundStyle(ts.colors.textMuted)
     }
     .opacity(shown ? 1 : 0)

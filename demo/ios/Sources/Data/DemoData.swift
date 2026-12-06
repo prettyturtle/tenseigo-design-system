@@ -42,12 +42,26 @@ enum DemoPlan: String, CaseIterable, Identifiable {
   }
 }
 
-/// 장바구니 한 줄
+/// 장바구니 한 줄 — 같은 클래스 · 기간은 한 줄(id 가 같다)
 struct DemoCartLine: Identifiable, Hashable {
   let id: String
   let classID: String
   let plan: DemoPlan
   var quantity: Int
+
+  /// 한 줄에 담을 수 있는 수 — 장바구니 수량 칸의 범위와 같다
+  static let quantityRange = 1...5
+
+  init(classID: String, plan: DemoPlan, quantity: Int = 1) {
+    id = "\(classID)-\(plan.rawValue)"
+    self.classID = classID
+    self.plan = plan
+    self.quantity = Self.clamp(quantity)
+  }
+
+  static func clamp(_ quantity: Int) -> Int {
+    min(max(quantity, quantityRange.lowerBound), quantityRange.upperBound)
+  }
 }
 
 /// 알림 한 건
@@ -63,7 +77,6 @@ struct DemoNotice: Identifiable, Hashable {
 struct DemoSettings: Equatable {
   var theme: TenseigoTheme?
   var season: TenseigoSeason?
-  var density: TenseigoDensity = .app
   var language: TenseigoLanguage?
   var pushOn = true
   var reviewReminder = true
@@ -73,8 +86,10 @@ struct DemoSettings: Equatable {
 enum DemoRoute: Hashable {
   case detail(String)
   case cart
-  case checkout
-  case done(Double)
+  /// 결제할 줄 — nil 이면 장바구니 전체, 바로 구매면 그 한 줄(장바구니는 그대로)
+  case checkout([DemoCartLine]?)
+  /// 결제 금액 · 산 클래스(「첫 장면 시작하기」가 그 상세로 간다)
+  case done(paid: Double, classID: String?)
   case settings
 }
 
@@ -82,10 +97,10 @@ enum DemoRoute: Hashable {
 @Observable
 @MainActor
 final class DemoStore {
-  var signedIn = false
-  var userName = "하루"
-  var settings = DemoSettings()
-  var notices: [DemoNotice] = DemoStore.sampleNotices
+  var signedIn: Bool
+  var userName = DemoStore.defaultName
+  var settings: DemoSettings
+  var notices: [DemoNotice]
   var cart: [DemoCartLine] = []
   var recentSearches = ["존댓말", "편의점", "다이치"]
   /// 홈 피드에 보인 클래스 — 「더 불러오기」로 늘어난다
@@ -93,6 +108,20 @@ final class DemoStore {
   var feedEnded = false
 
   let catalog: [DemoClass] = DemoStore.sampleClasses
+
+  /// 피드를 부르는 까닭 — 처음 열 때 · 당겨서 새로고침 · 끝에 닿아 더 불러오기
+  enum FeedRequest { case first, refresh, more }
+  private var refreshCalls = 0
+  private var moreCalls = 0
+  /// 첫 쪽을 새로 부를 때마다 바뀐다 — 그 전에 떠난 요청의 결과는 버린다(새로고침과 더 불러오기가 섞여 카드가 겹치지 않게)
+  private var feedGeneration = 0
+
+  /// `now` 는 알림 시각의 기준 — 렌더 밖(가게를 만들 때) 한 번만 읽어 「20분 전」 같은 상대 시각이 늘 살아 있게
+  init(now: Date = .now, signedIn: Bool = false, settings: DemoSettings = DemoSettings()) {
+    self.signedIn = signedIn
+    self.settings = settings
+    notices = DemoStore.sampleNotices(now: now)
+  }
 
   var unread: Int { notices.filter { !$0.read }.count }
   var cartCount: Int { cart.reduce(0) { $0 + $1.quantity } }
@@ -104,15 +133,28 @@ final class DemoStore {
     return DemoStore.planPrice(c.price, line.plan) * Double(line.quantity)
   }
 
-  var cartTotal: Double { cart.reduce(0) { $0 + price(of: $1) } }
+  func total(_ lines: [DemoCartLine]) -> Double { lines.reduce(0) { $0 + price(of: $1) } }
 
-  func add(_ classID: String, plan: DemoPlan) {
-    if let i = cart.firstIndex(where: { $0.classID == classID && $0.plan == plan }) {
-      cart[i].quantity += 1
-    } else {
-      cart.append(DemoCartLine(id: "\(classID)-\(plan.rawValue)", classID: classID, plan: plan, quantity: 1))
-    }
+  var cartTotal: Double { total(cart) }
+
+  /// 장바구니에 담기 — 같은 클래스 · 기간이 이미 있으면 다시 담지 않고 false
+  @discardableResult
+  func add(_ classID: String, plan: DemoPlan) -> Bool {
+    let line = DemoCartLine(classID: classID, plan: plan)
+    guard !cart.contains(where: { $0.id == line.id }) else { return false }
+    cart.append(line)
+    return true
   }
+
+  func quantity(of id: String) -> Int { cart.first { $0.id == id }?.quantity ?? DemoCartLine.quantityRange.lowerBound }
+
+  /// 수량 바꾸기 — 범위 밖 값은 끝 값으로
+  func setQuantity(_ id: String, _ quantity: Int) {
+    guard let i = cart.firstIndex(where: { $0.id == id }) else { return }
+    cart[i].quantity = DemoCartLine.clamp(quantity)
+  }
+
+  func remove(_ id: String) { cart.removeAll { $0.id == id } }
 
   func remember(search: String) {
     let q = search.trimmingCharacters(in: .whitespaces)
@@ -122,22 +164,51 @@ final class DemoStore {
     recentSearches = Array(recentSearches.prefix(6))
   }
 
-  /// 피드 한 쪽 — 처음엔 셋, 「더 불러오기」마다 셋씩. 다 보이면 끝
-  func loadFeed(reset: Bool) async {
+  /// 피드 한 쪽 — 처음엔 셋, 「더 불러오기」마다 셋씩. 다 보이면 끝. 실패하면 false — 첫 쪽이 실패하면 피드를 비워 실패 화면을 보인다
+  func loadFeed(_ request: FeedRequest) async -> Bool {
+    let attempt: Int
+    switch request {
+    case .first: attempt = 1
+    case .refresh: refreshCalls += 1; attempt = refreshCalls
+    case .more: moreCalls += 1; attempt = moreCalls
+    }
+    if request != .more { feedGeneration += 1 }
+    let generation = feedGeneration
     // 서버를 부르는 척 — 불러오는 중 화면(뼈대 · 더 불러오기)을 보이게
     try? await Task.sleep(for: .seconds(TenseigoDuration.deliberate))
-    if reset { feed = [] }
-    let next = catalog.dropFirst(feed.count).prefix(3)
-    feed += next
+    guard generation == feedGeneration else { return true }
+    if Self.simulatedFailure(request, attempt: attempt) {
+      if request != .more {
+        feed = []
+        feedEnded = false
+      }
+      return false
+    }
+    if request != .more { feed = [] }
+    feed += catalog.dropFirst(feed.count).prefix(Self.pageSize)
     feedEnded = feed.count >= catalog.count
+    return true
   }
 
   func signOut() {
     signedIn = false
+    userName = DemoStore.defaultName
     cart = []
   }
 
   // MARK: 규칙(테스트하기 쉽게 따로)
+
+  nonisolated static let defaultName = "하루"
+  nonisolated static let pageSize = 3
+
+  /// 실패 화면을 보이는 차례 — 처음 당겨서 새로고침한 때와 두 번째 더 불러오기가 한 번씩 실패한다. 「다시 시도」는 다음 차례라 된다
+  nonisolated static func simulatedFailure(_ request: FeedRequest, attempt: Int) -> Bool {
+    switch request {
+    case .first: false
+    case .refresh: attempt == 1
+    case .more: attempt == 2
+    }
+  }
 
   /// 수강 기간 가격 — 원 단위로 반올림
   nonisolated static func planPrice(_ base: Double, _ plan: DemoPlan) -> Double {
@@ -155,9 +226,6 @@ final class DemoStore {
 
   // MARK: 가상 자료
 
-  /// 자료 속 시각의 기준 — 화면이 날마다 달라지지 않게 고정한 날(상대 시각 글자만 바뀐다)
-  nonisolated static let base = Date(timeIntervalSince1970: 1_795_000_000)
-
   static let sampleClasses: [DemoClass] = [
     DemoClass(id: "senpai", title: "동아리 선배와 첫 인사", level: "입문", teacher: "다이치", summary: "처음 만난 선배에게 존댓말로 인사하고 자기소개를 해요.", detail: "입학 첫 주, 동아리방에서 선배를 처음 만나는 장면이에요. 「はじめまして」 부터 자기소개, 동아리를 고른 이유까지 열두 장면으로 나눠 따라 말하며 익혀요. 장면마다 선배의 반응이 달라져서, 같은 말도 상황에 맞게 바꿔 쓰는 연습을 할 수 있어요.", price: 19_000, original: 25_000, rating: 4.8, reviews: 1_204, tags: ["회화", "존댓말"], art: [.sakura, .hanamaru, .maru]),
     DemoClass(id: "konbini", title: "편의점에서 쓰는 한마디", level: "입문", teacher: "사쿠라", summary: "봉투 · 데우기 · 포인트 카드 질문을 알아듣고 대답해요.", detail: "편의점 계산대에서 점원이 빠르게 묻는 말을 알아듣는 데 집중해요. 봉투가 필요한지, 도시락을 데울지, 포인트 카드가 있는지 — 자주 나오는 질문 스무 가지를 실제 속도로 들어요.", price: 12_000, original: nil, rating: 4.6, reviews: 842, tags: ["생활", "듣기"], art: [.maru, .check]),
@@ -168,18 +236,25 @@ final class DemoStore {
     DemoClass(id: "densha", title: "전철 갈아타기", level: "입문", teacher: "켄", summary: "안내 방송을 듣고 갈아탈 곳을 물어요.", detail: "역 안내 방송에서 행선지와 번선을 알아듣고, 역무원에게 갈아탈 곳을 묻는 표현을 익혀요.", price: 11_000, original: 14_000, rating: 4.6, reviews: 412, tags: ["생활", "듣기"], art: [.yajirushi, .maru]),
   ]
 
-  static let sampleNotices: [DemoNotice] = [
-    DemoNotice(id: "n1", title: "오늘의 복습 시간이에요", body: "어제 배운 「お疲れさまです」를 다시 들어 볼까요?", date: base.addingTimeInterval(-60 * 20), read: false),
-    DemoNotice(id: "n2", title: "새 클래스가 열렸어요", body: "「아르바이트 면접」 클래스를 20% 할인으로 만나 보세요.", date: base.addingTimeInterval(-60 * 60 * 5), read: false),
-    DemoNotice(id: "n3", title: "7일 연속 학습!", body: "꾸준히 하고 있어요. 하나마루 도장을 받았어요.", date: base.addingTimeInterval(-60 * 60 * 30), read: true),
-    DemoNotice(id: "n4", title: "결제가 끝났어요", body: "「편의점에서 쓰는 한마디」 1개월 수강을 시작했어요.", date: base.addingTimeInterval(-60 * 60 * 72), read: true),
-  ]
+  /// 알림 — 시각은 `now` 에서 거꾸로(20분 · 5시간 · 30시간 · 72시간 전)
+  nonisolated static func sampleNotices(now: Date) -> [DemoNotice] {
+    [
+      DemoNotice(id: "n1", title: "오늘의 복습 시간이에요", body: "어제 배운 「お疲れさまです」를 다시 들어 볼까요?", date: now.addingTimeInterval(-60 * 20), read: false),
+      DemoNotice(id: "n2", title: "새 클래스가 열렸어요", body: "「아르바이트 면접」 클래스를 20% 할인으로 만나 보세요.", date: now.addingTimeInterval(-60 * 60 * 5), read: false),
+      DemoNotice(id: "n3", title: "7일 연속 학습!", body: "꾸준히 하고 있어요. 하나마루 도장을 받았어요.", date: now.addingTimeInterval(-60 * 60 * 30), read: true),
+      DemoNotice(id: "n4", title: "결제가 끝났어요", body: "「편의점에서 쓰는 한마디」 1개월 수강을 시작했어요.", date: now.addingTimeInterval(-60 * 60 * 72), read: true),
+    ]
+  }
 }
 
-/// 숫자 글자 — 4.8 처럼 소수 한 자리(언어 설정과 상관없이 같은 모양)
+/// 숫자 글자 — 언어 설정과 상관없이 같은 모양(4.8 · 1,204 · 19,000원)
 enum DemoFormat {
   static func oneDecimal(_ v: Double) -> String {
     v.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "en_US_POSIX")))
+  }
+
+  static func count(_ n: Int) -> String {
+    n.formatted(.number.locale(Locale(identifier: "ko-KR")))
   }
 
   static func won(_ v: Double) -> String {

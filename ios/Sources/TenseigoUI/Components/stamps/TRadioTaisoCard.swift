@@ -93,6 +93,8 @@ public struct TRadioTaisoCard: View {
       Text(day.label)
         .tenseigoText(ts.type.caption)
         .monospacedDigit()
+        // 7칸 격자라 칸 폭이 정해져 있다 — 두 자리 날짜가 말줄임되지 않는 크기까지(TStampRally 번호 · TCalendar 날짜 칸과 같은 상한)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .foregroundStyle(day.weekend ? ts.colors.accentStrong : ts.colors.textSubtle)
         .padding(.top, TenseigoSpace.s1)
         .padding(.leading, inset)

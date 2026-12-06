@@ -12,6 +12,8 @@ struct IndexBarPage: View {
     VStack(alignment: .leading, spacing: TenseigoSpace.s2) {
       Text("글자를 누르거나 막대 위를 끌면 그 구역으로 갑니다. 끄는 동안 옆에 큰 글자가 뜨고, 글자가 바뀔 때 선택 진동이 울립니다. 빈 구역(や)은 흐리게 두고 건너뜁니다.")
         .tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+        // 아래 목록이 남은 높이를 다 가져가도 큰 글자에서 설명이 눌려 잘리지 않게
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, TenseigoSpace.s4)
       ScrollViewReader { proxy in
         List {

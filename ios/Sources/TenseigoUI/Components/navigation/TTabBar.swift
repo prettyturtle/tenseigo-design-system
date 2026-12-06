@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// TTabBar 의 탭 하나 — 아이콘 · 라벨 · 새 소식 배지
 public struct TTabBarItem: Identifiable, Sendable {
@@ -25,6 +28,7 @@ public struct TTabBarItem: Identifiable, Sendable {
 
 /// 앱 아래 탭 막대(탭 3~5개). 고른 탭의 아이콘 뒤 알약이 미끄러지고 아이콘이 톡 튄다. 고른 탭을 다시 누르면 작게 눌렸다 돌아오고 `onReselect`(맨 위로 등)를 부른다.
 /// 바탕은 아래 안전 영역(홈 표시줄)까지 칠한다 — TAppScreen 의 bottom 이나 `.safeAreaInset(edge: .bottom)` 에 둔다. 탭 바꿈 · 다시 누름에 선택 진동.
+/// 화면 키보드가 떠 있는 동안은 막대를 접는다 — 시스템 탭 막대처럼 키보드 뒤에 남고, 키보드 위로 따라 올라와 내용 자리를 줄이지 않는다.
 public struct TTabBar: View {
   private let items: [TTabBarItem]
   private let binding: Binding<String>?
@@ -37,6 +41,8 @@ public struct TTabBar: View {
   /// 사용자가 누를 때만 늘린다 — 앱이 탭을 바꿀 때는 울리지 않게
   @State private var tick = 0
   @Namespace private var pill
+  /// 화면 아래에 붙은 화면 키보드가 떠 있는가 — 안전 영역은 놓인 자리마다 달라 키보드 알림으로 안다
+  @State private var keyboardDocked = false
   @Environment(\.tenseigo) private var ts
 
   /// 지금 탭을 부르는 쪽이 가진다
@@ -62,8 +68,37 @@ public struct TTabBar: View {
   }
 
   public var body: some View {
+    Group {
+      if keyboardDocked {
+        // 키보드가 떠 있으면 자리를 비운다 — 알림을 받는 뷰는 남겨 키보드가 내려가면 다시 그린다
+        Color.clear.frame(height: 0).accessibilityHidden(true)
+      } else {
+        bar
+      }
+    }
+    // 바깥에서 바꾼 탭도 누를 때와 같은 움직임으로 — 막대를 접은 동안에도 따라가게 바깥에 둔다
+    .onChange(of: binding?.wrappedValue) { _, next in
+      guard let next, next != own else { return }
+      withAnimation(motion) { own = next }
+    }
+    #if os(iOS)
+    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+      guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+      keyboardDocked = Self.keyboardDocked(frame: frame, screenHeight: (note.object as? UIScreen)?.bounds.height)
+    }
+    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardDocked = false }
+    #endif
+  }
+
+  /// 키보드가 화면 아래 가장자리에 붙어 떠 있는가 — 하드웨어 키보드(화면 밖) · 아이패드의 떠 있는 키보드는 막대를 가리지 않으므로 아니다
+  nonisolated static func keyboardDocked(frame: CGRect, screenHeight: CGFloat?) -> Bool {
+    guard frame.height > 0, let screenHeight else { return false }
+    return frame.minY < screenHeight && frame.maxY >= screenHeight - 1
+  }
+
+  private var bar: some View {
     let current = Self.resolved(own, items) ?? ""
-    HStack(spacing: 0) {
+    return HStack(spacing: 0) {
       ForEach(items) { item in
         TabBarButton(item: item, selected: item.id == current, pill: pill) { press(item.id, current: current) }
       }
@@ -75,11 +110,6 @@ public struct TTabBar: View {
     .tenseigoHaptic(.selection, trigger: tick)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(label ?? ts.messages.ui.tabBar)
-    // 바깥에서 바꾼 탭도 누를 때와 같은 움직임으로
-    .onChange(of: binding?.wrappedValue) { _, next in
-      guard let next, next != own else { return }
-      withAnimation(motion) { own = next }
-    }
   }
 
   private var motion: Animation? { ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.snappy }

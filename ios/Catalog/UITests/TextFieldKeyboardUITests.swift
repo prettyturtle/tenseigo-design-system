@@ -20,7 +20,7 @@ final class TextFieldKeyboardUITests: XCTestCase {
     field.typeText("abc12")
     let height = keyboard.frame.height
 
-    app.buttons["비밀번호 보기"].tap()
+    app.buttons["비밀번호 보기"].firstMatch.tap()
     assertKeyboardStays(keyboard, height: height, "보기")
     app.typeText("3")
     XCTAssertEqual(app.textFields["비밀번호"].value as? String, "abc123", "보기로 바꾼 뒤 친 글이 이어지지 않습니다")
@@ -32,13 +32,40 @@ final class TextFieldKeyboardUITests: XCTestCase {
     XCTAssertEqual((app.secureTextFields["비밀번호"].value as? String)?.count, 7, "가린 뒤 한 글자를 치자 앞 글이 지워졌습니다")
   }
 
+  /// 반환 키 「다음」이 바깥 .focused 로 다음 칸에 초점을 넘긴다 — 문서 사이트 「다음 칸으로」 예제와 같은 꼴
+  func testNextMovesFocusToTheNextField() throws {
+    let app = XCUIApplication()
+    app.launchArguments += ["-mode.language", "ko", "-mode.motion", "device", "-route", "component:TextField"]
+    app.launch()
+    let email = app.textFields["로그인 이메일"]
+    for _ in 0..<8 where !(email.exists && email.isHittable) { app.swipeUp() }
+    XCTAssertTrue(email.waitForExistence(timeout: 5), "로그인 이메일 칸이 없습니다")
+    email.tap()
+    guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else {
+      try noSoftKeyboard()
+      return
+    }
+    email.typeText("haru@example.com\n")
+    let pw = app.secureTextFields["로그인 비밀번호"]
+    let focused = NSPredicate(format: "hasKeyboardFocus == true")
+    let moved = XCTWaiter.wait(for: [expectation(for: focused, evaluatedWith: pw)], timeout: 3) == .completed
+    if !moved {
+      // 어디로 갔는지 남긴다 — 이메일 칸에 남았는지, 키보드가 내려갔는지
+      let shot = XCTAttachment(screenshot: app.screenshot())
+      shot.lifetime = .keepAlways
+      add(shot)
+      print("다음 칸 진단: 키보드 \(app.keyboards.firstMatch.exists) · 이메일 초점 \((email.value(forKey: "hasKeyboardFocus") as? Bool) ?? false) · 이메일 값 \(email.value ?? "")")
+    }
+    XCTAssertTrue(moved, "「다음」을 눌러도 비밀번호 칸으로 초점이 넘어가지 않습니다")
+  }
+
   /// 칸을 누르지 않고 눈 단추만 누르면 보기만 바뀐다 — 초점이 가서 키보드가 올라오면 안 된다
   func testRevealWithoutEditingOnlyToggles() throws {
     let app = XCUIApplication()
     app.launchArguments += ["-mode.language", "ko", "-mode.motion", "device", "-route", "component:TextField"]
     app.launch()
     XCTAssertTrue(app.secureTextFields["비밀번호"].waitForExistence(timeout: 15), "비밀번호 칸이 없습니다")
-    app.buttons["비밀번호 보기"].tap()
+    app.buttons["비밀번호 보기"].firstMatch.tap()
     XCTAssertTrue(app.textFields["비밀번호"].waitForExistence(timeout: 2), "보기로 바뀌지 않았습니다")
     let keyboardAfterReveal = app.keyboards.firstMatch.waitForExistence(timeout: 1.5)
     app.buttons["비밀번호 숨기기"].tap()

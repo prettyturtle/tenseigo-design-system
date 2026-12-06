@@ -68,15 +68,15 @@ public struct TBrand: View {
   }
 
   public var body: some View {
+    // 이름 · 뒤 글은 줄 수를 정하지 않는다 — 큰 글자에서 말줄임 대신 줄이 늘어난다(계약 largeText, 웹도 줄바꿈)
     let name = Text(brand)
       .tenseigoText(size == .sm ? ts.type.body : ts.type.headline, weight: size == .sm ? .bold : nil)
       .foregroundStyle(ts.colors.text)
-      .lineLimit(1)
     let full = HStack(spacing: TenseigoSpace.s2) {
       TBrandMark(mark: mark, size: size)
       if wordmark != .hidden { name }
       if let suffix {
-        Text(suffix).tenseigoText(ts.type.caption, weight: .medium).foregroundStyle(ts.colors.textMuted).lineLimit(1)
+        Text(suffix).tenseigoText(ts.type.caption, weight: .medium).foregroundStyle(ts.colors.textMuted)
       }
     }
     Group {

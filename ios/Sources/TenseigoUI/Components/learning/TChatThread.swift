@@ -396,6 +396,8 @@ public struct TChatThread<Composer: View>: View {
           Text(look.text).tenseigoText(ts.type.caption)
         }
         .foregroundStyle(look.color)
+        // 아이콘과 글을 한 요소로 — 따로 두면 접근성 검사가 ✓✓ 그림을 이름 없는 작은 단추로 본다
+        .accessibilityElement(children: .combine)
       }
       if let time = m.time { Text(time).tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textSubtle) }
     }
