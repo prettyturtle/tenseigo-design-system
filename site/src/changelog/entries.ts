@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.9.0',
+    date: '2026-12-06',
     items: [
       { type: 'added', text: 'ChatThread 의 메시지에 plain 을 더했습니다 — 한 대화에서 그 말만 일반 채팅 글(true) 또는 후리가나가 붙은 대사(false)로 그립니다. 대사 모양 · revealable 기본값 · 글 문단 모양이 그 말의 값을 따르고, 주지 않으면 지금처럼 대화의 plain 을 따릅니다', page: '/learning/chat-thread' },
       { type: 'added', text: 'ChatThread 와 SpeakerBubble 에 plainRuby 를 더했습니다 — 글 그대로인 줄 안의 {漢字|かんじ} 만 후리가나로 그리고, 나머지 글 · 줄바꿈 · 본문 크기는 그대로입니다. 일본어로 읽히는 것은 후리가나 조각뿐이고, 학습자가 친 말처럼 { } 를 글 그대로 둘 말에는 메시지 plainRuby: false 를 줍니다. 주지 않으면 지금처럼 { } 를 글 그대로 보여 줍니다', page: '/learning/chat-thread' },
