@@ -1353,6 +1353,15 @@ public enum TenseigoComponent {
     public static var googleGPink: Color { Color(tenseigoHex: 0xFF5B8B) }
   }
 
+  public enum DeviceFrame {
+    /// 금속 테 · 옆 버튼의 어두운 면
+    public static var metal: Color { Color(tenseigoHex: 0x1E1E21) }
+    /// 금속 테 · 옆 버튼에 빛이 닿는 면, 테 안쪽 선
+    public static var metalHighlight: Color { Color(tenseigoHex: 0x55555D) }
+    /// 화면 둘레 검은 테와 화면 위 카메라 자리
+    public static var bezel: Color { Color(tenseigoHex: 0x0A0A0B) }
+  }
+
   public enum IconButton {
     public static var sizeSm: CGFloat { 32 }
     public static var sizeMd: CGFloat { 40 }

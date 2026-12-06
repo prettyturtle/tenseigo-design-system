@@ -5,7 +5,7 @@ import { SegmentedControl } from '@tenseigo/ui/inputs/SegmentedControl';
 import { modeVars } from '@tenseigo/ui/lib/modeVars';
 import { AppScreen } from '@tenseigo/ui/navigation/AppScreen';
 import { TopBar } from '@tenseigo/ui/navigation/TopBar';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ContractPanel, Example, PageHeader, PropsTable, Section, Variant, VariantGrid, type PageMeta } from '../../kit';
 import { A11yNotes } from '../backoffice/AdminKit.tsx';
 
@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   title: 'DeviceFrame',
   category: 'data-display',
   order: 32,
-  description: '미리보기 틀 — 휴대폰(태블릿) · 브라우저 창 모양 안에 화면 내용을 넣습니다. 백오피스의 학습 화면 미리보기와 메인 사이트의 앱 화면 소개에 씁니다. 실제 기기 · 상표 그림은 쓰지 않습니다.',
+  description: '미리보기 틀 — 휴대폰(태블릿) · 브라우저 창 모양 안에 화면 내용을 넣습니다. 백오피스의 학습 화면 미리보기와 메인 사이트의 앱 화면 소개에 씁니다. 기본 모양은 토큰 면과 선으로만 그리고, 실물 모양(variant="realistic")은 요즘 대표 휴대폰의 비율을 따릅니다. 어느 쪽이든 로고 · 상표는 그리지 않습니다.',
   status: 'beta',
 };
 
@@ -35,7 +35,8 @@ function SampleScreen() {
   );
 }
 
-function Composed() {
+/** 화면 모드 바꾸기 + 그 모드로 감싼 칸 — 모드 · 계절은 틀 밖에서 감싼다(틀은 바꾸기 버튼을 갖지 않는다) */
+function Themed({ className, children }: { className: string; children: ReactNode }) {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   return (
     <div className="flex w-full flex-col items-center gap-4">
@@ -48,11 +49,8 @@ function Composed() {
         value={theme}
         onValueChange={(v) => setTheme(v as 'light' | 'dark')}
       />
-      {/* 모드 · 계절은 틀 밖에서 감싼다 — 틀은 바꾸기 버튼을 갖지 않는다 */}
-      <div data-theme={theme} style={modeVars(theme, 'spring')} className="flex w-full justify-center">
-        <DeviceFrame>
-          <SampleScreen />
-        </DeviceFrame>
+      <div data-theme={theme} style={modeVars(theme, 'spring')} className={className}>
+        {children}
       </div>
     </div>
   );
@@ -82,7 +80,11 @@ export default function DeviceFramePage() {
 }`,
           }}
         >
-          <Composed />
+          <Themed className="flex w-full justify-center">
+            <DeviceFrame>
+              <SampleScreen />
+            </DeviceFrame>
+          </Themed>
         </Example>
         <Example
           align="stretch"
@@ -105,6 +107,41 @@ export default function DeviceFramePage() {
               <SampleScreen />
             </DeviceFrame>
           </div>
+        </Example>
+        <Example
+          title="실물 모양"
+          description="variant='realistic' 은 요즘 대표 휴대폰의 비율(화면 402 × 874)을 따라 금속 테 · 옆 버튼 · 화면 위 카메라 자리 · 상태 줄 · 홈 표시를 그립니다. 화면 폭은 size 의 폭(md 390 · sm 320)이고, 칸이 더 좁으면 모든 치수가 같은 비율로 줄어듭니다. 기기 몸체는 밝게 · 어둡게와 상관없이 어둡고, 상태 줄 · 홈 표시는 화면 내용의 모드를 따릅니다. safeArea 를 끄면 내용이 상태 줄 밑까지 깔립니다. 태블릿(lg)에는 실물 모양이 없어 기본 모양으로 그립니다."
+          code={{
+            web: `<div data-theme={theme} style={modeVars(theme, 'spring')}>
+  <DeviceFrame variant="realistic">
+    <SceneScreen />
+  </DeviceFrame>
+  <DeviceFrame variant="realistic" size="sm">
+    <SceneScreen />
+  </DeviceFrame>
+</div>`,
+            swift: `HStack(alignment: .top) {
+  TDeviceFrame(variant: .realistic) { SceneScreen() }
+  TDeviceFrame(variant: .realistic, size: .sm) { SceneScreen() }
+}
+.environment(\\.tenseigoTheme, theme)`,
+            kotlin: `TenseigoTheme(theme = theme, season = Season.Spring) {
+  Row {
+    TDeviceFrame(variant = DeviceVariant.Realistic) { SceneScreen() }
+    TDeviceFrame(variant = DeviceVariant.Realistic, size = DeviceSize.Sm) { SceneScreen() }
+  }
+}`,
+          }}
+        >
+          {/* md · sm 을 나란히 — 좁은 칸에서는 아래로 넘어간다 */}
+          <Themed className="flex w-full flex-wrap items-start justify-center gap-6">
+            <DeviceFrame variant="realistic">
+              <SampleScreen />
+            </DeviceFrame>
+            <DeviceFrame variant="realistic" size="sm">
+              <SampleScreen />
+            </DeviceFrame>
+          </Themed>
         </Example>
         <Example
           title="높이 고정 · 안쪽이 스스로 굴러감"
@@ -149,12 +186,17 @@ export default function DeviceFramePage() {
               <SampleScreen />
             </DeviceFrame>
           </Variant>
+          <Variant label='realistic · safeArea={false}' note="내용이 상태 줄 밑까지">
+            <DeviceFrame variant="realistic" size="sm" safeArea={false}>
+              <SampleScreen />
+            </DeviceFrame>
+          </Variant>
         </VariantGrid>
       </Section>
       <Section title="접근성">
         <A11yNotes
           items={[
-            '틀은 이름 「휴대폰 미리보기」 · 「브라우저 미리보기」의 묶음(role=group)입니다. 상태 줄 · 홈 표시 · 주소 줄은 장식이라 읽지 않습니다.',
+            '틀은 이름 「휴대폰 미리보기」 · 「브라우저 미리보기」의 묶음(role=group)입니다. 상태 줄 · 홈 표시 · 주소 줄은 장식이라 읽지 않습니다. 실물 모양의 금속 테 · 옆 버튼 · 카메라 자리와 상태 줄의 시각 · 신호 표시도 장식이라 읽지 않습니다.',
             '화면은 따로 굴러가는 칸이라 Tab 으로 들어가 화살표 · Page Up/Down 으로 굴립니다.',
             '실제 휴대폰의 안전 영역(env(safe-area-inset-*))은 바꾸지 못합니다. 안에서 여백이 필요하면 --device-safe-top · --device-safe-bottom 을 읽습니다.',
           ]}

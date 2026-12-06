@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/data-display/DeviceFrame.page.tsx:74
+// site/src/pages/data-display/DeviceFrame.page.tsx:72
 struct DocSnippet_Data_Display_DeviceFrame_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -14,7 +14,7 @@ struct DocSnippet_Data_Display_DeviceFrame_1: View {
   }
 }
 
-// site/src/pages/data-display/DeviceFrame.page.tsx:95
+// site/src/pages/data-display/DeviceFrame.page.tsx:97
 struct DocSnippet_Data_Display_DeviceFrame_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -24,8 +24,20 @@ struct DocSnippet_Data_Display_DeviceFrame_2: View {
   }
 }
 
-// site/src/pages/data-display/DeviceFrame.page.tsx:118
+// site/src/pages/data-display/DeviceFrame.page.tsx:123
 struct DocSnippet_Data_Display_DeviceFrame_3: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    HStack(alignment: .top) {
+      TDeviceFrame(variant: .realistic) { <#T##SceneScreen()##EmptyView#> }
+      TDeviceFrame(variant: .realistic, size: .sm) { <#T##SceneScreen()##EmptyView#> }
+    }
+    .environment(\.tenseigoTheme, <#theme#>)
+  }
+}
+
+// site/src/pages/data-display/DeviceFrame.page.tsx:155
+struct DocSnippet_Data_Display_DeviceFrame_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TDeviceFrame(height: 480, scroll: .none) {

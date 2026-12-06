@@ -38,6 +38,11 @@ export interface AudioClipPlayerProps {
   onRegenerate?: () => void;
   /** 한 줄짜리 — 대사 행 편집기 안에 넣을 때 */
   compact?: boolean;
+  /**
+   * 음성 인식 검수(유사도 배지 · 들린 말)를 보인다. 기본 true.
+   * false 면 재생만 하는 플레이어 — score · threshold · expected · transcript 를 줘도 그리지 않고, 검수 줄에서는 목소리 · 다시 생성만 남는다
+   */
+  review?: boolean;
   /** 재생 속도 고르기 (예: [0.75, 1, 1.25, 1.5]) — 누를 때마다 다음 속도로 넘어간다. 없으면 버튼이 없다 */
   rates?: number[];
   /** 처음 속도. 기본: rates 에 1 이 있으면 1, 없으면 첫 값 */
@@ -56,7 +61,7 @@ export const clock = (s: number) => {
 };
 
 /**
- * 생성된 대사 음성 한 토막 — 파형(누르거나 ←→ 로 옮기기), 재생, 받아쓰기 검수 점수, 다시 생성.
+ * 생성된 대사 음성 한 토막 — 파형(누르거나 ←→ 로 옮기기), 재생, 받아쓰기 검수 점수(review 로 끔), 다시 생성.
  * 진행 표시는 SVG 안에서만 바뀌고 시간 칸은 폭이 고정이라 재생 중에 주변이 움직이지 않는다.
  */
 export function AudioClipPlayer({
@@ -73,6 +78,7 @@ export function AudioClipPlayer({
   error,
   onRegenerate,
   compact = false,
+  review = true,
   rates,
   defaultRate,
   onRateChange,
@@ -159,7 +165,7 @@ export function AudioClipPlayer({
       onKeyDown={ready ? onWaveKey : undefined}
       onPointerDown={onWavePointer}
       onPointerMove={onWavePointer}
-      className={cn('relative min-w-0 flex-1 touch-none rounded-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus', compact ? 'h-7' : 'h-10', ready && 'cursor-pointer')}
+      className={cn('relative', !review && !compact ? 'min-w-24' : 'min-w-0', 'flex-1 touch-none rounded-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus', compact ? 'h-7' : 'h-10', ready && 'cursor-pointer')}
     >
       {status === 'ready' && (
         <svg viewBox={`0 0 ${W} 40`} preserveAspectRatio="none" className="block size-full" aria-hidden>
@@ -185,6 +191,8 @@ export function AudioClipPlayer({
           ))}
         </div>
       )}
+      {/* 검수 칸이 없으면 「생성 중…」 글이 보일 자리가 없어 화면 읽기로만 읽을 수 있게 둔다 */}
+      {!review && status === 'generating' && <span className="sr-only">{t.clipGenerating}</span>}
       {(status === 'failed' || status === 'missing') && (
         <div className={cn('flex size-full items-center gap-1.5 rounded-sm px-2 text-caption', status === 'failed' ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-text-muted')}>
           <Icon icon={status === 'failed' ? CircleAlert : Sparkles} size="sm" className="shrink-0" />
@@ -195,7 +203,8 @@ export function AudioClipPlayer({
   );
 
   const badge =
-    score !== undefined && status === 'ready' ? (
+    review &&
+    (score !== undefined && status === 'ready' ? (
       <span
         title={fill(t.clipScoreTitle, { n: Math.round(threshold * 100) })}
         className={cn(
@@ -209,7 +218,7 @@ export function AudioClipPlayer({
       </span>
     ) : (
       <span className="w-23 shrink-0 text-caption text-text-subtle">{status === 'generating' ? t.clipGenerating : t.clipNoScore}</span>
-    );
+    ));
 
   const regen = onRegenerate && (
     compact ? (
@@ -297,10 +306,11 @@ export function AudioClipPlayer({
       </div>
     );
 
-  const [, heard] = expected !== undefined && transcript !== undefined ? diffText(expected, transcript) : [undefined, undefined];
+  const [, heard] = review && expected !== undefined && transcript !== undefined ? diffText(expected, transcript) : [undefined, undefined];
   return (
     <div role="group" aria-label={label} className={cn('flex min-w-0 flex-col gap-2.5 rounded-md bg-surface p-3 shadow-[inset_0_0_0_1px_var(--color-border)]', className)}>
-      <div className="flex min-w-0 items-center gap-3">
+      {/* 재생만 할 때는 파형에 최소 폭을 두어, 좁은 칸(320 등)에서 파형이 0 으로 줄기 전에 속도 버튼이 다음 줄 오른쪽으로 내려간다. 검수 모양은 그림을 바꾸지 않으려고 그대로 둔다 */}
+      <div className={review ? 'flex min-w-0 items-center gap-3' : 'flex min-w-0 flex-wrap items-center justify-end gap-3 gap-y-2'}>
         {play}
         {wave}
         <span className="w-21 shrink-0 text-right text-caption text-text-muted tabular-nums">
@@ -308,35 +318,49 @@ export function AudioClipPlayer({
         </span>
         {rateButton}
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        {badge}
-        {/* 줄을 바꾸는 글이라 좁아지면 글자마다 꺾이지 않게 최소 폭을 두고, 모자라면 한 줄 전체를 내린다 */}
-        <span className="flex min-w-60 flex-1 items-baseline gap-1.5 text-caption">
-          <span className="shrink-0 text-text-subtle">{t.clipHeard}</span>
-          {/* 들린 말은 정답과 견줘 읽어야 하므로 자르지 않고 줄을 바꾼다 */}
-          <span lang="ja" className="jp min-w-0 flex-1 break-words text-text">
-            {status !== 'ready' || !transcript
-              ? '—'
-              : heard
-                ? heard.map((p, i) =>
-                    p.changed ? (
-                      <mark key={i} className="bg-danger-soft px-0.5 text-danger">
-                        {p.text}
-                      </mark>
-                    ) : (
-                      p.text
-                    ),
-                  )
-                : transcript}
+      {review ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+          {badge}
+          {/* 줄을 바꾸는 글이라 좁아지면 글자마다 꺾이지 않게 최소 폭을 두고, 모자라면 한 줄 전체를 내린다 */}
+          <span className="flex min-w-60 flex-1 items-baseline gap-1.5 text-caption">
+            <span className="shrink-0 text-text-subtle">{t.clipHeard}</span>
+            {/* 들린 말은 정답과 견줘 읽어야 하므로 자르지 않고 줄을 바꾼다 */}
+            <span lang="ja" className="jp min-w-0 flex-1 break-words text-text">
+              {status !== 'ready' || !transcript
+                ? '—'
+                : heard
+                  ? heard.map((p, i) =>
+                      p.changed ? (
+                        <mark key={i} className="bg-danger-soft px-0.5 text-danger">
+                          {p.text}
+                        </mark>
+                      ) : (
+                        p.text
+                      ),
+                    )
+                  : transcript}
+            </span>
           </span>
-        </span>
-        {voice && (
-          <span className="truncate text-caption text-text-subtle" title={voice} data-truncate="">
-            {voice}
-          </span>
-        )}
-        {regen}
-      </div>
+          {voice && (
+            <span className="truncate text-caption text-text-subtle" title={voice} data-truncate="">
+              {voice}
+            </span>
+          )}
+          {regen}
+        </div>
+      ) : (
+        // 재생만 할 때는 목소리 · 다시 생성이 있을 때만 줄을 둔다 — 빈 줄이 남으면 검수를 안 한 것처럼 보인다
+        (voice || regen) && (
+          <div className="flex min-w-0 items-center justify-end gap-3">
+            {voice && (
+              <span className="min-w-0 flex-1 truncate text-caption text-text-subtle" title={voice} data-truncate="">
+                {voice}
+              </span>
+            )}
+            {regen}
+          </div>
+        )
+      )}
       {media}
     </div>
   );

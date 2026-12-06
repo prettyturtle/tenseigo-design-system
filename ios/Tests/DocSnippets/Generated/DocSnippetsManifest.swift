@@ -2,7 +2,7 @@
 
 /// 감싼 조각 수 · 건너뛴(// snippet: partial) 조각 — DocSnippetsTests 가 출력한다
 enum DocSnippetsManifest {
-  static let compiled = 409
+  static let compiled = 411
   static let skipped: [String] = [
     "site/src/pages/actions/BottomCTA.page.tsx:138",
     "site/src/pages/actions/Button.page.tsx:179",
