@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI DeviceFrame 에 variant(.default · .realistic)를 더했습니다(웹 0.10.0 과 같음) — .realistic 은 요즘 대표 휴대폰 비율의 금속 테 · 옆 버튼 · 카메라 자리 · 상태 줄 · 홈 표시를 그리고, 칸이 좁으면 모든 치수가 같은 비율로 줄어듭니다. 주지 않으면 지금 모양 그대로입니다', page: '/data-display/device-frame' },
       { type: 'changed', text: 'SwiftUI RotatingWords 의 자리 폭이 지금 낱말을 따라갑니다(slotWidth 기본 .current) — 바뀔 때 폭이 부드럽게 늘고 줄어 뒤 글이 따라옵니다. 예전처럼 가장 긴 낱말 폭에 고정하려면 slotWidth: .longest 를 줍니다', page: '/marketing/rotating-words' },
       { type: 'fixed', text: 'SwiftUI RotatingWords 가 가운데 맞춤에서 앞뒤 빈칸을 잃던 것과, 큰 글자에서 앞 글 · 뒤 글이 글자마다 접히던 것을 고쳤습니다 — 줄이 모자라면 조각째 다음 줄로 갑니다', page: '/marketing/rotating-words' },
       { type: 'fixed', text: 'SwiftUI Dialog 의 onClosed 에서 다음 창을 열면 뜨지 않던 것을 고쳤습니다 — 앞 창이 완전히 내려간 뒤에 onClosed 를 부릅니다', page: '/overlays/dialog' },

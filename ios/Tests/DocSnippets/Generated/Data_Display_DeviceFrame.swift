@@ -9,8 +9,8 @@ struct DocSnippet_Data_Display_DeviceFrame_1: View {
   var body: some View {
     TDeviceFrame {
       <#T##SceneScreen()##EmptyView#>
-        .tenseigo(theme: <#theme#>)   // 화면 모드는 안쪽 내용에 건다
     }
+    .tenseigo(theme: <#theme#>)   // 화면 모드는 틀 바깥에 — 화면 바탕 · 안전 영역도 이 모드를 따른다
   }
 }
 
@@ -32,7 +32,7 @@ struct DocSnippet_Data_Display_DeviceFrame_3: View {
       TDeviceFrame(variant: .realistic) { <#T##SceneScreen()##EmptyView#> }
       TDeviceFrame(variant: .realistic, size: .sm) { <#T##SceneScreen()##EmptyView#> }
     }
-    .environment(\.tenseigoTheme, <#theme#>)
+    .tenseigo(theme: <#theme#>)   // 몸체는 모드와 상관없이 어둡고, 상태 줄 · 홈 표시는 이 모드를 따른다
   }
 }
 
