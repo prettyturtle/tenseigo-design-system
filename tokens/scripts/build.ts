@@ -280,6 +280,8 @@ StyleDictionary.registerFormat({
     const lit = (k: string) => base.entries.get(k)!.emit;
     const rad = ['sm', 'md', 'lg', 'xl', 'full'].map((r) => `  --radius-${r}: ${lit(`--radius-${r}`)};`);
     const bp = ['sm', 'md', 'lg', 'xl'].map((b) => `  --breakpoint-${b}: ${lit(`--breakpoint-${b}`)};`);
+    // 컨테이너 쿼리 기준 폭(container.*) — Tailwind 기본 --container-* (max-w-md 등이 쓴다)는 지우지 않고 이름만 더한다
+    const containers = [...base.entries].filter(([k]) => k.startsWith('--container-')).map(([k]) => `  ${k}: ${lit(k)};`);
     const text = typeRoles.filter((r) => r !== 'pron').flatMap((r) => {
       const n = kebab(r);
       return [
@@ -302,6 +304,7 @@ StyleDictionary.registerFormat({
       ...rad,
       '  --breakpoint-*: initial;',
       ...bp,
+      ...containers,
       '  --font-*: initial;',
       ...['sans', 'jp', 'mono'].map((f) => `  --font-${f}: ${lit(`--font-${f}`)};`),
       `  --spacing: ${lit('--space-1')};`,

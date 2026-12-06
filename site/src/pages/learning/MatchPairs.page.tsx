@@ -1,6 +1,7 @@
 import { Button } from '@tenseigo/ui/actions/Button';
 import { MatchPairs, type MatchStats } from '@tenseigo/ui/learning/MatchPairs';
 import contract from '@tenseigo/ui/learning/MatchPairs.contract.json';
+import { cn } from '@tenseigo/ui/lib/cn';
 import { RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { ContractPanel, Example, PageHeader, PropsTable, Section, type PageMeta } from '../../kit';
@@ -18,6 +19,20 @@ const PAIRS = [
   { id: 'inu', word: '{犬|いぬ}', pron: '이누', meaning: '개' },
   { id: 'mizu', word: '{水|みず}', pron: '미즈', meaning: '물' },
   { id: 'hana', word: '{花|はな}', pron: '하나', meaning: '꽃' },
+];
+
+// 다섯 글자 인사말 — 좁은 칸에서 낱말이 끊기지 않는지 보는 예제(스모크가 잰다)
+const GREETINGS = [
+  { id: 'konnichiwa', word: 'こんにちは', pron: '곤니치와', meaning: '안녕하세요' },
+  { id: 'hajimemashite', word: '{初|はじ}めまして', pron: '하지메마시테', meaning: '처음 뵙겠습니다' },
+  { id: 'arigatou', word: 'ありがとう', pron: '아리가토', meaning: '고마워요' },
+  { id: 'sumimasen', word: 'すみません', pron: '스미마셍', meaning: '실례합니다' },
+];
+// 대화 카드 안 MatchPairs 폭 — 화면 372 · 360 · 320 쯤
+const NARROW = [
+  { width: 300, max: 'max-w-75' },
+  { width: 288, max: 'max-w-72' },
+  { width: 248, max: 'max-w-62' },
 ];
 
 function Game() {
@@ -80,6 +95,33 @@ export default function MatchPairsPage() {
         >
           <div className="w-full max-w-md">
             <MatchPairs pairs={PAIRS} defaultMatched={['inu', 'hana']} />
+          </div>
+        </Example>
+        <Example
+          title="좁은 칸"
+          description="대화 카드 안처럼 담는 폭이 좁을 때입니다. 글이 칸에 들어가지 않으면 도장 자리가 없는 왼쪽 여백을 줄여 쓰고, 그래도 넘치면 칸 안에서 줄을 바꿉니다. 칸이 줄 폭을 넘지 않습니다. 담는 폭이 296px(container.matchPairs)보다 좁으면 낱말 글자를 한 단계 작게 그려 다섯 글자 낱말이 한 줄에 들어갑니다. 296px 이상에서 글이 들어가는 칸은 넓은 화면과 모양이 같습니다. 칸 높이는 지금처럼 모든 칸을 가장 높은 칸에 맞춥니다."
+          code={{
+            web: `<div className="w-full max-w-75">
+  <MatchPairs pairs={[{ id: 'konnichiwa', word: 'こんにちは', pron: '곤니치와', meaning: '안녕하세요' }, …]} />
+</div>`,
+            swift: `TMatchPairs(pairs: [MatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"), …])
+  .frame(maxWidth: 300)`,
+            kotlin: `TMatchPairs(
+  pairs = listOf(MatchPair(id = "konnichiwa", word = "こんにちは", pron = "곤니치와", meaning = "안녕하세요"), …),
+  modifier = Modifier.widthIn(max = 300.dp),
+)`,
+          }}
+        >
+          <div className="flex w-full flex-col items-center gap-6">
+            {NARROW.map(({ width, max }, i) => (
+              <div key={width} data-smoke-narrow={width} className={cn('flex w-full flex-col gap-2', max)}>
+                <span className="text-caption text-text-muted">폭 {width}px</span>
+                {/* 가운데 맞춘 flex 줄 안에서도 담는 폭을 채우는지 스모크가 본다 */}
+                <div className="flex justify-center">
+                  <MatchPairs pairs={GREETINGS} defaultMatched={i === 0 ? ['hajimemashite'] : []} />
+                </div>
+              </div>
+            ))}
           </div>
         </Example>
       </Section>
