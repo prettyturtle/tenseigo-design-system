@@ -166,6 +166,27 @@ TSpeakerBubble(
         </Example>
 
         <Example
+          title="한국어 글 안의 후리가나 — plainRuby"
+          description="plain 과 함께 plainRuby 를 주면 글 그대로인 대사 안의 {漢字|かんじ} 만 후리가나로 그립니다. 글자 크기와 줄바꿈은 plain 그대로이고, 일본어로 읽히는 것은 후리가나가 붙은 낱말뿐입니다. 한국어 설명에 일본어 낱말을 섞을 때 씁니다. 빼면 plain 처럼 { } 를 쓴 글 그대로 보여 줍니다."
+          code={{
+            web: `<SpeakerBubble name="튜터" avatarText="튜" plain plainRuby revealable={false}
+  line={'「{名前|なまえ}」는 이름이라는 뜻이에요.\\n「お{名前|なまえ}は？」 하고 물어봐요.'} />`,
+            swift: `TSpeakerBubble(
+  name: "튜터", avatarText: "튜", line: "「{名前|なまえ}」는 이름이라는 뜻이에요.\\n「お{名前|なまえ}は？」 하고 물어봐요.",
+  revealable: false, plain: true, plainRuby: true
+)`,
+            kotlin: `TSpeakerBubble(
+  name = "튜터", avatarText = "튜", line = "「{名前|なまえ}」는 이름이라는 뜻이에요.\\n「お{名前|なまえ}は？」 하고 물어봐요.",
+  revealable = false, plain = true, plainRuby = true,
+)`,
+          }}
+        >
+          <div data-smoke-plain-ruby className="flex w-full max-w-lg flex-col gap-4">
+            <SpeakerBubble name="튜터" avatarText="튜" plain plainRuby revealable={false} line={'「{名前|なまえ}」는 이름이라는 뜻이에요.\n「お{名前|なまえ}は？」 하고 물어봐요.'} />
+          </div>
+        </Example>
+
+        <Example
           title="이어 말하기 · 이름과 얼굴 숨기기 — identity"
           description="같은 사람이 이어 말하면 두 번째 말풍선부터 identity=&quot;continued&quot; 로 얼굴 자리를 비우고 이름 줄과 꼬리 모서리를 뺍니다. 얼굴 자리는 같은 크기 빈 칸이라 말풍선 줄이 맞습니다. identity=&quot;hidden&quot; 은 얼굴과 이름 줄을 그리지 않습니다(이름이 위 막대에 있는 화면의 내 말 등). 읽어 주는 이름 「…의 대사」는 둘 다 그대로이고, 빼면 지금 모양(show) 그대로입니다."
           code={{

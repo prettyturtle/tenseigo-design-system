@@ -42,11 +42,15 @@ public struct TChatMessage: Identifiable {
   public let pending: TChatPending?
   /// 임시 줄 — 기다리는 동안 맨 끝에 두는 뼈대 말풍선처럼 곧 사라지거나 같은 id 로 풀릴 줄. 새 말 판정(animateNew) · 「새 메시지 보기」의 기준점으로 삼지 않고, 화면 읽기에서 숨긴다
   public let transient: Bool
+  /// 이 말만 일반 채팅 글로(true) · 후리가나 대사로(false) — nil 이면 대화의 plain. 한국어 설명과 일본어 대사를 한 대화에 섞을 때
+  public let plain: Bool?
+  /// 이 말이 plain 일 때 `{漢字|かんじ}` 만 후리가나로 그릴지 — nil 이면 대화의 plainRuby. 학습자가 친 글처럼 { | } 를 글 그대로 둘 말은 false
+  public let plainRuby: Bool?
   public let footer: AnyView?
 
   /// `line` 은 `{漢字|かんじ}` 표기(plain 대화면 글 그대로). `revealable` 은 상대 대사를 가려 둘지(기본: 일반 대화가 아니면 가림, 내 말은 늘 보임).
   /// `avatarSrc` 는 얼굴 그림 주소. `onRetry` 는 status 가 failed 일 때 「다시 시도」. `pending` 은 보내는 중 · 받아 적는 중(status 와 따로 — 글자 줄 없이 옅게만). `footer` 는 말풍선 아래 줄(보통 `AnyView(TAudioButton(src:, size: .sm))` — 다시 듣기)
-  public init(id: String, side: Side, name: String? = nil, line: String, pron: String? = nil, meaning: String? = nil, time: String? = nil, avatarText: String? = nil, avatarSrc: String? = nil, tone: TAvatarTone? = nil, revealable: Bool? = nil, status: Status? = nil, onRetry: (() -> Void)? = nil, quote: Quote? = nil, divider: String? = nil, continued: Bool = false, pending: TChatPending? = nil, transient: Bool = false, footer: AnyView? = nil) {
+  public init(id: String, side: Side, name: String? = nil, line: String, pron: String? = nil, meaning: String? = nil, time: String? = nil, avatarText: String? = nil, avatarSrc: String? = nil, tone: TAvatarTone? = nil, revealable: Bool? = nil, status: Status? = nil, onRetry: (() -> Void)? = nil, quote: Quote? = nil, divider: String? = nil, continued: Bool = false, pending: TChatPending? = nil, transient: Bool = false, plain: Bool? = nil, plainRuby: Bool? = nil, footer: AnyView? = nil) {
     self.id = id
     self.side = side
     self.name = name
@@ -65,6 +69,8 @@ public struct TChatMessage: Identifiable {
     self.continued = continued
     self.pending = pending
     self.transient = transient
+    self.plain = plain
+    self.plainRuby = plainRuby
     self.footer = footer
   }
 }
@@ -88,6 +94,7 @@ public struct TChatThread<Composer: View>: View {
   private let meName: String?
   private let label: String?
   private let plain: Bool
+  private let plainRuby: Bool
   private let otherStyle: TChatOtherStyle
   private let showMeIdentity: Bool
   private let fitMine: Bool
@@ -112,16 +119,17 @@ public struct TChatThread<Composer: View>: View {
 
   private static var bottomID: String { "tenseigo-chat-bottom" }
 
-  /// `typing` 을 주면 그 사람이 입력 중인 점 세 개가 맨 아래에. `plain` 은 일반 채팅(대사를 풀지 않고 상대 말도 가리지 않는다). `composer` 는 아래 입력 자리.
+  /// `typing` 을 주면 그 사람이 입력 중인 점 세 개가 맨 아래에. `plain` 은 일반 채팅(대사를 풀지 않고 상대 말도 가리지 않는다 — 말마다 TChatMessage.plain 이 이긴다), `plainRuby` 는 plain 인 말 안의 `{漢字|かんじ}` 만 후리가나로. `composer` 는 아래 입력 자리.
   /// `otherStyle: .text` 는 상대 말을 말풍선 없는 글 문단으로(상대가 한 명뿐인 AI 튜터처럼), `showMeIdentity: false` 는 내 이름 · 얼굴을 숨기고, `fitMine` 은 내 말풍선을 글 길이만큼(최대 88%).
   /// `onLoadOlder` 는 위 끝 근처까지 올리면 부른다 — 받은 말은 messages 앞에 붙이고, 더 없으면 빼지 말고 `olderStatus: .end`.
   /// `animateNew` 는 화면이 뜬 뒤 뒤에 붙은 말이 아래에서 올라오며 나타난다(한 번에 여럿이면 차례로). 처음 그린 말 · 앞에 붙인 말은 움직이지 않는다
-  public init(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
+  public init(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, plainRuby: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
     self.messages = messages
     self.typing = typing
     self.meName = meName
     self.label = label
     self.plain = plain
+    self.plainRuby = plainRuby
     self.otherStyle = otherStyle
     self.showMeIdentity = showMeIdentity
     self.fitMine = fitMine
@@ -133,8 +141,8 @@ public struct TChatThread<Composer: View>: View {
 
   /// `rowModifier` 는 말 한 줄(구분선 · 말풍선 · 시각 줄)을 앱이 꾸미는 자리 — 웹의 className · data 대신. 검색으로 찾은 말 칠하기 등.
   /// 줄 높이를 바꾸는 꾸밈(여백 · 테두리)은 그 말이 처음 그려질 때부터 주고, 투명도 · 이동은 쓰지 않는다(옅음 · 보던 자리 지키기와 겹친다)
-  public init<Row: View>(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, @ViewBuilder rowModifier: @escaping (_ message: TChatMessage, _ row: AnyView) -> Row, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
-    self.init(messages: messages, typing: typing, meName: meName, label: label, plain: plain, otherStyle: otherStyle, showMeIdentity: showMeIdentity, fitMine: fitMine, olderStatus: olderStatus, onLoadOlder: onLoadOlder, animateNew: animateNew, composer: composer)
+  public init<Row: View>(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, plainRuby: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, @ViewBuilder rowModifier: @escaping (_ message: TChatMessage, _ row: AnyView) -> Row, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
+    self.init(messages: messages, typing: typing, meName: meName, label: label, plain: plain, plainRuby: plainRuby, otherStyle: otherStyle, showMeIdentity: showMeIdentity, fitMine: fitMine, olderStatus: olderStatus, onLoadOlder: onLoadOlder, animateNew: animateNew, composer: composer)
     self.rowModifier = { AnyView(rowModifier($0, $1)) }
   }
 
@@ -206,7 +214,7 @@ public struct TChatThread<Composer: View>: View {
         }
         follow(proxy, grew: change.appended)
         // 앞에 붙인 옛 말 · 지운 말 때문에 마지막이 바뀐 것은 새 말이 아니다
-        if change.appended, let m = messages.last(where: { !$0.transient }), let text = Self.announcement(m, plain: plain, text: otherStyle == .text, bubbleOf: ts.messages.learn.bubbleOf, note: Self.pendingNote(m.pending, ts.messages.ui)) {
+        if change.appended, let m = messages.last(where: { !$0.transient }), let text = Self.announcement(m, plain: Self.plainHere(m, plain), ruby: Self.rubyHere(m, plain: plain, plainRuby: plainRuby), text: otherStyle == .text, bubbleOf: ts.messages.learn.bubbleOf, note: Self.pendingNote(m.pending, ts.messages.ui)) {
           AccessibilityNotification.Announcement(text).post()
         }
       }
@@ -331,7 +339,9 @@ public struct TChatThread<Composer: View>: View {
       if let q = m.quote { quote(q, me: false) }
       // 확정 전이면 대사 글자 색만 옅게 — 바탕이 없으니 글자만(TSpeakerBubble faded 와 같은 규칙)
       Group {
-        if plain {
+        if Self.rubyHere(m, plain: plain, plainRuby: plainRuby), Ruby.hasReading(m.line) {
+          PlainRubyText(source: m.line, style: ts.type.body)
+        } else if Self.plainHere(m, plain) {
           Text(m.line).tenseigoText(ts.type.body).fixedSize(horizontal: false, vertical: true)
         } else {
           TRubyText(m.line)
@@ -355,7 +365,7 @@ public struct TChatThread<Composer: View>: View {
     let t = ts.messages.ui
     return TSpeakerBubble(
       name: m.name ?? (me ? meName ?? t.chatMe : ""), avatarText: m.avatarText, avatarSrc: m.avatarSrc, tone: Self.tone(m), side: me ? .me : .other,
-      line: m.line, pron: m.pron, meaning: m.meaning, revealable: Self.hides(m, plain: plain), plain: plain,
+      line: m.line, pron: m.pron, meaning: m.meaning, revealable: Self.hides(m, plain: Self.plainHere(m, plain)), plain: Self.plainHere(m, plain), plainRuby: Self.rubyHere(m, plain: plain, plainRuby: plainRuby),
       identity: me && !showMeIdentity ? .hidden : continued ? .continued : .show,
       faded: m.pending != nil
     ) {
@@ -454,21 +464,32 @@ public struct TChatThread<Composer: View>: View {
     m.tone ?? (m.side == .me ? .neutral : .accent)
   }
 
-  /// 상대 대사를 가려 둘지 — 내 말은 늘 보이고, 정하지 않으면 일반 대화가 아닐 때 가린다
+  /// 이 말이 일반 채팅 글인가 — 말의 plain 이 대화의 plain 을 이긴다
+  nonisolated static func plainHere(_ m: TChatMessage, _ plain: Bool) -> Bool { m.plain ?? plain }
+
+  /// 이 말의 글 안 `{漢字|かんじ}` 를 후리가나로 그릴까 — plain 인 말에서만, 말의 plainRuby 가 대화 값을 이긴다
+  nonisolated static func rubyHere(_ m: TChatMessage, plain: Bool, plainRuby: Bool) -> Bool { plainHere(m, plain) && (m.plainRuby ?? plainRuby) }
+
+  /// 상대 대사를 가려 둘지 — 내 말은 늘 보이고, 정하지 않으면 일반 대화가 아닐 때 가린다(plain 은 그 말의 값 — plainHere)
   nonisolated static func hides(_ m: TChatMessage, plain: Bool) -> Bool {
     m.side == .me ? false : (m.revealable ?? !plain)
   }
 
   /// 상대의 새 말을 읽어 줄 글 — 가린 대사는 「누구의 대사」 만(먼저 소리로 듣게), 보이는 대사는 일본어 음성으로(plain 은 언어를 정하지 않음). 내 말은 없음
   /// `text` 는 otherStyle .text — 글 문단은 늘 보이므로 가리지 않는다. `note` 는 확정 전 상태(pendingNote) — 뒤에 붙여 함께 읽는다
-  nonisolated static func announcement(_ m: TChatMessage, plain: Bool, text: Bool = false, bubbleOf: String, note: String? = nil) -> AttributedString? {
+  /// `plain` · `ruby` 는 그 말의 값(plainHere · rubyHere) — ruby 면 후리가나 조각의 한자만 일본어 음성으로
+  nonisolated static func announcement(_ m: TChatMessage, plain: Bool, ruby: Bool = false, text: Bool = false, bubbleOf: String, note: String? = nil) -> AttributedString? {
     guard m.side == .other else { return nil }
     var out: AttributedString
     if !text, hides(m, plain: plain) {
       out = AttributedString(TenseigoMessages.fill(bubbleOf, ["name": m.name ?? ""]))
     } else {
-      out = AttributedString(plain ? m.line : Ruby.plain(m.line))
-      if !plain { out.languageIdentifier = "ja" }
+      if ruby {
+        out = Ruby.plainSpoken(m.line)
+      } else {
+        out = AttributedString(plain ? m.line : Ruby.plain(m.line))
+        if !plain { out.languageIdentifier = "ja" }
+      }
     }
     if let note { out += AttributedString(", \(note)") }
     return out

@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/ChatThread.page.tsx:352
+// site/src/pages/learning/ChatThread.page.tsx:367
 struct DocSnippet_Learning_ChatThread_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -13,7 +13,7 @@ struct DocSnippet_Learning_ChatThread_1: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:373
+// site/src/pages/learning/ChatThread.page.tsx:388
 struct DocSnippet_Learning_ChatThread_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -23,7 +23,7 @@ struct DocSnippet_Learning_ChatThread_2: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:399
+// site/src/pages/learning/ChatThread.page.tsx:414
 struct DocSnippet_Learning_ChatThread_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -36,8 +36,19 @@ struct DocSnippet_Learning_ChatThread_3: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:433
+// site/src/pages/learning/ChatThread.page.tsx:448
 struct DocSnippet_Learning_ChatThread_4: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TChatThread(messages: <#messages#>, label: "튜터와 대화", plain: true, plainRuby: true)
+    // 일본어 대사: TChatMessage(id: "2", side: .other, name: "튜터", line: "わたしの{名前|なまえ}はミンジです。",
+    //   pron: "[와타시노 나마에와 민지데스]", meaning: "제 이름은 민지예요.", continued: true, plain: false)
+    // 학습자가 친 글: TChatMessage(id: "3", side: .me, line: typed, plainRuby: false)
+  }
+}
+
+// site/src/pages/learning/ChatThread.page.tsx:475
+struct DocSnippet_Learning_ChatThread_5: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TChatThread(messages: <#messages#>, otherStyle: .text, showMeIdentity: false, fitMine: true) {
@@ -47,8 +58,8 @@ struct DocSnippet_Learning_ChatThread_4: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:460
-struct DocSnippet_Learning_ChatThread_5: View {
+// site/src/pages/learning/ChatThread.page.tsx:502
+struct DocSnippet_Learning_ChatThread_6: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TChatThread(messages: <#messages#>, olderStatus: <#status#>, onLoadOlder: <#loadOlder#>) {
@@ -57,8 +68,8 @@ struct DocSnippet_Learning_ChatThread_5: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:483
-struct DocSnippet_Learning_ChatThread_6: View {
+// site/src/pages/learning/ChatThread.page.tsx:525
+struct DocSnippet_Learning_ChatThread_7: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TChatThread(messages: <#messages#>, typing: <#waiting#> ? "하루" : nil, animateNew: true) {
@@ -67,8 +78,8 @@ struct DocSnippet_Learning_ChatThread_6: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:509
-struct DocSnippet_Learning_ChatThread_7: View {
+// site/src/pages/learning/ChatThread.page.tsx:551
+struct DocSnippet_Learning_ChatThread_8: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TChatThread(messages: <#messages#>, plain: true, animateNew: true)
@@ -77,8 +88,8 @@ struct DocSnippet_Learning_ChatThread_7: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:528
-struct DocSnippet_Learning_ChatThread_8: View {
+// site/src/pages/learning/ChatThread.page.tsx:570
+struct DocSnippet_Learning_ChatThread_9: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     // className · data 는 웹 전용 — 네이티브는 행을 꾸미는 자리
@@ -91,8 +102,8 @@ struct DocSnippet_Learning_ChatThread_8: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:568
-struct DocSnippet_Learning_ChatThread_9: View {
+// site/src/pages/learning/ChatThread.page.tsx:610
+struct DocSnippet_Learning_ChatThread_10: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TChatThread(messages: <#messages#> + [

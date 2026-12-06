@@ -36,13 +36,15 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'fixed', text: 'SwiftUI ChatThread 대사 줄의 후리가나 대사(TRubyText)가 VoiceOver 에서 글자마다 따로 읽히던 것을 고쳤습니다 — 대사 전체를 한 번에 일본어로 읽습니다', page: '/learning/chat-thread' },
+      { type: 'added', text: 'SwiftUI ChatThread 에 말마다 plain · plainRuby 와 대화의 plainRuby 를, SpeakerBubble 에 plainRuby 를 더했습니다(웹 0.9.0 과 같음) — 글 그대로인 줄 안의 {漢字|かんじ} 만 후리가나로 그리고 후리가나가 든 줄만 위가 늘어납니다. VoiceOver 는 문장을 끊지 않고 한 번에 읽고, 후리가나 조각의 한자만 일본어 음성으로 읽습니다', page: '/learning/chat-thread' },
       { type: 'fixed', text: 'SwiftUI Avatar · Checklist 의 머리글자와 번호를 그림으로 그려, 큰 글자 설정에서도 동그라미가 그대로이고 VoiceOver 는 이름만 한 번 읽습니다', page: '/data-display/avatar' },
       { type: 'fixed', text: 'SwiftUI Brand · PhotoAttach · QRCode 가 큰 글자에서 말줄임 대신 줄을 바꾸고 칸이 자랍니다(기본 크기는 그대로)', page: '/marketing/brand' },
       { type: 'fixed', text: 'SwiftUI DatePicker · TimePicker 의 값이 큰 글자에서 잘리지 않고 줄을 바꿉니다', page: '/inputs/date-picker' },
       { type: 'fixed', text: 'SwiftUI CharacterCard · SpeakerBubble · RubyText 의 아직 안 보이는 글이 VoiceOver 와 접근성 검사에 남지 않습니다(자리만 잡고 그리지 않음)', page: '/learning/speaker-bubble' },
       { type: 'fixed', text: 'SwiftUI ChatThread 의 읽음 표시가 그림과 글을 한 요소로 읽고, ProgressDots 의 읽기 영역이 44 로 넓어졌습니다(점 크기는 그대로)', page: '/learning/chat-thread' },
       { type: 'fixed', text: 'SwiftUI RadioTaisoCard 날짜 칸이 아주 큰 글자에서 두 자리 날짜를 말줄임하지 않도록 글자 크기 상한을 둡니다', page: '/stamps/radio-taiso-card' },
-      { type: 'fixed', text: '시작하기의 Swift 패키지 설치 예시가 0.2.x 에 묶여 있던 것을 지금 판(0.8)으로 고쳤습니다 — 판의 minor 가 올라가면 예시도 함께 올리도록 검사합니다', page: '/foundations/getting-started' },
+      { type: 'fixed', text: '시작하기의 Swift 패키지 설치 예시가 0.2.x 에 묶여 있던 것을 지금 판으로 고쳤습니다 — 판의 minor 가 올라가면 예시도 함께 올리도록 검사합니다', page: '/foundations/getting-started' },
       { type: 'fixed', text: 'SwiftUI Popover(HelpTip · WordEntry · ActionSheet 말풍선 · NotificationCenter 포함)가 iOS 26 이후에도 계약의 둥근 패널과 움직임(트리거 쪽 4pt · 0.96 에서 커짐)으로 열립니다 — 시스템 팝오버의 유리 면 · 부풀어 오르는 움직임 대신 직접 그립니다. 바깥은 손이 닿는 순간 닫히고(끌어도), VoiceOver 의 「닫기」 두 번 탭이 패널 안 항목을 누르지 않습니다', page: '/overlays/popover' },
       { type: 'fixed', text: 'SwiftUI MultiSelect · DatePicker · TimePicker · TreeSelect · Cascader 의 칸 겹침이 웹처럼 칸 앞쪽 아래에 붙고, 폭은 칸 폭 이상 내용만큼(창 안쪽까지), 투명도 + 4pt 로 열립니다(전에는 가운데에 내용 폭으로 0.96 에서 커지며 떴습니다). 열린 채 칸이 자라거나 화면이 돌면 자리를 다시 잡습니다', page: '/inputs/multi-select' },
       { type: 'fixed', text: 'SwiftUI TabBar 가 화면 키보드가 떠 있는 동안 접혀, 키보드 위로 따라 올라와 내용 자리를 줄이지 않습니다(시스템 탭 막대와 같다)', page: '/navigation/tab-bar' },
@@ -147,6 +149,15 @@ export const releases: Release[] = [
       'SwiftUI TAppScreen<…> 형을 직접 적었다면 새로 생긴 Aside 자리에 EmptyView 를 넣습니다',
       'SwiftUI TTopBar 에 뒤로 버튼(onBack)이 있으면 밀어서 뒤로가 켜집니다. 이 몸짓은 onBack 을 거치지 않고 시스템이 바로 이전 화면으로 돌아가므로, 나가기 전에 확인을 묻는 화면(편집 중 · 시험 중)에는 TTopBar(..., onBack: ..., swipeBack: false) 를 줍니다',
       'Compose 에서 Tokens.kt 의 TenseigoTextStyle 을 쓰던 코드는 Compose TextStyle 로 바꿉니다 — 칸 이름이 size → fontSize, weight → fontWeight 로 바뀌었고 lineHeight · letterSpacing 은 그대로입니다. Text(style = …) 에는 이제 그대로 넘깁니다.',
+    ],
+  },
+  {
+    version: '0.9.0',
+    date: '2026-12-06',
+    items: [
+      { type: 'added', text: 'ChatThread 의 메시지에 plain 을 더했습니다 — 한 대화에서 그 말만 일반 채팅 글(true) 또는 후리가나가 붙은 대사(false)로 그립니다. 대사 모양 · revealable 기본값 · 글 문단 모양이 그 말의 값을 따르고, 주지 않으면 지금처럼 대화의 plain 을 따릅니다', page: '/learning/chat-thread' },
+      { type: 'added', text: 'ChatThread 와 SpeakerBubble 에 plainRuby 를 더했습니다 — 글 그대로인 줄 안의 {漢字|かんじ} 만 후리가나로 그리고, 나머지 글 · 줄바꿈 · 본문 크기는 그대로입니다. 일본어로 읽히는 것은 후리가나 조각뿐이고, 학습자가 친 말처럼 { } 를 글 그대로 둘 말에는 메시지 plainRuby: false 를 줍니다. 주지 않으면 지금처럼 { } 를 글 그대로 보여 줍니다', page: '/learning/chat-thread' },
+      { type: 'added', text: 'SpeakerBubble 에 plainRuby 를 더했습니다 — plain 인 말풍선의 대사 안 {漢字|かんじ} 만 후리가나로 그리고, 나머지 글은 본문 크기 그대로입니다. 주지 않으면 지금과 같습니다', page: '/learning/speaker-bubble' },
     ],
   },
   {

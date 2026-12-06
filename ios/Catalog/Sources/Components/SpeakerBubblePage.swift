@@ -38,6 +38,9 @@ struct SpeakerBubblePage: View {
           Text("「내일 몇 시에 만나?」에 답장").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).padding(.bottom, TenseigoSpace.s2)
         })
       }
+      CatalogSection(title: "한국어 글 안의 후리가나", note: "plain 과 함께 plainRuby 를 주면 글 그대로인 대사 안의 {漢字|かんじ} 만 후리가나로 그립니다. 글자 크기와 줄바꿈은 그대로이고, 후리가나가 든 줄만 위가 늘어납니다.") {
+        TSpeakerBubble(name: "튜터", avatarText: "튜", line: "「{名前|なまえ}」는 이름이라는 뜻이에요.\n「お{名前|なまえ}は？」 하고 물어봐요.", revealable: false, plain: true, plainRuby: true)
+      }
       CatalogSection(title: "확정 전", note: "보내는 중 · 받아 적는 중인 말은 말풍선 바탕과 대사 글자만 옅게 둡니다. 이름 · 후리가나 · 발음 · 뜻은 제 색 그대로이고, 확정하면 색이 스르륵 돌아옵니다.") {
         TSpeakerBubble(name: "나", side: .me, line: "{明日|あした}は{図書館|としょかん}で", meaning: "내일은 도서관에서", revealable: false, faded: sending)
         TSpeakerBubble(name: "하루", avatarText: "春", line: "いいね、{一緒|いっしょ}に{行|い}こう！", pron: "[이이네, 잇쇼니 이코-]", meaning: "좋아, 같이 가자!", revealable: false, faded: sending)

@@ -37,6 +37,7 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
   private let external: Binding<Bool>?
   private let revealable: Bool
   private let plain: Bool
+  private let plainRuby: Bool
   private let progress: Double?
   private let identity: Identity
   private let faded: Bool?
@@ -48,7 +49,7 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
   @State private var own: Bool
   @Environment(\.tenseigo) private var ts
 
-  /// `line` 은 `{漢字|かんじ}` 표기 대사(`plain` 이면 글 그대로 — 일반 채팅). `revealed` 를 주면 펼침을 부모가 가진다, `revealable: false` 면 늘 보인다.
+  /// `line` 은 `{漢字|かんじ}` 표기 대사(`plain` 이면 글 그대로 — 일반 채팅, 여기에 `plainRuby` 면 글 안의 `{漢字|かんじ}` 만 후리가나로). `revealed` 를 주면 펼침을 부모가 가진다, `revealable: false` 면 늘 보인다.
   /// `avatarSrc` 는 얼굴 그림 주소(TAvatar 와 같은 규칙 — 없거나 못 받으면 avatarText 한 글자).
   /// `identity` 는 얼굴 · 이름 줄(이어 말하면 .continued). `faded` 는 확정 전 옅게(false 면 옅지 않되 true → false 에 색이 스르륵 돌아온다, nil 이면 지금 그대로). `progress` 는 노래방 강조(말한 비율), `quote` 는 대사 칸 맨 위 자리(답장 인용), `footer` 는 말풍선 아래 줄(보통 TAudioButton), `badge` 는 이름 줄 끝의 작은 표시(예: TBondHearts)
   public init(
@@ -66,6 +67,7 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
     defaultRevealed: Bool = false,
     revealable: Bool = true,
     plain: Bool = false,
+    plainRuby: Bool = false,
     progress: Double? = nil,
     identity: Identity = .show,
     faded: Bool? = nil,
@@ -87,6 +89,7 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
     _own = State(initialValue: defaultRevealed)
     self.revealable = revealable
     self.plain = plain
+    self.plainRuby = plainRuby
     self.progress = progress
     self.identity = identity
     self.faded = faded
@@ -194,7 +197,13 @@ public struct TSpeakerBubble<Quote: View, Footer: View, Badge: View>: View {
     VStack(alignment: .leading, spacing: 0) {
       quote.modifier(Unrevealed(hidden: !shown))
       if plain {
-        piece(1) { lineInk(Text(line).tenseigoText(ts.type.body).fixedSize(horizontal: false, vertical: true)) }
+        piece(1) {
+          if plainRuby, Ruby.hasReading(line) {
+            lineInk(PlainRubyText(source: line, style: ts.type.body))
+          } else {
+            lineInk(Text(line).tenseigoText(ts.type.body).fixedSize(horizontal: false, vertical: true))
+          }
+        }
         if let pron { piece(3) { Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron) } }
       } else if emphasis == .sound, let pron {
         piece(1) { Text(pron).tenseigoText(ts.type.headline, weight: .semibold).foregroundStyle(ts.colors.pron) }

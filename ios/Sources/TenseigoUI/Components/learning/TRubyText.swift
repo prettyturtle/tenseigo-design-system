@@ -25,6 +25,18 @@ enum Ruby {
   /// 후리가나를 뺀 글자 — 읽어 주는 이름 · 비교용
   static func plain(_ source: String) -> String { parse(source).map(\.text).joined() }
 
+  /// 글 그대로인 글(plainRuby) 의 읽어 줄 글 — 후리가나 조각의 글자만 일본어 음성으로, 바깥 글은 언어를 정하지 않는다. 한 덩어리라 조각 앞뒤에서 끊어 읽지 않는다
+  static func plainSpoken(_ source: String) -> AttributedString {
+    parse(source).reduce(into: AttributedString()) { out, s in
+      var piece = AttributedString(s.text)
+      if s.reading != nil { piece.languageIdentifier = "ja" }
+      out += piece
+    }
+  }
+
+  /// 글에 후리가나 조각이 있나 — 없으면 plainRuby 도 글 그대로(Text 한 장)로 그린다
+  static func hasReading(_ source: String) -> Bool { parse(source).contains { $0.reading != nil } }
+
   /// 읽어 주는 이름 · 알림 — 조각을 쉼표로 잇고 일본어 조각만 일본어 음성으로(한국어 음성은 私 를 「사」 로 읽는다). 빈 조각은 뺀다
   static func spoken(_ parts: [(text: String, ja: Bool)]) -> AttributedString {
     var out = AttributedString()
@@ -96,8 +108,8 @@ public struct TRubyText: View {
     let spoken = Ruby.spokenCount(total: total, progress: progress, timings: timings, currentTime: currentTime)
     VStack(alignment: .leading, spacing: 0) {
       RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(Self.japanese(segments.map(\.text).joined())))
+        // 접근성 모양을 글 한 장으로 바꾼다 — .ignore 요소는 바깥(ChatThread 대사 줄)이 accessibilityElement 를 다시 걸면 글자 칸이 낱낱이 새어 나온다
+        .accessibilityRepresentation { RubySpoken(label: Text(Self.japanese(segments.map(\.text).joined()))) }
       if let pron {
         Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron)
       }
@@ -194,6 +206,182 @@ struct RubyLine: View {
       a += piece
     }
     return Text(a)
+  }
+}
+
+/// 글 그대로인 글 안의 `{漢字|かんじ}` 만 후리가나로(SpeakerBubble · ChatThread plainRuby) — 일본어 글꼴 · 언어는 그 조각에만, 후리가나가 든 줄만 위가 늘어난다.
+/// 화면 읽기는 글 전체를 한 요소로 — 조각 앞뒤에서 끊지 않고, 조각의 한자만 일본어 음성으로 읽는다(읽기 가나는 읽지 않는다)
+// hako-debt: 줄 맨 앞 · 끝 조각의 읽기가 한자보다 넓으면 글 상자 밖으로 걸친다(RubyLine 과 같음) — 안쪽 여백 없는 글 문단에서 잘려 보이면 웹 RubyText clamp 처럼 안으로 민다
+struct PlainRubyText: View {
+  let source: String
+  let style: TenseigoTextStyle
+  @Environment(\.tenseigo) private var ts
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
+
+  private struct Unit: Identifiable {
+    let id: Int
+    let kind: PlainRubyLayout.Kind
+    let text: String
+    let reading: String?
+  }
+
+  private var units: [Unit] {
+    var out: [Unit] = []
+    for s in Ruby.parse(source) {
+      if let r = s.reading {
+        out.append(Unit(id: out.count, kind: .ruby, text: s.text, reading: r))
+        continue
+      }
+      for c in s.text {
+        // 줄바꿈하지 않는 띄어쓰기(NBSP · 좁은 NBSP)는 글자처럼 묶는다 — 「10 kg」 을 가르지 않게
+        let kind: PlainRubyLayout.Kind = c.isNewline ? .newline : c.isWhitespace && c != "\u{00A0}" && c != "\u{202F}" ? .space : .glyph
+        out.append(Unit(id: out.count, kind: kind, text: kind == .newline ? " " : String(c), reading: nil))
+      }
+    }
+    return out
+  }
+
+  var body: some View {
+    let m = TenseigoTextMetrics(style, family: .jp, dynamicTypeSize: dynamicTypeSize, legibility: legibility)
+    let rubyFont = TenseigoTextMetrics.font(family: .jp, size: m.size * ts.type.rubyScale, weight: TenseigoTextMetrics.legibleWeight(ts.type.rubyWeight.tenseigoValue, bold: legibility == .bold))
+    let gap = ts.type.rubyGap * (m.size / style.size)
+    PlainRubyLayout(rubyExtra: Swift.max(0, rubyFont.lineHeight + gap - m.halfLeading)) {
+      ForEach(units) { u in
+        Group {
+          if let r = u.reading {
+            Text(u.text)
+              .tenseigoText(style, family: .jp)
+              .environment(\.locale, Locale(identifier: "ja"))
+              .overlay(alignment: .top) {
+                Text(r)
+                  .font(Font(rubyFont as CTFont))
+                  .foregroundStyle(ts.colors.furigana)
+                  .fixedSize()
+                  .offset(y: m.halfLeading - gap - rubyFont.lineHeight)
+              }
+          } else {
+            // 띄어쓰기 · 줄바꿈 칸은 자리만 — 잉크 없는 글을 접근성 검사가 대비 1:1 로 읽는다
+            Text(u.text).tenseigoText(style).modifier(Unrevealed(hidden: u.kind != .glyph))
+          }
+        }
+        .layoutValue(key: PlainRubyLayout.KindKey.self, value: u.kind)
+      }
+    }
+    // 글자 칸이 따로 읽히지 않게 접근성 모양을 글 한 장으로 바꾼다 — 바깥에서 accessibilityElement(.contain) 을 다시 걸어도 칸이 새어 나오지 않는다
+    .accessibilityRepresentation { RubySpoken(label: Text(Ruby.plainSpoken(source))) }
+  }
+}
+
+/// PlainRubyText 의 줄 나누기 — 줄바꿈 칸에서 줄을 끊고, 띄어쓰기 뒤에서만 바꾸되 한 줄보다 긴 낱말은 글자 사이에서 바꾼다. 후리가나 칸이 든 줄은 위에 rubyExtra 를 더한다
+// hako-debt: 글자마다 칸이고 cache 가 없어 놓을 때마다 칸을 다시 잰다 — 긴 튜터 문단에서 스크롤이 버벅이면 makeCache 에 크기 · 기준선을 담거나 띄어쓰기 단위 칸으로
+struct PlainRubyLayout: Layout {
+  enum Kind: Sendable {
+    /// 글자 하나 — 같은 낱말 안에서는 줄을 바꾸지 않는다
+    case glyph
+    /// 띄어쓰기 — 뒤에서 줄을 바꿀 수 있고, 줄 끝에서는 폭에 넣지 않는다(걸쳐 둔다)
+    case space
+    /// 줄바꿈 — 이 칸 뒤에서 늘 바꾼다(빈 줄도 한 줄 높이)
+    case newline
+    /// 후리가나 조각 — 낱말 안 글자처럼 붙는다
+    case ruby
+  }
+
+  struct KindKey: LayoutValueKey {
+    static let defaultValue: Kind = .glyph
+  }
+
+  let rubyExtra: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let d = subviews.map { $0.dimensions(in: .unspecified) }
+    return Self.arrange(sizes: d.map { CGSize(width: $0.width, height: $0.height) }, baselines: d.map { $0[VerticalAlignment.firstTextBaseline] }, kinds: subviews.map { $0[KindKey.self] }, maxWidth: proposal.width, rubyExtra: rubyExtra).size
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    let d = subviews.map { $0.dimensions(in: .unspecified) }
+    let frames = Self.arrange(sizes: d.map { CGSize(width: $0.width, height: $0.height) }, baselines: d.map { $0[VerticalAlignment.firstTextBaseline] }, kinds: subviews.map { $0[KindKey.self] }, maxWidth: bounds.width, rubyExtra: rubyExtra).frames
+    for (view, frame) in zip(subviews, frames) {
+      view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
+    }
+  }
+
+  /// 줄마다 든 칸 번호 — maxWidth 가 없으면 줄바꿈 칸에서만 바꾼다
+  nonisolated static func rows(widths: [CGFloat], kinds: [Kind], maxWidth: CGFloat?) -> [[Int]] {
+    let limit = (maxWidth ?? .infinity) + TFlowLayout.tolerance
+    var rows: [[Int]] = [[]]
+    var x: CGFloat = 0
+    func wrap() {
+      rows.append([])
+      x = 0
+    }
+    var i = 0
+    while i < kinds.count {
+      switch kinds[i] {
+      case .newline:
+        rows[rows.count - 1].append(i)
+        wrap()
+        i += 1
+      case .space:
+        rows[rows.count - 1].append(i)
+        x += widths[i]
+        i += 1
+      case .glyph, .ruby:
+        var end = i
+        while end < kinds.count, kinds[end] == .glyph || kinds[end] == .ruby { end += 1 }
+        let word = widths[i..<end].reduce(0, +)
+        // 들여쓰기 뒤도 줄바꿈 기회다(웹 pre-wrap) — 줄에 무엇이든 있으면 낱말을 통째로 다음 줄로
+        if x + word > limit, word <= limit, !rows[rows.count - 1].isEmpty { wrap() }
+        if x + word <= limit {
+          rows[rows.count - 1].append(contentsOf: i..<end)
+          x += word
+        } else {
+          // 한 줄보다 긴 낱말 — 글자 사이에서 바꾼다
+          for k in i..<end {
+            if x + widths[k] > limit, x > 0 { wrap() }
+            rows[rows.count - 1].append(k)
+            x += widths[k]
+          }
+        }
+        i = end
+      }
+    }
+    // 글 끝의 줄바꿈 뒤 빈 줄은 그리지 않는다
+    if rows.count > 1, rows[rows.count - 1].isEmpty { rows.removeLast() }
+    return rows
+  }
+
+  /// 칸 자리와 전체 크기 — 줄 안에서는 기준선(`baselines`, 칸 위에서 잰 거리)을 맞추고, 줄 폭은 끝의 띄어쓰기를 뺀다.
+  /// 한국어 칸(sans)과 후리가나 칸(jp)은 키가 같아도 기준선이 달라 가운데 맞춤이면 한자가 내려앉는다
+  nonisolated static func arrange(sizes: [CGSize], baselines: [CGFloat], kinds: [Kind], maxWidth: CGFloat?, rubyExtra: CGFloat) -> (frames: [CGRect], size: CGSize) {
+    var frames = Array(repeating: CGRect.zero, count: sizes.count)
+    var y: CGFloat = 0
+    var widest: CGFloat = 0
+    for row in rows(widths: sizes.map(\.width), kinds: kinds, maxWidth: maxWidth) {
+      if row.contains(where: { kinds[$0] == .ruby }) { y += rubyExtra }
+      let ascent = row.map { baselines[$0] }.max() ?? 0
+      let descent = row.map { sizes[$0].height - baselines[$0] }.max() ?? 0
+      var left: CGFloat = 0
+      var inked: CGFloat = 0
+      for i in row {
+        let s = kinds[i] == .newline ? CGSize(width: 0, height: sizes[i].height) : sizes[i]
+        frames[i] = CGRect(x: left, y: y + ascent - baselines[i], width: s.width, height: s.height)
+        left += s.width
+        if kinds[i] != .space, kinds[i] != .newline { inked = left }
+      }
+      widest = Swift.max(widest, inked)
+      y += ascent + descent
+    }
+    return (frames, CGSize(width: Swift.min(widest, maxWidth ?? widest), height: y))
+  }
+}
+
+/// 후리가나 글의 접근성 모양 — 이름만 있는 요소 하나. Text 로 두면 접근성 검사가 그려지지 않는 대역 글의 글꼴 · 잘림을 재므로 글이 아닌 요소에 이름을 단다
+private struct RubySpoken: View {
+  let label: Text
+
+  var body: some View {
+    Color.clear.accessibilityElement().accessibilityLabel(label)
   }
 }
 

@@ -5,7 +5,7 @@ import { Avatar } from '../data-display/Avatar.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { usePress } from '../lib/usePress.ts';
-import { RubyText } from './RubyText.tsx';
+import { RubyText, rubyInPlain } from './RubyText.tsx';
 import { useLearnText } from '../theme/UiTextProvider.tsx';
 import { fill } from '../lib/uiText.ts';
 
@@ -38,6 +38,8 @@ export interface SpeakerBubbleProps extends Omit<HTMLAttributes<HTMLDivElement>,
   emphasis?: 'ja' | 'sound';
   /** true 면 대사를 `{漢字|かんじ}` 표기로 풀지 않고 글 그대로 그린다 (일반 채팅 — 한국어 글 · 줄바꿈 유지). emphasis 는 무시 */
   plain?: boolean;
+  /** plain 일 때만 — 글 그대로인 대사 안의 `{漢字|かんじ}` 만 후리가나로 그린다(나머지 글 · 줄바꿈 · 본문 크기 그대로, lang="ja" 는 그 조각에만). 한국어 설명에 일본어 낱말을 섞을 때 (기본 false) */
+  plainRuby?: boolean;
   /** 대사 칸 맨 위 자리 — 답장 인용처럼 부르는 쪽이 만든 모양을 넣는다 */
   quote?: ReactNode;
   /** 노래방 강조 — 말한 비율 0..1 을 대사(RubyText progress)에 넘긴다. 부모가 소리 재생 위치로 준다. 안 주면 강조 없음 */
@@ -82,6 +84,7 @@ export function SpeakerBubble({
   revealable = true,
   emphasis = 'ja',
   plain = false,
+  plainRuby = false,
   quote,
   progress,
   badge,
@@ -160,7 +163,7 @@ export function SpeakerBubble({
             {plain ? (
               <>
                 <span className={cn(piece, 'text-body whitespace-pre-wrap wrap-break-word')} style={enter(1)}>
-                  {ink(line)}
+                  {ink(plainRuby ? rubyInPlain(line) : line)}
                 </span>
                 {pron && (
                   <span className={cn(piece, 'pron')} style={enter(3)}>

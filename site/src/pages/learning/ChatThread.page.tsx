@@ -127,6 +127,21 @@ function PlainDemo() {
   );
 }
 
+// 한국어 설명과 일본어 대사를 한 대화에 — 설명은 글 그대로(plain)이고 그 안의 일본어 낱말만 후리가나, 대사 줄만 plain: false
+const MIXED: ChatMessage[] = [
+  { id: 'x1', side: 'other', name: '튜터', avatarText: '튜', line: '자기소개에서는 먼저 「{名前|なまえ}」를 말해요. 이름이라는 뜻이에요.\n아래 대사를 듣고 따라 해 보세요.' },
+  { id: 'x2', side: 'other', name: '튜터', avatarText: '튜', continued: true, plain: false, line: 'わたしの{名前|なまえ}はミンジです。', pron: '[와타시노 나마에와 민지데스]', meaning: '제 이름은 민지예요.' },
+  { id: 'x3', side: 'me', line: '상대 이름을 물을 때는 뭐라고 해요?', plainRuby: false },
+];
+
+function MixedDemo() {
+  return (
+    <div data-smoke-mixed className="w-full max-w-md">
+      <ChatThread plain plainRuby label="튜터와 대화" className="h-120 w-full rounded-lg border border-border bg-bg" messages={MIXED} />
+    </div>
+  );
+}
+
 // AI 튜터 — 상대가 한 명뿐이라 이름 · 얼굴은 위 막대에 두고, 대화 안의 상대 말은 글 문단으로
 const TUTOR: ChatMessage[] = [
   { id: 't1', side: 'other', name: '튜터', line: '{今日|きょう}は「〜てもいい」を{練習|れんしゅう}しよう。', meaning: '오늘은 「~해도 돼」를 연습하자.' },
@@ -414,6 +429,33 @@ export default function ChatThreadPage() {
           }}
         >
           <PlainDemo />
+        </Example>
+        <Example
+          title="한국어 설명과 일본어 대사 섞기 (말마다 plain · plainRuby)"
+          description="메시지에 plain 을 주면 그 말만 대화의 plain 과 다르게 그립니다. 한국어 설명은 글 그대로 두고, 일본어 대사 줄에만 plain: false 를 주면 그 줄은 후리가나가 붙은 대사가 되고 「글자로 보기」로 가려집니다(가리지 않으려면 revealable: false). plainRuby 를 켜면 글 그대로인 줄 안의 {漢字|かんじ} 만 후리가나로 그리고, 나머지 글과 줄바꿈은 쓴 그대로입니다. 학습자가 직접 친 말처럼 { } 를 글 그대로 보여야 하는 말에는 plainRuby: false 를 줍니다."
+          code={{
+            web: `<ChatThread
+  plain
+  plainRuby
+  label="튜터와 대화"
+  messages={[
+    { id: '1', side: 'other', name: '튜터', line: '자기소개에서는 먼저 「{名前|なまえ}」를 말해요. 이름이라는 뜻이에요.\\n아래 대사를 듣고 따라 해 보세요.' },
+    { id: '2', side: 'other', name: '튜터', continued: true, plain: false,       // 이 줄만 일본어 대사
+      line: 'わたしの{名前|なまえ}はミンジです。', pron: '[와타시노 나마에와 민지데스]', meaning: '제 이름은 민지예요.' },
+    { id: '3', side: 'me', line: typed, plainRuby: false },                     // 학습자가 친 글은 { } 그대로
+  ]}
+/>`,
+            swift: `TChatThread(messages: messages, label: "튜터와 대화", plain: true, plainRuby: true)
+// 일본어 대사: TChatMessage(id: "2", side: .other, name: "튜터", line: "わたしの{名前|なまえ}はミンジです。",
+//   pron: "[와타시노 나마에와 민지데스]", meaning: "제 이름은 민지예요.", continued: true, plain: false)
+// 학습자가 친 글: TChatMessage(id: "3", side: .me, line: typed, plainRuby: false)`,
+            kotlin: `TChatThread(messages = messages, plain = true, plainRuby = true, label = "튜터와 대화")
+// 일본어 대사: TChatMessage(id = "2", side = Other, name = "튜터", line = "わたしの{名前|なまえ}はミンジです。",
+//   pron = "[와타시노 나마에와 민지데스]", meaning = "제 이름은 민지예요.", continued = true, plain = false)
+// 학습자가 친 글: TChatMessage(id = "3", side = Me, line = typed, plainRuby = false)`,
+          }}
+        >
+          <MixedDemo />
         </Example>
         <Example
           title="AI 튜터 — 상대 말 글 문단 (otherStyle · showMeIdentity · fitMine · continued)"

@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// ChatThread — 대화 쌓기 · 입력 중 · 보냄 상태 · 입력 줄 · 이어 말하기 · 앞쪽 대화 불러오기 · 글 문단 모양 · 확정 전 옅게(pending) · 줄 꾸미기(rowModifier) · 뼈대로 기다리기(transient)
+/// ChatThread — 대화 쌓기 · 입력 중 · 보냄 상태 · 입력 줄 · 이어 말하기 · 앞쪽 대화 불러오기 · 글 문단 모양 · 확정 전 옅게(pending) · 줄 꾸미기(rowModifier) · 뼈대로 기다리기(transient) · 설명 섞기(말마다 plain · plainRuby)
 struct ChatThreadPage: View {
   @Environment(\.tenseigo) private var ts
   @State private var draft = ""
@@ -46,8 +46,20 @@ struct ChatThreadPage: View {
         Toggle("찾은 말 칠하기", isOn: $found)
         Button("뼈대로 기다리기", action: waitWithSkeleton).disabled(skeleton)
         Button("결과로 풀기", action: resolveSkeleton).disabled(!skeleton)
+        // 한국어 설명(글 그대로, 안의 일본어 낱말만 후리가나)과 일본어 대사를 한 대화에 — 말마다 plain · plainRuby
+        Button("설명 섞기", action: mix)
       }
     }
+  }
+
+  private func mix() {
+    let n = messages.count
+    messages += [
+      TChatMessage(id: "x\(n)", side: .other, name: "튜터", line: "자기소개에서는 먼저 「{名前|なまえ}」를 말해요. 이름이라는 뜻이에요.\n아래 대사를 듣고 따라 해 보세요.", avatarText: "튜", plain: true, plainRuby: true),
+      TChatMessage(id: "x\(n + 1)", side: .other, name: "튜터", line: "わたしの{名前|なまえ}はミンジです。", pron: "[와타시노 나마에와 민지데스]", meaning: "제 이름은 민지예요.", avatarText: "튜", continued: true),
+      // 학습자가 친 글은 { } 를 글 그대로
+      TChatMessage(id: "x\(n + 2)", side: .me, line: "상대 이름을 물을 때는 {뭐|라고} 해요?", plain: true, plainRuby: false),
+    ]
   }
 
   private func send(_ text: String) {
