@@ -180,7 +180,7 @@ export function ScheduleTimeline({
   const hydrated = useHydrated();
   const [zoom, setZoom] = useControllable(zoomProp, defaultZoom, onZoomChange);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [active, setActive] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [active, setActive] = useState<{ id: string; x: number; y: number; above: number } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const els = useRef(new Map<string, HTMLElement>());
@@ -232,7 +232,7 @@ export function ScheduleTimeline({
     if (!el || !box) return;
     const b = box.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    setActive({ id, x: r.left - b.left + Math.min(r.width, b.right - r.left) / 2, y: r.bottom - b.top + 4 });
+    setActive({ id, x: r.left - b.left + Math.min(r.width, b.right - r.left) / 2, y: r.bottom - b.top + 4, above: r.top - b.top - 4 });
   };
   const focus = (id: string) => {
     setFocusId(id);
@@ -457,7 +457,7 @@ export function ScheduleTimeline({
             );
           })}
           {cur && active && (
-            <ChartTooltip x={active.x} y={active.y} width={content.current?.scrollWidth ?? 0} title={cur.label}>
+            <ChartTooltip x={active.x} y={active.y} above={active.above} width={content.current?.scrollWidth ?? 0} title={cur.label}>
               <span className="tabular-nums">{fill(t.schedulePeriod, { label: t.rangeLabel, start: fmt(cur.start), end: fmt(cur.end) })}</span>
               <span className="tabular-nums">{fill(t.scheduleDays, { n: dayDiff(cur.start, cur.end) + 1 })}</span>
               {cur.description && <span>{cur.description}</span>}

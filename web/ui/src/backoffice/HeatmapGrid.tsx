@@ -71,13 +71,15 @@ export function HeatmapGrid({ label, rows, columns, values, thresholds, unit = '
   };
   // 말풍선 자리 — 고른 칸을 재서 그 위에(첫 줄이면 아래에) 띄운다. 줄 이름 칸 폭이 글자를 따르므로 셈 대신 잰다
   const box = useRef<HTMLDivElement>(null);
-  const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; above?: number } | null>(null);
   useLayoutEffect(() => {
     const el = active && box.current?.querySelector<HTMLElement>(`[data-cell="${active.r}-${active.c}"]`);
     if (!el || !box.current) return setTip(null);
     const b = box.current.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    setTip({ x: r.left - b.left + r.width / 2, y: active.r === 0 ? r.bottom - b.top + 4 : r.top - b.top - 56 });
+    const x = r.left - b.left + r.width / 2;
+    // 첫 줄은 아래에 띄우고, 화면 아래로 넘치면 칸 위로 올린다
+    setTip(active.r === 0 ? { x, y: r.bottom - b.top + 4, above: r.top - b.top - 4 } : { x, y: r.top - b.top - 56 });
   }, [active, w]);
 
   return (
@@ -121,7 +123,7 @@ export function HeatmapGrid({ label, rows, columns, values, thresholds, unit = '
           ))}
         </div>
         {active && tip && w > 0 && (
-          <ChartTooltip x={tip.x} y={tip.y} width={w} title={`${rows[active.r]} · ${columns[active.c]}`}>
+          <ChartTooltip x={tip.x} y={tip.y} above={tip.above} width={w} title={`${rows[active.r]} · ${columns[active.c]}`}>
             <span className="font-semibold tabular-nums">{text(value(active.r, active.c))}</span>
           </ChartTooltip>
         )}

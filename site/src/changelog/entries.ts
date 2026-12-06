@@ -34,6 +34,13 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    upgrade: ['그래프 말풍선이 잘리지 않게 Card 에 !overflow-visible 같은 덮어쓰기를 넣어 두었다면 지워도 됩니다. 말풍선이 화면 맨 위 층에 떠서 카드 모서리 둥글림이 그대로 살아납니다'],
+    items: [
+      { type: 'fixed', text: '그래프 말풍선(UptimeBars · FunnelChart · HeatmapGrid · ScatterChart · BarChart · LineChart · ScheduleTimeline)이 Card 처럼 overflow 를 가린 조상 안에서 잘리던 것을 고쳤습니다 — 말풍선이 화면 맨 위 층에 떠서 잘리지 않고, 자리가 넉넉하면 지금과 같은 자리입니다. 막대 아래에 뜨는 말풍선은 화면 아래 끝에 닿으면 막대 위로 올라갑니다', page: '/backoffice/uptime-bars' },
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-12-06',
     upgrade: ['RotatingWords 의 바뀌는 자리를 예전처럼 가장 긴 낱말 폭에 고정해야 하는 화면(가운데 맞춘 제목처럼 낱말이 바뀔 때 줄이 흔들리면 안 되는 곳)에는 slotWidth="longest" 를 줍니다. 주지 않으면 자리가 지금 낱말 폭을 따라가고 뒤 글이 함께 움직입니다. 기본 모양에서는 낱말이 줄을 바꾸지 않아 줄보다 긴 낱말 · 구절은 잘리므로, 좁은 화면에서 그런 낱말이 있으면 짧게 줄이거나 slotWidth="longest" 를 줍니다'],

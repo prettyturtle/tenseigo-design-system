@@ -29,6 +29,8 @@
  *   - DeviceFrame 실물 모양: md · sm 화면 비율 402:874(±1%) · 카메라 자리 가운데 · 상태 줄이 내용과 겹치지 않음 · 1440 에서 화면 폭 390 · 320 · 1440/390/320 가로 넘침 없음 · 뜬 뒤 들썩임 없음 · 어둡게에서 상태 줄 글자만 바뀌고 금속 테는 그대로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - RotatingWords 자리 폭: 멈춰 있을 때 지금 낱말 폭(±2px) · 바뀌는 동안 뒤 글이 한 방향으로 중간 위치를 지나며 미끄러짐 · 보이는 낱말이 자리 밖으로 안 나감 · 320 · 390 넘침 없음 ·
  *     「다시 보기」 뒤 첫 네 프레임 폭 그대로 · 한 바퀴 다시 같은 검사 · slotWidth="longest" 는 폭 · 뒤 글 그대로 · 동작 줄이기는 안 바뀌고 안 움직임 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - 그래프 말풍선(#29): UptimeBars · FunnelChart 를 카드 맨 아래에 둔 예제에서 마지막 막대를 마우스 · End 로 고르면 말풍선 네 모서리가 보이고(카드에 안 잘림), 넉넉하면 전 자리 ±0.5px · 굴려도 따라감,
+ *     화면 아래 끝이면 막대 위로 · 막대를 덮지 않음 · 1440/390/320 가로 넘침 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -2530,6 +2532,131 @@ if (targets.includes('/marketing/rotating-words')) {
   try {
     const wk = await webkit.launch();
     await rotatingWordsChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// #29 그래프 말풍선 — 카드 맨 아래 그래프의 마지막 막대를 가리키거나(마우스) 골라도(End) 말풍선이 카드에 잘리지 않는다.
+// 잘림은 네 모서리(둥근 모서리만큼 안쪽)에서 elementFromPoint 가 말풍선을 돌려주는지로 본다(재는 동안만 pointer-events 를 켠다).
+// 아래가 넉넉하면 자리가 전과 같고(그래프 칸 원점 + 가리킨 점, 좌우는 칸 안으로), 화면 아래 끝이면 막대 위로 올라가 막대를 덮지 않는다
+const CHART_TIP_CASES = [
+  { path: '/backoffice/uptime-bars', mark: '[data-day]', kind: 'uptime' as const },
+  { path: '/backoffice/funnel-chart', mark: '[data-step]', kind: 'funnel' as const },
+];
+
+async function chartTooltipChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  for (const c of CHART_TIP_CASES.filter((x) => targets.includes(x.path))) {
+    for (const width of [1440, 390, 320]) {
+      const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+      page.setDefaultTimeout(8000);
+      const at = `${c.path} ${width}`;
+      try {
+        await go(page, c.path);
+        const fig = page.locator('main figure').filter({ has: page.locator('figcaption', { hasText: '카드 맨 아래에 둘 때' }) }).first();
+        const img = fig.getByRole('img').first();
+        const measure = () =>
+          img.evaluate(
+            (box, { mark, kind }) => {
+              const tip = box.querySelector<HTMLElement>('[popover]');
+              if (!tip) return null;
+              const marks = [...box.querySelectorAll<HTMLElement>(mark)];
+              const b = box.getBoundingClientRect();
+              const t = tip.getBoundingClientRect();
+              const m = marks.at(-1)!.getBoundingClientRect();
+              // 전의 자리 — 그래프가 넘기는 x · y 를 그대로 셈한다
+              const w = b.width;
+              const x = kind === 'uptime' ? ((marks.length - 0.5) / marks.length) * w : m.left - b.left + m.width / 2;
+              const y = kind === 'uptime' ? 36 : m.bottom - b.top + 4;
+              const left = b.left + Math.min(Math.max(x, 80), Math.max(80, w - 80)) - 80;
+              tip.style.pointerEvents = 'auto';
+              const k = (parseFloat(getComputedStyle(tip).borderTopLeftRadius) || 0) + 1;
+              const corners = [
+                [t.left + k, t.top + k],
+                [t.right - k, t.top + k],
+                [t.left + k, t.bottom - k],
+                [t.right - k, t.bottom - k],
+              ].map(([px, py]) => tip.contains(document.elementFromPoint(px!, py!)));
+              tip.style.pointerEvents = '';
+              // 가장 가까운 overflow 를 가린 조상(카드) 밖으로 나간 만큼 — 전에는 이만큼 잘렸다
+              let clip: Element | null = box.parentElement;
+              while (clip && getComputedStyle(clip).overflow === 'visible') clip = clip.parentElement;
+              const cr = clip?.getBoundingClientRect();
+              return {
+                open: tip.matches(':popover-open'),
+                corners,
+                dTop: t.top - (b.top + y),
+                dLeft: t.left - left,
+                overlap: t.left < m.right && t.right > m.left && t.top < m.bottom && t.bottom > m.top,
+                flipped: t.bottom <= m.top,
+                outside: cr ? Math.max(0, t.bottom - cr.bottom) : 0,
+                inView: t.top >= 0 && t.bottom <= innerHeight,
+                over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              };
+            },
+            { mark: c.mark, kind: c.kind },
+          );
+        type M = NonNullable<Awaited<ReturnType<typeof measure>>>;
+        const expectFull = (how: string, r: M | null, same: boolean) => {
+          if (!r) return void problems.push(`${at} ${how}: 말풍선이 안 뜸`);
+          if (!r.open) problems.push(`${at} ${how}: 최상위 층이 아님`);
+          if (r.corners.some((v) => !v)) problems.push(`${at} ${how}: 모서리가 가려짐 ${JSON.stringify(r.corners)}`);
+          if (r.overlap) problems.push(`${at} ${how}: 말풍선이 가리킨 막대를 덮음`);
+          if (r.over > 0) problems.push(`${at} ${how}: 가로 넘침 ${r.over}px`);
+          if (same && (Math.abs(r.dTop) > 0.5 || Math.abs(r.dLeft) > 0.5)) problems.push(`${at} ${how}: 전 자리에서 ${r.dLeft.toFixed(2)}, ${r.dTop.toFixed(2)}px 어긋남`);
+        };
+        // 아래가 넉넉할 때 — 마우스로 마지막 막대
+        await img.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        const mb = (await img.locator(c.mark).last().boundingBox())!;
+        await page.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2);
+        await page.waitForTimeout(50);
+        const hover = await measure();
+        expectFull('마우스', hover, true);
+        if (hover && width === 1440) notes.push(`${c.path.split('/').pop()} 카드 밖 ${hover.outside.toFixed(0)}px 도 보임`);
+        // 키보드 — 포커스 후 End
+        await page.mouse.move(1, 1);
+        await img.focus();
+        await page.keyboard.press('End');
+        await page.waitForTimeout(50);
+        expectFull('End 키', await measure(), true);
+        // 페이지를 굴려도 그래프 칸을 따라간다
+        await page.evaluate(() => window.scrollBy(0, 40));
+        await page.waitForTimeout(100);
+        expectFull('굴린 뒤', await measure(), true);
+        // 화면 아래 끝(그래프 칸 아래 끝 = 화면 아래 끝) — 막대 위로 올라가 화면 안
+        await img.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+        await page.waitForTimeout(100);
+        await page.keyboard.press('Home');
+        await page.keyboard.press('End');
+        await page.waitForTimeout(50);
+        const edge = await measure();
+        expectFull('화면 아래 끝', edge, false);
+        if (edge && !edge.inView) problems.push(`${at} 화면 아래 끝: 말풍선이 화면 밖`);
+        if (edge && !edge.flipped) problems.push(`${at} 화면 아래 끝: 막대 위로 올라가지 않음`);
+        await page.keyboard.press('Escape');
+        if (await img.evaluate((el) => !!el.querySelector('[popover]'))) problems.push(`${at}: Esc 로 닫히지 않음`);
+      } catch (e) {
+        problems.push(`${at}: 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+      }
+      if (errors.length) problems.push(`${at}: 콘솔 오류 ${errors.join(' | ')}`);
+      await close();
+    }
+  }
+  if (problems.length) fail(`${label} 그래프 말풍선: ${problems.join(', ')}`);
+  else ok(`${label} 그래프 말풍선: 카드 맨 아래에서도 네 모서리 보임 · 최상위 층 · 넉넉하면 전 자리(±0.5px, 마우스 · End · 굴린 뒤) · 화면 아래 끝이면 막대 위 · 막대를 덮지 않음 · 1440/390/320 가로 넘침 없음 (${notes.join(', ')})`);
+}
+
+if (CHART_TIP_CASES.some((x) => targets.includes(x.path))) {
+  console.log('▸ 그래프 말풍선 — 카드 맨 아래 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await chartTooltipChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await chartTooltipChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
