@@ -34,6 +34,8 @@ struct CatalogScroll<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .catalogColumn()
     }
+    // UI 테스트가 칸 가장자리를 잰다(아이패드 나눈 화면에서는 창 가장자리와 다르다)
+    .accessibilityIdentifier("catalog.scroll")
   }
 }
 

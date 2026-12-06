@@ -31,4 +31,21 @@ import Testing
     let target = Color.red.frame(width: 44, height: 44)
     #expect(fit(target.tTooltip("천천히 듣기")) == fit(target))
   }
+
+  // 말풍선은 감싼 굴림 칸의 가장자리 space.3 안으로 당긴다(계약) — 나눈 화면에서 칸 밖으로 나가면 옆 칸에 덮인다
+  @Test func bubbleStaysInsideTheScrollArea() {
+    let m = TenseigoSpace.s3
+    // 칸 왼쪽 끝의 44 트리거(칸 안 x 16), 200 폭 말풍선 — 가운데면 왼쪽으로 -78 나가니 칸 왼끝 + 12 까지 민다
+    #expect(TooltipModifier.shift(trigger: 44, bubble: 200, room: -16...384, margin: m) == -16 + m + 78)
+    // 오른쪽 끝이면 왼쪽으로 당긴다
+    #expect(TooltipModifier.shift(trigger: 44, bubble: 200, room: -340...60, margin: m) == (60 - m - 200) + 78)
+    // 넉넉하면 그대로, 굴림 칸 밖이거나 아직 재지 않았으면 그대로
+    #expect(TooltipModifier.shift(trigger: 44, bubble: 200, room: -200...200, margin: m) == 0)
+    #expect(TooltipModifier.shift(trigger: 44, bubble: 200, room: nil, margin: m) == 0)
+    #expect(TooltipModifier.shift(trigger: 44, bubble: 0, room: -16...384, margin: m) == 0)
+    // 칸보다 넓으면 앞쪽에 맞춘다
+    #expect(TooltipModifier.shift(trigger: 44, bubble: 500, room: -16...384, margin: m) == -16 + m + 228)
+    // 칸보다 넓고 트리거가 뒤쪽 끝이어도 앞쪽에 맞춘다
+    #expect(TooltipModifier.shift(trigger: 44, bubble: 500, room: -340...60, margin: m) == -340 + m + 228)
+  }
 }

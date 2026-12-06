@@ -166,7 +166,8 @@ struct DialogModifier<Extra: View>: ViewModifier {
   func body(content: Content) -> some View {
     content
       // hako-debt: 시스템 덮개는 한 번에 하나라 앞 창이 닫히기 전에 연 창 · 시트 위에서 연 창은 조용히 뜨지 않는다(문서로 안내). 잦으면 창 순서를 정하는 공용 조정자 + 대기열로
-      .fullScreenCover(isPresented: $covered) {
+      // 닫힘은 덮개가 실제로 내려간 뒤(onDismiss)에 알린다 — covered 를 끈 직후에 부르면 덮개가 아직 내려가는 중이라 거기서 연 다음 창이 조용히 뜨지 않는다
+      .fullScreenCover(isPresented: $covered, onDismiss: dismissed) {
         DialogSurface(spec: spec, art: art, phase: phase, onSubmit: onSubmit, request: request, extra: extra)
           .presentationBackground(.clear)
           .onAppear { appear() }
@@ -202,8 +203,17 @@ struct DialogModifier<Extra: View>: ViewModifier {
       var t = Transaction()
       t.disablesAnimations = true
       withTransaction(t) { covered = false }
-      onClosed?()
     }
+  }
+
+  /// 덮개가 실제로 내려갔다 — 시스템 · 호스트가 내렸으면(뷰가 빠지는 등) 바인딩도 닫아 다음에 다시 열 수 있게 한다
+  // hako-debt: covered 를 끈 뒤 onDismiss 전 한두 프레임 사이에 다시 열면 덮개가 뜨지 않은 채 열림으로 남는다 — 잦으면 여기서 covered 를 한 번 더 켠다
+  private func dismissed() {
+    if isPresented.wrappedValue && !covered {
+      phase = .hidden
+      isPresented.wrappedValue = false
+    }
+    onClosed?()
   }
 
   private func request(_ reason: String) {
@@ -224,7 +234,7 @@ struct DialogModifier<Extra: View>: ViewModifier {
     }
   }
 
-  /// 사라지는 움직임이 끝났을 때 덮개를 내리고 onClosed 를 부를지 — 그동안 다시 열렸으면 아니다
+  /// 사라지는 움직임이 끝났을 때 덮개를 내릴지(onClosed 는 덮개가 내려간 뒤 onDismiss 에서) — 그동안 다시 열렸으면 아니다
   nonisolated static func finishesClose(isPresented: Bool) -> Bool {
     !isPresented
   }

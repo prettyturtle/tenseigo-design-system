@@ -28,6 +28,7 @@ public struct TTabBarItem: Identifiable, Sendable {
 
 /// 앱 아래 탭 막대(탭 3~5개). 고른 탭의 아이콘 뒤 알약이 미끄러지고 아이콘이 톡 튄다. 고른 탭을 다시 누르면 작게 눌렸다 돌아오고 `onReselect`(맨 위로 등)를 부른다.
 /// 바탕은 아래 안전 영역(홈 표시줄)까지 칠한다 — TAppScreen 의 bottom 이나 `.safeAreaInset(edge: .bottom)` 에 둔다. 탭 바꿈 · 다시 누름에 선택 진동.
+/// TabView 바깥에 `.safeAreaInset` 으로 붙이면 그 자리가 탭 안 굴림 칸까지 내려가지 않는다 — 막대 높이를 재어 탭마다 `.safeAreaPadding(.bottom, 높이)` 를 준다(안 주면 목록 끝이 막대 밑에 깔린다).
 /// 화면 키보드가 떠 있는 동안은 막대를 접는다 — 시스템 탭 막대처럼 키보드 뒤에 남고, 키보드 위로 따라 올라와 내용 자리를 줄이지 않는다.
 public struct TTabBar: View {
   private let items: [TTabBarItem]

@@ -6,6 +6,8 @@ import TenseigoUI
 struct MainTabs: View {
   @Environment(DemoStore.self) private var store
   @State private var nav = DemoNavigator()
+  /// 탭 막대 높이(홈 표시줄 제외) — 탭 첫 화면의 아래 여백으로 준다
+  @State private var barHeight: CGFloat = 0
 
   var body: some View {
     @Bindable var nav = nav
@@ -28,6 +30,7 @@ struct MainTabs: View {
           // 고른 탭을 다시 누르면 처음 화면으로
           nav.popToRoot()
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
       }
     }
   }
@@ -35,7 +38,9 @@ struct MainTabs: View {
   /// 탭 하나 — 자기 이동 기록을 가진 NavigationStack. 탭이 바뀌어도 화면을 새로 만들지 않아 상태가 남는다
   private func stack(_ key: String, @ViewBuilder root: () -> some View) -> some View {
     NavigationStack(path: nav.binding(key)) {
+      // TabView 바깥의 safeAreaInset 은 탭 안 굴림 칸까지 내려가지 않는다 — 막대 높이만큼 아래 자리를 직접 준다(안 주면 목록 끝이 막대 밑에 깔린다)
       root()
+        .safeAreaPadding(.bottom, barHeight)
         .navigationDestination(for: DemoRoute.self) { route in
           destination(route).toolbar(.hidden, for: .tabBar)
         }

@@ -48,6 +48,10 @@ struct TooltipModifier: ViewModifier {
   /// 손을 뗀 횟수 — 바뀔 때마다 머무는 시간을 새로 센다
   @State private var released = 0
   @State private var gate = TenseigoPressGate()
+  /// 트리거 기준으로 본 감싼 굴림 칸의 보이는 가로 범위 — 말풍선을 칸 가장자리 안으로 당길 때. 세로 굴림에는 바뀌지 않게 가로만 잰다
+  @State private var room: ClosedRange<CGFloat>?
+  @State private var bubbleWidth: CGFloat = 0
+  @State private var triggerWidth: CGFloat = 0
   @Environment(\.tenseigo) private var ts
 
   /// 손을 뗀 뒤 머무는 시간 — 계약 값(웹 Tooltip 과 같다)
@@ -67,18 +71,27 @@ struct TooltipModifier: ViewModifier {
       }, ended: { released += 1 }))
       .overlay(alignment: placement == .top ? .top : .bottom) {
         // 대상 가장자리의 높이 0 띠에 말풍선을 붙여 레이아웃 밖으로 내보낸다 — 위면 띠 위로, 아래면 띠 아래로 space.1 떨어져
-        // hako-debt: 화면 가장자리 12 안으로 당기지 않는다(계약) — 대상 가운데에 맞추므로 화면 끝의 트리거면 말풍선이 잘린다. 잦으면 전역 좌표를 재서 옮긴다
+        // 대상 가운데에 맞추되 감싼 굴림 칸(아이패드 나눈 화면이면 그 칸)의 가장자리 space.3 안으로 당긴다 — 칸 밖으로 나가면 옆 칸에 덮여 가려진다
+        // hako-debt: 굴림 칸 밖(고정 막대 등)의 트리거는 당기지 않고, 왼쪽에서 오른쪽으로 쓰는 말만 따져 봤다 — 잦거나 RTL 을 지원하면 창 기준 좌표 · 쓰는 방향으로도 당긴다
         Color.clear.frame(height: 0)
           .overlay(alignment: placement == .top ? .bottom : .top) {
             if shown {
               TooltipBubble(text: text)
                 .fixedSize()
-                .offset(y: placement == .top ? -TenseigoSpace.s1 : TenseigoSpace.s1)
+                // 폭은 뜬 뒤에 재므로 첫 프레임은 당기지 않은 자리지만 투명도 0 근처라 보이지 않는다(겹 안의 alignmentGuide 는 이 높이 0 띠에서 먹지 않았다)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { bubbleWidth = $0 }
+                .offset(x: Self.shift(trigger: triggerWidth, bubble: bubbleWidth, room: room, margin: TenseigoSpace.s3), y: placement == .top ? -TenseigoSpace.s1 : TenseigoSpace.s1)
                 .transition(Self.transition(placement: placement, reduceMotion: ts.reduceMotion))
                 .accessibilityHidden(kind == .label)
             }
           }
           .allowsHitTesting(false)
+      }
+      .onGeometryChange(for: TooltipRoom.self) { g in
+        TooltipRoom(width: g.size.width, room: g.bounds(of: .scrollView).map { $0.minX...$0.maxX })
+      } action: {
+        triggerWidth = $0.width
+        room = $0.room
       }
       // 말풍선이 뒤 형제 위에 그려지게 트리거를 한 겹 올린다
       // hako-debt: 형제끼리의 z 순서만 올린다 — 부모 칸이 clipShape · ScrollView 로 자르면 말풍선도 잘린다. 잦으면 오버레이 창(전역 층)으로 띄운다
@@ -96,6 +109,16 @@ struct TooltipModifier: ViewModifier {
       }
   }
 
+  /// 말풍선을 가로로 옮길 거리 — 대상 가운데에 둔 말풍선이 보이는 영역(트리거 기준 좌표) 가장자리 margin 안에 들게. 영역보다 넓으면 앞쪽에 맞춘다
+  nonisolated static func shift(trigger: CGFloat, bubble: CGFloat, room: ClosedRange<CGFloat>?, margin: CGFloat) -> CGFloat {
+    guard let room, bubble > 0 else { return 0 }
+    let left = (trigger - bubble) / 2
+    let minX = room.lowerBound + margin
+    let maxX = room.upperBound - margin
+    if left + bubble > maxX { return Swift.max(minX, maxX - bubble) - left }
+    return Swift.max(0, minX - left)
+  }
+
   private func show() {
     withAnimation(ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.fast) : ts.springs.snappy) { shown = true }
   }
@@ -104,6 +127,11 @@ struct TooltipModifier: ViewModifier {
   static func transition(placement: TTooltipPlacement, reduceMotion: Bool) -> AnyTransition {
     reduceMotion ? .opacity : .scale(scale: enterScale, anchor: placement == .top ? .bottom : .top).combined(with: .opacity)
   }
+}
+
+private struct TooltipRoom: Equatable {
+  let width: CGFloat
+  let room: ClosedRange<CGFloat>?
 }
 
 /// 덧붙이는 설명일 때만 hint 를 건다 — 빈 hint 를 걸면 트리거가 이미 가진 hint 를 지운다

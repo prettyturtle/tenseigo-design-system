@@ -36,6 +36,8 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'fixed', text: 'SwiftUI Dialog 의 onClosed 에서 다음 창을 열면 뜨지 않던 것을 고쳤습니다 — 앞 창이 완전히 내려간 뒤에 onClosed 를 부릅니다', page: '/overlays/dialog' },
+      { type: 'fixed', text: 'SwiftUI Tooltip 의 말풍선이 감싼 굴림 칸의 가장자리 space.3 안으로 당겨져, 화면 끝이나 아이패드 나눈 화면의 칸 끝에서도 잘리거나 옆 칸에 가려지지 않습니다', page: '/overlays/tooltip' },
       { type: 'fixed', text: 'SwiftUI ChatThread 대사 줄의 후리가나 대사(TRubyText)가 VoiceOver 에서 글자마다 따로 읽히던 것을 고쳤습니다 — 대사 전체를 한 번에 일본어로 읽습니다', page: '/learning/chat-thread' },
       { type: 'added', text: 'SwiftUI ChatThread 에 말마다 plain · plainRuby 와 대화의 plainRuby 를, SpeakerBubble 에 plainRuby 를 더했습니다(웹 0.9.0 과 같음) — 글 그대로인 줄 안의 {漢字|かんじ} 만 후리가나로 그리고 후리가나가 든 줄만 위가 늘어납니다. VoiceOver 는 문장을 끊지 않고 한 번에 읽고, 후리가나 조각의 한자만 일본어 음성으로 읽습니다', page: '/learning/chat-thread' },
       { type: 'fixed', text: 'SwiftUI Avatar · Checklist 의 머리글자와 번호를 그림으로 그려, 큰 글자 설정에서도 동그라미가 그대로이고 VoiceOver 는 이름만 한 번 읽습니다', page: '/data-display/avatar' },
