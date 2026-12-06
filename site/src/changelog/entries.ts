@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.11.0',
+    date: '2026-12-06',
     items: [
       { type: 'added', text: 'AnswerLine · WordTile 에 작은 조각(size="sm")을 더했습니다 — 글자는 본문 크기, 최소 높이 44, 좌우 여백 12 라 영어 문장처럼 조각이 많은 문제에서 보관함 줄 수가 줄어듭니다. AnswerLine 에 주면 답 줄 · 보관함 · 빈 칸 모든 조각이 함께 따르고, 조각 하나라도 후리가나가 있으면 모든 조각이 읽기 자리를 두어 높이가 같습니다. 주지 않으면 지금 그대로입니다', page: '/learning/answer-line' },
       { type: 'added', text: 'ChatComposer 에 wrapSuggestions 를 더했습니다 — 켜면 답변 예시 칩을 옆으로 밀지 않고 줄을 바꿔 감습니다. 줄보다 긴 칩이 있으면 감은 칩 묶음 전체가 옆으로 밀립니다. 주지 않으면 지금처럼 한 줄로 옆으로 밉니다', page: '/learning/chat-composer' },
