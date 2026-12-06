@@ -39,8 +39,8 @@ export interface AudioClipPlayerProps {
   /** 한 줄짜리 — 대사 행 편집기 안에 넣을 때 */
   compact?: boolean;
   /**
-   * 받아쓰기 검수(점수 배지 · 들린 말)를 보인다. 기본 true.
-   * false 면 재생만 하는 플레이어 — score · threshold · expected · transcript 를 줘도 그리지 않고, 목소리 · 다시 생성만 남는다
+   * 음성 인식 검수(유사도 배지 · 들린 말)를 보인다. 기본 true.
+   * false 면 재생만 하는 플레이어 — score · threshold · expected · transcript 를 줘도 그리지 않고, 검수 줄에서는 목소리 · 다시 생성만 남는다
    */
   review?: boolean;
   /** 재생 속도 고르기 (예: [0.75, 1, 1.25, 1.5]) — 누를 때마다 다음 속도로 넘어간다. 없으면 버튼이 없다 */
@@ -165,7 +165,7 @@ export function AudioClipPlayer({
       onKeyDown={ready ? onWaveKey : undefined}
       onPointerDown={onWavePointer}
       onPointerMove={onWavePointer}
-      className={cn('relative min-w-0 flex-1 touch-none rounded-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus', compact ? 'h-7' : 'h-10', ready && 'cursor-pointer')}
+      className={cn('relative', !review && !compact ? 'min-w-24' : 'min-w-0', 'flex-1 touch-none rounded-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus', compact ? 'h-7' : 'h-10', ready && 'cursor-pointer')}
     >
       {status === 'ready' && (
         <svg viewBox={`0 0 ${W} 40`} preserveAspectRatio="none" className="block size-full" aria-hidden>
@@ -191,7 +191,7 @@ export function AudioClipPlayer({
           ))}
         </div>
       )}
-      {/* 검수 칸이 없으면 「생성 중…」 글이 보일 자리가 없어 화면 읽기에만 알린다 */}
+      {/* 검수 칸이 없으면 「생성 중…」 글이 보일 자리가 없어 화면 읽기로만 읽을 수 있게 둔다 */}
       {!review && status === 'generating' && <span className="sr-only">{t.clipGenerating}</span>}
       {(status === 'failed' || status === 'missing') && (
         <div className={cn('flex size-full items-center gap-1.5 rounded-sm px-2 text-caption', status === 'failed' ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-text-muted')}>
@@ -309,7 +309,7 @@ export function AudioClipPlayer({
   const [, heard] = review && expected !== undefined && transcript !== undefined ? diffText(expected, transcript) : [undefined, undefined];
   return (
     <div role="group" aria-label={label} className={cn('flex min-w-0 flex-col gap-2.5 rounded-md bg-surface p-3 shadow-[inset_0_0_0_1px_var(--color-border)]', className)}>
-      {/* 재생만 할 때는 좁은 칸(320 등)에서 속도 버튼이 넘치는 대신 다음 줄 오른쪽으로 내려간다. 검수 모양은 그림을 바꾸지 않으려고 그대로 둔다 */}
+      {/* 재생만 할 때는 파형에 최소 폭을 두어, 좁은 칸(320 등)에서 파형이 0 으로 줄기 전에 속도 버튼이 다음 줄 오른쪽으로 내려간다. 검수 모양은 그림을 바꾸지 않으려고 그대로 둔다 */}
       <div className={review ? 'flex min-w-0 items-center gap-3' : 'flex min-w-0 flex-wrap items-center justify-end gap-3 gap-y-2'}>
         {play}
         {wave}

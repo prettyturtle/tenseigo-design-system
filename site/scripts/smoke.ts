@@ -2292,6 +2292,10 @@ async function plainClipChecks(browser: Browser, label: string) {
             time: /\d:\d\d\.\d \/ \d:\d\d\.\d/.test(g.textContent ?? ''),
             rows: g.querySelectorAll(':scope > div').length,
             voice: g.querySelector<HTMLElement>('[title="ElevenLabs · 미오"]')?.getBoundingClientRect().width ?? 0,
+            wave: g.querySelector<HTMLElement>('[role=slider]')?.getBoundingClientRect().width ?? 0,
+            playTop: g.querySelector('button[aria-label$=" 재생"]')?.getBoundingClientRect().top ?? 0,
+            rateTop: [...g.querySelectorAll('button')].find((b) => b.textContent?.includes('재생 속도'))?.getBoundingClientRect().top ?? -1,
+            compact: !g.querySelector('[role=slider].h-10'),
           })),
           out: [...el.querySelectorAll('*')].filter((e) => {
             const b = e.getBoundingClientRect();
@@ -2306,6 +2310,10 @@ async function plainClipChecks(browser: Browser, label: string) {
         for (const p of r.players) if (p.review) problems.push(`${w} ${p.label} 에 유사도 배지나 「들린 말」이 남음`);
         for (const p of [first, voiced]) if (!p.play || !p.time) problems.push(`${w} ${p.label} 에 재생 버튼(${p.play}) · 시간(${p.time})이 없음`);
         if (!compact.play) problems.push(`${w} ${compact.label} 에 재생 버튼이 없음`);
+        // 파형이 좁아지기 전에 속도 버튼이 다음 줄로 — 파형은 최소 폭(96px)을 지킨다
+        for (const p of [first, voiced]) if (p.wave < 95) problems.push(`${w} ${p.label} 파형이 ${p.wave.toFixed(0)}px 로 줄어듦`);
+        if (first.rateTop < 0) problems.push(`${w} ${first.label} 에 속도 버튼이 없음`);
+        else if (width === 320 && first.rateTop <= first.playTop + 1) problems.push(`${w} 속도 버튼이 다음 줄로 내려가지 않음`);
         if (first.rows !== 1) problems.push(`${w} 목소리 · 다시 생성이 없는데 아래 줄이 있음 (줄 ${first.rows}개)`);
         if (voiced.rows !== 2 || voiced.voice <= 0) problems.push(`${w} 목소리 이름 줄이 안 보임 (줄 ${voiced.rows}개, 폭 ${voiced.voice})`);
       }

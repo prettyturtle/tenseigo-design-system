@@ -75,7 +75,11 @@ describe('#25 review={false} — 검수 없이 재생만', () => {
   });
 
   it('위 줄이 모자라면 속도 버튼이 다음 줄 오른쪽으로 내려간다 (파형이 0 으로 줄거나 칸 밖으로 넘치지 않게)', () => {
-    expect(html({ ...base, rates: [0.75, 1, 1.5] })).toContain('class="flex min-w-0 flex-wrap items-center justify-end gap-3 gap-y-2"');
+    const out = html({ ...base, rates: [0.75, 1, 1.5] });
+    expect(out).toContain('class="flex min-w-0 flex-wrap items-center justify-end gap-3 gap-y-2"');
+    // 파형이 flex-basis 0 이라 최소 폭이 없으면 줄을 바꾸지 않고 파형만 0 까지 준다
+    expect(out).toMatch(/role="slider"[^>]*class="relative min-w-24 flex-1/);
+    expect(html({ ...base, compact: true })).not.toContain('min-w-24');
   });
 
   it('review 를 true 로 주면 주지 않은 것과 같다', () => {
