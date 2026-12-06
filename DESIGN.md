@@ -102,6 +102,7 @@ flowchart LR
 | `color.focus` | 키보드 포커스 고리 |
 | `color.selection` | 글을 끌어서 고른 칠(`::selection`, 글자는 `color.text`). 밝은 화면은 `accentSoft` 와 같고, 어두운 화면은 `accentSoft` 가 바탕과 구분되지 않아 계절색 700 을 씁니다 (2026-11-27) |
 | `color.furigana` · `color.pron` | 후리가나 글자 · 한국어 발음 줄 (학습 화면 규칙) |
+| `deviceFrame.metal` · `deviceFrame.metalHighlight` · `deviceFrame.bezel` | DeviceFrame 실물 모양(`variant="realistic"`)의 기기 몸체 — 금속 테 · 옆 버튼의 어두운 면 · 빛이 닿는 면 · 화면 둘레 검은 테와 카메라 자리. 실제 기기처럼 밝게 · 어둡게 모드와 계절을 따르지 않는 컴포넌트 토큰입니다 (2026-12-06) |
 
 ### 글자
 
@@ -362,7 +363,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | AppScreen · ScreenStack | 앱 화면 틀(dvh · 안전 영역 · 붙는 위·아래 칸, 6장 규칙을 대신 지킴) · 화면을 쌓아 앞으로·뒤로 밀어 옮김(돌아오면 스크롤 자리 그대로) | ● | | |
 | Checklist | 끝냄 상태가 있는 할 일 목록 — 체크 상자 또는 ✓ · ○, 번호·설명·링크, 「3/5」 진행 | ● | ● | ● |
 | TagGroup | 태그 묶음 — 정한 줄 수를 넘으면 「+N」, 누르면 나머지를 팝오버로 | ● | ● | ● |
-| JsonViewer · DeviceFrame | 접고 펼치는 JSON 나무(값 종류별 색, 경로·값 복사) · 휴대폰·브라우저 창 모양 미리보기 틀 | | ● | ● |
+| JsonViewer · DeviceFrame | 접고 펼치는 JSON 나무(값 종류별 색, 경로·값 복사) · 휴대폰·브라우저 창 모양 미리보기 틀(휴대폰은 토큰 면과 선의 기본 모양, 또는 요즘 대표 휴대폰 비율의 실물 모양) | | ● | ● |
 | Cascader · ImageCropper | 급 → 단원 → 장면처럼 단계마다 목록을 옆으로 여는 계층 고르기 · 정한 비율로 옮기고 확대·회전해 자르기(파일은 「적용」 때만) | ● | | ● |
 | announce · LiveAnnouncer | 화면에 보이지 않게 읽어 주는 말 — 앱 공용 알림 영역 하나로, 같은 말은 한 번만, 여러 말은 차례대로 | ● | ● | ● |
 | TopProgress · AiLabel · ErrorSummary | 화면 이동 중 맨 위 가는 막대 · AI 가 만든 내용 표시(「AI 생성」 + 도움말) · 긴 폼 맨 위 오류 모음(나타나면 포커스, 링크로 그 칸에) | ● | ● | ● |
@@ -413,7 +414,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 
 **메인 사이트**
 
-SiteHeader(위 막대 — 좁으면 ☰ 시트) · AppStoreBadges(공식 배지 그림을 넘겨받음) · Marquee(흐르는 띠, 멈춤 버튼) · RotatingWords(바뀌는 낱말) · VideoDialog(소개 영상 창, `inline` 은 그 자리 재생) · Hero(첫 화면) · FeatureCard(기능 소개) · PricingCard(요금제) · FAQ · Footer(연도는 쓰는 쪽이 넘김, `business` 사업자 정보) · SiteHeader 메뉴 `panel`(펼침 메뉴, 시트에서는 Accordion)
+SiteHeader(위 막대 — 좁으면 ☰ 시트) · AppStoreBadges(공식 배지 그림을 넘겨받음) · Marquee(흐르는 띠, 멈춤 버튼) · RotatingWords(바뀌는 낱말, 자리는 지금 낱말 폭 — `slotWidth="longest"` 는 가장 긴 낱말 폭에 고정) · VideoDialog(소개 영상 창, `inline` 은 그 자리 재생) · Hero(첫 화면) · FeatureCard(기능 소개) · PricingCard(요금제) · FAQ · Footer(연도는 쓰는 쪽이 넘김, `business` 사업자 정보) · SiteHeader 메뉴 `panel`(펼침 메뉴, 시트에서는 Accordion)
 
 **관리 화면(백오피스)**
 
@@ -465,7 +466,9 @@ DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — �
 | Image · Card · ListItem | 그림 위 덮개(`overlay`) · 링크 새 창(`target` · `rel`) · 줄 요소 고르기(`as="div"`, SwipeActions 안) | 「+N」 사진 격자, 링크 미리보기, 대화 목록 |
 | SpeechResult | 누락 판정(`judge: 'missing'`, 2026-12-05) — 본보기에 있는데 말하지 않은 낱말. 기본 모양은 바탕 없이 짧은 점선 테두리(`color.borderInput`) + 옅은 글자(`color.textMuted`), 「, 누락」으로 읽음. 글자만 모양(`variant="compact"`) — 점수 · 듣기 버튼 · 낱말 상자 없이 판정 바탕(correctSoft · wrongSoft)과 밑줄(비슷함 긴 점선 · 오답 실선 · 누락은 옅은 글자 색 `color.textMuted` 의 짧은 점선, 정답은 밑줄 없음)만 칠한 글이 칸 폭에서 줄을 바꾼다. 관리 화면 표에서는 `label` 을 「인식 결과」처럼 넘긴다. 글자 색은 본문 그대로(정답 색 글자는 밝은 바탕에서 4.5 미만), 비면 「인식된 말 없음」. 낱말의 언어(`wordLang`, 기본 ja) — 일본어가 아니면 후리가나 없이 글자 그대로 기본 글꼴로, 낱말 · 받아 적는 중인 글에만 그 `lang` 을 달고 판정 글자 · 빈 상태는 화면 언어 그대로(두 모양 공통) | 관리 화면 학습자 녹음 표의 인식 결과 칸, 영어 학습 앱의 말하기 결과 |
 | SwipeActions | 고른 줄(`selected`, 2026-12-05) — 「더 보기」 칸까지 한 줄 전체가 accentSoft 바탕, 안의 ListItem 은 `aria-current`. 안의 ListItem 은 제 바탕을 칠하지 않고 밀리는 줄이 올림(surface2 반) · 누름(surface2)을 줄 전체에 깐다 | 대화 목록 서랍의 지금 연 대화 |
+| DeviceFrame | 실물 휴대폰 모양(`variant="realistic"`, 2026-12-06) — 요즘 대표 휴대폰 비율(화면 402 × 874pt, 둘레 16pt)로 금속 테(`deviceFrame.*`, 모드를 따르지 않음) · 옆 버튼 · 화면 위 카메라 자리 · 상태 줄(시각 · 신호 표시, `color.text`) · 홈 표시를 그리고, 로고 · 상표는 그리지 않는다. 화면 폭은 `size` 의 폭(md 390 · sm 320), 칸이 더 좁으면 모든 치수가 같은 비율로 줄어든다(JS 측정 없이 CSS 로). `safeArea` 는 위 54pt · 아래 34pt, 끄면 내용이 상태 줄 밑까지. 태블릿(lg) · 브라우저는 기본 모양 | 메인 사이트의 앱 화면 소개, 스크린숏처럼 보여야 하는 미리보기 |
 | SaveBar | 저장만 막기(`saveDisabled`, 2026-12-05) — 검사에 걸린 칸이 있으면 저장 버튼만 꺼지고(disabled, 막대 글을 `aria-describedby` 설명으로) 막대 · 「취소」 · `guardUnload` · 편집 잠금 띠는 그대로. 까닭과 고칠 일은 `message` 에(주지 않으면 「아직 저장할 수 없어요. 오류가 있는 칸을 수정해 주세요.」) | 필수 칸을 비운 폼, 형식이 틀린 값 |
+| RotatingWords | 자리 폭(`slotWidth`, 2026-12-07 — **이 줄만 기본이 바뀜**). 기본 `current` 는 지금 낱말 폭이고, 바뀔 때 폭이 `duration.base` · `ease.enter` 로 늘고 줄어 뒤 글이 따라온다(넓어지면 폭 먼저 · 좁아지면 낱말이 나간 뒤 — 보이는 낱말이 잘리지 않음). 낱말은 한 줄이라 줄보다 긴 낱말은 잘린다. `longest` 는 0.9.0 까지의 기본 — 가장 긴 낱말 폭에 고정해 뒤 글이 움직이지 않음 | 첫 화면 문장(`current`), 가운데 맞춘 제목 · 여러 줄로 접히는 문장(`longest`) |
 
 **그림 카드 격자 — 칸 최소 폭으로 짭니다.** Card 의 `media` 는 카드 폭을 채우고 Image 는 `ratio` 로 높이를 정하므로 **카드 폭이 곧 그림 크기**입니다. 화면 너비별 열 개수(`md:grid-cols-3` 처럼)로 짜면 넓은 화면에서 그림이 지나치게 커집니다. 칸 최소 폭을 정하고 `auto-fill` 로 채웁니다 — 웹은 `grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))]`(최소 폭 180), SwiftUI 는 `LazyVGrid` 의 `GridItem(.adaptive(minimum:))`, Compose 는 `GridCells.Adaptive(minSize)` 입니다. 새 부품이나 토큰은 없고, 예시는 문서 사이트 Card · Image 페이지에 있습니다(2026-11-30).
 

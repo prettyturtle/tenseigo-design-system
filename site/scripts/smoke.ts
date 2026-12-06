@@ -26,6 +26,9 @@
  *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - Resizable stackBelow: 1280 에서 나란히(목록 패널에 Tab 이 멈추지 않음), 390 에서 위아래(손잡이 숨김 · Tab 제외 · 첫 패널만 안에서 스크롤하며 Tab 으로 감 · 가로 넘침 없음 · 저장한 크기 그대로), 다시 넓으면 크기 그대로 · 패널의 Tab 멈춤이 풀림 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - 글 그대로인 줄 안의 후리가나(plainRuby): ChatThread 섞은 대화 · SpeakerBubble 예제에서 한국어 글에는 lang 이 없고 후리가나 조각에만 lang="ja" · 읽기, 줄바꿈 그대로, 읽기가 윗줄로 삐져나가지 않음, 320 · 390 넘침 없음, 일본어 대사 줄(plain: false)은 후리가나 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - DeviceFrame 실물 모양: md · sm 화면 비율 402:874(±1%) · 카메라 자리 가운데 · 상태 줄이 내용과 겹치지 않음 · 1440 에서 화면 폭 390 · 320 · 1440/390/320 가로 넘침 없음 · 뜬 뒤 들썩임 없음 · 어둡게에서 상태 줄 글자만 바뀌고 금속 테는 그대로 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - RotatingWords 자리 폭: 멈춰 있을 때 지금 낱말 폭(±2px) · 바뀌는 동안 뒤 글이 한 방향으로 중간 위치를 지나며 미끄러짐 · 보이는 낱말이 자리 밖으로 안 나감 · 320 · 390 넘침 없음 ·
+ *     「다시 보기」 뒤 첫 네 프레임 폭 그대로 · 한 바퀴 다시 같은 검사 · slotWidth="longest" 는 폭 · 뒤 글 그대로 · 동작 줄이기는 안 바뀌고 안 움직임 (Chromium · WebKit, 그 페이지가 대상일 때만)
  * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
  */
 import { readdir } from 'node:fs/promises';
@@ -2169,6 +2172,364 @@ if (targets.some((p) => p.includes('/backoffice/resizable'))) {
   try {
     const wk = await webkit.launch();
     await resizableStackChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// 요소 스크린숏에서 문서 사이트의 붙는 위 막대가 틀 위쪽을 덮지 않게
+const hideTopBar = 'body header.sticky { visibility: hidden; }';
+
+// DeviceFrame 실물 모양 — 「실물 모양」 예제의 md · sm 틀을 잰다. 화면 칸 = 굴림 칸의 부모, 그 자식은 [굴림 칸, 상태 줄, 카메라 자리, 홈 표시]
+async function deviceFrameRealisticChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  for (const width of [1440, 390, 320]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+    page.setDefaultTimeout(8000);
+    try {
+      await go(page, '/data-display/device-frame');
+      const fig = page.locator('main figure').filter({ has: page.locator('figcaption', { hasText: '실물 모양' }) }).first();
+      await fig.scrollIntoViewIfNeeded();
+      const measure = () =>
+        fig.getByRole('group', { name: '휴대폰 미리보기' }).evaluateAll((groups) =>
+          groups.map((g) => {
+            const scroll = g.querySelector<HTMLElement>('[data-scroll-region="y"]')!;
+            const screen = scroll.parentElement!;
+            const [, bar, island] = [...screen.children] as HTMLElement[];
+            const r = (e: Element) => e.getBoundingClientRect();
+            const s = r(screen);
+            const content = scroll.firstElementChild!;
+            return {
+              group: r(g).toJSON() as DOMRect,
+              parentWidth: r(g.parentElement!).width,
+              screenW: s.width,
+              ratio: s.height / s.width,
+              islandOff: r(island!).left + r(island!).width / 2 - (s.left + s.width / 2),
+              barBottom: r(bar!).bottom,
+              contentTop: r(content).top,
+              barColor: getComputedStyle(bar!).color,
+              metal: getComputedStyle(screen.parentElement!.parentElement!).backgroundImage,
+            };
+          }),
+        );
+      const first = await measure();
+      if (first.length !== 2) throw new Error(`실물 모양 틀이 ${first.length}개`);
+      for (const [i, m] of first.entries()) {
+        const name = i === 0 ? 'md' : 'sm';
+        if (Math.abs(m.ratio / (874 / 402) - 1) > 0.01) problems.push(`${width} ${name}: 화면 비율 ${m.ratio.toFixed(4)} (402:874 = ${(874 / 402).toFixed(4)})`);
+        if (Math.abs(m.islandOff) > 0.5) problems.push(`${width} ${name}: 카메라 자리가 가운데에서 ${m.islandOff.toFixed(2)}px`);
+        if (m.contentTop < m.barBottom - 0.5) problems.push(`${width} ${name}: 내용(${m.contentTop.toFixed(1)})이 상태 줄(${m.barBottom.toFixed(1)}) 밑으로 들어감`);
+        if (m.group.width > m.parentWidth + 0.5) problems.push(`${width} ${name}: 틀 ${m.group.width.toFixed(1)} 이 칸 ${m.parentWidth.toFixed(1)} 보다 넓음`);
+        if (width === 1440 && Math.abs(m.screenW - (i === 0 ? 390 : 320)) > 0.5) problems.push(`${width} ${name}: 화면 폭 ${m.screenW.toFixed(1)}`);
+      }
+      notes.push(`${width}: 화면 ${first.map((m) => m.screenW.toFixed(1)).join(' · ')}`);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (over > 0) problems.push(`${width}: 가로 넘침 ${over}px`);
+      // 뜬 뒤 들썩임 — 잠시 뒤 틀 상자가 그대로인지
+      await page.waitForTimeout(600);
+      const later = await measure();
+      for (const [i, m] of later.entries()) {
+        const a = first[i]!.group;
+        const moved = Math.max(Math.abs(m.group.x - a.x), Math.abs(m.group.y - a.y), Math.abs(m.group.width - a.width), Math.abs(m.group.height - a.height));
+        if (moved > 0.5) problems.push(`${width}: 뜬 뒤 틀이 ${moved.toFixed(1)}px 움직임`);
+      }
+      if (width === 1440) {
+        if (SHOTS) await fig.screenshot({ path: join(SHOTS, `site-device-frame-realistic-light-${label.toLowerCase()}.png`), style: hideTopBar });
+        await fig.getByRole('radio', { name: '어둡게' }).click();
+        await page.waitForTimeout(800);
+        const dark = await measure();
+        if (dark[0]!.barColor === first[0]!.barColor) problems.push(`어둡게: 상태 줄 글자색이 그대로 (${dark[0]!.barColor})`);
+        if (dark[0]!.metal !== first[0]!.metal) problems.push('어둡게: 금속 테 색이 모드를 따라 바뀜');
+        if (SHOTS) await fig.screenshot({ path: join(SHOTS, `site-device-frame-realistic-dark-${label.toLowerCase()}.png`), style: hideTopBar });
+      }
+    } catch (e) {
+      problems.push(`${width}: 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${width}: 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} DeviceFrame realistic: ${problems.join(', ')}`);
+  else ok(`${label} DeviceFrame realistic: 화면 402:874 ±1% · 카메라 자리 가운데 · 상태 줄과 내용 안 겹침 · 1440/390/320 가로 넘침 없음 · 뜬 뒤 들썩임 없음 · 어둡게에서 상태 줄만 바뀜 (${notes.join(', ')})`);
+}
+
+if (targets.some((p) => p.includes('/data-display/device-frame'))) {
+  console.log('▸ DeviceFrame 실물 모양 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await deviceFrameRealisticChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await deviceFrameRealisticChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// 재생만 하는 AudioClipPlayer(이슈 #25, review={false}) — 문서 예제의 세 플레이어에 유사도 배지 · 「들린 말」이 없고, 보통 모양은 재생 버튼 · 시간이 있으며,
+// 목소리도 다시 생성도 없는 플레이어는 아래 줄이 없고, 320 · 390 에서 예제 칸 밖으로 나간 것이 없으며, 재생 · 속도 버튼을 눌러도 요소가 0.5px 넘게 움직이지 않는다 (Chromium · WebKit)
+async function plainClipChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  let played = 0;
+  for (const width of [320, 390]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'admin', reducedMotion: true });
+    page.setDefaultTimeout(8000);
+    const w = `${width}px`;
+    try {
+      await go(page, '/backoffice/audio-clip-player');
+      const root = page.locator('[data-smoke-plain-player]');
+      await root.scrollIntoViewIfNeeded();
+      // 파일 길이를 읽어 재생 버튼이 켜질 때까지
+      await root.locator('[role=group] button[aria-label$=" 재생"]:not([disabled])').first().waitFor();
+      const r = await root.evaluate((el) => {
+        const players = [...el.querySelectorAll<HTMLElement>(':scope > [role=group]')];
+        const rect = el.getBoundingClientRect();
+        return {
+          players: players.map((g) => ({
+            label: g.getAttribute('aria-label'),
+            review: /일치|점수 없음|들린 말|인식 통과|인식 미달|유사도/.test(g.textContent ?? '') || !!g.querySelector('mark, [title*="유사도"], .w-23'),
+            play: !!g.querySelector('button[aria-label$=" 재생"]'),
+            time: /\d:\d\d\.\d \/ \d:\d\d\.\d/.test(g.textContent ?? ''),
+            rows: g.querySelectorAll(':scope > div').length,
+            voice: g.querySelector<HTMLElement>('[title="ElevenLabs · 미오"]')?.getBoundingClientRect().width ?? 0,
+            wave: g.querySelector<HTMLElement>('[role=slider]')?.getBoundingClientRect().width ?? 0,
+            playTop: g.querySelector('button[aria-label$=" 재생"]')?.getBoundingClientRect().top ?? 0,
+            rateTop: [...g.querySelectorAll('button')].find((b) => b.textContent?.includes('재생 속도'))?.getBoundingClientRect().top ?? -1,
+            compact: !g.querySelector('[role=slider].h-10'),
+          })),
+          out: [...el.querySelectorAll('*')].filter((e) => {
+            const b = e.getBoundingClientRect();
+            return b.width > 0 && (b.right > rect.right + 1 || b.left < rect.left - 1);
+          }).length,
+          rootOut: rect.right - document.documentElement.clientWidth,
+        };
+      });
+      const [first, voiced, compact] = r.players;
+      if (r.players.length !== 3 || !first || !voiced || !compact) problems.push(`${w} 플레이어가 3개가 아님 (${r.players.length})`);
+      else {
+        for (const p of r.players) if (p.review) problems.push(`${w} ${p.label} 에 유사도 배지나 「들린 말」이 남음`);
+        for (const p of [first, voiced]) if (!p.play || !p.time) problems.push(`${w} ${p.label} 에 재생 버튼(${p.play}) · 시간(${p.time})이 없음`);
+        if (!compact.play) problems.push(`${w} ${compact.label} 에 재생 버튼이 없음`);
+        // 파형이 좁아지기 전에 속도 버튼이 다음 줄로 — 파형은 최소 폭(96px)을 지킨다
+        for (const p of [first, voiced]) if (p.wave < 95) problems.push(`${w} ${p.label} 파형이 ${p.wave.toFixed(0)}px 로 줄어듦`);
+        if (first.rateTop < 0) problems.push(`${w} ${first.label} 에 속도 버튼이 없음`);
+        else if (width === 320 && first.rateTop <= first.playTop + 1) problems.push(`${w} 속도 버튼이 다음 줄로 내려가지 않음`);
+        if (first.rows !== 1) problems.push(`${w} 목소리 · 다시 생성이 없는데 아래 줄이 있음 (줄 ${first.rows}개)`);
+        if (voiced.rows !== 2 || voiced.voice <= 0) problems.push(`${w} 목소리 이름 줄이 안 보임 (줄 ${voiced.rows}개, 폭 ${voiced.voice})`);
+      }
+      if (r.out) problems.push(`${w} 예제 칸 밖으로 나간 요소 ${r.out}개`);
+      if (r.rootOut > 0) problems.push(`${w} 예제 칸이 화면 밖으로 ${r.rootOut}px 나감`);
+
+      // 들썩임: 재생 · 속도 버튼을 눌러도 SVG 밖 요소의 상자가 그대로
+      const boxes = () =>
+        root.evaluate((el) =>
+          [...el.querySelectorAll<HTMLElement>('*')]
+            .filter((e) => !e.closest('svg'))
+            .map((e) => {
+              const b = e.getBoundingClientRect();
+              return [b.left, b.top, b.width, b.height];
+            }),
+        );
+      const before = await boxes();
+      const firstPlayer = root.locator(':scope > [role=group]').first();
+      await firstPlayer.locator('button[aria-label$=" 재생"]').click();
+      await page.waitForTimeout(500);
+      const playing = await firstPlayer.locator('button[aria-label$=" 일시정지"]').count();
+      if (playing) played++;
+      const during = await boxes();
+      await firstPlayer.getByRole('button', { name: /재생 속도/ }).click();
+      await page.waitForTimeout(150);
+      const afterRate = await boxes();
+      for (const [name, now] of [
+        ['재생 중', during],
+        ['속도 바꾼 뒤', afterRate],
+      ] as const) {
+        if (now.length !== before.length) problems.push(`${w} ${name} 요소 수가 바뀜 (${before.length} → ${now.length})`);
+        else {
+          const moved = now.reduce((m, b, i) => Math.max(m, ...b.map((v, k) => Math.abs(v - before[i]![k]!))), 0);
+          if (moved > 0.5) problems.push(`${w} ${name} 요소가 ${moved.toFixed(1)}px 움직임`);
+        }
+      }
+    } catch (e) {
+      problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${w} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} AudioClipPlayer review={false}: ${problems.join(', ')}`);
+  else ok(`${label} AudioClipPlayer review={false}: 유사도 배지 · 「들린 말」 없음 · 재생 버튼 · 시간 있음 · 빈 아래 줄 없음 · 목소리 줄 보임 · 320 · 390 넘침 없음 · 재생 · 속도 눌러도 들썩임 없음 (실제 재생 ${played}/2)`);
+}
+
+if (targets.includes('/backoffice/audio-clip-player')) {
+  console.log('▸ 재생만 하는 AudioClipPlayer (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await plainClipChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await plainClipChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
+}
+
+// RotatingWords 자리 폭 — 기본(current)은 멈춰 있을 때 자리 폭 = 지금 낱말 폭(±2px), 바뀌는 동안 뒤 글이 한 방향으로만 미끄러지고(중간 위치를 지남)
+// 보이는 낱말이 자리 밖으로 나가지 않으며, 320 · 390 가로 넘침 없음. slotWidth="longest" 는 폭 · 뒤 글이 그대로, 동작 줄이기는 바뀌지도 움직이지도 않는다 (Chromium · WebKit)
+async function rotatingWordsChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  type Frame = { t: number; cur: number; slotL: number; slotR: number; slotW: number; afterX: number; pR: number; words: { l: number; r: number; w: number; o: number }[] };
+  // 문서 예제 하나([data-smoke-rotating=key])를 ms 동안 프레임마다 읽는다. 자리 = aria-hidden 안의 첫 요소, 뒤 글 = 그 다음 글자 노드.
+  // replay 면 읽기 직전에 current 예제의 「다시 보기」를 누르고, 누르기 바로 전 한 장(pre)을 함께 돌려준다
+  const record = (page: Page, ms: number, replay = false) =>
+    page.evaluate(async ({ ms, replay }) => {
+      const read = (key: string) => {
+        const p = document.querySelector(`[data-smoke-rotating="${key}"]`)!;
+        const slot = p.querySelector('[aria-hidden]')!.firstElementChild as HTMLElement;
+        const s = slot.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNode(slot.nextSibling!);
+        // 낱말 폭은 글자 자체로 잰다 — 요소 상자는 grid 칸 폭으로 늘어날 수 있어 자리 폭과 늘 같아 보인다
+        const words = [...slot.children].map((w) => {
+          const text = document.createRange();
+          text.selectNodeContents(w);
+          const b = text.getBoundingClientRect();
+          return { l: b.left, r: b.right, w: b.width, o: Number(getComputedStyle(w).opacity) };
+        });
+        return { cur: [...slot.children].findIndex((w) => w.classList.contains('opacity-100')), slotL: s.left, slotR: s.right, slotW: s.width, afterX: range.getClientRects()[0]!.left, pR: p.getBoundingClientRect().right, words };
+      };
+      const out: Record<'current' | 'longest', unknown[]> = { current: [], longest: [] };
+      let over = 0;
+      const pre = { t: 0, ...read('current') };
+      if (replay) {
+        const button = [...document.querySelector('[data-smoke-rotating="current"]')!.parentElement!.querySelectorAll('button')].find((b) => b.textContent?.includes('다시 보기'))!;
+        button.click();
+      }
+      const t0 = performance.now();
+      while (performance.now() - t0 < ms) {
+        await new Promise(requestAnimationFrame);
+        const t = performance.now() - t0;
+        out.current.push({ t, ...read('current') });
+        out.longest.push({ t, ...read('longest') });
+        over = Math.max(over, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      }
+      return { ...(out as Record<'current' | 'longest', never[]>), over, pre: pre as never };
+    }, { ms, replay }) as Promise<{ current: Frame[]; longest: Frame[]; over: number; pre: Frame }>;
+
+  // current 예제 한 바퀴 — 멈춰 있을 때 폭 · 바뀌는 동안 뒤 글 · 잘림 · 줄 밖
+  const checkRound = (f: Frame[], w: string, width: number) => {
+    const changes = f.flatMap((x, i) => (i > 0 && x.cur !== f[i - 1]!.cur ? [i] : []));
+    if (changes.length < 4) problems.push(`${w} 한 바퀴 동안 낱말이 ${changes.length}번만 바뀜`);
+    // 멈춰 있을 때: 바뀌기 직전 프레임과 마지막 프레임
+    const settled = [...changes.map((i) => f[i - 1]!), f.at(-1)!];
+    for (const s of settled) {
+      const off = s.slotW - s.words[s.cur]!.w;
+      if (Math.abs(off) > 2) problems.push(`${w} 낱말 ${s.cur} 에서 자리 폭 ${s.slotW.toFixed(1)} ≠ 낱말 폭 ${s.words[s.cur]!.w.toFixed(1)}`);
+    }
+    // 바뀌는 동안: 뒤 글이 한 방향으로만, 중간 위치를 지나며 · 보이는 낱말은 자리 안
+    let maxStep = 0;
+    let glided = 0;
+    for (const i of changes) {
+      const start = f[i - 1]!;
+      const win = f.slice(i).filter((x) => x.t <= start.t + 2 * motionTokens.duration.base + 200);
+      const end = win.at(-1)!;
+      const delta = end.afterX - start.afterX;
+      const pos = [start.afterX, ...win.map((x) => x.afterX)];
+      for (let k = 1; k < pos.length; k++) {
+        const d = pos[k]! - pos[k - 1]!;
+        if (d * Math.sign(delta) < -0.5) problems.push(`${w} ${start.cur}→${end.cur}: 뒤 글이 거꾸로 ${d.toFixed(1)}px`);
+        if (Math.abs(delta) > 4) maxStep = Math.max(maxStep, Math.abs(d) / Math.abs(delta));
+      }
+      const between = pos.filter((x) => (x - start.afterX) * Math.sign(delta) > 0.5 && (end.afterX - x) * Math.sign(delta) > 0.5).length;
+      if (Math.abs(delta) > 4 && between < 2) problems.push(`${w} ${start.cur}→${end.cur}: 뒤 글이 ${delta.toFixed(1)}px 를 건너뜀 (중간 프레임 ${between})`);
+      if (Math.abs(delta) > 4 && between >= 2) glided++;
+      if (Math.abs(end.slotW - end.words[end.cur]!.w) > 2) problems.push(`${w} ${start.cur}→${end.cur}: 전환 뒤 자리 폭 ${end.slotW.toFixed(1)} ≠ 낱말 폭 ${end.words[end.cur]!.w.toFixed(1)}`);
+      notes.push(`${start.cur}→${end.cur} ${delta >= 0 ? '+' : ''}${delta.toFixed(1)}px/${between}프레임`);
+    }
+    let clip = 0;
+    for (const x of f) {
+      for (const word of x.words) if (word.o > 0.02) clip = Math.max(clip, word.r - x.slotR, x.slotL - word.l);
+      if (x.slotR > x.pR + 0.5) problems.push(`${w} 자리가 줄 밖으로 ${(x.slotR - x.pR).toFixed(1)}px`);
+    }
+    if (clip > 1) problems.push(`${w} 보이는 낱말이 자리 밖으로 ${clip.toFixed(1)}px 나감(잘림)`);
+    // 예제 낱말(주문 · 길 묻기 · 자기소개 · 인사)은 폭이 크게 달라 한 바퀴에 뒤 글이 미끄러진 전환이 있어야 한다
+    if (changes.length >= 4 && glided < 2) problems.push(`${w} 뒤 글이 미끄러진 전환이 ${glided}번뿐 — 자리가 지금 낱말을 따르지 않음`);
+    if (width === 390) notes.push(`한 프레임 최대 이동 ${(maxStep * 100).toFixed(0)}%`);
+  };
+
+  for (const width of [390, 320]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+    page.setDefaultTimeout(20000);
+    const w = `${width}px`;
+    try {
+      await go(page, '/marketing/rotating-words');
+      // 한 바퀴(낱말 4개 × 2.4초)를 다 보도록
+      const r = await record(page, 10500);
+      if (r.over > 0) problems.push(`${w} 가로 넘침 ${r.over}px`);
+      notes.push(`${w}:`);
+      checkRound(r.current, w, width);
+
+      // 「다시 보기」 — 새로 그려도 첫 네 프레임은 자리 폭이 그대로(재기 전 흐름 안 첫 낱말 = 잰 폭), 그 뒤 한 바퀴가 다시 같은 검사를 통과
+      if (width === 390) {
+        const again = await record(page, 10500, true);
+        const jumped = again.current.slice(0, 4).map((x) => Math.abs(x.slotW - again.pre.slotW));
+        if (again.pre.cur !== 0 || Math.max(...jumped) > 0.5) problems.push(`${w} 다시 보기: 첫 네 프레임 자리 폭이 ${again.pre.slotW.toFixed(1)} 에서 ${Math.max(...jumped).toFixed(1)}px 바뀜 (누르기 전 낱말 ${again.pre.cur})`);
+        if (again.over > 0) problems.push(`${w} 다시 보기: 가로 넘침 ${again.over}px`);
+        notes.push('다시 보기:');
+        checkRound(again.current, `${w} 다시 보기`, 0);
+      }
+
+      // slotWidth="longest" — 한 바퀴 내내 폭 · 뒤 글이 그대로, 폭은 가장 긴 낱말
+      const L = r.longest;
+      const lChanges = L.filter((x, i) => i > 0 && x.cur !== L[i - 1]!.cur).length;
+      const span = (k: 'slotW' | 'afterX') => Math.max(...L.map((x) => x[k])) - Math.min(...L.map((x) => x[k]));
+      const widest = Math.max(...L[0]!.words.map((x) => x.w));
+      if (lChanges < 3) problems.push(`${w} longest 예제가 ${lChanges}번만 바뀜`);
+      if (span('slotW') > 0.5 || span('afterX') > 0.5) problems.push(`${w} longest: 폭 ${span('slotW').toFixed(1)}px · 뒤 글 ${span('afterX').toFixed(1)}px 움직임`);
+      if (Math.abs(L[0]!.slotW - widest) > 1) problems.push(`${w} longest: 자리 폭 ${L[0]!.slotW.toFixed(1)} ≠ 가장 긴 낱말 ${widest.toFixed(1)}`);
+    } catch (e) {
+      problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${w} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+
+  // 동작 줄이기 — 바뀌지 않고 뒤 글도 그대로, 자리 폭은 첫 낱말
+  {
+    const { page, errors, close } = await open(browser, 390, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+    page.setDefaultTimeout(20000);
+    try {
+      await go(page, '/marketing/rotating-words');
+      const r = await record(page, 3200);
+      for (const k of ['current', 'longest'] as const) {
+        const f = r[k];
+        if (f.some((x) => x.cur !== 0)) problems.push(`동작 줄이기 ${k}: 낱말이 바뀜`);
+        const moved = Math.max(...f.map((x) => x.afterX)) - Math.min(...f.map((x) => x.afterX));
+        if (moved > 0.5) problems.push(`동작 줄이기 ${k}: 뒤 글이 ${moved.toFixed(1)}px 움직임`);
+      }
+      const c = r.current[0]!;
+      if (Math.abs(c.slotW - c.words[0]!.w) > 2) problems.push(`동작 줄이기: 자리 폭 ${c.slotW.toFixed(1)} ≠ 첫 낱말 ${c.words[0]!.w.toFixed(1)}`);
+    } catch (e) {
+      problems.push(`동작 줄이기 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`동작 줄이기 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} RotatingWords 자리 폭: ${problems.join(', ')}`);
+  else ok(`${label} RotatingWords 자리 폭: 멈춰 있을 때 지금 낱말 폭(±2px) · 뒤 글이 한 방향으로 미끄러짐 · 보이는 낱말 안 잘림 · 320 · 390 넘침 없음 · 다시 보기 첫 네 프레임 폭 그대로 · longest 폭 · 뒤 글 그대로 · 동작 줄이기는 안 바뀌고 안 움직임 (${notes.join(', ')})`);
+}
+
+if (targets.includes('/marketing/rotating-words')) {
+  console.log('▸ RotatingWords 자리 폭 (Chromium · WebKit)');
+  const c = await chromium.launch({ channel: 'chrome' });
+  await rotatingWordsChecks(c, 'Chrome');
+  await c.close();
+  try {
+    const wk = await webkit.launch();
+    await rotatingWordsChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

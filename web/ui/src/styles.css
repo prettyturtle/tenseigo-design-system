@@ -171,6 +171,16 @@
   to { opacity: 1; }
 }
 
+/*
+ * DeviceFrame 실물 모양의 1pt(틀 폭 ÷ 440, 100cqw 로 정한다). 길이로 등록해 정한 자리에서 px 로 굳힌다 —
+ * 등록하지 않으면 안의 내용이 --device-safe-* 를 읽을 때 cqw 를 가장 가까운 다른 @container 칸 폭으로 잰다.
+ */
+@property --device-pt {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 /* 코드 색 — 토큰마다 밝은·어두운 테마 색을 둘 다 받고, 지금 테마에 맞는 쪽을 쓴다 */
 .code-hl span[style] { color: var(--shiki-light); }
 [data-theme="dark"] .code-hl span[style] { color: var(--shiki-dark); }

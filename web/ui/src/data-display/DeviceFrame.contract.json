@@ -2,13 +2,19 @@
   "$schema": "../../contract.schema.json",
   "name": "DeviceFrame",
   "category": "data-display",
-  "summary": "미리보기 틀 — 휴대폰(태블릿) 또는 주소 줄이 있는 브라우저 창 모양 안에 화면 내용을 넣는다. 백오피스의 학습 화면 미리보기, 메인 사이트의 앱 화면 소개에 쓴다. 실제 기기 · 상표 그림 없이 토큰 면과 선으로만 그린다.",
+  "summary": "미리보기 틀 — 휴대폰(태블릿) 또는 주소 줄이 있는 브라우저 창 모양 안에 화면 내용을 넣는다. 백오피스의 학습 화면 미리보기, 메인 사이트의 앱 화면 소개에 쓴다. 기본 모양은 실제 기기 · 상표 그림 없이 토큰 면과 선으로만 그리고, variant=realistic 은 요즘 대표 휴대폰의 비율을 따른 실물 모양으로 그린다(로고 · 상표 없이).",
   "anatomy": [
-    { "name": "bezel", "description": "바깥 테 — surfaceRaised + borderStrong 테두리 + elevation.3 (휴대폰), elevation.2 (브라우저)" },
+    { "name": "bezel", "description": "기본 모양의 바깥 테 — surfaceRaised + borderStrong 테두리 + elevation.3 (휴대폰), elevation.2 (브라우저)" },
     { "name": "screen", "description": "화면 — bg 바탕, 안에서 따로 굴러감" },
     { "name": "statusBar", "description": "휴대폰 위 가운데 작은 알약 (상태 줄 흉내, 장식)" },
     { "name": "homeIndicator", "description": "휴대폰 아래 가운데 가는 막대 (장식)" },
-    { "name": "addressBar", "description": "브라우저 위 줄 — 점 셋 + url 글자 알약 (장식)" }
+    { "name": "addressBar", "description": "브라우저 위 줄 — 점 셋 + url 글자 알약 (장식)" },
+    { "name": "metalFrame", "description": "realistic: 화면 둘레 바깥 4pt 금속 테 — deviceFrame.metalHighlight → metal → metalHighlight 135° 결 + 안쪽 1px metalHighlight 선(틀이 줄어도 1px) + elevation.3. 모서리 71pt" },
+    { "name": "realisticBezel", "description": "realistic: 금속 테 안쪽 12pt 검은 테 (deviceFrame.bezel). 모서리 67pt, 화면 모서리 55pt" },
+    { "name": "sideButtons", "description": "realistic: 옆 버튼 다섯 — 왼쪽 동작(위 150pt · 길이 52) · 소리 크게(230 · 92) · 작게(340 · 92), 오른쪽 전원(250 · 132) · 카메라(560 · 60). 몸체(높이 906pt) 위에서부터 잰 비율, 테 밖으로 3pt, 굵기 4pt · 금속 결 metal → metalHighlight → metal (장식)" },
+    { "name": "cameraCutout", "description": "realistic: 화면 위 가운데 검은 알약 82 × 36pt, 위에서 11pt (deviceFrame.bezel, 장식)" },
+    { "name": "realisticStatusBar", "description": "realistic: 높이 54pt, 양옆 34pt 안쪽에 시각 9:41(17pt 굵게) · 신호 · 와이파이(각 18pt) · 배터리(24pt) 표시, 표시 사이 6pt, 선 굵기 icon.stroke. 글자색 color.text — 화면 내용의 모드를 따름 (장식)" },
+    { "name": "realisticHomeIndicator", "description": "realistic: 아래 가운데 134 × 5pt 막대, 바닥에서 8pt (color.text, 장식)" }
   ],
   "props": [
     { "name": "device", "type": "'phone' | 'browser'", "default": "'phone'", "description": "휴대폰(lg 는 태블릿) · 브라우저 창" },
@@ -18,31 +24,34 @@
     { "name": "height", "type": "pt", "description": "화면 높이. browser 는 없으면 내용 높이, phone 은 없으면 기기 비율 — 주면 비율 대신 이 높이(내용이 바뀌어도 틀이 들썩이지 않는다)" },
     { "name": "scroll", "type": "'frame' | 'none'", "default": "'frame'", "description": "phone: frame = 화면 안쪽이 굴러감 · none = 굴리지 않고 내용(AppScreen · ScreenStack)이 남은 높이를 다 쓰며 스스로 굴러감" },
     { "name": "label", "type": "string", "default": "화면 언어 문구 ('휴대폰 미리보기' · '브라우저 미리보기')", "description": "읽어 주는 이름" },
+    { "name": "variant", "type": "'default' | 'realistic'", "default": "'default'", "description": "phone sm · md: default = 토큰 면과 선의 단순한 틀 · realistic = 요즘 대표 휴대폰 비율(화면 402 × 874pt, 화면 둘레 16pt)의 실물 모양. 화면 폭이 size 의 폭이고 모든 치수가 화면 폭 ÷ 402 로 함께 줄어든다. realistic 의 safeArea 는 위 54pt(상태 줄) · 아래 34pt(홈 표시)를 비우고, 끄면 내용이 상태 줄 밑까지 깔린다. lg(태블릿) · browser 는 늘 default" },
     { "name": "children", "type": "slot", "description": "화면 내용" }
   ],
   "variants": [
     { "name": "device", "values": ["phone", "browser"] },
-    { "name": "size", "values": ["sm", "md", "lg"] }
+    { "name": "size", "values": ["sm", "md", "lg"] },
+    { "name": "variant", "values": ["default", "realistic"], "description": "realistic 은 phone sm · md 에만 — lg · browser 는 default 로 그린다" }
   ],
   "states": [
     { "id": "default", "name": "기본", "description": "틀 + 화면", "tokens": ["color.surfaceRaised", "color.borderStrong", "color.bg"] },
+    { "id": "realistic", "name": "실물 모양", "description": "variant=realistic — 금속 테 · 검은 테 · 옆 버튼 · 카메라 자리 · 상태 줄 · 홈 표시 + 화면. 안의 내용이 재는 칸 폭은 테를 뺀 화면 폭", "tokens": ["deviceFrame.metal", "deviceFrame.metalHighlight", "deviceFrame.bezel", "color.bg", "color.text", "elevation.3"] },
     { "id": "focused", "name": "포커스", "description": "화면(굴리는 칸)에 키보드 포커스 고리 — 화살표로 굴림", "tokens": ["color.focus"] }
   ],
-  "tokens": ["color.surfaceRaised", "color.surface2", "color.bg", "color.border", "color.borderStrong", "color.textSubtle", "color.textMuted", "color.focus", "radius.xl", "radius.lg", "radius.full", "elevation.2", "elevation.3", "space.2", "space.4", "space.6", "space.8", "breakpoint.sm", "breakpoint.md", "breakpoint.lg", "type.caption"],
+  "tokens": ["color.surfaceRaised", "color.surface2", "color.bg", "color.border", "color.borderStrong", "color.textSubtle", "color.textMuted", "color.focus", "radius.xl", "radius.lg", "radius.full", "elevation.2", "elevation.3", "space.2", "space.4", "space.6", "space.8", "breakpoint.sm", "breakpoint.md", "breakpoint.lg", "type.caption", "color.text", "deviceFrame.metal", "deviceFrame.metalHighlight", "deviceFrame.bezel", "icon.stroke"],
   "motion": [],
   "haptics": [],
   "a11y": {
     "role": "group (이름 「휴대폰 미리보기」) > 굴리는 화면(포커스 가능)",
-    "label": "label 또는 기본 문구. 상태 줄 · 홈 표시 · 주소 줄은 장식이라 읽지 않음",
+    "label": "label 또는 기본 문구. 상태 줄 · 홈 표시 · 주소 줄, realistic 의 금속 테 · 옆 버튼 · 카메라 자리 · 상태 줄 시각과 신호 표시는 장식이라 읽지 않음",
     "keyboard": ["Tab 으로 화면에 들어가 화살표 · Page Up/Down 으로 굴림", "안의 내용은 제 키보드 그대로"],
     "minTouch": 0,
     "largeText": "틀 크기는 그대로, 안의 내용이 큰 글자를 따라 줄을 바꾸고 화면 안에서 굴러간다",
-    "notes": ["화면 모드 · 계절 바꾸기는 틀 안에 두지 않는다 — 부르는 쪽이 modeVars 로 감싸 조합한다", "실제 휴대폰의 안전 영역(env(safe-area-inset-*))을 바꾸지는 못한다 — 안쪽 여백으로만 흉내 낸다", "실제 기기 · 상표 그림(노치 모양 · 버튼 배치 · 로고)을 쓰지 않는다"]
+    "notes": ["화면 모드 · 계절 바꾸기는 틀 안에 두지 않는다 — 부르는 쪽이 modeVars 로 감싸 조합한다", "실제 휴대폰의 안전 영역(env(safe-area-inset-*))을 바꾸지는 못한다 — 안쪽 여백으로만 흉내 낸다", "기본 모양은 실제 기기 그림(카메라 자리 · 버튼 배치)을 쓰지 않는다. realistic 은 대표 휴대폰의 비율 · 버튼 배치 · 카메라 자리를 따르되 로고 · 상표는 어느 모양에도 그리지 않는다"]
   },
   "platform": {
-    "web": "div[role=group] 테 + 화면 div(aspect-ratio 또는 height, overflow-y auto, tabindex 0, data-scroll-region=y — scroll=none 이면 flex 세로 칸, 포커스 없음). browser 화면 div 는 가로·세로로 굴러 data-scroll-region=\"\" (빈 값 = 양쪽). 크기는 style 의 max-width",
-    "swiftui": "RoundedRectangle 테 안에 ScrollView { content }.frame(width:) .aspectRatio(320/568) (height 면 .frame(height:), scroll=none 이면 ScrollView 없이 content) — 문서 · 미리보기 화면에서만 쓴다",
-    "compose": "Surface(shape = RoundedCornerShape(radius.xl), tonalElevation) 안에 Box(Modifier.widthIn(max).aspectRatio(320f/568f).verticalScroll) (height 면 Modifier.height, scroll=none 이면 verticalScroll 없이) — 문서 · 미리보기 화면에서만 쓴다",
+    "web": "div[role=group] 테 + 화면 div(aspect-ratio 또는 height, overflow-y auto, tabindex 0, data-scroll-region=y — scroll=none 이면 flex 세로 칸, 포커스 없음). browser 화면 div 는 가로·세로로 굴러 data-scroll-region=\"\" (빈 값 = 양쪽). 크기는 style 의 max-width. realistic 은 묶음을 @container 로 두고 1pt 를 --device-pt: calc(100cqw / 440)(styles.css 가 <length> 로 등록)로 정해 JS 측정 없이 줄어들고, 굴리는 칸은 스크롤 막대를 숨긴다",
+    "swiftui": "RoundedRectangle 테 안에 ScrollView { content }.frame(width:) .aspectRatio(320/568) (height 면 .frame(height:), scroll=none 이면 ScrollView 없이 content) — 문서 · 미리보기 화면에서만 쓴다. realistic 은 GeometryReader 로 받은 폭 ÷ 440 을 1pt 로 두고 ZStack(테 · 검은 테 · 화면 · 상태 줄 · 카메라 자리 · 홈 표시)을 그린다",
+    "compose": "Surface(shape = RoundedCornerShape(radius.xl), tonalElevation) 안에 Box(Modifier.widthIn(max).aspectRatio(320f/568f).verticalScroll) (height 면 Modifier.height, scroll=none 이면 verticalScroll 없이) — 문서 · 미리보기 화면에서만 쓴다. realistic 은 BoxWithConstraints 의 maxWidth ÷ 440 을 1pt 로 두고 Box 겹(테 · 검은 테 · 화면 · 상태 줄 · 카메라 자리 · 홈 표시)을 그린다",
     "notes": ["앱 안에서는 쓸 일이 거의 없다 — 백오피스 미리보기와 메인 사이트용"]
   }
 }
