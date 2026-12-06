@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'changed', text: 'DeviceFrame 문서에서 실물 모양(variant="realistic") 예제를 첫 예제 바로 아래로 올리고, 기본 모양 · 실물 모양을 언제 쓰는지(화면 내용 확인 미리보기 · 앱 소개 화면)를 적었습니다. 「크기」에도 실물 모양 기본(safeArea 켬)을 더했습니다', page: '/data-display/device-frame' },
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-12-06',
     upgrade: ['RotatingWords 의 바뀌는 자리를 예전처럼 가장 긴 낱말 폭에 고정해야 하는 화면(가운데 맞춘 제목처럼 낱말이 바뀔 때 줄이 흔들리면 안 되는 곳)에는 slotWidth="longest" 를 줍니다. 주지 않으면 자리가 지금 낱말 폭을 따라가고 뒤 글이 함께 움직입니다. 기본 모양에서는 낱말이 줄을 바꾸지 않아 줄보다 긴 낱말 · 구절은 잘리므로, 좁은 화면에서 그런 낱말이 있으면 짧게 줄이거나 slotWidth="longest" 를 줍니다'],
