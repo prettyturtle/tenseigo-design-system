@@ -36,7 +36,9 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
-      { type: 'added', text: 'ChatComposer 에 wrapSuggestions 를 더했습니다 — 켜면 답변 예시 칩을 옆으로 밀지 않고 줄을 바꿔 감습니다. 기본(옆으로 밀기)에서 좁은 화면에 칩이 넘칠 때 마지막 칩이 잘린 것처럼 보이던 것도 고쳤습니다 — 더 있는 쪽 끝을 칩 글자까지 닿게 넓게 흐리고(ScrollFog fade="lg", space.12), 넘치지 않으면 지금 모양 그대로입니다', page: '/learning/chat-composer' },
+      { type: 'added', text: 'ChatComposer 에 wrapSuggestions 를 더했습니다 — 켜면 답변 예시 칩을 옆으로 밀지 않고 줄을 바꿔 감습니다. 줄보다 긴 칩이 있으면 감은 칩 묶음 전체가 옆으로 밀립니다. 주지 않으면 지금처럼 한 줄로 옆으로 밉니다', page: '/learning/chat-composer' },
+      { type: 'fixed', text: 'ChatComposer 의 답변 예시 칩이 좁은 화면에서 넘칠 때 마지막 칩이 잘린 것처럼 보이던 것을 고쳤습니다 — 더 있는 쪽 끝을 칩 글자까지 닿게 space.12 폭으로 흐립니다. 넘치지 않으면 지금 모양 그대로입니다', page: '/learning/chat-composer' },
+      { type: 'added', text: 'ScrollFog 에 흐린 폭을 고르는 fade 를 더했습니다 — md(기본, space.8) · lg(space.12). 주지 않으면 흐림 모양은 지금과 같습니다. 그리고 Tab 으로 온 칸이 흐리지 않은 폭보다 넓으면 줄 가운데로 굴립니다(전에는 WebKit 에서 칸 끝이 줄 밖으로 나갔습니다)', page: '/data-display/scroll-fog' },
       { type: 'changed', text: 'DeviceFrame 문서에서 실물 모양(variant="realistic") 예제를 첫 예제 바로 아래로 올리고, 기본 모양 · 실물 모양을 언제 쓰는지(화면 내용 확인 미리보기 · 앱 소개 화면)를 적었습니다. 「크기」에도 실물 모양 기본(safeArea 켬)을 더했습니다', page: '/data-display/device-frame' },
     ],
   },

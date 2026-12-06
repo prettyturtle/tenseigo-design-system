@@ -33,7 +33,7 @@ describe('wrapSuggestions — 줄을 바꿔 감는다', () => {
     expect(buttons(wrapped)).toEqual(buttons(plain));
     expect(wrapped).toContain('aria-label="답변 예시"');
   });
-  it('감아도 칩 줄 상자는 같다 — 줄보다 긴 칩 하나는 그 안에서 옆으로 밀린다', () => {
+  it('감아도 칩 줄 상자는 같다 — 줄보다 긴 칩이 있으면 감은 묶음 전체가 그 안에서 옆으로 밀린다', () => {
     expect(stripClass(html({ suggestions: chips, wrapSuggestions: true }))).toEqual(stripClass(html({ suggestions: chips })));
   });
   it('칩이 없으면 감을 것도 없다', () => {

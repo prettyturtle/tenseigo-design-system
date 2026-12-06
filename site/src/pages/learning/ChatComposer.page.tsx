@@ -56,15 +56,17 @@ function SendOnPick() {
   );
 }
 
-// 화면 폭 300 휴대폰에서 한 줄에 다 들어가지 않는 답변 예시
+// 화면 폭 300 휴대폰에서 한 줄에 다 들어가지 않는 답변 예시. 옆으로 미는 줄에는 흐리지 않은 폭보다 긴 칩도 하나 둔다(Tab 으로 오면 줄 가운데로)
 const MANY = ['楽しかった！', 'まあまあかな。', 'ちょっと疲れた…', 'また行きたい！'];
+const WITH_LONG = ['楽しかった！', 'まあまあかな。', 'えっと、ちょっと考えさせて…', 'また行きたい！'];
 
 /** 좁은 휴대폰 폭(300)의 칩 줄 — 기본은 옆으로 밀고 더 있는 쪽 끝을 흐리고, wrap 이면 줄을 바꿔 감는다 */
 function NarrowStrip({ wrap = false }: { wrap?: boolean }) {
   const [draft, setDraft] = useState('');
   return (
-    <div data-smoke-strip={wrap ? 'wrap' : 'fog'} className="w-full max-w-75 overflow-hidden rounded-lg border border-border bg-bg">
-      <ChatComposer sticky={false} value={draft} onValueChange={setDraft} onSend={() => setDraft('')} placeholder="日本語で話してみよう" suggestions={MANY} wrapSuggestions={wrap} />
+    // 칩을 누르면 칸에 채워지고 긴 칩은 칸이 두 줄로 자란다 — 누를 때 들썩임 검사에서 뺀다(data-smoke-dynamic)
+    <div data-smoke-dynamic data-smoke-strip={wrap ? 'wrap' : 'fog'} className="w-full max-w-75 overflow-hidden rounded-lg border border-border bg-bg">
+      <ChatComposer sticky={false} value={draft} onValueChange={setDraft} onSend={() => setDraft('')} placeholder="日本語で話してみよう" suggestions={wrap ? MANY : WITH_LONG} wrapSuggestions={wrap} />
     </div>
   );
 }
@@ -283,16 +285,16 @@ import { ChatComposer } from '@tenseigo/ui/learning/ChatComposer';" />
         </Example>
         <Example
           title="좁은 화면의 칩 줄 — 끝 흐림"
-          description="칩이 한 줄에 다 들어가지 않으면 옆으로 밀어 봅니다. 이때 더 볼 칩이 있는 쪽 끝이 흐려집니다. 처음에는 오른쪽 끝만 흐리고, 끝까지 밀면 왼쪽 끝만 흐립니다. 흐림은 칩 글자까지 닿게 넓게 둬서, 마지막 칩이 잘린 게 아니라 더 이어진다는 것을 알 수 있습니다. 넘치지 않으면 흐림이 없고 모양은 그대로입니다. 이 예제는 폭 300 휴대폰 크기입니다."
+          description="칩이 한 줄에 다 들어가지 않으면 옆으로 밀어 봅니다. 이때 더 볼 칩이 있는 쪽 끝이 흐려집니다. 처음에는 오른쪽 끝만 흐리고, 끝까지 밀면 왼쪽 끝만 흐립니다. 흐림은 칩 글자까지 닿게 넓게 둬서, 마지막 칩이 잘린 게 아니라 더 이어진다는 것을 알 수 있습니다. 넘치지 않으면 흐림이 없고 모양은 그대로입니다. Tab 으로 칩을 옮기면 칩이 흐린 폭 안쪽에 멈추고, 흐리지 않은 폭보다 긴 칩은 줄 가운데로 옵니다. 이 예제는 폭 300 휴대폰 크기입니다."
           code={{
             web: `// 넘칠 때만 더 있는 쪽 끝이 흐려진다 — 따로 줄 속성은 없다
-<ChatComposer onSend={send} suggestions={['楽しかった！', 'まあまあかな。', 'ちょっと疲れた…', 'また行きたい！']} />`,
-            swift: `TChatComposer(text: $draft, suggestions: ["楽しかった！", "まあまあかな。", "ちょっと疲れた…", "また行きたい！"], onSend: send)`,
+<ChatComposer onSend={send} suggestions={['楽しかった！', 'まあまあかな。', 'えっと、ちょっと考えさせて…', 'また行きたい！']} />`,
+            swift: `TChatComposer(text: $draft, suggestions: ["楽しかった！", "まあまあかな。", "えっと、ちょっと考えさせて…", "また行きたい！"], onSend: send)`,
             kotlin: `TChatComposer(
   value = draft,
   onValueChange = { draft = it },
   onSend = ::send,
-  suggestions = listOf("楽しかった！", "まあまあかな。", "ちょっと疲れた…", "また行きたい！"),
+  suggestions = listOf("楽しかった！", "まあまあかな。", "えっと、ちょっと考えさせて…", "また行きたい！"),
 )`,
           }}
         >

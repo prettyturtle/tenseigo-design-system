@@ -109,7 +109,7 @@ export default function ScrollFogPage() {
         <A11yNotes
           items={[
             '흐림은 눈에만 보이는 신호입니다. 읽어 주기는 줄의 칸을 모두 그대로 읽습니다.',
-            '칸에 포커스가 오면 흐린 폭(space.8, fade="lg" 면 space.12)만큼 안쪽에 멈춰 가려지지 않습니다(scroll-padding).',
+            '칸에 포커스가 오면 흐린 폭(space.8, fade="lg" 면 space.12)만큼 안쪽에 멈춰 가려지지 않습니다(scroll-padding). 흐리지 않은 폭보다 넓은 칸은 줄 가운데로 옵니다.',
             '스크롤 상태는 화면이 뜬 뒤에 재므로 서버 첫 그림에는 흐림이 없어 하이드레이션이 어긋나지 않습니다. 손가락 밀기 말고도 Tab · 트랙패드 · Shift+휠로 밀 수 있습니다.',
           ]}
         />

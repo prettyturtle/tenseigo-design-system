@@ -136,7 +136,7 @@ export interface ChatComposerProps {
   suggestionsLabel?: string;
   /**
    * 칩이 한 줄에 다 들어가지 않으면 옆으로 밀지 않고 줄을 바꿔 감는다 (기본 false — 한 줄로 옆으로 밀고, 넘치면 더 있는 쪽 끝을 흐린다).
-   * 칩을 한눈에 다 보여야 하는 좁은 화면에서. 줄 수만큼 입력 줄이 높아진다
+   * 칩을 한눈에 다 보여야 하는 좁은 화면에서. 줄 수만큼 입력 줄이 높아진다(바뀔 때 움직임 없음). 줄보다 긴 칩이 있으면 감은 묶음 전체가 옆으로 밀린다
    */
   wrapSuggestions?: boolean;
   /** 입력 언어 — ja 면 입력기 · 맞춤법 검사가 일본어에 맞춰진다 */
@@ -438,7 +438,7 @@ export function ChatComposer({
   return (
     <div className={cn('bg-bg px-3 pt-3 pb-[max(var(--space-3),env(safe-area-inset-bottom))]', sticky && 'sticky bottom-0', className)}>
       {suggestions && suggestions.length > 0 && (
-        // 흐림이 칩 안쪽 여백에만 걸리면 잘린 칩처럼 보여 글자까지 닿게 넓게 흐린다 (#33). 감을 때도 같은 상자 — 줄보다 긴 칩 하나는 그 안에서 민다
+        // 흐림이 칩 안쪽 여백에만 걸리면 잘린 칩처럼 보여 글자까지 닿게 넓게 흐린다 (#33). 감을 때도 같은 상자 — 줄보다 긴 칩이 있으면 감은 묶음 전체가 옆으로 밀린다
         <ScrollFog hideScrollbar fade="lg" className="mb-3">
           <div role="group" aria-label={suggestionsLabel ?? t.composerSuggestions} className={wrapSuggestions ? 'flex flex-wrap gap-2' : 'flex w-max gap-2'}>
             {suggestions.map((s) => (

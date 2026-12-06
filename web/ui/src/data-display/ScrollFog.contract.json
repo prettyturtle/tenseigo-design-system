@@ -59,7 +59,7 @@
     "role": "없음 (안의 줄 그대로)",
     "label": "없음",
     "keyboard": [
-      "안의 칸으로 Tab 하면 그 칸이 흐림 밖으로 밀려 들어온다 — 양쪽 흐린 폭을 뺀 자리보다 넓은 칸은 줄 가운데로"
+      "안의 칸으로 Tab 하면 그 칸이 흐림 밖으로 밀려 들어온다 — Tab 으로 온 칸이 흐리지 않은 폭(양쪽 흐린 폭을 뺀 자리)보다 넓으면 줄 가운데로 (fade 와 상관없이)"
     ],
     "minTouch": 0,
     "largeText": "줄이 길어지면 더 넘칠 뿐 — 흐림 폭은 그대로",
@@ -75,7 +75,7 @@
     }
   ],
   "platform": {
-    "web": "<div overflow-x-auto> + mask-image: linear-gradient (화면이 뜬 뒤 scroll · ResizeObserver 로 잼). 포커스로 들어온 칸이 멈출 안쪽 폭은 md 면 scroll-padding class(space.8), lg 면 흐릴 때만 인라인 scroll-padding-inline(space.12) — 서버 첫 그림은 md 와 같다",
+    "web": "<div overflow-x-auto> + mask-image: linear-gradient (화면이 뜬 뒤 scroll · ResizeObserver 로 잼). 포커스로 들어온 칸이 멈출 안쪽 폭은 md 면 scroll-padding class(space.8), lg 면 흐릴 때만 인라인 scroll-padding-inline(space.12) — 서버 첫 그림은 md 와 같다. 키보드 포커스(:focus-visible)로 온 칸은 scrollIntoView(inline nearest), 흐리지 않은 폭보다 넓으면 inline center (nearest 면 WebKit 이 처음 쪽에 붙여 끝이 줄 밖으로 나간다)",
     "swiftui": "ScrollView(.horizontal) + .mask(LinearGradient) — 스크롤 위치는 onScrollGeometryChange(iOS 18) 로. fade: .md · .lg — 그레이디언트의 흐린 폭 space.8 · space.12",
     "compose": "LazyRow + Modifier.drawWithContent { drawContent(); drawRect(Brush.horizontalGradient, blendMode = DstIn) } — canScrollBackward · canScrollForward 로. fade = FogFade.Md · FogFade.Lg — 그레이디언트의 흐린 폭 space.8 · space.12"
   }
