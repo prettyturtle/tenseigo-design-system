@@ -96,7 +96,8 @@ public struct TMatchPairs: View {
     let name = side == .word ? Ruby.plain(p.word) : p.meaning
     return ChoiceShell(state: s, layout: .tile, markAt: .tile, haptics: false, selectedOnly: true, label: (side == .word ? Text(TRubyText.japanese(name)) : Text(name)) + Text(result.map { ", \($0)" } ?? ""), onSelect: { press(side, p.id) }) {
       if side == .word {
-        VStack(alignment: .leading, spacing: 0) {
+        // 낱말 덩이와 발음 줄은 칸 안에서 각각 가운데(웹 text-center) — 여러 줄 낱말의 줄 시작 맞춤은 덩이 안에서만
+        VStack(alignment: .center, spacing: 0) {
           word(p.word)
           if let pron = p.pron { Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron) }
         }

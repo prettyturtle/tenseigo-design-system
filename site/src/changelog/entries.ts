@@ -37,7 +37,7 @@ export const releases: Release[] = [
     version: NEXT,
     items: [
       { type: 'fixed', text: 'SwiftUI 에서 후리가나 줄(RubyText)로 일본어를 그리는 부품 — RubyText · TypewriterText · WordTile · Flashcard · WordEntry · ChoiceCard · SpeechResult · 대사 줄 — 이 줄을 바꿀 때 웹과 같은 일본어 금칙을 지킵니다 — 작은 가나(ょ · っ 등) · 닫는 괄호 · 구두점은 줄 머리에, 여는 괄호는 줄 끝에 두지 않고 앞 글자와 함께 다음 줄로 넘깁니다', page: '/learning/ruby-text' },
-      { type: 'fixed', text: 'SwiftUI MatchPairs 의 칸에 안 들어가는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body, 굵기는 그대로) 그려 한 줄에 넣고, 그래도 넘치면 줄을 바꾸되 줄은 모두 같은 자리에서 시작하고 줄 덩이는 칸 가운데에 옵니다(웹 0.11.1 과 같음). 한자보다 넓은 후리가나도 칸 밖으로 나가지 않습니다. 이미 한 줄에 들어가던 낱말은 그대로이고 새 속성은 없습니다', page: '/learning/match-pairs' },
+      { type: 'fixed', text: 'SwiftUI MatchPairs 의 칸에 안 들어가는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body, 굵기는 그대로) 그려 한 줄에 넣고, 그래도 넘치면 줄을 바꾸되 줄은 모두 같은 자리에서 시작하고 줄 덩이는 칸 가운데에 옵니다(웹 0.11.1 과 같음). 한자보다 넓은 후리가나도 칸 밖으로 나가지 않습니다. 낱말과 발음 줄은 웹처럼 칸 안에서 각각 가운데에 옵니다(예전에는 두 줄의 왼쪽 끝을 맞췄습니다). 이미 한 줄에 들어가던 낱말은 그대로이고 새 속성은 없습니다', page: '/learning/match-pairs' },
       { type: 'added', text: 'SwiftUI WordEntry 에 layout(.horizontal · .stacked)을 더했습니다(웹 0.11.0 과 같음) — .stacked 면 일본어 표현도 앞 칸 없이 글 칸 맨 위에 후리가나와 함께 두고 그 아래에 발음 · 뜻 · 장면을 쌓습니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/word-entry' },
       { type: 'fixed', text: 'SwiftUI Menu 를 키보드(Return · Space)로 시트로 열면 고른 항목(없으면 첫 항목)에 키보드 포커스를 둡니다(웹 0.11.0 과 같음) — 손가락으로 열면 전처럼 키보드 포커스는 옮기지 않고 VoiceOver 만 첫 항목에서 시작합니다. 아이폰 시트의 첫 요소가 「시트 닫기」 손잡이라 VoiceOver 를 시트에 두지 않습니다', page: '/overlays/menu' },
       { type: 'fixed', text: 'SwiftUI ListItem 의 뒤 칸 글자 값이 길면 한 줄에서 끝을 말줄임표로 자릅니다(웹 0.11.0 과 같음) — 제목은 가장 긴 어절(제목 · 값 칸 폭의 절반까지)보다 좁아지지 않고 › 는 늘 보이며, VoiceOver 는 값 전체를 읽습니다. 뷰로 준 값은 줄이지 않습니다', page: '/data-display/list' },
