@@ -1,6 +1,6 @@
 {
   "name": "@tenseigo/ui",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "type": "module",
   "description": "Tenseigo shared components — React 19 + Tailwind v4. One component per file, imported one at a time by subpath.",
   "license": "MIT",
