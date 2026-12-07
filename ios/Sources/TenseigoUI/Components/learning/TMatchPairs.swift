@@ -31,7 +31,7 @@ public struct TMatchStats: Sendable, Equatable {
 /// 짝 맞추기 — 왼쪽 낱말 줄과 오른쪽 뜻 줄에서 하나씩 누른다. 짝이면 둘 다 정답 칠(○)로 남아 더 누를 수 없고,
 /// 아니면 둘 다 오답 모양(좌우 흔들림 뒤 ✓)을 잠깐 보이고 돌아온다. 칸은 모두 같은 높이다(후리가나 · 발음 줄로 낱말 칸이 높아도 줄이 어긋나지 않는다).
 /// 같은 줄에서 다시 누르면 고른 것을 바꾸고, 고른 칸을 또 누르면 풀린다. 결과는 화면 읽기로 알린다.
-/// 칸은 열 폭을 넘지 않고 긴 글은 칸 안에서 줄을 바꾼다. 부품 폭이 container.matchPairs 보다 좁으면 낱말을 body 크기 · jaLine 굵기로 그린다
+/// 칸은 열 폭을 넘지 않고 긴 글은 칸 안에서 줄을 바꾼다. 부품 폭이 container.matchPairs 보다 좁으면 낱말을 body 크기 · jaLine 굵기로 그리고, 그보다 넓어도 칸에 안 들어가는 낱말은 그 낱말만 body 로 그린다
 public struct TMatchPairs: View {
   private enum Side { case word, meaning }
 
@@ -97,7 +97,7 @@ public struct TMatchPairs: View {
     return ChoiceShell(state: s, layout: .tile, markAt: .tile, haptics: false, selectedOnly: true, label: (side == .word ? Text(TRubyText.japanese(name)) : Text(name)) + Text(result.map { ", \($0)" } ?? ""), onSelect: { press(side, p.id) }) {
       if side == .word {
         VStack(alignment: .leading, spacing: 0) {
-          TRubyText(p.word, style: Self.wordStyle(width: width, ts.type), weight: ts.type.jaLine.weight, readingRoom: false)
+          word(p.word)
           if let pron = p.pron { Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron) }
         }
       } else {
@@ -105,6 +105,20 @@ public struct TMatchPairs: View {
       }
     }
     .foregroundStyle(ts.colors.text)
+  }
+
+  /// 낱말 — jaLine 한 줄로 칸에 안 들어가면 그 낱말만 body 한 줄, 그래도 안 들어가면 body 로 줄을 바꾼다(줄 시작을 맞춘 덩이째 칸 가운데, 웹 #34).
+  /// 담는 폭이 container.matchPairs 보다 좁으면 처음부터 body. 굵기는 늘 jaLine 것, 한자보다 넓은 읽기만큼 양옆을 비워 판정에도 넣는다
+  @ViewBuilder private func word(_ source: String) -> some View {
+    let body = TRubyText(source, style: ts.type.body, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true)
+    if width.map(Self.narrow) == true {
+      body
+    } else {
+      ViewThatFits(in: .horizontal) {
+        TRubyText(source, style: ts.type.jaLine, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true)
+        body
+      }
+    }
   }
 
   private func state(_ side: Side, _ id: String) -> TChoiceCardState {

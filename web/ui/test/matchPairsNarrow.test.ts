@@ -18,7 +18,8 @@ describe('MatchPairs 좁은 칸', () => {
   });
   it('그보다 좁으면 낱말을 body 크기로, 굵기는 jaLine 그대로 — 뿌리는 담는 칸 폭을 채우는 @container', () => {
     const out = renderToStaticMarkup(h(MatchPairs, { pairs: [{ id: 'a', word: 'こんにちは', meaning: '안녕하세요' }] }));
-    expect(out).toMatch(/class="[^"]*\btext-ja-line @max-match-pairs:text-body @max-match-pairs:font-medium\b/);
+    // jaLine 글자는 match-word(styles.css)가 맡는다 — 이슈 #34 에서 text-ja-line 을 대신함
+    expect(out).toMatch(/class="[^"]*\bmatch-word @max-match-pairs:text-body @max-match-pairs:font-medium\b/);
     expect(out).toMatch(/^<div role="group"[^>]*class="[^"]*@container[^"]*\bw-full\b/);
   });
 });

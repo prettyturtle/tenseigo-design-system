@@ -281,7 +281,10 @@ struct TileInset: Layout {
     let leading = Self.leading(width: width, content: ideal.width)
     let room = Swift.max(0, width - leading - TenseigoComponent.Choice.keySize)
     if ideal.width <= room + TFlowLayout.tolerance { return (leading, ideal) }
-    return (leading, v.sizeThatFits(ProposedViewSize(width: room, height: nil)))
+    let size = v.sizeThatFits(ProposedViewSize(width: room, height: nil))
+    // 줄을 바꾸지 않고 들어갔으면(한 단계 작게 그린 낱말) 그 폭으로 여백을 다시 골라 가운데에 — 줄을 바꾼 글은 줄인 여백 그대로
+    guard size.height <= ideal.height + TFlowLayout.tolerance else { return (leading, size) }
+    return (Self.leading(width: width, content: size.width), size)
   }
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

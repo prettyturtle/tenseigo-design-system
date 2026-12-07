@@ -76,6 +76,16 @@ enum Ruby {
     return progress.isFinite ? Int((Swift.min(1, Swift.max(0, progress)) * Double(total)).rounded(.down)) : 0
   }
 
+  /// 줄 머리에 못 오는 글자 · 줄 끝에 못 오는 글자 — 웹 line-break: strict(styles.css 의 일본어)와 같은 금칙
+  static let noLineStart: Set<Character> = Set("、。，．・：；？！）」』】〕〉》〙〗〟’”｠»ゝゞヽヾーぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ々〻‐゠–〜～…‥)]},.!?:;")
+  static let noLineEnd: Set<Character> = Set("（「『【〔〈《〘〖〝‘“｟«([{")
+
+  /// 칸 `text` 가 앞 칸 `previous` 와 같은 줄에 있어야 하나
+  static func glued(_ text: String, after previous: String?) -> Bool {
+    guard let previous, let first = text.first, let last = previous.last else { return false }
+    return noLineStart.contains(first) || noLineEnd.contains(last)
+  }
+
   /// 타자기 칸 수 — 후리가나가 붙은 조각은 통째로 한 칸(웹 `typewriterUnits`)
   static func units(_ segments: [Segment]) -> Int {
     segments.reduce(0) { $0 + ($1.reading != nil ? 1 : $1.text.count) }
@@ -89,6 +99,8 @@ public struct TRubyText: View {
   private var segments: [Ruby.Segment]
   private let style: TenseigoTextStyle?
   private var weight: Font.Weight?
+  /// 한자보다 넓은 읽기만큼 양옆에 자리를 둔다(부품 안에서만 — MatchPairs 칸)
+  private var containReadings = false
   private let pron: String?
   private let showReading: Bool
   private let progress: Double?
@@ -108,9 +120,10 @@ public struct TRubyText: View {
   }
 
   /// 부품 안에서만 — `weight` 는 단계와 다른 굵기, `readingRoom` 이면 후리가나 없는 글도 보이지 않는 읽기 줄을 둔다(한 무리의 높이를 맞출 때. 웹 전각 빈칸 읽기와 같다)
-  init(_ source: String, style: TenseigoTextStyle, weight: Font.Weight?, readingRoom: Bool) {
+  init(_ source: String, style: TenseigoTextStyle, weight: Font.Weight?, readingRoom: Bool, containReadings: Bool = false) {
     self.init(source, style: style)
     self.weight = weight
+    self.containReadings = containReadings
     if readingRoom && !Ruby.hasReading(source) { segments = [Ruby.Segment(text: Ruby.plain(source), reading: Ruby.blankReading)] }
   }
 
@@ -118,7 +131,7 @@ public struct TRubyText: View {
     let total = segments.reduce(0) { $0 + $1.text.count }
     let spoken = Ruby.spokenCount(total: total, progress: progress, timings: timings, currentTime: currentTime)
     VStack(alignment: .leading, spacing: 0) {
-      RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil, weight: weight)
+      RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil, weight: weight, containReadings: containReadings)
         // 접근성 모양을 글 한 장으로 바꾼다 — .ignore 요소는 바깥(ChatThread 대사 줄)이 accessibilityElement 를 다시 걸면 글자 칸이 낱낱이 새어 나온다
         .accessibilityRepresentation { RubySpoken(label: Text(Self.japanese(segments.map(\.text).joined()))) }
       if let pron {
@@ -147,9 +160,19 @@ struct RubyLine: View {
   let revealed: Int?
   /// 단계와 다른 굵기(없으면 style 그대로)
   var weight: Font.Weight? = nil
+  /// 한자보다 넓은 읽기가 한쪽으로 나가는 가장 큰 폭만큼 양옆을 비운다 — 줄 머리 · 끝 읽기가 상자 밖으로 나가지 않게(웹 match-word 의 --match-ruby)
+  var containReadings = false
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
+
+  /// 읽기가 한자 밖으로 한쪽에 나가는 가장 큰 폭(글자 크기 배수) — 웹과 같이 한 글자를 1em 으로 센다
+  nonisolated static func readingOverhang(_ segments: [Ruby.Segment], rubyScale: CGFloat) -> CGFloat {
+    segments.reduce(0) { most, s in
+      guard let r = s.reading, r != Ruby.blankReading else { return most }
+      return Swift.max(most, (CGFloat(r.count) * rubyScale - CGFloat(s.text.count)) / 2)
+    }
+  }
 
   private struct Unit: Identifiable {
     let id: Int
@@ -188,8 +211,9 @@ struct RubyLine: View {
     // 첫 줄 읽기가 글 상자 위로 넘치는 만큼 비워 둔다
     let overflow = Swift.max(0, rubyFont.lineHeight + gap - m.halfLeading)
     // 둘째 줄부터의 읽기가 윗줄 글자를 덮지 않게 넘치는 만큼 줄 사이를 띄운다
+    let lineUnits = units
     TFlowLayout(spacing: 0, lineSpacing: hasReading ? overflow : 0) {
-      ForEach(units) { u in
+      ForEach(lineUnits) { u in
         let hidden = revealed.map { u.id >= $0 } ?? false
         base(u)
           .tenseigoText(style, family: family, weight: weight)
@@ -206,9 +230,12 @@ struct RubyLine: View {
           }
           // 아직 안 보일 칸은 자리만 잡고 그리지 않는다 — 투명한 글이 화면 글로 남지 않게(접근성 검사가 대비 1:1 로 읽음). 띄어쓰기 칸도 잉크가 없어 같은 오판이 난다
           .modifier(Unrevealed(hidden: hidden || u.text.allSatisfy(\.isWhitespace)))
+          // 금칙 — 작은 가나 · 닫는 괄호는 줄 머리에, 여는 괄호는 줄 끝에 두지 않는다(맨 바깥 수식어여야 Layout 이 읽는다)
+          .layoutValue(key: TFlowGlue.self, value: Ruby.glued(u.text, after: u.id > 0 ? lineUnits[u.id - 1].text : nil))
       }
     }
     .padding(.top, hasReading ? overflow : 0)
+    .padding(.horizontal, containReadings && hasReading ? Self.readingOverhang(segments, rubyScale: ts.type.rubyScale) * m.size : 0)
   }
 
   /// 글자 — 노래방 강조면 말한 글자만 accentStrong

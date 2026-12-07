@@ -36,6 +36,8 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'fixed', text: 'SwiftUI RubyText · TypewriterText 가 줄을 바꿀 때 웹과 같은 일본어 금칙을 지킵니다 — 작은 가나(ょ · っ 등) · 닫는 괄호 · 구두점은 줄 머리에, 여는 괄호는 줄 끝에 두지 않고 앞 글자와 함께 다음 줄로 넘깁니다', page: '/learning/ruby-text' },
+      { type: 'fixed', text: 'SwiftUI MatchPairs 의 칸에 안 들어가는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body, 굵기는 그대로) 그려 한 줄에 넣고, 그래도 넘치면 줄을 바꾸되 줄은 모두 같은 자리에서 시작하고 줄 덩이는 칸 가운데에 옵니다(웹 0.11.1 과 같음). 한자보다 넓은 후리가나도 칸 밖으로 나가지 않습니다. 이미 한 줄에 들어가던 낱말은 그대로이고 새 속성은 없습니다', page: '/learning/match-pairs' },
       { type: 'added', text: 'SwiftUI WordEntry 에 layout(.horizontal · .stacked)을 더했습니다(웹 0.11.0 과 같음) — .stacked 면 일본어 표현도 앞 칸 없이 글 칸 맨 위에 후리가나와 함께 두고 그 아래에 발음 · 뜻 · 장면을 쌓습니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/word-entry' },
       { type: 'fixed', text: 'SwiftUI Menu 를 키보드(Return · Space)로 시트로 열면 고른 항목(없으면 첫 항목)에 키보드 포커스를 둡니다(웹 0.11.0 과 같음) — 손가락으로 열면 전처럼 키보드 포커스는 옮기지 않고 VoiceOver 만 첫 항목에서 시작합니다. 아이폰 시트의 첫 요소가 「시트 닫기」 손잡이라 VoiceOver 를 시트에 두지 않습니다', page: '/overlays/menu' },
       { type: 'fixed', text: 'SwiftUI ListItem 의 뒤 칸 글자 값이 길면 한 줄에서 끝을 말줄임표로 자릅니다(웹 0.11.0 과 같음) — 제목은 가장 긴 어절(제목 · 값 칸 폭의 절반까지)보다 좁아지지 않고 › 는 늘 보이며, VoiceOver 는 값 전체를 읽습니다. 뷰로 준 값은 줄이지 않습니다', page: '/data-display/list' },
@@ -162,6 +164,14 @@ export const releases: Release[] = [
       'SwiftUI TAppScreen<…> 형을 직접 적었다면 새로 생긴 Aside 자리에 EmptyView 를 넣습니다',
       'SwiftUI TTopBar 에 뒤로 버튼(onBack)이 있으면 밀어서 뒤로가 켜집니다. 이 몸짓은 onBack 을 거치지 않고 시스템이 바로 이전 화면으로 돌아가므로, 나가기 전에 확인을 묻는 화면(편집 중 · 시험 중)에는 TTopBar(..., onBack: ..., swipeBack: false) 를 줍니다',
       'Compose 에서 Tokens.kt 의 TenseigoTextStyle 을 쓰던 코드는 Compose TextStyle 로 바꿉니다 — 칸 이름이 size → fontSize, weight → fontWeight 로 바뀌었고 lineHeight · letterSpacing 은 그대로입니다. Text(style = …) 에는 이제 그대로 넘깁니다.',
+    ],
+  },
+  {
+    version: '0.11.1',
+    date: '2026-12-07',
+    items: [
+      { type: 'fixed', text: 'MatchPairs 에서 여섯 글자 이상 낱말이 중간에서 꺾이고 둘째 줄이 따로 가운데로 떨어지던 것을 고쳤습니다. 칸에 안 들어가는 낱말은 그 낱말만 글자를 한 단계 작게(type.body, 굵기는 그대로) 그려 한 줄에 넣습니다. 그래도 안 들어가면 줄을 바꾸고, 줄은 모두 같은 자리에서 시작하며 줄 덩이는 칸 가운데에 옵니다. 금칙으로 첫 줄이 짧아지면 덩이가 반 글자 이내로 치우칩니다. 한자보다 넓은 후리가나도 칸 밖으로 나가지 않습니다. 크기는 글자 수로 정해 화면이 뜬 뒤 바뀌지 않습니다. 이미 한 줄에 들어가던 낱말은 지금 모양 그대로이고, 새 속성은 없습니다', page: '/learning/match-pairs' },
+      { type: 'changed', text: '저장소와 두 패키지의 README, npm 에 보이는 패키지 설명을 영어로 바꿨습니다 — 한국 밖에서도 쓸 수 있게 하려는 것이고, 한국어 글은 저장소의 README.ko.md 에 그대로 있으며 두 글 맨 위의 언어 전환 줄로 오갑니다. 부품 · 토큰은 그대로입니다', page: '/foundations/getting-started' },
     ],
   },
   {

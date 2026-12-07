@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// MatchPairs — 짝 맞추기 · 맞힌 짝 제어 · 좁은 칸
+/// MatchPairs — 짝 맞추기 · 맞힌 짝 제어 · 좁은 칸 · 긴 낱말
 struct MatchPairsPage: View {
   @Environment(\.tenseigo) private var ts
   @State private var round = 1
@@ -18,6 +18,15 @@ struct MatchPairsPage: View {
     TMatchPair(id: "hajimemashite", word: "{初|はじ}めまして", pron: "하지메마시테", meaning: "처음 뵙겠습니다"),
     TMatchPair(id: "arigatou", word: "ありがとう", pron: "아리가토", meaning: "고마워요"),
     TMatchPair(id: "sumimasen", word: "すみません", pron: "스미마셍", meaning: "실례합니다"),
+  ]
+  /// 여섯 글자 이상 낱말(이슈 #34) — 문서 「긴 낱말」 예시와 같다
+  private let long = [
+    TMatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"),
+    TMatchPair(id: "hajimemashite", word: "はじめまして", pron: "하지메마시테", meaning: "처음 뵙겠습니다"),
+    TMatchPair(id: "oyasuminasai", word: "おやすみなさい", pron: "오야스미나사이", meaning: "안녕히 주무세요"),
+    TMatchPair(id: "itterasshai", word: "いってらっしゃい", pron: "잇테랏샤이", meaning: "다녀오세요"),
+    TMatchPair(id: "issho", word: "{一緒|いっしょ}に{行|い}きましょう", pron: "잇쇼니이키마쇼", meaning: "같이 가요"),
+    TMatchPair(id: "uketamawatte", word: "{承|うけたまわ}っております", pron: "우케타마왓테오리마스", meaning: "잘 받았습니다"),
   ]
 
   var body: some View {
@@ -47,6 +56,13 @@ struct MatchPairsPage: View {
         Text("폭 248").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
         TMatchPairs(pairs: greetings)
           .frame(width: 248) // tokens-only: 확인용 폭
+      }
+      CatalogSection(title: "긴 낱말", note: "칸에 들어가지 않는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body) 그려 한 줄에 넣습니다. 같은 줄의 짧은 낱말은 그대로입니다. 작게 그려도 들어가지 않으면 칸 안에서 줄을 바꾸고, 줄은 모두 같은 자리에서 시작하며 줄 덩이는 칸 가운데에 놓입니다. 한자보다 넓은 후리가나도 칸 안에 들어가도록 그만큼 자리를 둡니다.") {
+        ForEach([(153, 318), (140, 292), (120, 252)], id: \.1) { cell, width in
+          Text("칸 폭 \(cell)pt (전체 \(width)pt)").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+          TMatchPairs(pairs: long)
+            .frame(width: CGFloat(width)) // tokens-only: 확인용 폭(문서 예시와 같음)
+        }
       }
     }
   }

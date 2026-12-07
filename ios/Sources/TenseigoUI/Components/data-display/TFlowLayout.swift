@@ -24,13 +24,13 @@ public struct TFlowLayout: Layout {
   }
 
   public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let size = Self.arrange(sizes: sizes(subviews, proposal), maxWidth: proposal.width, spacing: spacing, lineSpacing: lineSpacing).size
+    let size = Self.arrange(sizes: sizes(subviews, proposal), maxWidth: proposal.width, spacing: spacing, lineSpacing: lineSpacing, glued: subviews.map { $0[TFlowGlue.self] }).size
     return alignment == .start ? size : CGSize(width: proposal.width ?? size.width, height: size.height)
   }
 
   public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
     let sizes = sizes(subviews, ProposedViewSize(width: bounds.width, height: proposal.height))
-    let arranged = Self.arrange(sizes: sizes, maxWidth: bounds.width, spacing: spacing, lineSpacing: lineSpacing)
+    let arranged = Self.arrange(sizes: sizes, maxWidth: bounds.width, spacing: spacing, lineSpacing: lineSpacing, glued: subviews.map { $0[TFlowGlue.self] })
     let frames = Self.aligned(arranged.frames, lines: arranged.lines, width: bounds.width, spacing: spacing, alignment: alignment)
     for (view, frame) in zip(subviews, frames) {
       view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
@@ -49,15 +49,28 @@ public struct TFlowLayout: Layout {
   /// 소수점 오차 — 딱 맞는 폭인데 반올림 때문에 다음 줄로 넘어가지 않게
   nonisolated static let tolerance: CGFloat = 0.5 // tokens-only: 소수점 오차 허용(반 pt)
 
-  /// 크기들을 줄로 나눈 자리(앞 맞춤) · 전체 크기 · 줄마다 든 번호. maxWidth 가 없으면 한 줄
-  nonisolated static func arrange(sizes: [CGSize], maxWidth: CGFloat?, spacing: CGFloat, lineSpacing: CGFloat) -> (frames: [CGRect], size: CGSize, lines: [[Int]]) {
+  /// 크기들을 줄로 나눈 자리(앞 맞춤) · 전체 크기 · 줄마다 든 번호. maxWidth 가 없으면 한 줄.
+  /// `glued[i]` 면 i 는 앞 것과 같은 줄에 둔다 — 넘치면 앞 것(그 앞에 붙은 것까지)을 함께 다음 줄로(일본어 금칙). 줄에 하나는 남긴다
+  nonisolated static func arrange(sizes: [CGSize], maxWidth: CGFloat?, spacing: CGFloat, lineSpacing: CGFloat, glued: [Bool] = []) -> (frames: [CGRect], size: CGSize, lines: [[Int]]) {
     var lines: [[Int]] = []
     var x: CGFloat = 0
+    let isGlued = { (i: Int) in i > 0 && i < glued.count && glued[i] }
     for (i, s) in sizes.enumerated() {
       let overflows = maxWidth.map { x + spacing + s.width > $0 + tolerance } ?? false
       if let last = lines.indices.last, !overflows {
         lines[last].append(i)
         x += spacing + s.width
+      } else if let last = lines.indices.last, let head = lines[last].first, isGlued(i) {
+        var start = i - 1
+        while start > head, isGlued(start) { start -= 1 }
+        if start > head {
+          lines[last].removeAll { $0 >= start }
+          lines.append(Array(start...i))
+        } else {
+          // 줄 전체가 한 덩이면 나눌 곳이 없다 — 금칙보다 넘치지 않는 것이 먼저
+          lines.append([i])
+        }
+        x = lines[lines.count - 1].map { sizes[$0].width }.reduce(0, +) + spacing * CGFloat(lines[lines.count - 1].count - 1)
       } else {
         lines.append([i])
         x = s.width
@@ -100,4 +113,9 @@ public struct TFlowLayout: Layout {
     }
     return out
   }
+}
+
+/// TFlowLayout 의 자식이 앞 자식과 같은 줄에 있어야 하는가(일본어 금칙 — 줄 머리에 못 오는 작은 가나 · 닫는 괄호, 줄 끝에 못 오는 여는 괄호 뒤)
+struct TFlowGlue: LayoutValueKey {
+  static let defaultValue = false
 }

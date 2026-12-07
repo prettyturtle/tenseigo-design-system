@@ -60,4 +60,45 @@ import Testing
       #expect(leading + word + key <= column(w), "폭 \(w) 에서 다섯 글자가 넘친다")
     }
   }
+
+  /// 한자보다 넓은 읽기가 한쪽으로 나가는 폭 — 웹 --match-ruby 와 같이 한 글자를 1em 으로 센다(이슈 #34)
+  @Test func readingOverhangCountsWideFurigana() {
+    // 承 위 うけたまわ(다섯 글자 × 0.5 = 2.5em) → 한쪽 0.75em
+    #expect(RubyLine.readingOverhang(Ruby.parse("{承|うけたまわ}っております"), rubyScale: 0.5) == 0.75)
+    // 한자보다 좁은 읽기 · 후리가나 없는 낱말 · 빈 읽기 자리는 0
+    #expect(RubyLine.readingOverhang(Ruby.parse("{一緒|いっしょ}に"), rubyScale: 0.5) == 0)
+    #expect(RubyLine.readingOverhang(Ruby.parse("はじめまして"), rubyScale: 0.5) == 0)
+    #expect(RubyLine.readingOverhang([Ruby.Segment(text: "いつも", reading: Ruby.blankReading)], rubyScale: 0.5) == 0)
+  }
+
+  /// 실제로 그려 보면 — 긴 낱말이 섞여도 판은 담는 폭을 넘지 않고, 짧은 낱말만 있는 판보다 높아지지 않을 만큼만 자란다
+  @MainActor @Test func longWordsStayInsideTheBoard() {
+    let long = [
+      TMatchPair(id: "a", word: "いってらっしゃい", pron: "잇테랏샤이", meaning: "다녀오세요"),
+      TMatchPair(id: "b", word: "{承|うけたまわ}っております", pron: "우케타마왓테오리마스", meaning: "잘 받았습니다"),
+    ]
+    let size = UIHostingController(rootView: TMatchPairs(pairs: long)).sizeThatFits(in: CGSize(width: 318, height: 2000))
+    #expect(size.width <= 318)
+  }
+
+  /// 금칙 — 작은 가나 · 닫는 괄호는 앞 칸에 붙고, 여는 괄호 뒤 칸도 붙는다(웹 line-break: strict)
+  @Test func kinsokuGluesSmallKanaAndBrackets() {
+    #expect(Ruby.glued("ょ", after: "し"))
+    #expect(Ruby.glued("。", after: "す"))
+    #expect(Ruby.glued("あ", after: "「"))
+    #expect(!Ruby.glued("し", after: "ま"))
+    #expect(!Ruby.glued("ょ", after: nil))
+  }
+
+  /// 붙은 칸이 넘치면 앞 칸까지 함께 다음 줄로 — 「一緒に行きまし|ょう」 가 아니라 「一緒に行きま|しょう」
+  @Test func gluedItemPullsItsPredecessorDown() {
+    let s = CGSize(width: 10, height: 10)
+    let free = TFlowLayout.arrange(sizes: Array(repeating: s, count: 5), maxWidth: 30, spacing: 0, lineSpacing: 0)
+    #expect(free.lines == [[0, 1, 2], [3, 4]])
+    let glued = TFlowLayout.arrange(sizes: Array(repeating: s, count: 5), maxWidth: 30, spacing: 0, lineSpacing: 0, glued: [false, false, false, true, false])
+    #expect(glued.lines == [[0, 1], [2, 3, 4]])
+    // 줄 전체가 한 덩이면 넘치더라도 나누어 둔다(줄 밖으로 밀지 않는다)
+    let chain = TFlowLayout.arrange(sizes: Array(repeating: s, count: 4), maxWidth: 30, spacing: 0, lineSpacing: 0, glued: [false, true, true, true])
+    #expect(chain.lines == [[0, 1, 2], [3]])
+  }
 }

@@ -34,6 +34,21 @@ const NARROW = [
   { width: 288, max: 'max-w-72' },
   { width: 248, max: 'max-w-62' },
 ];
+// 여섯 글자 이상 낱말(이슈 #34) — 6 · 7 · 8 · 9 글자, 그대로 남는 다섯 글자, 줄 머리 후리가나가 한자보다 넓은 낱말(承). 스모크가 잰다
+const LONG = [
+  { id: 'konnichiwa', word: 'こんにちは', pron: '곤니치와', meaning: '안녕하세요' },
+  { id: 'hajimemashite', word: 'はじめまして', pron: '하지메마시테', meaning: '처음 뵙겠습니다' },
+  { id: 'oyasuminasai', word: 'おやすみなさい', pron: '오야스미나사이', meaning: '안녕히 주무세요' },
+  { id: 'itterasshai', word: 'いってらっしゃい', pron: '잇테랏샤이', meaning: '다녀오세요' },
+  { id: 'issho', word: '{一緒|いっしょ}に{行|い}きましょう', pron: '잇쇼니이키마쇼', meaning: '같이 가요' },
+  { id: 'uketamawatte', word: '{承|うけたまわ}っております', pron: '우케타마왓테오리마스', meaning: '잘 받았습니다' },
+];
+// 칸 하나의 폭 153 · 140 · 120 — 화면 390 의 카드 안 · 화면 360 · 320 쯤
+const LONG_WIDTHS = [
+  { cell: 153, width: 318, max: 'max-w-79.5' },
+  { cell: 140, width: 292, max: 'max-w-73' },
+  { cell: 120, width: 252, max: 'max-w-63' },
+];
 
 function Game() {
   const [round, setRound] = useState(0);
@@ -120,6 +135,42 @@ export default function MatchPairsPage() {
                 <div className="flex justify-center">
                   <MatchPairs pairs={GREETINGS} defaultMatched={i === 0 ? ['hajimemashite'] : []} />
                 </div>
+              </div>
+            ))}
+          </div>
+        </Example>
+        <Example
+          title="긴 낱말"
+          description="칸에 들어가지 않는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body) 그려 한 줄에 넣습니다. 같은 줄의 짧은 낱말은 그대로입니다. 작게 그려도 들어가지 않으면 칸 안에서 줄을 바꿉니다. 줄은 모두 같은 자리에서 시작하고, 줄 덩이는 칸 가운데에 놓입니다. 금칙(작은 가나는 줄 머리에 두지 않음)으로 첫 줄이 짧아지면 덩이가 반 글자 이내로 치우칩니다. 한자보다 넓은 후리가나도 칸 안에 들어가도록 그만큼 자리를 둡니다. 글자 수로 정하므로 화면이 뜬 뒤 글자 크기가 바뀌지 않습니다."
+          code={{
+            web: `<MatchPairs
+  pairs={[
+    { id: 'hajimemashite', word: 'はじめまして', pron: '하지메마시테', meaning: '처음 뵙겠습니다' },
+    { id: 'issho', word: '{一緒|いっしょ}に{行|い}きましょう', pron: '잇쇼니이키마쇼', meaning: '같이 가요' },
+    …
+  ]}
+/>`,
+            swift: `TMatchPairs(pairs: [
+  TMatchPair(id: "hajimemashite", word: "はじめまして", pron: "하지메마시테", meaning: "처음 뵙겠습니다"),
+  TMatchPair(id: "issho", word: "{一緒|いっしょ}に{行|い}きましょう", pron: "잇쇼니이키마쇼", meaning: "같이 가요"),
+  …
+])`,
+            kotlin: `TMatchPairs(
+  pairs = listOf(
+    MatchPair(id = "hajimemashite", word = "はじめまして", pron = "하지메마시테", meaning = "처음 뵙겠습니다"),
+    MatchPair(id = "issho", word = "{一緒|いっしょ}に{行|い}きましょう", pron = "잇쇼니이키마쇼", meaning = "같이 가요"),
+    …
+  ),
+)`,
+          }}
+        >
+          <div className="flex w-full flex-col items-center gap-6">
+            {LONG_WIDTHS.map(({ cell, width, max }) => (
+              <div key={width} data-smoke-long={width} className={cn('flex w-full flex-col gap-2', max)}>
+                <span className="text-caption text-text-muted">
+                  칸 폭 {cell}px (전체 {width}px)
+                </span>
+                <MatchPairs pairs={LONG} />
               </div>
             ))}
           </div>

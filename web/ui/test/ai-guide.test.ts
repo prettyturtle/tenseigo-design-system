@@ -151,8 +151,8 @@ describe('AI-GUIDE.md', () => {
     ...readdirSync(`${repo}.changeset`).filter((f) => f.endsWith('.md')).map((f) => `.changeset/${f}`),
   ];
   it.each(agentRead)('%s 에 숨은 글자 · 숨는 구문이 없다', (file) => {
-    // 접힌 글은 npm 에 실리지 않는 루트 README 에서만(지금 쓰는 곳)
-    expect(hidingProblems(readFileSync(`${repo}${file}`, 'utf8'), { folding: file === 'README.md' })).toEqual([]);
+    // 접힌 글은 npm 에 실리지 않는 루트 README(영어 · 한국어 둘)에서만(지금 쓰는 곳) — README.ko.md 는 2026-12-07 사람 승인
+    expect(hidingProblems(readFileSync(`${repo}${file}`, 'utf8'), { folding: file === 'README.md' || file === 'README.ko.md' })).toEqual([]);
   });
 
   // 부품 주석(.d.ts) · 계약 · 토큰 · 스키마 · 그림 · 빌드 스크립트가 써 넣는 글과 빌드된 배포물도 AI 가 읽는다 — 코드라 구문(<, &)이 흔하니 글자만 본다
