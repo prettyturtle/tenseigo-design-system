@@ -5,7 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent 
 import { createPortal } from 'react-dom';
 import { IconButton } from '../actions/IconButton.tsx';
 import { cn } from '../lib/cn.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 import { usePress } from '../lib/usePress.ts';
 import { modalHandlers, useModalDialog, usePresence } from './modal.ts';
 import { useElementAnimate } from '../lib/useElementAnimate.ts';
@@ -132,7 +132,11 @@ export function Sheet({ open: openProp, defaultOpen = false, onRequestClose, ...
   // 서버와 하이드레이션 첫 그림은 비워 둔다 (처음부터 열린 시트 · contained 도) — 그 뒤에 그린다
   const presence = usePresence(openProp, defaultOpen, onRequestClose, props.onClosed);
   if (!presence.shown) return null;
-  const surface = <SheetSurface {...props} open={presence.open} onRequestClose={presence.requestClose} onExited={presence.exited} />;
+  const surface = (
+    <PresenceReset>
+      <SheetSurface {...props} open={presence.open} onRequestClose={presence.requestClose} onExited={presence.exited} />
+    </PresenceReset>
+  );
   return props.contained ? surface : createPortal(surface, document.body);
 }
 

@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { Button, type ButtonVariant } from '../actions/Button.tsx';
 import { hanamaru, Stamp } from '../learning/Stamp.tsx';
 import { cn } from '../lib/cn.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 import { useTheme } from '../theme/ThemeProvider.tsx';
 import { isComposingKey } from '../inputs/hooks.ts';
 import { focusables } from './floating.ts';
@@ -97,7 +97,12 @@ export interface DialogProps {
 export function Dialog({ open: openProp, defaultOpen = false, onRequestClose, ...props }: DialogProps) {
   const presence = usePresence(openProp, defaultOpen, onRequestClose, props.onClosed);
   if (!presence.shown) return null;
-  return createPortal(<DialogSurface {...props} open={presence.open} onRequestClose={presence.requestClose} onExited={presence.exited} />, document.body);
+  return createPortal(
+    <PresenceReset>
+      <DialogSurface {...props} open={presence.open} onRequestClose={presence.requestClose} onExited={presence.exited} />
+    </PresenceReset>,
+    document.body,
+  );
 }
 
 const roleButton = (role: DialogActionRole | undefined, layout: 'row' | 'column'): ButtonVariant =>

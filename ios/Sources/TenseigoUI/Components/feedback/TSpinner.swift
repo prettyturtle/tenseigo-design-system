@@ -79,11 +79,7 @@ private struct SpinnerMotion: ViewModifier {
   func body(content: Content) -> some View {
     if reduceMotion {
       // 1 → 0.35 → 1 을 1.4초에 — 단계마다 deliberate 로
-      content.phaseAnimator([1, TSpinner.reducedFloor]) { view, opacity in
-        view.opacity(opacity)
-      } animation: { _ in
-        TenseigoEase.standard(TenseigoDuration.deliberate)
-      }
+      content.tenseigoBreathing(floor: TSpinner.reducedFloor, step: TenseigoDuration.deliberate)
     } else {
       // 회전만은 곡선 없이 일정한 속도 — 직선 구간 키프레임을 되풀이한다(계약 platform.notes)
       content.keyframeAnimator(initialValue: Angle.zero, repeating: true) { view, angle in

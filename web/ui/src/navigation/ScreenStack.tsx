@@ -2,7 +2,7 @@
 import { AnimatePresence, motion, useIsPresent, type Variants } from 'motion/react';
 import { createContext, useContext, useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 
 export interface StackScreen {
   /** 화면마다 다른 값 (주소 · 화면 ID) — 같은 key 는 같은 화면으로 남아 스크롤 자리와 입력을 지킨다 */
@@ -64,7 +64,7 @@ function Layer({ screen, top, index, kind, register }: { screen: StackScreen; to
       className="absolute inset-0 overflow-hidden bg-bg outline-none"
       style={{ zIndex: index + 1 }}
     >
-      {screen.node}
+      <PresenceReset deferred>{screen.node}</PresenceReset>
     </motion.div>
   );
 }

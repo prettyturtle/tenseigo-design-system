@@ -53,12 +53,8 @@ public struct TSkeleton: View {
 
   public var body: some View {
     shapeBody
-      .phaseAnimator([1, Self.breatheFloor]) { content, opacity in
-        content.opacity(opacity)
-      } animation: { _ in
-        // 1 → 0.55 → 1 을 1.4초에 — 단계마다 deliberate
-        TenseigoEase.standard(TenseigoDuration.deliberate)
-      }
+      // 1 → 0.55 → 1 을 1.4초에 — 단계마다 deliberate
+      .tenseigoBreathing(floor: Self.breatheFloor, step: TenseigoDuration.deliberate)
       .accessibilityHidden(true)
   }
 

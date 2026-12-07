@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'fixed', text: 'SwiftUI Spinner · Progress(끝없음) · Skeleton 의 숨쉬기와 막대 흐름, ChatThread 입력 중 점, AudioButton 파형이 앱이 뜨는 첫 화면에 처음부터 있으면 한 번 움직이고 멈추던 것을 고쳤습니다(동작 줄이기 켬 · 끔 모두). 되풀이하는 움직임을 키프레임으로 걸고, 같은 곡선을 키프레임에 쓰는 토큰 TenseigoCurve 를 더했습니다', page: '/feedback/spinner' },
       { type: 'fixed', text: 'SwiftUI 에서 후리가나 줄(RubyText)로 일본어를 그리는 부품 — RubyText · TypewriterText · WordTile · Flashcard · WordEntry · ChoiceCard · SpeechResult · 대사 줄 — 이 줄을 바꿀 때 웹과 같은 일본어 금칙을 지킵니다 — 작은 가나(ょ · っ 등) · 닫는 괄호 · 구두점은 줄 머리에, 여는 괄호는 줄 끝에 두지 않고 앞 글자와 함께 다음 줄로 넘깁니다', page: '/learning/ruby-text' },
       { type: 'fixed', text: 'SwiftUI MatchPairs 의 칸에 안 들어가는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body, 굵기는 그대로) 그려 한 줄에 넣고, 그래도 넘치면 줄을 바꾸되 줄은 모두 같은 자리에서 시작하고 줄 덩이는 칸 가운데에 옵니다(웹 0.11.1 과 같음). 한자보다 넓은 후리가나도 칸 밖으로 나가지 않습니다. 낱말과 발음 줄은 웹처럼 칸 안에서 각각 가운데에 옵니다(예전에는 두 줄의 왼쪽 끝을 맞췄습니다). 이미 한 줄에 들어가던 낱말은 그대로이고 새 속성은 없습니다', page: '/learning/match-pairs' },
       { type: 'added', text: 'SwiftUI WordEntry 에 layout(.horizontal · .stacked)을 더했습니다(웹 0.11.0 과 같음) — .stacked 면 일본어 표현도 앞 칸 없이 글 칸 맨 위에 후리가나와 함께 두고 그 아래에 발음 · 뜻 · 장면을 쌓습니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/word-entry' },
@@ -164,6 +165,13 @@ export const releases: Release[] = [
       'SwiftUI TAppScreen<…> 형을 직접 적었다면 새로 생긴 Aside 자리에 EmptyView 를 넣습니다',
       'SwiftUI TTopBar 에 뒤로 버튼(onBack)이 있으면 밀어서 뒤로가 켜집니다. 이 몸짓은 onBack 을 거치지 않고 시스템이 바로 이전 화면으로 돌아가므로, 나가기 전에 확인을 묻는 화면(편집 중 · 시험 중)에는 TTopBar(..., onBack: ..., swipeBack: false) 를 줍니다',
       'Compose 에서 Tokens.kt 의 TenseigoTextStyle 을 쓰던 코드는 Compose TextStyle 로 바꿉니다 — 칸 이름이 size → fontSize, weight → fontWeight 로 바뀌었고 lineHeight · letterSpacing 은 그대로입니다. Text(style = …) 에는 이제 그대로 넘깁니다.',
+    ],
+  },
+  {
+    version: '0.11.2',
+    date: '2026-12-07',
+    items: [
+      { type: 'fixed', text: 'ScreenStack 의 첫 화면에서 연 Sheet(휴대폰에서 시트로 여는 Menu 포함) · Dialog · Lightbox 가 들어오는 움직임 없이 제자리에 뜨던 것을 고쳤습니다 — 첫 화면이 미끄러지지 않게 하는 설정이 화면 안 부품에까지 새던 탓으로, 이제 그 설정은 화면 칸과 첫 그림에만 걸리고 첫 화면이 처음 그려지는 모습은 그대로입니다. 쓰는 앱이 화면 전환에 AnimatePresence initial={false} 를 써도 세 창은 들어오는 움직임을 내고, Banner · InlineAlert · SaveBar · Toast · Flashcard · CharacterReaction 안에 뒤에 나타난 내용도 막히지 않습니다. 같은 자리에서 처음부터 그려진 Spinner · 원형 Progress(끝없음) · Skeleton 이 멈춰 있던 것도 고쳤습니다. 움직임 값 · 모양은 그대로이고 새 속성은 없습니다', page: '/navigation/screen-stack' },
     ],
   },
   {

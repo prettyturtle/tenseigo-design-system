@@ -287,8 +287,14 @@ private struct WaveBar: ViewModifier {
 
   func body(content: Content) -> some View {
     if live {
-      content.phaseAnimator([AudioWave.rest, 1, WaveBar.mid]) { view, h in view.scaleEffect(x: 1, y: h) } animation: { _ in
-        TenseigoEase.standard(period / 2).delay(delay / 3)
+      // 단계마다 delay / 3 쉬고 period / 2 에 움직인다(rest → 1 → mid → rest)
+      content.keyframeAnimator(initialValue: AudioWave.rest, repeating: true) { view, h in view.scaleEffect(x: 1, y: h) } keyframes: { _ in
+        LinearKeyframe(AudioWave.rest, duration: delay / 3)
+        LinearKeyframe(1, duration: period / 2, timingCurve: TenseigoCurve.standard)
+        LinearKeyframe(1, duration: delay / 3)
+        LinearKeyframe(WaveBar.mid, duration: period / 2, timingCurve: TenseigoCurve.standard)
+        LinearKeyframe(WaveBar.mid, duration: delay / 3)
+        LinearKeyframe(AudioWave.rest, duration: period / 2, timingCurve: TenseigoCurve.standard)
       }
     } else {
       content.scaleEffect(x: 1, y: still).animation(TenseigoEase.standard(TenseigoDuration.base), value: still)
@@ -304,7 +310,7 @@ private struct Breathe: ViewModifier {
 
   func body(content: Content) -> some View {
     if on {
-      content.phaseAnimator([1, AudioWave.breathe]) { view, o in view.opacity(o) } animation: { _ in TenseigoEase.standard(period) }
+      content.tenseigoBreathing(floor: AudioWave.breathe, step: period)
     } else {
       content
     }

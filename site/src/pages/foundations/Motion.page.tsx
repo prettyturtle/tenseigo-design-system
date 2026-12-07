@@ -163,6 +163,7 @@ x.animateTo(0f, keyframes {
           <li><b className="text-text">3. 감정의 순간엔 스프링.</b> 정답 도장, 시트, 하트.</li>
           <li><b className="text-text">4. 한 번에 하나만 주인공.</b> 목록은 30ms 간격으로.</li>
           <li><b className="text-text">5. 동작 줄이기를 존중.</b> 이동·확대 대신 투명도.</li>
+          <li><b className="text-text">6. 되풀이하는 움직임은 키프레임으로.</b> SwiftUI 는 keyframeAnimator(repeating: true) 에 같은 곡선의 TenseigoCurve 를 씁니다 — phaseAnimator 는 앱이 뜨는 첫 화면에서 한 단계 뒤 멈춥니다.</li>
         </ol>
       </Section>
 

@@ -1228,6 +1228,14 @@ public enum TenseigoEase {
   public static func emphasized(_ duration: Double) -> Animation { .timingCurve(0.05, 0.7, 0.1, 1, duration: duration) }
 }
 
+/// 같은 곡선을 키프레임(keyframeAnimator)에 쓰는 꼴 — 되풀이하는 움직임은 키프레임으로 건다
+public enum TenseigoCurve {
+  public static let standard = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.2, y: 0), endControlPoint: UnitPoint(x: 0, y: 1))
+  public static let enter = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0, y: 0), endControlPoint: UnitPoint(x: 0, y: 1))
+  public static let exit = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.3, y: 0), endControlPoint: UnitPoint(x: 1, y: 1))
+  public static let emphasized = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.05, y: 0.7), endControlPoint: UnitPoint(x: 0.1, y: 1))
+}
+
 /// 스프링 정본. 백오피스(admin)는 튕김 없는 짧은 스프링으로 바뀌고 누름 확대도 없다.
 public struct TenseigoSprings: Sendable {
   public let snappy: Animation

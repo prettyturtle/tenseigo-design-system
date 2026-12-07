@@ -1,7 +1,7 @@
 'use client';
 import { motion } from 'motion/react';
 import { cn } from '../lib/cn.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 import { useUiText } from '../theme/UiTextProvider.tsx';
 
 export type SpinnerSize = 'sm' | 'md' | 'lg';
@@ -40,30 +40,33 @@ export function Spinner({ size = 'md', tone = 'accent', label: labelProp, decora
       className={cn('inline-grid shrink-0 place-items-center', tones[tone], className)}
       style={{ width: s.box, height: s.box }}
     >
-      <motion.svg
-        viewBox={`0 0 ${s.box} ${s.box}`}
-        width={s.box}
-        height={s.box}
-        aria-hidden
-        animate={m.reduced ? { opacity: [1, 0.35, 1] } : { rotate: 360 }}
-        transition={
-          m.reduced
-            ? { duration: m.duration('deliberate') * 2, ease: m.ease('standard'), repeat: Infinity }
-            : { duration: m.duration('deliberate'), ease: 'linear', repeat: Infinity }
-        }
-      >
-        <circle cx={s.box / 2} cy={s.box / 2} r={r} fill="none" stroke="currentColor" strokeOpacity={0.18} strokeWidth={s.stroke} />
-        <circle
-          cx={s.box / 2}
-          cy={s.box / 2}
-          r={r}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={s.stroke}
-          strokeLinecap="round"
-          strokeDasharray={`${c * 0.28} ${c}`}
-        />
-      </motion.svg>
+      {/* 끝없이 돌기 — 막힌 자리에서 처음 그려지면 멈춘다. 첫 모습은 같다(0° · 360°, 동작 줄이기는 투명도 1) */}
+      <PresenceReset>
+        <motion.svg
+          viewBox={`0 0 ${s.box} ${s.box}`}
+          width={s.box}
+          height={s.box}
+          aria-hidden
+          animate={m.reduced ? { opacity: [1, 0.35, 1] } : { rotate: 360 }}
+          transition={
+            m.reduced
+              ? { duration: m.duration('deliberate') * 2, ease: m.ease('standard'), repeat: Infinity }
+              : { duration: m.duration('deliberate'), ease: 'linear', repeat: Infinity }
+          }
+        >
+          <circle cx={s.box / 2} cy={s.box / 2} r={r} fill="none" stroke="currentColor" strokeOpacity={0.18} strokeWidth={s.stroke} />
+          <circle
+            cx={s.box / 2}
+            cy={s.box / 2}
+            r={r}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={s.stroke}
+            strokeLinecap="round"
+            strokeDasharray={`${c * 0.28} ${c}`}
+          />
+        </motion.svg>
+      </PresenceReset>
     </span>
   );
 }

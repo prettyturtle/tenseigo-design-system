@@ -629,8 +629,12 @@ private struct TypingDot: ViewModifier {
     if reduceMotion {
       content
     } else {
-      content.phaseAnimator([TypingDot.dim, 1]) { view, o in view.opacity(o) } animation: { _ in
-        TenseigoEase.standard(TenseigoDuration.deliberate).delay(TenseigoDuration.fast * Double(index))
+      // 단계마다 점 순서만큼 쉬고 deliberate 에 움직인다(dim → 1 → dim)
+      content.keyframeAnimator(initialValue: TypingDot.dim, repeating: true) { view, o in view.opacity(o) } keyframes: { _ in
+        LinearKeyframe(TypingDot.dim, duration: TenseigoDuration.fast * Double(index))
+        LinearKeyframe(1, duration: TenseigoDuration.deliberate, timingCurve: TenseigoCurve.standard)
+        LinearKeyframe(1, duration: TenseigoDuration.fast * Double(index))
+        LinearKeyframe(TypingDot.dim, duration: TenseigoDuration.deliberate, timingCurve: TenseigoCurve.standard)
       }
     }
   }

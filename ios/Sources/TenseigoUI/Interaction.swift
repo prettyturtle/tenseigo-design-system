@@ -166,6 +166,19 @@ private struct FocusRing: ViewModifier {
   }
 }
 
+extension View {
+  /// 숨쉬기 — 투명도가 1 → floor → 1 을 step 마다(ease.standard) 되풀이한다.
+  /// phaseAnimator 는 앱이 뜨는 첫 화면(NavigationStack 맨 아래)에서 첫 단계 뒤 멈춰, 되풀이는 키프레임으로 건다(이슈 #35 점검)
+  func tenseigoBreathing(floor: Double, step: Double) -> some View {
+    keyframeAnimator(initialValue: 1.0, repeating: true) { view, opacity in
+      view.opacity(opacity)
+    } keyframes: { _ in
+      LinearKeyframe(floor, duration: step, timingCurve: TenseigoCurve.standard)
+      LinearKeyframe(1.0, duration: step, timingCurve: TenseigoCurve.standard)
+    }
+  }
+}
+
 /// 등장 상태 → 투명도 · 올라오는 거리 · 늦추는 시간. 화면과 테스트가 같은 규칙을 쓴다
 struct AppearState: Equatable {
   let opacity: Double

@@ -263,11 +263,7 @@ private struct IndeterminateBarView: View {
   var body: some View {
     if reduceMotion {
       IndeterminateBar(reduceMotion: true).fill(color)
-        .phaseAnimator([1, TProgress.reducedFloor]) { view, opacity in
-          view.opacity(opacity)
-        } animation: { _ in
-          TenseigoEase.standard(TenseigoDuration.deliberate)
-        }
+        .tenseigoBreathing(floor: TProgress.reducedFloor, step: TenseigoDuration.deliberate)
     } else {
       FlowingBar(color: color)
     }
@@ -280,11 +276,11 @@ private struct FlowingBar: View {
   let color: Color
 
   var body: some View {
-    Color.clear.phaseAnimator([CGFloat(0), 1]) { _, phase in
+    // 끝에 닿으면 키프레임이 처음 값(0)으로 바로 돌아가 다시 흐른다
+    Color.clear.keyframeAnimator(initialValue: CGFloat(0), repeating: true) { _, phase in
       IndeterminateBar(reduceMotion: false, phase: phase).fill(color)
-    } animation: { phase in
-      // 처음 자리로는 바로 — nil 은 다음 단계로 넘어가지 않을 수 있어 길이 0 의 곡선으로(tenseigoPop 과 같다)
-      phase == 1 ? TenseigoEase.standard(TenseigoDuration.deliberate * 2) : TenseigoEase.standard(0)
+    } keyframes: { _ in
+      LinearKeyframe(CGFloat(1), duration: TenseigoDuration.deliberate * 2, timingCurve: TenseigoCurve.standard)
     }
   }
 }
@@ -295,11 +291,7 @@ private struct RingSpin: ViewModifier {
 
   func body(content: Content) -> some View {
     if reduceMotion {
-      content.phaseAnimator([1, TProgress.reducedFloor]) { view, opacity in
-        view.opacity(opacity)
-      } animation: { _ in
-        TenseigoEase.standard(TenseigoDuration.deliberate)
-      }
+      content.tenseigoBreathing(floor: TProgress.reducedFloor, step: TenseigoDuration.deliberate)
     } else {
       content.keyframeAnimator(initialValue: Angle.zero, repeating: true) { view, angle in
         view.rotationEffect(angle)

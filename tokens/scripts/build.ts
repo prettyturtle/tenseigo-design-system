@@ -617,6 +617,11 @@ public enum TenseigoEase {
 ${['standard', 'enter', 'exit', 'emphasized'].map((k) => `  public static func ${k}(_ duration: Double) -> Animation { .timingCurve(${ease(k)}, duration: duration) }`).join('\n')}
 }
 
+/// 같은 곡선을 키프레임(keyframeAnimator)에 쓰는 꼴 — 되풀이하는 움직임은 키프레임으로 건다
+public enum TenseigoCurve {
+${['standard', 'enter', 'exit', 'emphasized'].map((k) => { const [x1, y1, x2, y2] = ease(k).split(', '); return `  public static let ${k} = UnitCurve.bezier(startControlPoint: UnitPoint(x: ${x1}, y: ${y1}), endControlPoint: UnitPoint(x: ${x2}, y: ${y2}))`; }).join('\n')}
+}
+
 /// 스프링 정본. 백오피스(admin)는 튕김 없는 짧은 스프링으로 바뀌고 누름 확대도 없다.
 public struct TenseigoSprings: Sendable {
   public let snappy: Animation
