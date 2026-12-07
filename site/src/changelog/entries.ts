@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'changed', text: '저장소와 두 패키지의 README, npm 에 보이는 패키지 설명을 영어로 바꿨습니다 — 한국 밖에서도 쓸 수 있게 하려는 것이고, 한국어 글은 저장소의 README.ko.md 에 그대로 있으며 두 글 맨 위의 언어 전환 줄로 오갑니다. 부품 · 토큰은 그대로입니다', page: '/foundations/getting-started' },
+    ],
+  },
+  {
     version: '0.11.0',
     date: '2026-12-06',
     items: [

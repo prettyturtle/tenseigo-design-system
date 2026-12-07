@@ -1,13 +1,15 @@
 # @tenseigo/ui
 
-Tenseigo 디자인 시스템의 React 부품입니다. React 19 + Tailwind CSS v4 용이고, 부품 하나가 파일 하나라 하위 경로로 하나씩 가져다 씁니다.
+English | [한국어](https://github.com/prettyturtle/tenseigo-design-system/blob/main/web/ui/README.ko.md)
+
+React components for the Tenseigo design system. Built for React 19 + Tailwind CSS v4; one component per file, imported one at a time by subpath.
 
 ```sh
 npm install @tenseigo/ui @tenseigo/design-tokens
 ```
 
 ```css
-/* 앱의 진입 CSS */
+/* your app's entry CSS */
 @import "tailwindcss";
 @import "@tenseigo/design-tokens/theme.css";
 @import "@tenseigo/ui/styles.css";
@@ -18,13 +20,13 @@ import { Button } from '@tenseigo/ui/actions/Button';
 import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
 
 <ThemeProvider>
-  <Button>계속하기</Button>
+  <Button>Continue</Button>
 </ThemeProvider>;
 ```
 
-- 문서 사이트(모든 부품 · 예제 · 변경 기록): https://prettyturtle.github.io/tenseigo-design-system/
-- 설정 전체(글꼴 · Next.js · 밝기/계절/밀도 · 다국어 문구): https://github.com/prettyturtle/tenseigo-design-system#readme
-- 디자인 정본: 이 패키지의 `DESIGN.md` — 원칙 · 토큰 표 · 움직임 · 부품 명세 (`node_modules/@tenseigo/ui/DESIGN.md`)
-- AI 에이전트 지침: 이 패키지의 `AI-GUIDE.md` — 앱의 AGENTS.md · CLAUDE.md 에 연결 한 줄을 두면 에이전트가 부품을 먼저 쓴다 (`node_modules/@tenseigo/ui/AI-GUIDE.md`)
+- Docs site (every component · examples · changelog): https://prettyturtle.github.io/tenseigo-design-system/
+- Full setup (fonts · Next.js · brightness/season/density · localized UI text): https://github.com/prettyturtle/tenseigo-design-system#readme
+- Design source of truth: `DESIGN.md` in this package — principles · token tables · motion · component specs (`node_modules/@tenseigo/ui/DESIGN.md`)
+- AI agent guide: `AI-GUIDE.md` in this package — add its one connection line to your app's AGENTS.md or CLAUDE.md and agents will reach for these components first (`node_modules/@tenseigo/ui/AI-GUIDE.md`)
 
 MIT
