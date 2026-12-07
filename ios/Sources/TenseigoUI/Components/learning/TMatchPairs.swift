@@ -108,16 +108,12 @@ public struct TMatchPairs: View {
   }
 
   /// 낱말 — jaLine 한 줄로 칸에 안 들어가면 그 낱말만 body 한 줄, 그래도 안 들어가면 body 로 줄을 바꾼다(줄 시작을 맞춘 덩이째 칸 가운데, 웹 #34).
-  /// 담는 폭이 container.matchPairs 보다 좁으면 처음부터 body. 굵기는 늘 jaLine 것, 한자보다 넓은 읽기만큼 양옆을 비워 판정에도 넣는다
-  @ViewBuilder private func word(_ source: String) -> some View {
-    let body = TRubyText(source, style: ts.type.body, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true)
-    if width.map(Self.narrow) == true {
-      body
-    } else {
-      ViewThatFits(in: .horizontal) {
-        TRubyText(source, style: ts.type.jaLine, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true)
-        body
-      }
+  /// 담는 폭이 container.matchPairs 보다 좁으면 처음부터 body(wordStyle). 굵기는 늘 jaLine 것, 한자보다 넓은 읽기만큼 양옆을 비워 판정에도 넣는다.
+  /// 마지막 자식은 한 줄에 안 들어가면 제안 폭으로 줄을 바꾼다
+  private func word(_ source: String) -> some View {
+    ViewThatFits(in: .horizontal) {
+      TRubyText(source, style: Self.wordStyle(width: width, ts.type), weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true)
+      TRubyText(source, style: ts.type.body, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true)
     }
   }
 

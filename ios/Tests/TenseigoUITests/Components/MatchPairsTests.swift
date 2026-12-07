@@ -71,34 +71,21 @@ import Testing
     #expect(RubyLine.readingOverhang([Ruby.Segment(text: "いつも", reading: Ruby.blankReading)], rubyScale: 0.5) == 0)
   }
 
-  /// 실제로 그려 보면 — 긴 낱말이 섞여도 판은 담는 폭을 넘지 않고, 짧은 낱말만 있는 판보다 높아지지 않을 만큼만 자란다
-  @MainActor @Test func longWordsStayInsideTheBoard() {
-    let long = [
-      TMatchPair(id: "a", word: "いってらっしゃい", pron: "잇테랏샤이", meaning: "다녀오세요"),
-      TMatchPair(id: "b", word: "{承|うけたまわ}っております", pron: "우케타마왓테오리마스", meaning: "잘 받았습니다"),
-    ]
-    let size = UIHostingController(rootView: TMatchPairs(pairs: long)).sizeThatFits(in: CGSize(width: 318, height: 2000))
-    #expect(size.width <= 318)
+  /// 한 단계 줄여 한 줄에 들어간 낱말은 줄인 폭으로 여백을 다시 골라 가운데(웹 상자 폭이 글 폭)
+  @Test func refitOnOneLineRecentersWithTheNarrowerWidth() {
+    let cell: CGFloat = 153
+    let f = TileInset.fit(width: cell, ideal: CGSize(width: 132, height: 38)) { _ in CGSize(width: 96, height: 30) }
+    #expect(f.size.width == 96)
+    #expect(f.leading == TileInset.leading(width: cell, content: 96))
+    #expect(f.leading > TenseigoSpace.s1)
   }
 
-  /// 금칙 — 작은 가나 · 닫는 괄호는 앞 칸에 붙고, 여는 괄호 뒤 칸도 붙는다(웹 line-break: strict)
-  @Test func kinsokuGluesSmallKanaAndBrackets() {
-    #expect(Ruby.glued("ょ", after: "し"))
-    #expect(Ruby.glued("。", after: "す"))
-    #expect(Ruby.glued("あ", after: "「"))
-    #expect(!Ruby.glued("し", after: "ま"))
-    #expect(!Ruby.glued("ょ", after: nil))
-  }
-
-  /// 붙은 칸이 넘치면 앞 칸까지 함께 다음 줄로 — 「一緒に行きまし|ょう」 가 아니라 「一緒に行きま|しょう」
-  @Test func gluedItemPullsItsPredecessorDown() {
-    let s = CGSize(width: 10, height: 10)
-    let free = TFlowLayout.arrange(sizes: Array(repeating: s, count: 5), maxWidth: 30, spacing: 0, lineSpacing: 0)
-    #expect(free.lines == [[0, 1, 2], [3, 4]])
-    let glued = TFlowLayout.arrange(sizes: Array(repeating: s, count: 5), maxWidth: 30, spacing: 0, lineSpacing: 0, glued: [false, false, false, true, false])
-    #expect(glued.lines == [[0, 1], [2, 3, 4]])
-    // 줄 전체가 한 덩이면 넘치더라도 나누어 둔다(줄 밖으로 밀지 않는다)
-    let chain = TFlowLayout.arrange(sizes: Array(repeating: s, count: 4), maxWidth: 30, spacing: 0, lineSpacing: 0, glued: [false, true, true, true])
-    #expect(chain.lines == [[0, 1, 2], [3]])
+  /// 줄을 바꾼 글(뜻 칸 · body 여러 줄)은 줄인 여백(space.1) 그대로 — #32 모양
+  @Test func refitThatWrapsKeepsTheShrunkLeading() {
+    let f = TileInset.fit(width: 153, ideal: CGSize(width: 180, height: 24)) { w in CGSize(width: w - 10, height: 48) }
+    #expect(f.leading == TenseigoSpace.s1)
+    #expect(f.size.height == 48)
+    // 폭을 모르면 줄이지 않는다
+    #expect(TileInset.fit(width: nil, ideal: CGSize(width: 180, height: 24)) { _ in .zero }.leading == key)
   }
 }

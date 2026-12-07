@@ -212,7 +212,8 @@ struct RubyLine: View {
     let overflow = Swift.max(0, rubyFont.lineHeight + gap - m.halfLeading)
     // 둘째 줄부터의 읽기가 윗줄 글자를 덮지 않게 넘치는 만큼 줄 사이를 띄운다
     let lineUnits = units
-    TFlowLayout(spacing: 0, lineSpacing: hasReading ? overflow : 0) {
+    // 넓은 읽기 자리는 양옆 안쪽 여백으로 — 가장 넓은 칸이 들어갈 만큼만 써서 큰 글자에서 글자가 잘리지 않게
+    TFlowLayout(spacing: 0, lineSpacing: hasReading ? overflow : 0, inset: containReadings && hasReading ? Self.readingOverhang(segments, rubyScale: ts.type.rubyScale) * m.size : 0) {
       ForEach(lineUnits) { u in
         let hidden = revealed.map { u.id >= $0 } ?? false
         base(u)
@@ -235,7 +236,6 @@ struct RubyLine: View {
       }
     }
     .padding(.top, hasReading ? overflow : 0)
-    .padding(.horizontal, containReadings && hasReading ? Self.readingOverhang(segments, rubyScale: ts.type.rubyScale) * m.size : 0)
   }
 
   /// 글자 — 노래방 강조면 말한 글자만 accentStrong

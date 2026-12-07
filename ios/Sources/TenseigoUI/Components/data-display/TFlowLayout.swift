@@ -14,6 +14,8 @@ public struct TFlowLayout: Layout {
   private let spacing: CGFloat
   private let lineSpacing: CGFloat
   private let alignment: RowAlignment
+  /// 양옆 안쪽 여백 — 가장 넓은 자식이 들어갈 만큼만 쓴다(패키지 안 RubyLine 이 넓은 후리가나 자리로)
+  private var inset: CGFloat = 0
 
   /// `spacing` 은 옆 간격, `lineSpacing` 은 줄 간격(주지 않으면 spacing 과 같다) — 둘 다 TenseigoSpace 값을 넘긴다.
   /// `alignment` 가 start 가 아니면 받은 폭을 다 쓰고 그 안에서 줄마다 놓는다
@@ -23,17 +25,37 @@ public struct TFlowLayout: Layout {
     self.alignment = alignment
   }
 
+  init(spacing: CGFloat, lineSpacing: CGFloat, inset: CGFloat) {
+    self.init(spacing: spacing, lineSpacing: lineSpacing)
+    self.inset = inset
+  }
+
+  /// 쓸 안쪽 여백 — 정해진 폭에서 가장 넓은 자식 폭을 뺀 나머지의 반까지(큰 글자에서 여백 때문에 글자가 잘리지 않게)
+  nonisolated static func usedInset(_ inset: CGFloat, width: CGFloat?, widest: CGFloat) -> CGFloat {
+    guard inset > 0, let width else { return inset }
+    return Swift.min(inset, Swift.max(0, (width - widest) / 2))
+  }
+
+  private func usedInset(_ subviews: Subviews, _ width: CGFloat?) -> CGFloat {
+    guard inset > 0 else { return 0 }
+    return Self.usedInset(inset, width: width, widest: subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0)
+  }
+
   public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let size = Self.arrange(sizes: sizes(subviews, proposal), maxWidth: proposal.width, spacing: spacing, lineSpacing: lineSpacing, glued: subviews.map { $0[TFlowGlue.self] }).size
-    return alignment == .start ? size : CGSize(width: proposal.width ?? size.width, height: size.height)
+    let e = usedInset(subviews, proposal.width)
+    let inner = proposal.width.map { $0 - 2 * e }
+    let size = Self.arrange(sizes: sizes(subviews, ProposedViewSize(width: inner, height: proposal.height)), maxWidth: inner, spacing: spacing, lineSpacing: lineSpacing, glued: subviews.map { $0[TFlowGlue.self] }).size
+    return alignment == .start ? CGSize(width: size.width + 2 * e, height: size.height) : CGSize(width: proposal.width ?? size.width + 2 * e, height: size.height)
   }
 
   public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-    let sizes = sizes(subviews, ProposedViewSize(width: bounds.width, height: proposal.height))
-    let arranged = Self.arrange(sizes: sizes, maxWidth: bounds.width, spacing: spacing, lineSpacing: lineSpacing, glued: subviews.map { $0[TFlowGlue.self] })
-    let frames = Self.aligned(arranged.frames, lines: arranged.lines, width: bounds.width, spacing: spacing, alignment: alignment)
+    let e = usedInset(subviews, bounds.width)
+    let inner = bounds.width - 2 * e
+    let sizes = sizes(subviews, ProposedViewSize(width: inner, height: proposal.height))
+    let arranged = Self.arrange(sizes: sizes, maxWidth: inner, spacing: spacing, lineSpacing: lineSpacing, glued: subviews.map { $0[TFlowGlue.self] })
+    let frames = Self.aligned(arranged.frames, lines: arranged.lines, width: inner, spacing: spacing, alignment: alignment)
     for (view, frame) in zip(subviews, frames) {
-      view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
+      view.place(at: CGPoint(x: bounds.minX + e + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
     }
   }
 
@@ -63,11 +85,13 @@ public struct TFlowLayout: Layout {
       } else if let last = lines.indices.last, let head = lines[last].first, isGlued(i) {
         var start = i - 1
         while start > head, isGlued(start) { start -= 1 }
-        if start > head {
+        // 옮길 덩이가 한 줄을 넘으면 금칙을 지키지 않는다
+        let chunk = sizes[start...i].map(\.width).reduce(0, +) + spacing * CGFloat(i - start)
+        if start > head, maxWidth.map({ chunk <= $0 + tolerance }) ?? true {
           lines[last].removeAll { $0 >= start }
           lines.append(Array(start...i))
         } else {
-          // 줄 전체가 한 덩이면 나눌 곳이 없다 — 금칙보다 넘치지 않는 것이 먼저
+          // 줄 전체가 한 덩이거나 옮길 덩이가 줄보다 넓으면 — 금칙보다 넘치지 않는 것이 먼저
           lines.append([i])
         }
         x = lines[lines.count - 1].map { sizes[$0].width }.reduce(0, +) + spacing * CGFloat(lines[lines.count - 1].count - 1)

@@ -274,17 +274,20 @@ struct TileInset: Layout {
     Swift.min(TenseigoComponent.Choice.keySize, Swift.max(TenseigoSpace.s1, width - TenseigoComponent.Choice.keySize - content))
   }
 
-  /// 왼쪽 여백과 내용 크기 — 폭을 정해 주지 않으면(ideal) 줄이지 않는다
-  private func fit(_ width: CGFloat?, _ v: LayoutSubview) -> (leading: CGFloat, size: CGSize) {
-    let ideal = v.sizeThatFits(.unspecified)
+  /// 왼쪽 여백과 내용 크기 — 폭을 정해 주지 않으면(ideal) 줄이지 않는다. `refit` 은 글 자리 폭으로 다시 물은 크기
+  nonisolated static func fit(width: CGFloat?, ideal: CGSize, refit: (CGFloat) -> CGSize) -> (leading: CGFloat, size: CGSize) {
     guard let width else { return (TenseigoComponent.Choice.keySize, ideal) }
     let leading = Self.leading(width: width, content: ideal.width)
     let room = Swift.max(0, width - leading - TenseigoComponent.Choice.keySize)
     if ideal.width <= room + TFlowLayout.tolerance { return (leading, ideal) }
-    let size = v.sizeThatFits(ProposedViewSize(width: room, height: nil))
+    let size = refit(room)
     // 줄을 바꾸지 않고 들어갔으면(한 단계 작게 그린 낱말) 그 폭으로 여백을 다시 골라 가운데에 — 줄을 바꾼 글은 줄인 여백 그대로
     guard size.height <= ideal.height + TFlowLayout.tolerance else { return (leading, size) }
     return (Self.leading(width: width, content: size.width), size)
+  }
+
+  private func fit(_ width: CGFloat?, _ v: LayoutSubview) -> (leading: CGFloat, size: CGSize) {
+    Self.fit(width: width, ideal: v.sizeThatFits(.unspecified)) { v.sizeThatFits(ProposedViewSize(width: $0, height: nil)) }
   }
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

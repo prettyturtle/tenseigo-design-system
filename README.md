@@ -23,7 +23,7 @@ From one set of tokens to web, iOS and Android — in one shared language.
 
 <br>
 
-<img src=".github/assets/guide-light.jpg" width="49%" alt="Guide — light mode, spring"> <img src=".github/assets/guide-dark.jpg" width="49%" alt="Guide — dark mode, winter">
+<img src=".github/assets/guide-light.jpg" width="49%" alt="Docs site — light mode, spring"> <img src=".github/assets/guide-dark.jpg" width="49%" alt="Docs site — dark mode, winter">
 
 </div>
 
