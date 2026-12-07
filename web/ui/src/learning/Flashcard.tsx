@@ -6,7 +6,7 @@ import { Button } from '../actions/Button.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { haptic } from '../lib/haptics.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 import { usePress } from '../lib/usePress.ts';
 import { RubyText } from './RubyText.tsx';
 import { useLearnText } from '../theme/UiTextProvider.tsx';
@@ -114,7 +114,8 @@ function SwipeCard({ custom, swipe, onSwipe, flipped, onFlip, audio, front, back
           </Face>
         </motion.span>
       </button>
-      {audio && !flipped && <span className="absolute top-3 right-3">{audio}</span>}
+      {/* 조건 밖에 둔다 — 뒤집었다 되돌려 칸이 다시 붙어도 막기가 되살아나지 않게 */}
+      <PresenceReset deferred>{audio && !flipped && <span className="absolute top-3 right-3">{audio}</span>}</PresenceReset>
       {swipe && !m.reduced && (
         <>
           <motion.span

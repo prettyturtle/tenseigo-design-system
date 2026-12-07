@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { IconButton } from '../actions/IconButton.tsx';
 import { Image } from '../data-display/Image.tsx';
 import { useAnnounce } from '../lib/announce.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 import { fill } from '../lib/uiText.ts';
 import { useUiText } from '../theme/UiTextProvider.tsx';
 import { modalHandlers, useModalDialog, usePresence } from './modal.ts';
@@ -61,17 +61,19 @@ export function Lightbox({ open: openProp, defaultOpen = false, onRequestClose, 
   const index = indexProp ?? ownIndex;
   if (!presence.shown || props.images.length === 0) return null;
   return createPortal(
-    <LightboxSurface
-      {...props}
-      open={presence.open}
-      index={Math.min(Math.max(index, 0), props.images.length - 1)}
-      onIndexChange={(i) => {
-        if (indexProp === undefined) setOwnIndex(i);
-        onIndexChange?.(i);
-      }}
-      onRequestClose={presence.requestClose}
-      onExited={presence.exited}
-    />,
+    <PresenceReset>
+      <LightboxSurface
+        {...props}
+        open={presence.open}
+        index={Math.min(Math.max(index, 0), props.images.length - 1)}
+        onIndexChange={(i) => {
+          if (indexProp === undefined) setOwnIndex(i);
+          onIndexChange?.(i);
+        }}
+        onRequestClose={presence.requestClose}
+        onExited={presence.exited}
+      />
+    </PresenceReset>,
     document.body,
   );
 }

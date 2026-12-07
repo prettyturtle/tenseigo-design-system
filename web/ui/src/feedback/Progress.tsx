@@ -2,7 +2,7 @@
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 import { clamp, clampRatio } from '../lib/number.ts';
 
 export type ProgressVariant = 'bar' | 'ring';
@@ -62,45 +62,49 @@ export function Progress({ variant = 'bar', value = 0, max = 100, indeterminate 
     const radius = (r.box - r.stroke) / 2;
     return (
       <div {...aria} className={cn('relative inline-grid shrink-0 place-items-center', className)} style={{ width: r.box, height: r.box }}>
-        <motion.svg
-          viewBox={`0 0 ${r.box} ${r.box}`}
-          width={r.box}
-          height={r.box}
-          aria-hidden
-          className={cn('absolute inset-0', marks.length > 0 && 'overflow-visible')}
-          animate={indeterminate && !m.reduced ? { rotate: [0, 360] } : undefined}
-          transition={indeterminate ? { duration: m.duration('deliberate') * 1.5, ease: 'linear', repeat: Infinity } : undefined}
-        >
-          <circle cx={r.box / 2} cy={r.box / 2} r={radius} fill="none" strokeWidth={r.stroke} className="stroke-surface-2" />
-          {/* 12시 방향에서 시작 */}
-          <g transform={`rotate(-90 ${r.box / 2} ${r.box / 2})`}>
-          <motion.circle
-            cx={r.box / 2}
-            cy={r.box / 2}
-            r={radius}
-            fill="none"
-            strokeWidth={r.stroke}
-            strokeLinecap="round"
-            className="stroke-accent-strong"
-            initial={false}
-            animate={indeterminate ? (m.reduced ? { pathLength: 0.3, opacity: [1, 0.4, 1] } : { pathLength: 0.3 }) : { pathLength: Math.max(ratio, 0.001), opacity: ratio > 0 ? 1 : 0 }}
-            transition={indeterminate && m.reduced ? { opacity: loop } : m.spring('gentle')}
-          />
-          </g>
-          {marks.map((t) => {
-            // 12시에서 시계 방향 — 길 안쪽 끝에서 바깥으로 조금 넘게, 채움 위에서도 보이게 바탕색 테 (Gauge 와 같은 모양)
-            const a = 2 * Math.PI * progressRatio(t, max);
-            const at = (d: number) => ({ x: r.box / 2 + d * Math.sin(a), y: r.box / 2 - d * Math.cos(a) });
-            const p = at(radius - r.stroke / 2);
-            const q = at(radius + r.stroke / 2 + r.stroke / 3);
-            return (
-              <g key={t} data-threshold>
-                <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} strokeWidth={4} strokeLinecap="round" className="stroke-surface" />
-                <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} strokeWidth={2} strokeLinecap="round" className="stroke-text-subtle" />
-              </g>
-            );
-          })}
-        </motion.svg>
+        {/* 끝없이 돌기 — 막힌 자리에서 처음 그려지면 멈춘다. 첫 모습은 같다(0° · 360°) */}
+        <PresenceReset>
+          <motion.svg
+            viewBox={`0 0 ${r.box} ${r.box}`}
+            width={r.box}
+            height={r.box}
+            aria-hidden
+            className={cn('absolute inset-0', marks.length > 0 && 'overflow-visible')}
+            animate={indeterminate && !m.reduced ? { rotate: [0, 360] } : undefined}
+            transition={indeterminate ? { duration: m.duration('deliberate') * 1.5, ease: 'linear', repeat: Infinity } : undefined}
+          >
+            <circle cx={r.box / 2} cy={r.box / 2} r={radius} fill="none" strokeWidth={r.stroke} className="stroke-surface-2" />
+            {/* 12시 방향에서 시작 */}
+            <g transform={`rotate(-90 ${r.box / 2} ${r.box / 2})`}>
+            <motion.circle
+              cx={r.box / 2}
+              cy={r.box / 2}
+              r={radius}
+              fill="none"
+              strokeWidth={r.stroke}
+              strokeLinecap="round"
+              className="stroke-accent-strong"
+              // 동작 줄이기의 숨쉬기는 initial={false} 면 붙을 때 막혀 영영 시작하지 않는다 — 첫 모습이 같은 값으로 준다
+              initial={indeterminate && m.reduced ? { pathLength: 0.3, opacity: 1 } : false}
+              animate={indeterminate ? (m.reduced ? { pathLength: 0.3, opacity: [1, 0.4, 1] } : { pathLength: 0.3 }) : { pathLength: Math.max(ratio, 0.001), opacity: ratio > 0 ? 1 : 0 }}
+              transition={indeterminate && m.reduced ? { opacity: loop } : m.spring('gentle')}
+            />
+            </g>
+            {marks.map((t) => {
+              // 12시에서 시계 방향 — 길 안쪽 끝에서 바깥으로 조금 넘게, 채움 위에서도 보이게 바탕색 테 (Gauge 와 같은 모양)
+              const a = 2 * Math.PI * progressRatio(t, max);
+              const at = (d: number) => ({ x: r.box / 2 + d * Math.sin(a), y: r.box / 2 - d * Math.cos(a) });
+              const p = at(radius - r.stroke / 2);
+              const q = at(radius + r.stroke / 2 + r.stroke / 3);
+              return (
+                <g key={t} data-threshold>
+                  <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} strokeWidth={4} strokeLinecap="round" className="stroke-surface" />
+                  <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} strokeWidth={2} strokeLinecap="round" className="stroke-text-subtle" />
+                </g>
+              );
+            })}
+          </motion.svg>
+        </PresenceReset>
         {size !== 'sm' && (children ?? (!indeterminate && <Reserved text={`${Math.round(ratio * 100)}%`} widest="100%" className={cn('relative text-center text-text', r.text)} />))}
       </div>
     );

@@ -30,7 +30,7 @@
     "notes": ["아래 화면과 나가는 중인 화면은 inert — 누르기 · 읽기 · Tab 에서 빠진다", "뒤로 가기 버튼은 화면 안 TopBar 의 onBack 이 screens 를 줄인다. 브라우저 뒤로 가기와 잇는 일은 앱의 주소(router)가 한다"]
   },
   "platform": {
-    "web": "AnimatePresence + motion.div 화면마다 absolute 겹침, 숨김은 visibility(움직임 끝난 뒤), inert",
+    "web": "AnimatePresence + motion.div 화면마다 absolute 겹침, 숨김은 visibility(움직임 끝난 뒤), inert. 첫 화면만 미끄러지지 않게 하는 initial={false} 는 화면 칸과 첫 그림에만 걸고, 붙은 뒤 화면 안에 새로 붙는 부품에는 넘기지 않는다(PresenceReset deferred) — 첫 화면에서 나중에 연 Sheet · Dialog 도 제 움직임으로 들어온다",
     "swiftui": "NavigationStack(path:) — 밀어 들어오기 · 뒤로 · 가장자리 밀어 뒤로 가기를 시스템이 그대로 한다. 경로 배열이 screens 와 같다",
     "compose": "Navigation Compose NavHost — enterTransition = slideInHorizontally { it } , exitTransition = slideOutHorizontally { -it / 4 }, pop 은 거꾸로. tween(400, emphasized)",
     "notes": ["웹은 가장자리 밀어 뒤로 가기가 아직 없다 (iOS Safari 가 같은 손짓을 브라우저 뒤로 가기로 쓴다)"]

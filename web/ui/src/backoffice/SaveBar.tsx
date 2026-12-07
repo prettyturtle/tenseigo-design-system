@@ -6,7 +6,7 @@ import { Button } from '../actions/Button.tsx';
 import { Avatar } from '../data-display/Avatar.tsx';
 import { Banner } from '../feedback/Banner.tsx';
 import { cn } from '../lib/cn.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 import { fill } from '../lib/uiText.ts';
 import { useUiText } from '../theme/UiTextProvider.tsx';
 
@@ -107,22 +107,24 @@ export function SaveBar({ dirty, onSave, onCancel, saving = false, saveDisabled 
           transition={m.reduced ? m.fade : { duration: m.duration('base'), ease: m.ease('enter') }}
           className={stick}
         >
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-surface-raised py-2 pr-3 pl-4 shadow-2 ring-1 ring-border">
-            <p id={saveDisabled ? messageId : undefined} className="min-w-0 flex-1 basis-48 text-label font-normal text-text">
-              {message ?? (saveDisabled ? t.saveBlocked : t.saveDirty)}
-            </p>
-            <div className="flex shrink-0 items-center gap-2">
-              {onCancel && (
-                <Button size="sm" variant="ghost" disabled={saving} onClick={onCancel}>
-                  {cancelLabel ?? t.cancel}
+          <PresenceReset deferred>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-surface-raised py-2 pr-3 pl-4 shadow-2 ring-1 ring-border">
+              <p id={saveDisabled ? messageId : undefined} className="min-w-0 flex-1 basis-48 text-label font-normal text-text">
+                {message ?? (saveDisabled ? t.saveBlocked : t.saveDirty)}
+              </p>
+              <div className="flex shrink-0 items-center gap-2">
+                {onCancel && (
+                  <Button size="sm" variant="ghost" disabled={saving} onClick={onCancel}>
+                    {cancelLabel ?? t.cancel}
+                  </Button>
+                )}
+                {/* 꺼진 까닭은 막대 글이 말한다 — 다른 부품처럼 disabled 로 끄고 설명으로 잇는다 */}
+                <Button size="sm" loading={saving} disabled={saveDisabled || undefined} aria-describedby={saveDisabled ? messageId : undefined} onClick={onSave}>
+                  {saveLabel ?? t.save}
                 </Button>
-              )}
-              {/* 꺼진 까닭은 막대 글이 말한다 — 다른 부품처럼 disabled 로 끄고 설명으로 잇는다 */}
-              <Button size="sm" loading={saving} disabled={saveDisabled || undefined} aria-describedby={saveDisabled ? messageId : undefined} onClick={onSave}>
-                {saveLabel ?? t.save}
-              </Button>
+              </div>
             </div>
-          </div>
+          </PresenceReset>
         </motion.div>
       )}
     </AnimatePresence>

@@ -1,7 +1,7 @@
 'use client';
 import { motion } from 'motion/react';
 import { cn } from '../lib/cn.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 
 export type SkeletonShape = 'text' | 'circle' | 'rect';
 export type SkeletonType = 'body' | 'label' | 'caption' | 'headline' | 'jaLine';
@@ -39,25 +39,30 @@ export function Skeleton({ shape = 'text', lines = 1, type = 'body', width, heig
     transition: { duration: m.duration('deliberate') * 2, ease: m.ease('standard'), repeat: Infinity },
   };
 
+  // 끝없이 숨쉬기 — 막힌 자리에서 처음 그려지면 멈춘다. 첫 모습은 같다(투명도 1)
   if (shape === 'text') {
     return (
-      <motion.span aria-hidden {...breathe} className={cn('block w-full', typeClass[type], className)}>
-        {Array.from({ length: Math.max(1, lines) }, (_, i) => (
-          // 한 줄 = 글자 줄 높이(1lh). 막대는 그 안 가운데 60% 높이
-          <span key={i} className="flex h-lh items-center">
-            <span className={cn('block h-3/5 rounded-sm bg-surface-2', lines > 1 && i === lines - 1 ? 'w-3/5' : 'w-full')} />
-          </span>
-        ))}
-      </motion.span>
+      <PresenceReset>
+        <motion.span aria-hidden {...breathe} className={cn('block w-full', typeClass[type], className)}>
+          {Array.from({ length: Math.max(1, lines) }, (_, i) => (
+            // 한 줄 = 글자 줄 높이(1lh). 막대는 그 안 가운데 60% 높이
+            <span key={i} className="flex h-lh items-center">
+              <span className={cn('block h-3/5 rounded-sm bg-surface-2', lines > 1 && i === lines - 1 ? 'w-3/5' : 'w-full')} />
+            </span>
+          ))}
+        </motion.span>
+      </PresenceReset>
     );
   }
 
   return (
-    <motion.span
-      aria-hidden
-      {...breathe}
-      className={cn('block shrink-0 bg-surface-2', shape === 'circle' ? 'rounded-full' : 'rounded-md', className)}
-      style={fill && shape === 'rect' ? { width: '100%', height: '100%' } : { width: width ?? (shape === 'circle' ? 40 : '100%'), height: height ?? width ?? 40 }}
-    />
+    <PresenceReset>
+      <motion.span
+        aria-hidden
+        {...breathe}
+        className={cn('block shrink-0 bg-surface-2', shape === 'circle' ? 'rounded-full' : 'rounded-md', className)}
+        style={fill && shape === 'rect' ? { width: '100%', height: '100%' } : { width: width ?? (shape === 'circle' ? 40 : '100%'), height: height ?? width ?? 40 }}
+      />
+    </PresenceReset>
   );
 }

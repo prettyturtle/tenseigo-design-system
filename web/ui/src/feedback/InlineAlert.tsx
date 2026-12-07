@@ -6,7 +6,7 @@ import { IconButton } from '../actions/IconButton.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
 import { haptic } from '../lib/haptics.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 import { useUiText } from '../theme/UiTextProvider.tsx';
 import { alertTones, type AlertTone } from './alertTones.ts';
 
@@ -124,9 +124,11 @@ export function InlineAlert({
               </motion.span>
             )}
             <div className="min-w-0 flex-1">
-              {title && <p className={cn('text-label', tone !== 'info' && t.icon)}>{title}</p>}
-              {children && <div className={cn('text-caption', title ? 'mt-1' : undefined)}>{children}</div>}
-              {action && <div className="mt-3 flex flex-wrap gap-2">{action}</div>}
+              <PresenceReset deferred>
+                {title && <p className={cn('text-label', tone !== 'info' && t.icon)}>{title}</p>}
+                {children && <div className={cn('text-caption', title ? 'mt-1' : undefined)}>{children}</div>}
+                {action && <div className="mt-3 flex flex-wrap gap-2">{action}</div>}
+              </PresenceReset>
             </div>
             {dismiss && <IconButton label={ui.dismiss} icon={X} size="sm" onClick={dismiss} className="-my-1 -mr-1" />}
           </motion.div>
