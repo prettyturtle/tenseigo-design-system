@@ -5,7 +5,7 @@ import { isValidElement, useCallback, useEffect, useRef, useSyncExternalStore, t
 import { createPortal } from 'react-dom';
 import { Icon } from '../icons/Icon.tsx';
 import { cn } from '../lib/cn.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 import { usePress } from '../lib/usePress.ts';
 import { cssMs, layers, useMounted } from '../overlays/floating.ts';
 import { useUiText } from '../theme/UiTextProvider.tsx';
@@ -147,7 +147,9 @@ export function Toaster({ max = 3, offset = 16 }: ToasterProps) {
               transition={m.reduced ? m.fade : { ...m.spring('gentle'), opacity: { duration: m.duration('base'), ease: m.ease('standard') } }}
               className="pointer-events-auto max-w-full"
             >
-              <TimedToast item={t} paused={paused} />
+              <PresenceReset deferred>
+                <TimedToast item={t} paused={paused} />
+              </PresenceReset>
             </motion.li>
           ))}
         </AnimatePresence>

@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'fixed', text: 'ScreenStack 의 첫 화면에서 연 Sheet(휴대폰에서 시트로 여는 Menu 포함) · Dialog · Lightbox 가 들어오는 움직임 없이 제자리에 뜨던 것을 고쳤습니다 — 첫 화면이 미끄러지지 않게 하는 설정이 화면 안 부품에까지 새던 탓으로, 이제 그 설정은 화면 칸과 첫 그림에만 걸리고 첫 화면이 처음 그려지는 모습은 그대로입니다. 쓰는 앱이 화면 전환에 AnimatePresence initial={false} 를 써도 세 창은 들어오는 움직임을 내고, Banner · InlineAlert · SaveBar · Toast · Flashcard · CharacterReaction 안에 뒤에 나타난 내용도 막히지 않습니다. 같은 자리에서 처음부터 그려진 Spinner · 원형 Progress(끝없음) · Skeleton 이 멈춰 있던 것도 고쳤습니다. 움직임 값 · 모양은 그대로이고 새 속성은 없습니다', page: '/navigation/screen-stack' },
+    ],
+  },
+  {
     version: '0.11.1',
     date: '2026-12-07',
     items: [

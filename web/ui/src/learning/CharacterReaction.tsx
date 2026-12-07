@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
-import { useMotionTokens } from '../lib/motion.ts';
+import { PresenceReset, useMotionTokens } from '../lib/motion.ts';
 
 /** 인물 반응 — 기본 · 기쁨 · 걱정 · 생각 · 놀람 */
 export type ReactionState = 'idle' | 'happy' | 'worried' | 'thinking' | 'surprised';
@@ -41,7 +41,7 @@ export function CharacterReaction({ state, art, label, className }: CharacterRea
           exit={{ opacity: 0 }}
           transition={fade}
         >
-          {art[shown]}
+          <PresenceReset deferred>{art[shown]}</PresenceReset>
         </motion.span>
       </AnimatePresence>
     </span>
