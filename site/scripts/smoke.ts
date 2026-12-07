@@ -26,6 +26,8 @@
  *   - WordEntry 일본어 쌓기(layout="stacked"): 320 · 390 에서 낱말 · 문장을 섞은 줄의 표현 · 뜻 · 줄 사이 선 시작이 같음(±1px), 일본어 글꼴 · 줄 높이 · 후리가나가 글 칸 안, 넘침 · 뜬 뒤 들썩임 없음 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - MatchPairs 좁은 칸: 가운데 맞춘 flex 줄 안에서도 담는 폭을 채움, 300~248 칸에서 칸 · 글이 줄 · 담는 폭 밖으로 안 나감, 다섯 글자 낱말이 한 줄 · 굵기 그대로 · 296 아래에서만 작아짐, 칸 높이 한도 안,
  *     맞힘 · 오답 도장 칸에서 글이 도장 자리 안으로 안 들어감, 390 · 375 · 768 첫 예제 글이 칸 가운데 (Chromium · WebKit, 그 페이지가 대상일 때만)
+ *   - MatchPairs 긴 낱말(이슈 #34): app · site · admin 밀도 × 360~240 칸에서 jaLine 으로 들어가는 낱말은 그대로, 안 들어가는 낱말만 body 한 줄, body 로도 안 들어가면
+ *     줄 시작이 같고 실제 줄 덩이가 가운데 ± 반 글자(금칙), 칸 153 의 はじめまして 한 줄, 굵기 500, 글 · 후리가나가 칸 · 도장 자리 밖으로 안 나감, 후리가나 한자 위 가운데 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 — 화면 점 색으로 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - SpeechResult 글자만 모양(compact): 320 · 390 표 칸에서 글 한 줄로 흐르며 줄을 바꾸고 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸 문구, 영어 문장(wordLang="en")은 낱말만 lang="en" (Chromium · WebKit)
  *   - SaveBar saveDisabled: 꺼진 저장은 누르기 · 포커스 · Tab · Enter 로 저장되지 않고 막대 글을 설명으로 읽음, guardUnload 는 그대로 묻고 「취소」로 되돌림 (Chromium · WebKit, 그 페이지가 대상일 때만)
@@ -1601,7 +1603,7 @@ function matchPairsMeasure() {
       const col = b.parentElement!.getBoundingClientRect();
       const face = b.firstElementChild!;
       const F = face.getBoundingClientRect();
-      const word = b.querySelector('.text-ja-line [lang="ja"]');
+      const word = b.querySelector('.match-word [lang="ja"]');
       const body = face.firstElementChild!;
       const T = textBox(body);
       const mark = face.lastElementChild!;
@@ -1714,14 +1716,173 @@ async function matchPairsNarrowChecks(browser: Browser, label: string) {
   else ok(`${label} MatchPairs 좁은 칸: 가운데 맞춘 줄 안에서도 담는 폭을 채움 · 칸 · 글이 줄 · 담는 폭 안 · 다섯 글자 낱말 300~248 에서 한 줄 · 굵기 그대로 · 296 아래에서만 작아짐 · 칸 높이 ${LIMIT} 이하 · 도장 자리 침범 없음 · 390 · 375 · 768 첫 예제 글이 칸 가운데 (${notes.join(', ')})`);
 }
 
+// MatchPairs 긴 낱말(이슈 #34) — 「긴 낱말」 예제의 낱말 칸마다 글자 수(--match-chars) · 후리가나 여유(상자 좌우 여백) · 글 자리(칸 - 좌우 여백)로 기대 모양을 셈해 견준다.
+// jaLine 으로 들어가면 jaLine 한 줄, 아니면 body(296 아래는 늘 body), body 로도 안 들어가면 2줄 이상이고 줄 시작이 모두 같으며 줄 덩이(실제 줄 상자들)가 가운데 ± 반 글자.
+// 굵기 500 · 글과 후리가나가 칸 · 도장 자리 밖으로 안 나감 · 후리가나가 제 한자 위 가운데. app · site · admin 세 밀도에서 본다
+function matchPairsLongMeasure() {
+  const rootFs = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const token = (name: string) => {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v.endsWith('rem') ? parseFloat(v) * rootFs : parseFloat(v);
+  };
+  const lineBoxes = (el: Element) => {
+    const lines: { l: number; r: number; b: number }[] = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentElement?.closest('[data-furi]')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const x of range.getClientRects()) {
+        if (!x.width) continue;
+        const line = lines.find((y) => Math.abs(y.b - x.bottom) < 4);
+        if (line) (line.l = Math.min(line.l, x.left)), (line.r = Math.max(line.r, x.right));
+        else lines.push({ l: x.left, r: x.right, b: x.bottom });
+      }
+    }
+    return lines.sort((a, b) => a.b - b.b);
+  };
+  const furiOff = (el: Element) =>
+    Math.max(
+      0,
+      ...[...el.querySelectorAll('.furi-w')].map((w) => {
+        const range = document.createRange();
+        range.selectNodeContents(w.querySelector('[data-furi]')!);
+        const R = range.getBoundingClientRect();
+        const base = document.createRange();
+        base.setStartAfter(w.querySelector('[data-furi]')!);
+        base.setEndAfter(w.lastChild!);
+        const B = base.getBoundingClientRect();
+        return Math.abs((R.left + R.right) / 2 - (B.left + B.right) / 2);
+      }),
+    );
+  return {
+    ja: token('--type-ja-line-size'),
+    body: token('--type-body-size'),
+    boundary: token('--container-match-pairs'),
+    boxes: [...document.querySelectorAll('[data-smoke-long]')].map((box) => {
+      const root = box.querySelector('[role="group"]')!;
+      const rootW = root.getBoundingClientRect().width;
+      const cells = [...root.querySelector('[role="group"]')!.querySelectorAll('button')].map((b) => {
+        const face = b.firstElementChild!;
+        const F = face.getBoundingClientRect();
+        const cs = getComputedStyle(face);
+        const pr = parseFloat(cs.paddingRight);
+        const room = F.width - pr - parseFloat(cs.paddingLeft);
+        const wordBox = b.querySelector<HTMLElement>('.match-word')!;
+        // 바깥 칸(낱말 + 발음 줄)
+        const O = wordBox.parentElement!.getBoundingClientRect();
+        const lines = lineBoxes(wordBox);
+        // 글 덩이 = 실제 줄 상자들의 합, 잉크 = 거기에 후리가나까지
+        const L = Math.min(...lines.map((x) => x.l));
+        const Rr = Math.max(...lines.map((x) => x.r));
+        const furi = [...wordBox.querySelectorAll('[data-furi]')].map((f) => {
+          const range = document.createRange();
+          range.selectNodeContents(f);
+          return range.getBoundingClientRect();
+        });
+        const inkL = Math.min(L, ...furi.map((x) => x.left));
+        const inkR = Math.max(Rr, ...furi.map((x) => x.right));
+        // 후리가나를 뺀 글자
+        const plain = wordBox.cloneNode(true) as HTMLElement;
+        plain.querySelectorAll('[data-furi]').forEach((x) => x.remove());
+        return {
+          text: plain.textContent ?? '',
+          n: Number(wordBox.style.getPropertyValue('--match-chars')),
+          // 후리가나 여유(한쪽) — 지금 글자 크기 기준
+          ruby: parseFloat(getComputedStyle(wordBox).paddingLeft),
+          room,
+          fs: parseFloat(getComputedStyle(wordBox).fontSize),
+          fw: getComputedStyle(wordBox).fontWeight,
+          lines: lines.length,
+          startSpread: Math.max(...lines.map((x) => x.l)) - Math.min(...lines.map((x) => x.l)),
+          blockOff: Math.abs((L + Rr) / 2 - (O.left + O.right) / 2),
+          outText: Math.max(F.left - inkL, inkR - F.right),
+          intoKey: inkR - (F.right - pr),
+          furiOff: furiOff(wordBox),
+        };
+      });
+      return { want: Number(box.getAttribute('data-smoke-long')), rootW, cells };
+    }),
+  };
+}
+
+async function matchPairsLongChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  let maxOff = 0;
+  type M = Awaited<ReturnType<typeof matchPairsLongMeasure>>;
+  const check = (m: M, box: M['boxes'][number], name: string) => {
+    for (const c of box.cells) {
+      const n = `${name} «${c.text}»(${c.n}자)`;
+      maxOff = Math.max(maxOff, c.blockOff);
+      // 296(container.matchPairs) 아래는 늘 body, 그 위에서는 jaLine 으로(후리가나 여유 포함) 들어가는 낱말만 jaLine. 여유는 글자 크기에 비례
+      const need = (size: number) => (c.n + (2 * c.ruby) / c.fs) * size;
+      const fs = box.rootW >= m.boundary - 0.01 && need(m.ja) <= c.room + 0.01 ? m.ja : m.body;
+      if (Math.abs(c.fs - fs) > 0.01) problems.push(`${n} 글자 크기 ${c.fs} (기대 ${fs}, 글 자리 ${c.room.toFixed(1)})`);
+      if (c.fw !== '500') problems.push(`${n} 굵기 ${c.fw} (jaLine 500 이어야)`);
+      const one = need(fs) <= c.room + 0.01;
+      if (one && c.lines !== 1) problems.push(`${n} 들어가는데 ${c.lines}줄`);
+      if (!one && c.lines < 2) problems.push(`${n} 안 들어가는데 ${c.lines}줄`);
+      if (c.startSpread > 0.5) problems.push(`${n} 줄 시작이 ${c.startSpread.toFixed(1)}px 어긋남`);
+      // 금칙으로 첫 줄이 짧아지면 덩이가 반 글자 이내로 치우친다(styles.css match-word 의 hako-debt)
+      if (c.blockOff > c.fs / 2 + 0.5) problems.push(`${n} 글 덩이가 가운데에서 ${c.blockOff.toFixed(1)}px 벗어남(반 글자 ${(c.fs / 2).toFixed(1)} 넘음)`);
+      if (c.outText > 0.5) problems.push(`${n} 글 · 후리가나가 칸 밖으로 ${c.outText.toFixed(1)}px`);
+      if (c.intoKey > 0.5) problems.push(`${n} 글 · 후리가나가 도장 자리 안으로 ${c.intoKey.toFixed(1)}px`);
+      if (c.furiOff > 0.5) problems.push(`${n} 후리가나가 한자 가운데에서 ${c.furiOff.toFixed(1)}px 벗어남`);
+    }
+  };
+  for (const density of ['app', 'site', 'admin']) {
+  const { page, errors, close } = await open(browser, 768, 900, { theme: 'light', season: 'spring', density, reducedMotion: true });
+  const D = density === 'app' ? '' : `${density} `;
+  try {
+    await go(page, '/learning/match-pairs');
+    const m = await page.evaluate(matchPairsLongMeasure);
+    if (m.boxes.length !== 3) problems.push(`긴 낱말 예제를 찾지 못함 (${m.boxes.length})`);
+    for (const b of m.boxes) {
+      if (Math.abs(b.rootW - b.want) > 0.5) problems.push(`${D}${b.want}px 칸의 MatchPairs 폭이 ${b.rootW.toFixed(1)}`);
+      check(m, b, `${D}${b.want}px`);
+    }
+    // 이슈 재현(앱 밀도): 화면 390 카드 안(칸 153) 의 はじめまして 는 한 줄, 다섯 글자 こんにちは 는 jaLine 그대로
+    const card = m.boxes.find((b) => b.want === 318)?.cells ?? [];
+    if (density === 'app' && card.find((c) => c.text === 'はじめまして')?.lines !== 1) problems.push('318px(칸 153) はじめまして 가 한 줄이 아님');
+    if (density === 'app' && card.find((c) => c.text === 'こんにちは')?.fs !== m.ja) problems.push('318px(칸 153) こんにちは 가 jaLine 크기가 아님');
+    // 줄 머리 후리가나가 넓은 낱말(承)이 줄을 바꾸는 칸이 적어도 하나 있어야 여유를 본 셈이다
+    if (!m.boxes.some((b) => b.cells.some((c) => c.ruby > 1 && c.lines > 1))) problems.push(`${D}후리가나 여유가 있는 낱말이 줄을 바꾸는 칸이 없음`);
+    // 첫 칸의 폭을 바꿔 가며 — 296 경계 앞뒤와 더 좁은 폭
+    const table: string[] = [];
+    for (const w of [360, 340, 318, 300, 296, 295, 292, 270, 252, 240]) {
+      await page.evaluate((x) => {
+        const el = document.querySelector('[data-smoke-long]') as HTMLElement;
+        el.style.maxWidth = `${x}px`;
+      }, w);
+      await page.waitForTimeout(50);
+      const r = await page.evaluate(matchPairsLongMeasure);
+      const b = r.boxes[0]!;
+      if (Math.abs(b.rootW - w) > 0.5) problems.push(`${D}${w}px 로 바꾼 칸의 MatchPairs 폭이 ${b.rootW.toFixed(1)}`);
+      check(r, b, `${D}${w}px`);
+      table.push(`${w}:${b.cells.map((c) => `${c.n}자${c.fs}/${c.lines}`).join(',')}`);
+    }
+    notes.push(`${density}[${table.join(' ')}]`);
+  } catch (e) {
+    problems.push(`${D}멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`${D}콘솔 오류 ${errors.join(' | ')}`);
+  await close();
+  }
+  if (problems.length) fail(`${label} MatchPairs 긴 낱말: ${problems.join(', ')}`);
+  else ok(`${label} MatchPairs 긴 낱말: 들어가는 낱말은 jaLine 그대로 · 칸에 안 들어가는 낱말만 body 한 줄 · body 로도 안 들어가면 줄 시작이 같은 덩이로 가운데(± 반 글자, 가장 큼 ${maxOff.toFixed(1)}px) · 굵기 500 · 글 · 후리가나가 칸 · 도장 자리 안 · 후리가나 한자 위 가운데 · app · site · admin (폭:글자 수 크기/줄 ${notes.join(' ')})`);
+}
+
 if (targets.includes('/learning/match-pairs')) {
-  console.log('▸ MatchPairs 좁은 칸 (Chromium · WebKit)');
+  console.log('▸ MatchPairs 좁은 칸 · 긴 낱말 (Chromium · WebKit)');
   const c = await chromium.launch({ channel: 'chrome' });
   await matchPairsNarrowChecks(c, 'Chrome');
+  await matchPairsLongChecks(c, 'Chrome');
   await c.close();
   try {
     const wk = await webkit.launch();
     await matchPairsNarrowChecks(wk, 'WebKit');
+    await matchPairsLongChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);

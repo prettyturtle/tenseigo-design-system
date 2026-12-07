@@ -1,12 +1,13 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useControllable } from '../inputs/hooks.ts';
 import { announce, useAnnounce } from '../lib/announce.ts';
 import { cn } from '../lib/cn.ts';
+import { graphemes } from '../lib/graphemes.ts';
 import { haptic } from '../lib/haptics.ts';
 import { useMotionTokens } from '../lib/motion.ts';
 import { shuffleBySeed } from '../lib/random.ts';
-import { rubyPlain } from '../lib/ruby.ts';
+import { parseRuby, rubyPlain } from '../lib/ruby.ts';
 import { fill } from '../lib/uiText.ts';
 import { useLearnText, useUiText } from '../theme/UiTextProvider.tsx';
 import { ChoiceShell, type ChoiceState } from './ChoiceCard.tsx';
@@ -37,14 +38,26 @@ export { shuffleBySeed };
 
 type Side = 'word' | 'meaning';
 
+/**
+ * 낱말 칸의 글자 수(후리가나 제외)와 후리가나 여유(한자 밖으로 한쪽에 나가는 가장 큰 폭, 글자 수 단위) — match-word(styles.css)가 쓴다.
+ * 렌더할 때 글자로 정하므로 서버와 브라우저가 같다. 후리가나 자간(type.ruby.tracking)은 셈에 넣지 않는다 — 5글자 읽기에도 0.03em 이 안 되고 칸 왼쪽 여백(space.1) 안이다
+ */
+function matchWordVars(word: string): CSSProperties {
+  const segs = parseRuby(word);
+  const chars = segs.reduce((n, s) => n + graphemes(s.text, 'ja').length, 0);
+  const over = new Set(segs.filter((s) => s.reading).map((s) => `(${graphemes(s.reading!, 'ja').length} * var(--type-ruby-scale) - ${graphemes(s.text, 'ja').length}) / 2`));
+  return { '--match-chars': chars, '--match-ruby': over.size ? `max(0, ${[...over].join(', ')})` : 0 } as CSSProperties;
+}
+
 function Tile({ side, pair, state, result, onPress, disabled }: { side: Side; pair: MatchPair; state: ChoiceState; result?: string; onPress: () => void; disabled?: boolean }) {
   // 진동은 누를 때 MatchPairs 가 한 번만 울린다 (짝을 맞히면 두 칸이 함께 바뀐다)
   return (
     <ChoiceShell state={state} layout="tile" markAt="tile" haptics={false} aria-pressed={state === 'selected'} disabled={disabled} onSelect={onPress}>
       {side === 'word' ? (
         <span className="block">
-          {/* 담는 폭이 container.matchPairs(다섯 글자 낱말이 jaLine 으로 들어가는 가장 좁은 폭)보다 좁으면 body 크기로, 굵기는 jaLine 그대로(500) */}
-          <span className="block text-ja-line @max-match-pairs:text-body @max-match-pairs:font-medium">
+          {/* 담는 폭이 container.matchPairs(다섯 글자 낱말이 jaLine 으로 들어가는 가장 좁은 폭)보다 좁으면 body 크기로, 굵기는 jaLine 그대로(500).
+              그보다 넓어도 칸에 안 들어가는 긴 낱말은 그 낱말만 body 로, 그래도 넘치면 줄을 한 덩이로 맞춘다(match-word — styles.css) */}
+          <span className="inline-block align-top match-word @max-match-pairs:text-body @max-match-pairs:font-medium" style={matchWordVars(pair.word)}>
             <RubyText>{pair.word}</RubyText>
           </span>
           {pair.pron && (
