@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'fixed', text: 'MatchPairs 에서 여섯 글자 이상 낱말이 중간에서 꺾이고 둘째 줄이 따로 가운데로 떨어지던 것을 고쳤습니다 — 칸에 안 들어가는 낱말은 그 낱말만 글자를 한 단계 작게(type.body, 굵기는 그대로) 그려 한 줄에 넣고, 그래도 안 들어가면 줄 시작을 맞춘 덩이로 가운데에 둡니다. 크기는 글자 수로 정해 화면이 뜬 뒤 바뀌지 않습니다. 이미 한 줄에 들어가던 낱말은 지금 모양 그대로이고, 새 속성은 없습니다', page: '/learning/match-pairs' },
+    ],
+  },
+  {
     version: '0.11.0',
     date: '2026-12-06',
     items: [

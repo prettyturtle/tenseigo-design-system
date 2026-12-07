@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useControllable } from '../inputs/hooks.ts';
 import { announce, useAnnounce } from '../lib/announce.ts';
 import { cn } from '../lib/cn.ts';
+import { graphemes } from '../lib/graphemes.ts';
 import { haptic } from '../lib/haptics.ts';
 import { useMotionTokens } from '../lib/motion.ts';
 import { shuffleBySeed } from '../lib/random.ts';
@@ -43,8 +44,12 @@ function Tile({ side, pair, state, result, onPress, disabled }: { side: Side; pa
     <ChoiceShell state={state} layout="tile" markAt="tile" haptics={false} aria-pressed={state === 'selected'} disabled={disabled} onSelect={onPress}>
       {side === 'word' ? (
         <span className="block">
-          {/* 담는 폭이 container.matchPairs(다섯 글자 낱말이 jaLine 으로 들어가는 가장 좁은 폭)보다 좁으면 body 크기로, 굵기는 jaLine 그대로(500) */}
-          <span className="block text-ja-line @max-match-pairs:text-body @max-match-pairs:font-medium">
+          {/* 담는 폭이 container.matchPairs(다섯 글자 낱말이 jaLine 으로 들어가는 가장 좁은 폭)보다 좁으면 body 크기로, 굵기는 jaLine 그대로(500).
+              그보다 넓어도 칸에 안 들어가는 긴 낱말은 그 낱말만 body 로, 그래도 넘치면 줄을 한 덩이로 맞춘다(match-word — styles.css) */}
+          <span
+            className="inline-block align-top match-word @max-match-pairs:text-body @max-match-pairs:font-medium"
+            style={{ '--match-chars': graphemes(rubyPlain(pair.word), 'ja').length } as CSSProperties}
+          >
             <RubyText>{pair.word}</RubyText>
           </span>
           {pair.pron && (

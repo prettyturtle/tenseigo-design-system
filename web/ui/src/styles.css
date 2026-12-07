@@ -159,6 +159,26 @@
   user-select: none;
 }
 
+/*
+ * MatchPairs 낱말 칸 (이슈 #34) — type.jaLine 글자(text-ja-line 대신 쓴다). 렌더할 때 넣은 글자 수 --match-chars 로 정해 재지 않는다(서버 · 브라우저 첫 그림이 같다).
+ * 글 자리 = 칸 폭((MatchPairs 뿌리 100cqi - space.3) ÷ 2) - choice.keySize - space.1. 한 글자를 1em 으로 센다.
+ * - 글자 수 × jaLine 이 글 자리를 넘는 낱말만 body 크기 · 행간으로 한 단계 줄인다(굵기는 jaLine 그대로). 조건문 대신 clamp((남는 폭) × 1000 + 단계, 0, 단계).
+ * - 그래도 넘치면 줄을 바꾸되, 줄들을 같은 시작에 맞춘(start) 덩이로 둔다. 상자 폭을 글자 폭의 배수로 깎아 첫 줄이 꽉 차고 덩이가 가운데에 온다.
+ *   상자는 inline-block(align-top)으로 가운데 맞춘 줄에 놓는다 — 한 줄 낱말은 상자가 글 폭이라 전과 같은 자리이고,
+ *   RubyText 의 줄 끝 후리가나 맞춤은 inline 상자를 건너 가운데 맞춘 블록을 보므로 전처럼 돌지 않는다.
+ * hako-debt: 라틴 글자 · 숫자도 1em 으로 세어 실제보다 넓게 잡는다 — 섞인 낱말이 많아지면 글자 종류별로 센다
+ */
+@utility match-word {
+  --match-room: calc((100cqi - var(--spacing) * 3) / 2 - var(--choice-key-size) - var(--spacing));
+  --match-fit: calc(var(--match-room) - var(--match-chars) * var(--type-ja-line-size));
+  font-size: calc(var(--type-body-size) + clamp(0px, var(--match-fit) * 1000 + var(--type-ja-line-size) - var(--type-body-size), var(--type-ja-line-size) - var(--type-body-size)));
+  line-height: calc(var(--type-body-line-height) + clamp(0px, var(--match-fit) * 1000 + var(--type-ja-line-line-height) - var(--type-body-line-height), var(--type-ja-line-line-height) - var(--type-body-line-height)));
+  letter-spacing: var(--type-ja-line-tracking);
+  font-weight: var(--type-ja-line-weight);
+  max-width: max(round(down, 100%, 1em), 100% - clamp(0px, (var(--match-chars) * 1em - var(--match-room)) * 1000, 100%));
+  text-align: start;
+}
+
 @keyframes tg-shake {
   0%, 100% { translate: 0; }
   20% { translate: -6px; }
