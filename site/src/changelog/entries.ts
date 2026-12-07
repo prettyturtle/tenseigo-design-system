@@ -34,6 +34,13 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'fixed', text: 'MatchPairs 에서 여섯 글자 이상 낱말이 중간에서 꺾이고 둘째 줄이 따로 가운데로 떨어지던 것을 고쳤습니다. 칸에 안 들어가는 낱말은 그 낱말만 글자를 한 단계 작게(type.body, 굵기는 그대로) 그려 한 줄에 넣습니다. 그래도 안 들어가면 줄을 바꾸고, 줄은 모두 같은 자리에서 시작하며 줄 덩이는 칸 가운데에 옵니다. 금칙으로 첫 줄이 짧아지면 덩이가 반 글자 이내로 치우칩니다. 한자보다 넓은 후리가나도 칸 밖으로 나가지 않습니다. 크기는 글자 수로 정해 화면이 뜬 뒤 바뀌지 않습니다. 이미 한 줄에 들어가던 낱말은 지금 모양 그대로이고, 새 속성은 없습니다', page: '/learning/match-pairs' },
+      { type: 'changed', text: '저장소와 두 패키지의 README, npm 에 보이는 패키지 설명을 영어로 바꿨습니다 — 한국 밖에서도 쓸 수 있게 하려는 것이고, 한국어 글은 저장소의 README.ko.md 에 그대로 있으며 두 글 맨 위의 언어 전환 줄로 오갑니다. 부품 · 토큰은 그대로입니다', page: '/foundations/getting-started' },
+    ],
+  },
+  {
     version: '0.11.0',
     date: '2026-12-06',
     items: [

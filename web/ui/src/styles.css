@@ -159,6 +159,33 @@
   user-select: none;
 }
 
+/*
+ * MatchPairs 낱말 칸 (이슈 #34). 렌더할 때 낱말 글자로 넣은 두 수로 정해 화면을 재지 않는다(서버 · 브라우저 첫 그림이 같다):
+ * --match-chars 글자 수(후리가나 제외, 한 글자 = 1em) · --match-ruby 후리가나가 한자 밖으로 한쪽에 나가는 가장 큰 폭(글자 수 단위).
+ * 글 자리 = 칸 폭((MatchPairs 뿌리 100cqi - space.3) ÷ 2) - choice.keySize - space.1. 낱말이 차지하는 폭 = (글자 수 + 2 × 후리가나 여유) × 글자 크기.
+ * - jaLine 으로 안 들어가는 낱말만 body 크기 · 행간 · 자간으로 한 단계 줄인다(굵기는 jaLine 그대로). 조건문 대신 clamp((남는 폭) × 1000 + 단계, 0, 단계).
+ * - body 로도 안 들어가면 줄을 바꾼다. 줄은 모두 시작에 맞추고(start), 상자 폭을 글자 폭의 배수로 깎아 첫 줄이 꽉 차면 줄 덩이가 가운데에 온다.
+ *   양쪽 맞춤(justify)은 쓰지 않는다 — 금칙으로 짧아진 첫 줄의 글자 사이가 벌어져 한 낱말이 조각나 보인다.
+ * - 좌우 여백 = 후리가나 여유라 줄 머리 · 줄 끝 후리가나가 칸 밖으로 나가지 않는다.
+ * 상자는 inline-block(align-top) — 한 줄 낱말은 상자가 글 폭이라 전과 같은 자리이고, RubyText 의 줄 끝 후리가나 맞춤은
+ * inline 상자를 건너 가운데 맞춘 블록을 보므로 전처럼 돌지 않는다.
+ * hako-debt: 라틴 글자 · 숫자도 1em 으로 세어 실제보다 넓게 잡는다 — 섞인 낱말이 많아지면 글자 종류별로 센다
+ * hako-debt: 금칙으로 첫 줄이 짧아지면 덩이가 반 글자 이내로 치우침 — 화면을 재지 않고는 못 맞춤; 문제가 되면 마운트 뒤 줄 폭 재기
+ * hako-debt: 자간 단계는 jaLine 자간 ≥ body 자간일 때만 맞다(clamp 의 아래 · 위) — 토큰이 뒤집히면 늘 body 자간이 된다
+ */
+@utility match-word {
+  --match-room: calc((100cqi - var(--spacing) * 3) / 2 - var(--choice-key-size) - var(--spacing));
+  --match-width: calc(var(--match-chars) + 2 * var(--match-ruby));
+  --match-fit: calc(var(--match-room) - var(--match-width) * var(--type-ja-line-size));
+  font-size: calc(var(--type-body-size) + clamp(0px, var(--match-fit) * 1000 + var(--type-ja-line-size) - var(--type-body-size), var(--type-ja-line-size) - var(--type-body-size)));
+  line-height: calc(var(--type-body-line-height) + clamp(0px, var(--match-fit) * 1000 + var(--type-ja-line-line-height) - var(--type-body-line-height), var(--type-ja-line-line-height) - var(--type-body-line-height)));
+  letter-spacing: clamp(var(--type-body-tracking), var(--type-body-tracking) + var(--match-fit) * 1000 + var(--type-ja-line-tracking) - var(--type-body-tracking), var(--type-ja-line-tracking));
+  font-weight: var(--type-ja-line-weight);
+  padding-inline: calc(var(--match-ruby) * 1em);
+  max-width: max(round(down, 100% - var(--match-ruby) * 2em, 1em) + var(--match-ruby) * 2em, 100% - clamp(0px, (var(--match-width) * 1em - var(--match-room)) * 1000, 100%));
+  text-align: start;
+}
+
 @keyframes tg-shake {
   0%, 100% { translate: 0; }
   20% { translate: -6px; }
