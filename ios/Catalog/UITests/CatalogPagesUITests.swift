@@ -90,15 +90,27 @@ final class CatalogPagesUITests: XCTestCase {
     var found: [String: String] = [:]
     var dynamicType: [String] = []
     var chromeHit = false
-    try app.performAccessibilityAudit(for: Self.audits.subtracting(skipping)) { issue in
-      if self.judgedFine(issue, app: app, bar: bar, topBarsBottom: topBarsBottom, page: page, name: name, log: pass == 1) { return true }
-      let key = Self.key(issue)
-      found[key] = "\(issue.compactDescription) — \(Self.describe(issue))"
-      if issue.auditType == .dynamicType {
-        dynamicType.append(key)
-        if let e = issue.element, e.frame.maxY <= topBarsBottom { chromeHit = true }
+    func run() throws {
+      found = [:]
+      dynamicType = []
+      chromeHit = false
+      try app.performAccessibilityAudit(for: Self.audits.subtracting(skipping)) { issue in
+        if self.judgedFine(issue, app: app, bar: bar, topBarsBottom: topBarsBottom, page: page, name: name, log: pass == 1) { return true }
+        let key = Self.key(issue)
+        found[key] = "\(issue.compactDescription) — \(Self.describe(issue))"
+        if issue.auditType == .dynamicType {
+          dynamicType.append(key)
+          if let e = issue.element, e.frame.maxY <= topBarsBottom { chromeHit = true }
+        }
+        return true
       }
-      return true
+    }
+    do {
+      try run()
+    } catch let error as NSError where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 {
+      // 검사 도구가 제시간에 못 끝낸 것(「Audit failed to complete in time」, iOS 26 CI)은 페이지 결과가 아니다 — 한 번만 다시 잰다
+      print("접근성 검사 경고(\(pass)번째 · 검사 시간 초과, 다시 잼) [\(name)]")
+      try run()
     }
     if chromeHit {
       print("접근성 검사 경고(\(pass)번째 · 모드 막대까지 큰 글자 · 규칙 19) [\(name)] 큰 글자 결과 \(dynamicType.count)개를 실패로 보지 않음")
@@ -298,8 +310,8 @@ final class CatalogPagesUITests: XCTestCase {
     Skip(page: "component:StickerBook", type: .textClipped, labels: ["7일 연속 등교하면 받아요", "30일 연속 등교하면 받아요"], rule: 18),
     Skip(page: "component:CharacterCard", type: .textClipped, labels: ["부활동 견학에서 만나요"], rule: 18),
 
-    // 규칙 5 — 흐르는 띠(TMarquee) 안 TTestimonial 인용문 text/surface 18.86 · 16.60 — 움직이는 중에 재어 바탕을 틀리게 읽음(iOS 26)
-    Skip(page: "component:Marquee", type: .contrast, labels: ["“한 장면씩 들었더니 일본어가 귀에 들어와요.”"], rule: 5),
+    // 규칙 5 — 흐르는 띠(TMarquee) 안 TTestimonial 인용문 text/surface 18.86 · 16.60, 부가 줄 textMuted/surface 7.38 · 7.35 — 움직이는 중에 재어 바탕을 틀리게 읽음(iOS 26)
+    Skip(page: "component:Marquee", type: .contrast, labels: ["“한 장면씩 들었더니 일본어가 귀에 들어와요.”", "학습 30일째"], rule: 5),
 
     // 규칙 20 — 글자 인식이 요소를 짚지 못한 결과(iOS 26, 두 번 다)
     // hako-debt: 어느 글인지 모른다 — iOS 18.4 에서는 나지 않는다. 검사 도구가 요소를 짚게 되면 이 줄을 지우고 다시 돌린다

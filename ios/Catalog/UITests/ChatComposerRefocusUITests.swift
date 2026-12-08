@@ -28,9 +28,17 @@ final class ChatComposerRefocusUITests: XCTestCase {
     let focused = NSPredicate(format: "hasKeyboardFocus == true")
     wait(for: [XCTNSPredicateExpectation(predicate: focused, object: field)], timeout: 3)
     // 이 칸 바로 위의 「はい」 칩 — 같은 칩이 「바로 보내기」 절에도 있다
-    let chips = app.buttons.matching(identifier: "はい").allElementsBoundByIndex.filter { $0.frame.maxY <= field.frame.minY }
-    let chip = try XCTUnwrap(chips.max { $0.frame.maxY < $1.frame.maxY }, "칸 위의 「はい」 칩이 없습니다")
-    chip.tap()
+    func chipAbove() throws -> XCUIElement {
+      let chips = app.buttons.matching(identifier: "はい").allElementsBoundByIndex.filter { $0.frame.maxY <= field.frame.minY }
+      return try XCTUnwrap(chips.max { $0.frame.maxY < $1.frame.maxY }, "칸 위의 「はい」 칩이 없습니다")
+    }
+    // 칩이 위 막대(반투명 모드 막대) 밑이면 누름이 막대로 간다 — 막대 아래로 나올 때까지 조금씩 내린다(iOS 26)
+    let bar = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "밝기")).firstMatch
+    let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    for _ in 0..<4 where try chipAbove().frame.minY < bar.frame.maxY + 8 {
+      middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 80)))
+    }
+    try chipAbove().tap()
 
     let released = NSPredicate(format: "hasKeyboardFocus == false")
     return XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: released, object: field)], timeout: 3)

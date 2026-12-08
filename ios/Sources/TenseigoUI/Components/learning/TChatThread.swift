@@ -193,11 +193,14 @@ public struct TChatThread<Composer: View>: View {
           proxy.scrollTo(Self.bottomID, anchor: .bottom)
           return
         }
-        atBottom = new.near
+        // 맨 아래에서 벗어났다고 보는 것은 사람이 굴렸을 때만 — iOS 26 은 화면이 밀려 들어오는 동안 굴림 자리를 위끝으로 한 번 되돌려,
+        // 그것까지 읽으면 처음부터 맨 아래를 놓치고 키보드 · 새 말을 따라가지 않는다(iOS 26.5 시뮬레이터)
+        if let keep = Self.keepsBottom(near: new.near, userScrolling: memo.userScrolling) { atBottom = keep }
         if new.near { unread = false }
         if step.ask { askOlder() }
       }
       // 보이는 영역 위끝(ScrollPosition 의 y 와 같은 기준) — 줄이 움직인 차례가 끝나기 전에는 기준 줄을 바꾸지 않는다(바뀌기 전 자리를 지켜야 하므로)
+      .onScrollPhaseChange { _, phase in memo.userScrolling = phase == .interacting || phase == .decelerating }
       .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, top in
         memo.viewTop = top
         if !memo.flushQueued, memo.pending == nil { memo.anchor = Self.anchor(rows: memo.rows, viewTop: top) }
@@ -588,6 +591,11 @@ public struct TChatThread<Composer: View>: View {
     )
   }
 
+  /// 맨 아래 붙음을 어떻게 바꾸나 — 맨 아래면 붙고(true), 사람이 굴려 벗어났을 때만 떨어진다(false). 그 밖(화면 배치 · 프로그램 굴림)은 그대로(nil)
+  nonisolated static func keepsBottom(near: Bool, userScrolling: Bool) -> Bool? {
+    near ? true : userScrolling ? false : nil
+  }
+
   /// 맨 아래에서 space.12 안이면 붙어 있다고 본다 — 새 말이 오면 따라 내려간다(웹 `isNearBottom`)
   nonisolated static func isNearBottom(contentHeight: CGFloat, offset: CGFloat, visible: CGFloat) -> Bool {
     contentHeight - offset - visible <= TenseigoSpace.s12
@@ -667,6 +675,8 @@ private final class ScrollMemo {
   /// 지연 목록에서 빠져 그 줄로 굴려 둔 기준 줄 — 그려지면 거리를 맞춘다
   var pending: TChatAnchor?
   var flushQueued = false
+  /// 사람이 끌거나 끈 뒤 미끄러지는 중 — 맨 아래에서 벗어난 것을 이때만 믿는다
+  var userScrolling = false
 }
 
 /// 앞쪽 묶음 차례 — 상태나 첫 말이 바뀌면 다시 부를 수 있다

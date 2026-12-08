@@ -95,6 +95,15 @@ import Testing
     #expect(!T.scrollStep(old: top, new: top, atBottom: false, olderStatus: nil).ask)
   }
 
+  /// 맨 아래 붙음 — 맨 아래면 붙고, 사람이 굴려 벗어났을 때만 떨어진다. 화면 배치가 굴림 자리를 옮긴 것(iOS 26 의 밀려 들어오는 화면)은 그대로 둔다
+  @Test func leavesBottomOnlyWhenTheUserScrolls() {
+    typealias T = TChatThread<EmptyView>
+    #expect(T.keepsBottom(near: true, userScrolling: false) == true)
+    #expect(T.keepsBottom(near: true, userScrolling: true) == true)
+    #expect(T.keepsBottom(near: false, userScrolling: true) == false)
+    #expect(T.keepsBottom(near: false, userScrolling: false) == nil)
+  }
+
   /// 보던 말 지키기 — 위끝에 걸친 줄과 그 거리를 적어 두고, 그 줄이 어디로 밀리든 같은 거리로 되굴린다
   @Test func anchorKeepsTheTopRow() {
     typealias T = TChatThread<EmptyView>
