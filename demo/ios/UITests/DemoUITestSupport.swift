@@ -97,6 +97,11 @@ enum DemoAudit {
             print("접근성 검사 경고(요소 없음) [\(name)] \(issue.compactDescription)")
             return true
           }
+          // 규칙 10 — 긴 List 에서 요소를 짚지 못한 큰 글자 · 대비 결과는 시스템 글꼴 줄에서도 똑같이 나는 검사 쪽 오탐이다(ios/Catalog/A11Y-AUDIT.md)
+          if [.dynamicType, .contrast].contains(issue.auditType), issue.element == nil {
+            print("접근성 검사 경고(요소 없음 · 규칙 10) [\(name)] \(issue.compactDescription)")
+            return true
+          }
           if issue.auditType == .textClipped, let e = issue.element, let rule = oneLine.first(where: { $0.type == e.elementType && $0.label == e.label }) {
             print("접근성 검사 무시(한 줄 말줄임 · 규칙 4) [\(name)] \(issue.compactDescription) — \(what) · \(rule.why)")
             return true

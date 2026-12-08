@@ -82,6 +82,11 @@ final class CatalogPagesUITests: XCTestCase {
         print("접근성 검사 무시(시스템) [\(name)] \(issue.compactDescription) — \(what)")
         return true
       }
+      // 규칙 12 — 제목 막대 안 항목(.toolbar 단추 · 스위치)의 글자 크기는 시스템이 상한을 둔다
+      if issue.auditType == .dynamicType, let e = issue.element, bar.frame.contains(e.frame) {
+        print("접근성 검사 무시(제목 막대 · 규칙 12) [\(name)] \(issue.compactDescription) — \(what)")
+        return true
+      }
       // 꺼진 부품은 대비 기준(WCAG 1.4.3)이 적용되지 않는다 — 흐림이 「꺼짐」의 표시다
       if issue.auditType == .contrast, let e = issue.element, !e.isEnabled {
         print("접근성 검사 무시(꺼짐) [\(name)] \(issue.compactDescription) — \(what)")
@@ -104,6 +109,11 @@ final class CatalogPagesUITests: XCTestCase {
       // 잘린 글 검사가 요소를 짚지 못한 것(SwiftUI 내부 노드)은 고칠 곳을 알 수 없다 — 기록만 남기고, 요소를 짚은 것은 실패로
       if issue.auditType == .textClipped, issue.element == nil {
         print("접근성 검사 경고(요소 없음) [\(name)] \(issue.compactDescription)")
+        return true
+      }
+      // 규칙 10 — 긴 List 에서 요소를 짚지 못한 큰 글자 · 대비 결과는 시스템 글꼴 줄에서도 똑같이 나는 검사 쪽 오탐이다
+      if [.dynamicType, .contrast].contains(issue.auditType), issue.element == nil {
+        print("접근성 검사 경고(요소 없음 · 규칙 10) [\(name)] \(issue.compactDescription)")
         return true
       }
       print("접근성 검사 [\(name)] \(issue.compactDescription) — \(what)")
@@ -137,6 +147,8 @@ final class CatalogPagesUITests: XCTestCase {
     Skip(page: "component:StampRally", type: .dynamicType, labels: ["4", "5", "6"], rule: 3),
     // 계약 platform.swiftui 「날짜 칸 · 요일 글자는 큰 글자에서 xxxLarge 상한」, largeText 「높이 44 는 지킨다」
     Skip(page: "component:Calendar", type: .dynamicType, labels: ["일", "월", "화", "수", "목", "금", "토"], rule: 3),
+    // 카탈로그 「화면 아래에 붙이기」 시연 칸의 하한 .dynamicTypeSize(.accessibility1...)(TabBarPage) — 「나」 탭 배지 수
+    Skip(page: "component:TabBar", type: .dynamicType, labels: ["3"], rule: 3),
 
     // 규칙 4 — 버튼 라벨: Button 계약 largeText 「한 줄 유지」, ButtonShell .lineLimit(1)
     Skip(page: "component:Agreement", type: .textClipped, labels: ["동의하고 가입하기"], rule: 4),
@@ -180,6 +192,8 @@ final class CatalogPagesUITests: XCTestCase {
     Skip(page: "component:DailySchedule", type: .textClipped, labels: ["아침 조회", "방과 후", "새 장면 1/2"], rule: 4),
     // CommentThread 계약 largeText 「이름이 길면 말줄임」
     Skip(page: "component:CommentThread", type: .textClipped, labels: ["사쿠라", "다이치"], rule: 4),
+    // CommentThread 계약 anatomy 「본문 — Truncate 3줄」 · largeText 「본문은 줄바꿈하며 3줄까지」 — 「더 보기」 로 펼친다
+    Skip(page: "component:CommentThread", type: .textClipped, labels: ["先輩 를 「선배」로만"], prefix: true, rule: 4),
     // StickerBook 계약 largeText 「이름은 한 줄 말줄임」
     Skip(page: "component:StickerBook", type: .textClipped, labels: ["사쿠라와 처음 반말", "2027년 칠석", "2027년 꽃구경"], rule: 4),
     // CharacterCard 계약 largeText 「한 줄 넘치면 말줄임(이름)」
@@ -223,6 +237,8 @@ final class CatalogPagesUITests: XCTestCase {
     Skip(page: "component:TabBar", type: .contrast, labels: ["홈", "수업"], rule: 5),
     // textMuted/surface2 6.43 · 6.26, 고른 줄 accentStrong/accentSoft 4.94 · 9.07
     Skip(page: "component:TableOfContents", type: .contrast, labels: ["반말"], rule: 5),
+    // 불러오는 중인 버튼은 이름을 지키려고 글자를 투명하게 두고 스피너만 보인다 — 스피너는 secondary 글자색 text/surface 18.86 · 16.60
+    Skip(page: "component:LoadMore", type: .contrast, labels: ["더 보기"], rule: 5),
     // TTag neutral soft textMuted/surface2 6.43 · 6.26
     Skip(page: "component:TagInput", type: .contrast, labels: ["봄"], rule: 5),
     // 줄 글자 text/bg 17.32 · 17.86, 빈 체크 상자 borderInput/surface 3.57 · 3.69
@@ -233,6 +249,21 @@ final class CatalogPagesUITests: XCTestCase {
     // 규칙 8 — 고를 수 있는 글(.textSelection)은 누르는 단추가 아니다 — 복사는 「코드 복사」 단추가 맡는다
     Skip(page: "component:CodeBlock", type: .hitRegion, labels: ["pnpm --filter @tenseigo/web dev", "import { Button } from '@tenseigo/ui/actions/Button';", " ", "export function Save({ onSave }: { onSave: () => void }) {", "}", "let ok = true"], rule: 8),
     Skip(page: "component:CodeBlock", type: .hitRegion, labels: ["  return <Button onClick={onSave}>저장</Button>;"], prefix: true, rule: 8),
+
+    // 규칙 10 — 긴 List(IndexBarPage)의 구역 머리 글자
+    Skip(page: "component:IndexBar", type: .dynamicType, labels: ["さ"], rule: 10),
+
+    // 규칙 11 — 크기에 따라 배치가 바뀌는 자리
+    // TSpeakerBubble 아래 줄 ViewThatFits(한 줄에 안 들어가면 「글자로 보기」 가 다음 줄로) — ChatThread 상대 말풍선도 같은 부품
+    Skip(page: "component:SpeakerBubble", type: .dynamicType, labels: ["글자로 보기"], rule: 11),
+    Skip(page: "component:ChatThread", type: .dynamicType, labels: ["글자로 보기"], rule: 11),
+    // TeacherMarksPage 격자는 큰 글자에서 4열 → 2열 — 첫 줄에 남는 ◎ · △ 는 통과하고 자리를 옮기는 여섯만 걸린다
+    Skip(page: "component:TeacherMarks", type: .dynamicType, labels: ["☆ 별", "큰 하나마루 — 만점", "くるくる — 잘한 줄", "물결 밑줄", "화살표 — 다시 보기", "「」 강조"], rule: 11),
+
+    // 규칙 13 — 이어 쓴 글꼴(Pretendard → Noto Sans JP · 이모지)의 줄 높이를 검사가 더 크게 잰다. 화면에서는 잘리지 않는다
+    Skip(page: "component:Combobox", type: .textClipped, labels: ["단어 고르기"], rule: 13),
+    Skip(page: "component:Highlight", type: .textClipped, labels: ["🍣を食べに行きます。"], rule: 13),
+    Skip(page: "component:CommentThread", type: .textClipped, labels: ["학교마다 조금씩 달라요."], prefix: true, rule: 13),
 
     // 규칙 9 — IndexBar 계약 a11y.notes 「글자 한 칸은 44 보다 낮다 … 막대 전체가 끌기 대상이라 폭 44 를 지킨다」
     Skip(page: "component:IndexBar", type: .hitRegion, labels: ["あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ"], rule: 9),

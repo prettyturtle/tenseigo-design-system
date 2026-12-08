@@ -84,7 +84,8 @@ public struct TTable<Rows: View>: View {
           Text(column.title)
             .tenseigoText(ts.type.caption, weight: .semibold)
             .foregroundStyle(ts.colors.textSubtle)
-            .lineLimit(1)
+            // 머리 글은 한 줄 그대로 — 자르지 않고 표가 넓어져 가로로 민다(계약 largeText). lineLimit 은 넘칠 때 말줄임이 된다
+            .fixedSize()
             .padding(.horizontal, TenseigoSpace.s3)
             .padding(.vertical, TenseigoSpace.s2)
             // 머리 칸이 남는 폭을 나눠 가져 표가 칸 폭을 채운다(웹 w-full) — 몸통 칸은 열 정렬을 따른다

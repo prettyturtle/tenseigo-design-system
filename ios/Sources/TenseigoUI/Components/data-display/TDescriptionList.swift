@@ -139,6 +139,8 @@ public struct TDescriptionList: View {
       // 이름표 · 값 · 설명을 한 번에 — 행동 버튼은 묶지 않는다(묶으면 버튼이 따로 눌리지 않는다)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(TDescriptionListRules.spoken(item, empty: emptyText ?? ui.descEmptyLabel))
+      // 묶으면 일반 요소가 되어 누르는 것처럼 검사된다(빈 값 「—」 는 폭 16 이라 걸림) — 글이라고 밝힌다
+      .accessibilityAddTraits(.isStaticText)
       if let action = item.action {
         action.padding(.vertical, -TenseigoSpace.s2)
       }
