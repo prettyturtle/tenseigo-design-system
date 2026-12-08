@@ -170,7 +170,7 @@
  *   글 자리를 다 쓰면 왼쪽 빈 조각이 0 으로 줄어 덩이가 칸 왼쪽으로 24px 쏠리므로 그보다 좁힌다. 그만큼 한 줄 글자가 하나 줄어 줄 수가 늘 수 있다.
  *   폭은 % 가 아니라 cqi 로 잰 길이 — % 면 바깥 칸의 내용 폭 셈에서 무시되어 바깥 칸이 글 자리를 다 채운다.
  *   배수로 깎는 것은 --match-square 1(글자가 모두 1em 네모)일 때만 — 라틴 낱말은 1em 배수와 실제 폭이 달라 깎으면 들어가는 낱말도 끊긴다(이슈 #37).
- *   그런 낱말은 글 자리(--match-room)까지 쓰고, 그래도 길 때만 overflow-wrap 으로 끊는다.
+ *   그런 낱말은 글 자리(--match-room)까지 쓰고, 그래도 길 때만 overflow-wrap 으로 끊는다. wordLang 이 일본어가 아니면 MatchPairs.tsx 가 hyphens-auto 를 붙여 그 언어 사전의 음절 자리에서 먼저 끊는다(이슈 #40).
  *   후리가나가 붙은 한자 묶음(--match-group 글자)은 나뉘지 않으므로 상자는 그 묶음 폭(+ 가장 긴 읽기의 후리가나 자간)보다 좁아지지 않는다 — 좁아지면 묶음이 도장 자리로 넘친다.
  *   양쪽 맞춤(justify)은 쓰지 않는다 — 금칙으로 짧아진 첫 줄의 글자 사이가 벌어져 한 낱말이 조각나 보인다.
  * - 좌우 여백 = 후리가나 여유라 줄 머리 · 줄 끝 후리가나가 칸 밖으로 나가지 않는다.
@@ -182,6 +182,8 @@
  * hako-debt: 금칙으로 첫 줄이 짧아지면 덩이가 반 글자 이내로 더 치우침(칸 가운데에서는 상자 여유와 합쳐 3/4 글자까지) — 화면을 재지 않고는 못 맞춤; 문제가 되면 마운트 뒤 줄 폭 재기
  * hako-debt: 발음 줄이 --match-even + 반 글자보다 넓으면 바깥 칸이 넓어져 덩이가 다시 왼쪽으로 쏠린다(최대 choice.keySize - space.1 = 24px) — 발음 줄을 묶으면 단어 중간에서 꺾여 일부러 두었다; 앱에서 문제로 올라오면 디자인 확인 뒤 다시 본다
  * hako-debt: 자간 단계는 jaLine 자간 ≥ body 자간일 때만 맞다(clamp 의 아래 · 위) — 토큰이 뒤집히면 늘 body 자간이 된다
+ * hako-debt: 마지막 줄에 한 글자만 남을 수 있다(「すみません、/駅はどこです/か」, 이슈 #40). text-wrap: pretty · balance 는 일부러 안 쓴다 —
+ *   2026-12 Chrome 은 pretty 로 다른 낱말 덩이가 반 글자 넘게 비키고(いって/らっしゃ/い 2 → 10.5px), WebKit 은 줄 수가 는다(3 → 6줄). 두 엔진이 줄 폭을 지키며 고르게 나누면 다시 본다
  */
 @utility match-word {
   --match-room: calc((100cqi - var(--spacing) * 3) / 2 - var(--choice-key-size) - var(--spacing));
@@ -196,6 +198,7 @@
   max-width: max(round(down, var(--match-even) + 0.5em - var(--match-ruby) * 2em, 1em) + var(--match-ruby) * 2em, var(--match-group) * 1em + var(--match-ruby) * 2em + var(--match-group-reading) * var(--type-ruby-scale) * var(--type-ruby-tracking), var(--match-room) - var(--match-square) * clamp(0px, (var(--match-width) * 1em - var(--match-room)) * 1000, var(--match-room)));
   /* 마지막 수단의 끊기 — 조상의 lang="ko"(base 층)에 기대지 않는다. 쓰는 앱이 <html lang="ja"> 여도 칸 밖으로 넘치지 않게 */
   overflow-wrap: break-word;
+  /* hako-debt: 일본어가 아닌 낱말(wordLang)은 조상의 word-break 를 물려받아 break-all 칸 안에서는 하이픈 대신 글자 단위로 끊긴다, 쓰는 앱이 그런 칸에 두면 word-break: normal 을 더하고 브라우저로 다시 잰다 */
 }
 
 @keyframes tg-shake {

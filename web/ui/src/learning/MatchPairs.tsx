@@ -7,7 +7,7 @@ import { graphemes } from '../lib/graphemes.ts';
 import { haptic } from '../lib/haptics.ts';
 import { useMotionTokens } from '../lib/motion.ts';
 import { shuffleBySeed } from '../lib/random.ts';
-import { parseRuby, rubyPlain } from '../lib/ruby.ts';
+import { isJaLang, parseRuby, rubyPlain, type RubySegment } from '../lib/ruby.ts';
 import { fill } from '../lib/uiText.ts';
 import { useLearnText, useUiText } from '../theme/UiTextProvider.tsx';
 import { ChoiceShell, type ChoiceState } from './ChoiceCard.tsx';
@@ -16,7 +16,7 @@ import { RubyText } from './RubyText.tsx';
 export interface MatchPair {
   /** 짝 이름 — 낱말과 뜻이 같은 id 면 짝 */
   id: string;
-  /** 일본어 낱말 (`{猫|ねこ}` 표기) */
+  /** 낱말 — 일본어면 `{猫|ねこ}` 표기, wordLang 이 일본어가 아니면 적힌 글자 그대로 */
   word: string;
   /** 낱말 아래 한국어 발음 줄 */
   pron?: string;
@@ -47,8 +47,8 @@ type Side = 'word' | 'meaning';
  */
 // 네모 글자 하나 + 뒤에 붙는 결합 탁점 · 반탁점 · 이체자 선택자(한 글자로 묶인 것). 확장 B 이후 한자도 네모
 const squareChar = /^[\u2e80-\u2fdf\u3000-\u30ff\u31f0-\u31ff\u3200-\u33ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff60\uffe0-\uffe6\u{20000}-\u{3134f}][\u3099\u309a\ufe00-\ufe0f\u{e0100}-\u{e01ef}]*$/u;
-function matchWordVars(word: string) {
-  const segs = parseRuby(word);
+function matchWordVars(word: string, ja: boolean) {
+  const segs: RubySegment[] = ja ? parseRuby(word) : [{ text: word }];
   const chars = segs.flatMap((s) => graphemes(s.text, 'ja'));
   const over = new Set(segs.filter((s) => s.reading).map((s) => `(${graphemes(s.reading!, 'ja').length} * var(--type-ruby-scale) - ${graphemes(s.text, 'ja').length}) / 2`));
   return {
@@ -60,8 +60,9 @@ function matchWordVars(word: string) {
   } satisfies Record<`--match-${string}`, string | number>;
 }
 
-function Tile({ side, pair, state, result, onPress, disabled }: { side: Side; pair: MatchPair; state: ChoiceState; result?: string; onPress: () => void; disabled?: boolean }) {
-  const vars = matchWordVars(pair.word);
+function Tile({ side, pair, lang, state, result, onPress, disabled }: { side: Side; pair: MatchPair; lang: string; state: ChoiceState; result?: string; onPress: () => void; disabled?: boolean }) {
+  const ja = lang === 'ja';
+  const vars = matchWordVars(pair.word, ja);
   // 진동은 누를 때 MatchPairs 가 한 번만 울린다 (짝을 맞히면 두 칸이 함께 바뀐다)
   return (
     <ChoiceShell state={state} layout="tile" markAt="tile" haptics={false} aria-pressed={state === 'selected'} disabled={disabled} onSelect={onPress}>
@@ -69,8 +70,10 @@ function Tile({ side, pair, state, result, onPress, disabled }: { side: Side; pa
         <span className="block">
           {/* 담는 폭이 container.matchPairs(다섯 글자 낱말이 jaLine 으로 들어가는 가장 좁은 폭)보다 좁으면 body 크기로, 굵기는 jaLine 그대로(500).
               그보다 넓어도 칸에 안 들어가는 긴 낱말은 그 낱말만 body 로, 그래도 넘치면 줄을 한 덩이로 맞춘다(match-word — styles.css) */}
-          <span className={cn('inline-block align-top match-word @max-match-pairs:text-body @max-match-pairs:font-medium', vars['--match-square'] === 1 && 'text-start')} style={vars as CSSProperties}>
-            <RubyText>{pair.word}</RubyText>
+          <span className={cn('inline-block align-top match-word @max-match-pairs:text-body @max-match-pairs:font-medium', vars['--match-square'] === 1 && 'text-start', !ja && !/\s/.test(pair.word) && 'hyphens-auto')} style={vars as CSSProperties}>
+            {/* 일본어가 아니면 lang 을 바꾸고 글꼴 · 자간은 jp 와 같게(font-jp tracking-normal) — .jp 클래스는 일본어 줄바꿈 규칙(line-break: strict)까지 끌고 온다.
+                하이픈은 띄어쓰기 없는 한 낱말에만 — 구에 걸면 들어갈 낱말도 줄 끝에서 하이픈으로 나뉜다(이슈 #40) */}
+            {ja ? <RubyText>{pair.word}</RubyText> : <span lang={lang} className="font-jp tracking-normal">{pair.word}</span>}
           </span>
           {pair.pron && (
             <span aria-hidden className="pron">
@@ -81,7 +84,7 @@ function Tile({ side, pair, state, result, onPress, disabled }: { side: Side; pa
       ) : (
         <span className="block text-body font-semibold">{pair.meaning}</span>
       )}
-      {/* 이름은 안의 글자 그대로(낱말은 RubyText 의 lang=ja 로 일본어 음성이 읽음) + 채점 결과 */}
+      {/* 이름은 안의 글자 그대로(낱말은 lang — 기본 ja — 의 음성이 읽음) + 채점 결과 */}
       {result && <span className="sr-only">, {result}</span>}
     </ChoiceShell>
   );
@@ -100,6 +103,12 @@ export interface MatchPairsProps {
   /** 두 줄의 이름 — 기본 "낱말" · "뜻" */
   wordsLabel?: string;
   meaningsLabel?: string;
+  /**
+   * 낱말의 언어(BCP 47, 예: en). 기본 ja(빈 값 · ja-JP 등 ja 로 시작하는 태그도) — 후리가나 표기를 읽는다.
+   * 일본어가 아니면 word 를 적힌 글자 그대로(후리가나 표기를 읽지 않음) 그리고 그 lang 을 단다 — 칸의 읽어 주는 이름에서 낱말을 그 언어로 읽고, 칸보다 긴 한 낱말(띄어쓰기 없음)만 그 언어 사전의 음절 자리에서 하이픈으로 끊는다(hyphens: auto). 짝을 맞혔을 때 알림은 화면 언어 그대로다.
+   * 글꼴 · 크기는 일본어와 같다. 뜻 · 발음 줄 · 줄 이름은 화면 언어 그대로
+   */
+  wordLang?: string;
   disabled?: boolean;
   className?: string;
 }
@@ -113,7 +122,7 @@ export interface MatchPairsProps {
  * 뿌리는 @container 라 내용 폭을 따르는 부모(w-fit · 가운데 맞춘 flex 줄) 안에서 0 으로 줄지 않게 담는 칸 폭을 채운다(w-full).
  * 같은 줄에서 다시 누르면 고른 것을 바꾸고, 고른 칸을 또 누르면 풀린다. 결과는 앱 공용 알림 영역(announce)으로 읽어 준다
  */
-export function MatchPairs({ pairs, seed = 1, matched: matchedProp, defaultMatched = [], onMatchedChange, onComplete, wordsLabel, meaningsLabel, disabled, className }: MatchPairsProps) {
+export function MatchPairs({ pairs, seed = 1, matched: matchedProp, defaultMatched = [], onMatchedChange, onComplete, wordsLabel, meaningsLabel, wordLang, disabled, className }: MatchPairsProps) {
   const t = useUiText();
   const L = useLearnText();
   const m = useMotionTokens();
@@ -125,6 +134,8 @@ export function MatchPairs({ pairs, seed = 1, matched: matchedProp, defaultMatch
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const meanings = shuffleBySeed(pairs, seed);
+  const ja = isJaLang(wordLang);
+  const lang = ja ? 'ja' : wordLang!.trim();
 
   const press = (side: Side, id: string) => {
     clearTimeout(timer.current);
@@ -145,7 +156,7 @@ export function MatchPairs({ pairs, seed = 1, matched: matchedProp, defaultMatch
       haptic('success');
       setMatched(next);
       const done = pairs.every((x) => next.includes(x.id));
-      announce(done ? t.matchDone : fill(t.matchHit, { word: rubyPlain(p.word), meaning: p.meaning }));
+      announce(done ? t.matchDone : fill(t.matchHit, { word: ja ? rubyPlain(p.word) : p.word, meaning: p.meaning }));
       if (done) onComplete?.({ pairs: pairs.length, ...stats.current });
     } else {
       stats.current.mistakes++;
@@ -166,13 +177,13 @@ export function MatchPairs({ pairs, seed = 1, matched: matchedProp, defaultMatch
       <div role="group" aria-label={wordsLabel ?? t.matchWords} className="grid auto-rows-fr grid-cols-1 gap-2">
         {pairs.map((p) => {
           const s = stateOf('word', p.id);
-          return <Tile key={p.id} side="word" pair={p} state={s} result={resultOf(s)} disabled={disabled} onPress={() => press('word', p.id)} />;
+          return <Tile key={p.id} side="word" pair={p} lang={lang} state={s} result={resultOf(s)} disabled={disabled} onPress={() => press('word', p.id)} />;
         })}
       </div>
       <div role="group" aria-label={meaningsLabel ?? t.matchMeanings} className="grid auto-rows-fr grid-cols-1 gap-2">
         {meanings.map((p) => {
           const s = stateOf('meaning', p.id);
-          return <Tile key={p.id} side="meaning" pair={p} state={s} result={resultOf(s)} disabled={disabled} onPress={() => press('meaning', p.id)} />;
+          return <Tile key={p.id} side="meaning" pair={p} lang={lang} state={s} result={resultOf(s)} disabled={disabled} onPress={() => press('meaning', p.id)} />;
         })}
       </div>
     </div>

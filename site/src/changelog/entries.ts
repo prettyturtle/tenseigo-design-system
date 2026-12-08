@@ -175,6 +175,13 @@ export const releases: Release[] = [
     ],
   },
   {
+    version: '0.13.0',
+    date: '2026-12-08',
+    items: [
+      { type: 'added', text: 'MatchPairs 에 낱말의 언어 wordLang(기본 ja)을 더했습니다 — wordLang="en" 처럼 주면 칸의 읽어 주는 이름에서 낱말을 영어로 읽고, 작게 그려도 칸에 안 들어가는 한 낱말(pronunciation)은 아무 글자에서나 끊지 않고 그 언어 사전의 음절 자리에서 하이픈으로 끊습니다(칸 폭 140px 에서 pronuncia- / tion, 끊는 자리는 칸 폭에 따라 다름). 칸에 들어가는 낱말과 띄어 쓴 구는 글자 크기 · 자리가 그대로이고, 후리가나 표기는 읽지 않고 적힌 글자 그대로 그립니다. 짝을 맞혔을 때 알림은 화면 언어 그대로입니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/match-pairs' },
+    ],
+  },
+  {
     version: '0.12.0',
     date: '2026-12-08',
     items: [

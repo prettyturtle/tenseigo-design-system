@@ -49,6 +49,8 @@ import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { motion as motionTokens } from '@tenseigo/design-tokens';
 import { chromium, webkit, type Browser, type Page } from 'playwright-core';
+// 자동화 전용 Chrome(CHROME_PATH)이 있으면 그것을 쓴다 — 사용자의 Chrome 앱을 화면 없이 띄우면 macOS 가 켜진 Chrome 으로 여겨 사용자가 눌러도 창이 안 뜬다
+const chromeLaunch = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
 
 const BASE = process.env.SMOKE_URL ?? 'http://localhost:5190';
 const SHOTS = process.env.SMOKE_SHOTS;
@@ -112,7 +114,7 @@ const html = (page: Page, attr: string) => page.evaluate((a) => document.documen
 const cssVar = (page: Page, v: string) => page.evaluate((x) => getComputedStyle(document.documentElement).getPropertyValue(x).trim(), v);
 
 // ───── Chromium (설치된 Chrome) ─────
-const chrome = await chromium.launch({ channel: 'chrome' });
+const chrome = await chromium.launch(chromeLaunch);
 
 console.log('▸ 내비게이션 · 콘솔');
 {
@@ -573,7 +575,7 @@ console.log('▸ 겹침 안의 고르기 (대화창 · 옆 시트 × 밝게 · �
       const hit = document.elementFromPoint(r.left + Math.min(24, r.width / 2), r.top + Math.min(24, r.height / 2));
       return !!hit && el.contains(hit);
     });
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await chromium.launch(chromeLaunch);
   for (const theme of ['light', 'dark'] as const) {
     for (const host of ['dialog', 'sheet'] as const) {
       const tag = `${host === 'dialog' ? '대화창' : '옆 시트'}·${theme === 'light' ? '밝게' : '어둡게'}`;
@@ -1297,7 +1299,7 @@ async function composerBoxChecks(browser: Browser, label: string) {
 
 console.log('▸ 대화 (Chromium · WebKit)');
 {
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await chatChecks(c, 'Chrome');
   await chatColumnChecks(c, 'Chrome');
   await chatAnimateChecks(c, 'Chrome');
@@ -1316,7 +1318,7 @@ console.log('▸ 대화 (Chromium · WebKit)');
 }
 
 console.log('▸ 후리가나 (Chromium · WebKit)');
-const chrome2 = await chromium.launch({ channel: 'chrome' });
+const chrome2 = await chromium.launch(chromeLaunch);
 await rubyChecks(chrome2, 'Chrome');
 await chrome2.close();
 try {
@@ -1537,7 +1539,7 @@ async function wordEntryLangChecks(browser: Browser, label: string) {
 
 if (targets.includes('/learning/word-entry')) {
   console.log('▸ WordEntry 영어 표현 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await wordEntryLangChecks(c, 'Chrome');
   await c.close();
   try {
@@ -1664,7 +1666,7 @@ async function wordEntryStackedChecks(browser: Browser, label: string) {
 
 if (targets.includes('/learning/word-entry')) {
   console.log('▸ WordEntry 일본어 쌓기 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await wordEntryStackedChecks(c, 'Chrome');
   await c.close();
   try {
@@ -2054,16 +2056,112 @@ async function matchPairsLongChecks(browser: Browser, label: string) {
   else ok(`${label} MatchPairs 긴 낱말: 들어가는 낱말은 jaLine 그대로 · 칸에 안 들어가는 낱말만 body 한 줄 · body 로도 안 들어가면 네모 글자 낱말은 줄 시작이 같은 덩이로 가운데(± 반 글자, 가장 큼 ${maxOff.toFixed(1)}px · 줄 바꾼 덩이는 칸 가운데에서도 좌우 틈 차이 반 글자 이내 — 금칙 포함 실제 줄 어긋남 3/4 글자 이내, 가장 큼 ${maxTileOff.toFixed(1)}px, 검사한 칸 ${centerChecked} · 그중 후리가나 여유 ${centerCheckedRuby}; 줄 바꾼 라틴 구 줄마다 가운데 ${phraseChecked}칸, 상자의 칸 가운데 어긋남 가장 큼 ${maxPhraseOff.toFixed(1)}px) · 굵기 500 · 글 · 후리가나가 칸 · 도장 자리 안 · 후리가나 한자 위 가운데 · app · site · admin (폭:글자 수 크기/줄 ${notes.join(' ')})`);
 }
 
+// MatchPairs 낱말의 언어(이슈 #40) — 「일본어가 아닌 낱말」 예제(wordLang="en")의 칸마다 줄별 글자 · 폭과 첫 줄 끝의 하이픈 폭.
+// 하이픈 글자는 DOM 에 없어 첫 줄에 그려진 폭(Chrome 은 따로 된 조각, WebKit 은 줄 끝 글자 상자에 붙음)에서 첫 줄 글자만 한 줄로 잰 폭을 뺀다
+function matchPairsWordLangMeasure() {
+  return [...document.querySelectorAll('[data-smoke-word-lang] .match-word')].map((w) => {
+    const span = w.firstElementChild as HTMLElement;
+    const t = span.firstChild as Text;
+    const lines: { b: number; s: string; l: number; r: number }[] = [];
+    for (let i = 0; i < t.length; i++) {
+      const r = document.createRange();
+      r.setStart(t, i);
+      r.setEnd(t, i + 1);
+      // 글자 상자가 둘이면(Chrome — 하이픈 조각이 앞뒤 글자에 함께 잡힘) 그 글자가 놓인 줄은 마지막 상자
+      const x = [...r.getClientRects()].filter((y) => y.width > 0).at(-1);
+      if (!x) continue;
+      const line = lines.find((y) => Math.abs(y.b - x.bottom) < 4);
+      if (line) (line.s += t.data[i]), (line.l = Math.min(line.l, x.left)), (line.r = Math.max(line.r, x.right));
+      else lines.push({ b: x.bottom, s: t.data[i]!, l: x.left, r: x.right });
+    }
+    lines.sort((a, b) => a.b - b.b);
+    let hyphenW = 0;
+    if (lines.length > 1) {
+      const first = lines[0]!;
+      const drawn = [...span.getClientRects()].filter((x) => x.width > 0 && Math.abs(x.bottom - first.b) < 4);
+      const probe = span.cloneNode() as HTMLElement;
+      probe.textContent = first.s;
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap';
+      w.appendChild(probe);
+      hyphenW = Math.max(...drawn.map((x) => x.right)) - Math.min(...drawn.map((x) => x.left)) - probe.getBoundingClientRect().width;
+      probe.remove();
+    }
+    return {
+      word: t.data,
+      lang: span.lang,
+      hyphens: getComputedStyle(w).hyphens,
+      lines: lines.map((x) => x.s.trim()),
+      widths: lines.map((x) => x.r - x.l),
+      hyphenW,
+    };
+  });
+}
+
+async function matchPairsWordLangChecks(browser: Browser, label: string) {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  // pronunciation 의 사전 음절 자리(pro · nun · ci · a · tion) — 첫 줄이 여기서 끝나야 하이픈 끊기다
+  const SYLLABLE = new Set(['pro', 'pronun', 'pronunci', 'pronuncia']);
+  for (const width of [390, 768]) {
+    const { page, errors, close } = await open(browser, width, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+    const w = `${width}px`;
+    try {
+      await go(page, '/learning/match-pairs');
+      await page.locator('[data-smoke-word-lang]').scrollIntoViewIfNeeded();
+      const now = await page.evaluate(matchPairsWordLangMeasure);
+      // wordLang 없이 그린 모양 — 서버 그림 차이는 lang · 글꼴 클래스 · hyphens-auto 뿐이다(web/ui/test/issue40.test.ts)
+      await page.evaluate(() => {
+        for (const x of document.querySelectorAll('[data-smoke-word-lang] .match-word')) {
+          x.classList.remove('hyphens-auto');
+          x.firstElementChild!.setAttribute('lang', 'ja');
+          x.firstElementChild!.className = 'jp';
+        }
+      });
+      await page.waitForTimeout(50);
+      const before = await page.evaluate(matchPairsWordLangMeasure);
+      const get = (list: typeof now, word: string) => list.find((c) => c.word === word);
+      const p = get(now, 'pronunciation');
+      if (!p) problems.push(`${w} pronunciation 칸을 찾지 못함`);
+      else {
+        if (p.lang !== 'en' || p.hyphens !== 'auto') problems.push(`${w} pronunciation lang=${p.lang} hyphens=${p.hyphens}`);
+        if (p.lines.length !== 2 || !SYLLABLE.has(p.lines[0]!)) problems.push(`${w} pronunciation 이 음절 자리에서 끊기지 않음 «${p.lines.join(' / ')}»`);
+        if (p.hyphenW < 2) problems.push(`${w} pronunciation 첫 줄 끝에 하이픈이 없음(조각 - 글자 폭 ${p.hyphenW.toFixed(1)}px)`);
+        notes.push(`${w} «${p.lines.join('- / ')}»(하이픈 ${p.hyphenW.toFixed(1)}px, 없을 때 «${get(before, 'pronunciation')?.lines.join(' / ')}»)`);
+      }
+      for (const word of ['consonant', 'This is a pen.']) {
+        const a = get(now, word);
+        const o = get(before, word);
+        if (!a || !o) {
+          problems.push(`${w} «${word}» 칸을 찾지 못함`);
+          continue;
+        }
+        if (a.lines.length !== o.lines.length || a.widths.some((x, i) => Math.abs(x - o.widths[i]!) > 0.5)) problems.push(`${w} «${word}» 가 wordLang 없을 때와 다름 (${a.lines.length}줄 ${a.widths.map((x) => x.toFixed(1))} · 없을 때 ${o.lines.length}줄 ${o.widths.map((x) => x.toFixed(1))})`);
+      }
+      const n = get(now, 'nice to meet you');
+      if (!n) problems.push(`${w} nice to meet you 칸을 찾지 못함`);
+      else if (n.hyphens === 'auto' || n.lines.join(' ') !== n.word || n.hyphenW > 1) problems.push(`${w} 띄어 쓴 구에 하이픈 «${n.lines.join(' / ')}» hyphens=${n.hyphens}`);
+    } catch (e) {
+      problems.push(`${w} 멈춤 — ${(e as Error).message.split('\n')[0]}`);
+    }
+    if (errors.length) problems.push(`${w} 콘솔 오류 ${errors.join(' | ')}`);
+    await close();
+  }
+  if (problems.length) fail(`${label} MatchPairs 낱말의 언어: ${problems.join(', ')}`);
+  else ok(`${label} MatchPairs 낱말의 언어: 칸보다 긴 한 낱말만 음절 자리에서 하이픈 · 들어가는 낱말은 wordLang 없을 때와 줄 수 · 폭이 같음 · 띄어 쓴 구는 하이픈 없음 (${notes.join(', ')})`);
+}
+
 if (targets.includes('/learning/match-pairs')) {
-  console.log('▸ MatchPairs 좁은 칸 · 긴 낱말 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  console.log('▸ MatchPairs 좁은 칸 · 긴 낱말 · 낱말의 언어 (Chromium · WebKit)');
+  const c = await chromium.launch(chromeLaunch);
   await matchPairsNarrowChecks(c, 'Chrome');
   await matchPairsLongChecks(c, 'Chrome');
+  await matchPairsWordLangChecks(c, 'Chrome');
   await c.close();
   try {
     const wk = await webkit.launch();
     await matchPairsNarrowChecks(wk, 'WebKit');
     await matchPairsLongChecks(wk, 'WebKit');
+    await matchPairsWordLangChecks(wk, 'WebKit');
     await wk.close();
   } catch (e) {
     fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
@@ -2146,7 +2244,7 @@ async function plainRubyChecks(browser: Browser, label: string) {
 
 if (PLAIN_RUBY.some((x) => targets.includes(x.path))) {
   console.log('▸ 글 그대로인 줄 안의 후리가나 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await plainRubyChecks(c, 'Chrome');
   await c.close();
   try {
@@ -2160,7 +2258,7 @@ if (PLAIN_RUBY.some((x) => targets.includes(x.path))) {
 
 console.log('▸ 제자리 편집 (Chromium · WebKit)');
 {
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await inlineEditChecks(c, 'Chrome');
   await c.close();
   try {
@@ -2216,7 +2314,7 @@ async function micButtonSizeChecks(browser: Browser, label: string) {
 
 if (targets.includes('/learning/mic-button')) {
   console.log('▸ MicButton 크기 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await micButtonSizeChecks(c, 'Chrome');
   await c.close();
   try {
@@ -2346,7 +2444,7 @@ async function answerLineSizeChecks(browser: Browser, label: string) {
 
 if (targets.includes('/learning/answer-line')) {
   console.log('▸ AnswerLine 작은 조각 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await answerLineSizeChecks(c, 'Chrome');
   await c.close();
   try {
@@ -2459,7 +2557,7 @@ async function tabsPanelHeightChecks(browser: Browser, label: string, reducedMot
 
 if (targets.includes('/navigation/tabs')) {
   console.log('▸ Tabs 패널 높이 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   for (const r of [false, true]) await tabsPanelHeightChecks(c, 'Chrome', r);
   await c.close();
   try {
@@ -2548,7 +2646,7 @@ async function swipeSelectedChecks(browser: Browser, label: string) {
 
 if (targets.some((p) => p.includes('/data-display/swipe-actions'))) {
   console.log('▸ SwipeActions 고른 줄 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await swipeSelectedChecks(c, 'Chrome');
   await c.close();
   try {
@@ -2645,7 +2743,7 @@ async function speechResultCompactChecks(browser: Browser, label: string) {
 
 if (targets.includes('/learning/speech-result')) {
   console.log('▸ SpeechResult 글자만 모양 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await speechResultCompactChecks(c, 'Chrome');
   await c.close();
   try {
@@ -2706,7 +2804,7 @@ async function contentDiffTextChecks(browser: Browser, label: string) {
 
 if (targets.includes('/backoffice/content-diff')) {
   console.log('▸ ContentDiff 여러 줄 글 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await contentDiffTextChecks(c, 'Chrome');
   await c.close();
   try {
@@ -2788,7 +2886,7 @@ async function saveBarBlockedChecks(browser: Browser, label: string) {
 
 if (targets.some((p) => p.includes('/backoffice/save-bar'))) {
   console.log('▸ SaveBar saveDisabled (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await saveBarBlockedChecks(c, 'Chrome');
   await c.close();
   try {
@@ -2932,7 +3030,7 @@ async function resizableStackChecks(browser: Browser, label: string) {
 
 if (targets.some((p) => p.includes('/backoffice/resizable'))) {
   console.log('▸ Resizable 좁은 칸에서 쌓기 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await resizableStackChecks(c, 'Chrome');
   await c.close();
   try {
@@ -3022,7 +3120,7 @@ async function deviceFrameRealisticChecks(browser: Browser, label: string) {
 
 if (targets.some((p) => p.includes('/data-display/device-frame'))) {
   console.log('▸ DeviceFrame 실물 모양 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await deviceFrameRealisticChecks(c, 'Chrome');
   await c.close();
   try {
@@ -3130,7 +3228,7 @@ async function plainClipChecks(browser: Browser, label: string) {
 
 if (targets.includes('/backoffice/audio-clip-player')) {
   console.log('▸ 재생만 하는 AudioClipPlayer (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await plainClipChecks(c, 'Chrome');
   await c.close();
   try {
@@ -3290,7 +3388,7 @@ async function rotatingWordsChecks(browser: Browser, label: string) {
 
 if (targets.includes('/marketing/rotating-words')) {
   console.log('▸ RotatingWords 자리 폭 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await rotatingWordsChecks(c, 'Chrome');
   await c.close();
   try {
@@ -3439,7 +3537,7 @@ async function menuSheetFocusChecks(browser: Browser, label: string) {
 
 if (targets.includes('/overlays/menu')) {
   console.log('▸ Menu 시트 열 때 포커스 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await menuSheetFocusChecks(c, 'Chrome');
   await c.close();
   try {
@@ -3576,7 +3674,7 @@ async function listLongValueChecks(browser: Browser, label: string) {
 
 if (targets.includes('/data-display/list')) {
   console.log('▸ ListItem 긴 값 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await listLongValueChecks(c, 'Chrome');
   await c.close();
   try {
@@ -3701,7 +3799,7 @@ async function chartTooltipChecks(browser: Browser, label: string) {
 
 if (CHART_TIP_CASES.some((x) => targets.includes(x.path))) {
   console.log('▸ 그래프 말풍선 — 카드 맨 아래 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await chartTooltipChecks(c, 'Chrome');
   await c.close();
   try {
@@ -3902,7 +4000,7 @@ async function chartTooltipMoreChecks(browser: Browser, label: string) {
 
 if (['/backoffice/schedule-timeline', '/backoffice/heatmap-grid', '/backoffice/uptime-bars'].some((p) => targets.includes(p))) {
   console.log('▸ 그래프 말풍선 — 굴림 · 첫 줄 뒤집기 · Popover 없음 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await chartTooltipMoreChecks(c, 'Chrome');
   await c.close();
   try {
@@ -4018,7 +4116,7 @@ async function composerStripChecks(browser: Browser, label: string) {
 
 if (targets.includes('/learning/chat-composer')) {
   console.log('▸ ChatComposer 칩 줄 (Chromium · WebKit)');
-  const c = await chromium.launch({ channel: 'chrome' });
+  const c = await chromium.launch(chromeLaunch);
   await composerStripChecks(c, 'Chrome');
   await c.close();
   try {

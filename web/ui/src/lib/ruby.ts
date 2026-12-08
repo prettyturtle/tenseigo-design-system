@@ -34,3 +34,6 @@ export const rubyReading = (source: string): string =>
 
 /** 후리가나가 하나라도 있는지 — `{私|わたし}は` → true, `です` → false */
 export const hasRuby = (source: string): boolean => parseRuby(source).some((s) => s.reading !== undefined);
+
+/** 후리가나 표기를 읽는 일본어인지 — 빈 값(공백만 포함) · ja · ja-JP 처럼 ja 로 시작하는 언어 태그. SpeechResult · MatchPairs 의 wordLang 이 쓴다 */
+export const isJaLang = (lang?: string): boolean => !lang?.trim() || /^ja(-|$)/i.test(lang.trim());
