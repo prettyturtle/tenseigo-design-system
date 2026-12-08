@@ -119,6 +119,8 @@ public struct TRubyText: View {
   /// 띄어 쓴 낱말 단위로 줄을 바꾸고(라틴 낱말은 줄보다 길 때만 끊는다) 줄마다 놓을 자리 — MatchPairs 칸
   private var wordBreak = false
   private var alignment: TFlowLayout.RowAlignment = .start
+  /// 글의 언어 — 일본어가 아니면 후리가나 표기를 읽지 않고 적힌 글자 그대로, 읽기 · 조판을 그 언어로(MatchPairs wordLang)
+  private var lang = "ja"
   private let pron: String?
   private let showReading: Bool
   private let progress: Double?
@@ -138,8 +140,10 @@ public struct TRubyText: View {
   }
 
   /// 부품 안에서만 — `weight` 는 단계와 다른 굵기, `readingRoom` 이면 후리가나 없는 글도 보이지 않는 읽기 줄을 둔다(한 무리의 높이를 맞출 때. 웹 전각 빈칸 읽기와 같다)
-  init(_ source: String, style: TenseigoTextStyle, weight: Font.Weight?, readingRoom: Bool, containReadings: Bool = false, wordBreak: Bool = false, alignment: TFlowLayout.RowAlignment = .start) {
+  init(_ source: String, style: TenseigoTextStyle, weight: Font.Weight?, readingRoom: Bool, containReadings: Bool = false, wordBreak: Bool = false, alignment: TFlowLayout.RowAlignment = .start, lang: String = "ja") {
     self.init(source, style: style)
+    self.lang = WordEntryRules.language(lang)
+    if self.lang != "ja" { segments = [Ruby.Segment(text: source, reading: nil)] }
     self.weight = weight
     self.containReadings = containReadings
     self.wordBreak = wordBreak
@@ -153,7 +157,8 @@ public struct TRubyText: View {
     VStack(alignment: .leading, spacing: 0) {
       RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil, weight: weight, containReadings: containReadings, wordBreak: wordBreak, alignment: alignment)
         // 접근성 모양을 글 한 장으로 바꾼다 — .ignore 요소는 바깥(ChatThread 대사 줄)이 accessibilityElement 를 다시 걸면 글자 칸이 낱낱이 새어 나온다
-        .accessibilityRepresentation { RubySpoken(label: Text(Self.japanese(segments.map(\.text).joined()))) }
+        .accessibilityRepresentation { RubySpoken(label: Text(Self.spoken(segments.map(\.text).joined(), lang: lang))) }
+        .modifier(Typesetting(lang: lang))
       if let pron {
         Text(pron).tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron)
       }
@@ -162,9 +167,12 @@ public struct TRubyText: View {
   }
 
   /// 일본어로 읽히게 언어를 붙인 글
-  nonisolated static func japanese(_ s: String) -> AttributedString {
+  nonisolated static func japanese(_ s: String) -> AttributedString { spoken(s, lang: "ja") }
+
+  /// 그 언어로 읽히게 언어를 붙인 글
+  nonisolated static func spoken(_ s: String, lang: String) -> AttributedString {
     var a = AttributedString(s)
-    a.languageIdentifier = "ja"
+    a.languageIdentifier = lang
     return a
   }
 }
@@ -456,5 +464,13 @@ struct Unrevealed: ViewModifier {
 
   func body(content: Content) -> some View {
     if hidden { content.hidden() } else { content }
+  }
+}
+
+/// 일본어가 아닌 글은 조판 언어도 그 언어로 — 일본어(기본)는 건드리지 않아 지금 모양 그대로
+private struct Typesetting: ViewModifier {
+  let lang: String
+  func body(content: Content) -> some View {
+    if lang == "ja" { content } else { content.typesettingLanguage(Locale.Language(identifier: lang)) }
   }
 }

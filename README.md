@@ -313,11 +313,11 @@ The quickest start is a CDN. For a real service, subset the fonts to the charact
 
 ## iOS (SwiftUI)
 
-The same tokens and components are available in SwiftUI. Add the `Package.swift` at the root of this repository with Swift Package Manager (iOS 18 or later, Swift 6). Versions are tags with the same number as npm plus a `v` (npm 0.12.0 is `v0.12.0`).
+The same tokens and components are available in SwiftUI. Add the `Package.swift` at the root of this repository with Swift Package Manager (iOS 18 or later, Swift 6). Versions are tags with the same number as npm plus a `v` (npm 0.13.0 is `v0.13.0`).
 
 ```swift
 // Package.swift — or paste the repository URL into Xcode › File › Add Package Dependencies…
-.package(url: "https://github.com/prettyturtle/tenseigo-design-system", .upToNextMinor(from: "0.12.0"))
+.package(url: "https://github.com/prettyturtle/tenseigo-design-system", .upToNextMinor(from: "0.13.0"))
 ```
 
 ```swift

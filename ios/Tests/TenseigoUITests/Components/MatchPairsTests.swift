@@ -162,3 +162,45 @@ import Testing
     #expect(TChatThread<EmptyView>.bubbleMaxWidth(container: 1024) == (TenseigoComponent.Sheet.maxWidth - TenseigoSpace.s4 * 2) * 0.88)
   }
 }
+
+// MatchPairs 낱말의 언어(이슈 #40) — 언어 판정 · 글자 그대로 · 하이픈 대상 · 하이픈 자리
+@Suite struct MatchPairsWordLang {
+  @Test func languageTrimsAndFoldsJapanese() {
+    #expect(WordEntryRules.language("ja") == "ja")
+    #expect(WordEntryRules.language(" ja-JP ") == "ja")
+    #expect(WordEntryRules.language("   ") == "ja")
+    #expect(WordEntryRules.language("") == "ja")
+    #expect(WordEntryRules.language(" en ") == "en")
+    #expect(WordEntryRules.language("en-US") == "en-US")
+    // SpeechResult 도 같은 규칙 — 앞뒤 공백을 뗀 언어로 읽는다(웹 7d534ef)
+    #expect(TSpeechResult.spoken("hello", lang: " en ").languageIdentifier == "en")
+  }
+
+  @Test func nonJapaneseWordIsLiteral() {
+    #expect(TMatchPairs.plainWord("{猫|ねこ}", lang: "ja") == "猫")
+    #expect(TMatchPairs.plainWord("{猫|ねこ}", lang: "en") == "{猫|ねこ}")
+    #expect(TRubyText.spoken("pronunciation", lang: "en").languageIdentifier == "en")
+  }
+
+  @Test func onlySingleNonJapaneseWordsHyphenate() {
+    #expect(TMatchPairs.hyphenates("pronunciation", lang: "en"))
+    #expect(!TMatchPairs.hyphenates("This is a pen.", lang: "en"))
+    #expect(!TMatchPairs.hyphenates("pronunciation", lang: "ja"))
+    #expect(!TMatchPairs.hyphenates("", lang: "en"))
+  }
+
+  /// 글자마다 10pt 로 셈 — 칸 글 자리 100pt 면 「pronuncia-」(열 글자) / 「tion」(웹 예시와 같은 자리)
+  @Test func breaksAtADictionarySyllableWithAnASCIIHyphen() {
+    let measure = { (s: String) in CGFloat(s.count) * 10 }
+    #expect(TMatchPairs.hyphenLines("pronunciation", lang: "en", room: 100, measure: measure) == ["pronuncia-", "tion"])
+    // 들어가면 그대로
+    #expect(TMatchPairs.hyphenLines("consonant", lang: "en", room: 100, measure: measure) == ["consonant"])
+    // 아주 좁으면 여러 줄 — 줄마다 칸 안
+    let narrow = TMatchPairs.hyphenLines("pronunciation", lang: "en", room: 50, measure: measure)
+    #expect(narrow.joined().replacingOccurrences(of: "-", with: "") == "pronunciation")
+    #expect(narrow.allSatisfy { measure($0) <= 50 })
+    // 음절 자리가 없는 글자 덩이는 글자에서 끊는다(하이픈 없음)
+    #expect(TMatchPairs.hyphenLines("xxxxxxxxxxxx", lang: "en", room: 50, measure: measure) == ["xxxxx", "xxxxx", "xx"])
+  }
+
+}

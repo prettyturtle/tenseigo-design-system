@@ -1,7 +1,7 @@
 import SwiftUI
 import TenseigoUI
 
-/// MatchPairs — 짝 맞추기 · 맞힌 짝 제어 · 좁은 칸 · 긴 낱말
+/// MatchPairs — 짝 맞추기 · 맞힌 짝 제어 · 좁은 칸 · 긴 낱말 · 일본어가 아닌 낱말
 struct MatchPairsPage: View {
   @Environment(\.tenseigo) private var ts
   @State private var round = 1
@@ -31,6 +31,13 @@ struct MatchPairsPage: View {
     TMatchPair(id: "isshoukenmei", word: "{一生懸命|いっしょうけんめい}に{頑張|がんば}ります", meaning: "열심히 하겠습니다"),
     TMatchPair(id: "pen", word: "This is a pen.", meaning: "이것은 펜입니다"),
     TMatchPair(id: "nice", word: "nice to meet you.", meaning: "만나서 반가워요"),
+  ]
+  /// 일본어가 아닌 낱말(이슈 #40) — 문서 「일본어가 아닌 낱말」 예시와 같다
+  private let english = [
+    TMatchPair(id: "pronunciation", word: "pronunciation", pron: "프러넌시에이션", meaning: "발음"),
+    TMatchPair(id: "consonant", word: "consonant", meaning: "자음"),
+    TMatchPair(id: "pen", word: "This is a pen.", meaning: "이것은 펜입니다"),
+    TMatchPair(id: "nice", word: "nice to meet you", meaning: "만나서 반가워요"),
   ]
 
   var body: some View {
@@ -67,6 +74,11 @@ struct MatchPairsPage: View {
           TMatchPairs(pairs: long)
             .frame(width: CGFloat(width)) // tokens-only: 확인용 폭(문서 예시와 같음)
         }
+      }
+      CatalogSection(title: "일본어가 아닌 낱말", note: "wordLang 에 언어를 넘기면(예: en) 낱말을 적힌 글자 그대로 그 언어로 읽습니다. 칸에 들어가는 낱말과 띄어 쓴 구는 일본어와 글자 크기 · 자리가 같고, 작게 그려도 칸에 안 들어가는 한 낱말만 그 언어 사전의 음절 자리에서 하이픈을 넣어 줄을 바꿉니다. 짝을 맞혔을 때 알림 · 뜻 · 발음 줄은 화면 언어 그대로입니다.") {
+        Text("칸 폭 140pt (전체 292pt)").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
+        TMatchPairs(pairs: english, wordLang: "en")
+          .frame(width: 292) // tokens-only: 확인용 폭(문서 예시와 같음)
       }
     }
   }

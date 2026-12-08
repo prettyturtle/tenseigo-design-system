@@ -165,7 +165,7 @@ public struct TSpeechResult: View {
   /// 낱말의 언어를 단 글 — 화면 읽기가 그 언어 발음으로 읽는다(일본어 모양이면 "ja")
   nonisolated static func spoken(_ text: String, lang: String) -> AttributedString {
     var out = AttributedString(text)
-    out.languageIdentifier = WordEntryRules.isJapanese(lang) ? "ja" : lang
+    out.languageIdentifier = WordEntryRules.language(lang)
     return out
   }
 

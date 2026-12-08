@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/MatchPairs.page.tsx:94
+// site/src/pages/learning/MatchPairs.page.tsx:101
 struct DocSnippet_Learning_MatchPairs_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -15,7 +15,7 @@ struct DocSnippet_Learning_MatchPairs_1: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:113
+// site/src/pages/learning/MatchPairs.page.tsx:120
 struct DocSnippet_Learning_MatchPairs_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -23,7 +23,7 @@ struct DocSnippet_Learning_MatchPairs_2: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:128
+// site/src/pages/learning/MatchPairs.page.tsx:135
 struct DocSnippet_Learning_MatchPairs_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -32,7 +32,7 @@ struct DocSnippet_Learning_MatchPairs_3: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:161
+// site/src/pages/learning/MatchPairs.page.tsx:168
 struct DocSnippet_Learning_MatchPairs_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -43,5 +43,20 @@ struct DocSnippet_Learning_MatchPairs_4: View {
       TMatchPair(id: "pen", word: "This is a pen.", meaning: "이것은 펜입니다"),
       <#…#>
     ])
+  }
+}
+
+// site/src/pages/learning/MatchPairs.page.tsx:212
+struct DocSnippet_Learning_MatchPairs_5: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    TMatchPairs(
+      pairs: [
+        TMatchPair(id: "pronunciation", word: "pronunciation", pron: "프러넌시에이션", meaning: "발음"),
+        TMatchPair(id: "consonant", word: "consonant", meaning: "자음"),
+        <#…#>
+      ],
+      wordLang: "en"
+    )
   }
 }

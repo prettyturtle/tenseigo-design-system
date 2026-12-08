@@ -211,8 +211,8 @@ export default function MatchPairsPage() {
 />`,
             swift: `TMatchPairs(
   pairs: [
-    MatchPair(id: "pronunciation", word: "pronunciation", pron: "프러넌시에이션", meaning: "발음"),
-    MatchPair(id: "consonant", word: "consonant", meaning: "자음"),
+    TMatchPair(id: "pronunciation", word: "pronunciation", pron: "프러넌시에이션", meaning: "발음"),
+    TMatchPair(id: "consonant", word: "consonant", meaning: "자음"),
     …
   ],
   wordLang: "en"

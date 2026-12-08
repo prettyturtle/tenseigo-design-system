@@ -41,6 +41,8 @@ public struct TMatchPairs: View {
   private let onComplete: ((TMatchStats) -> Void)?
   private let wordsLabel: String?
   private let meaningsLabel: String?
+  /// 낱말의 언어 — 일본어가 아니면 후리가나 표기를 읽지 않고 적힌 글자 그대로, 읽기 · 조판 · 하이픈을 그 언어로(웹 wordLang, 이슈 #40)
+  private let wordLang: String
   @State private var own: Set<String>
   @State private var sel: (side: Side, id: String)?
   @State private var wrong: (word: String, meaning: String)?
@@ -50,6 +52,8 @@ public struct TMatchPairs: View {
   @State private var picks = 0
   @State private var hits = 0
   @State private var misses = 0
+  private var japanese: Bool { wordLang == "ja" }
+
   /// 부품이 받은 폭 — 화면 폭이 아니라 담는 칸 폭(웹 @container)
   @State private var width: CGFloat?
   @Environment(\.tenseigo) private var ts
@@ -57,13 +61,14 @@ public struct TMatchPairs: View {
   @Environment(\.legibilityWeight) private var legibility
 
   /// `seed` 는 뜻 줄을 섞는 씨앗(같으면 늘 같은 순서 — 웹과 같은 수열). 낱말 줄은 넘긴 순서 그대로. `matched` 를 주면 맞힌 짝을 부모가 가진다
-  public init(pairs: [TMatchPair], seed: Int = 1, matched: Binding<Set<String>>? = nil, defaultMatched: Set<String> = [], wordsLabel: String? = nil, meaningsLabel: String? = nil, onComplete: ((TMatchStats) -> Void)? = nil) {
+  public init(pairs: [TMatchPair], seed: Int = 1, matched: Binding<Set<String>>? = nil, defaultMatched: Set<String> = [], wordsLabel: String? = nil, meaningsLabel: String? = nil, wordLang: String = "ja", onComplete: ((TMatchStats) -> Void)? = nil) {
     self.pairs = pairs
     self.seed = seed
     external = matched
     _own = State(initialValue: defaultMatched)
     self.wordsLabel = wordsLabel
     self.meaningsLabel = meaningsLabel
+    self.wordLang = WordEntryRules.language(wordLang)
     self.onComplete = onComplete
   }
 
@@ -95,8 +100,8 @@ public struct TMatchPairs: View {
     let l = ts.messages.learn
     let s = state(side, p.id)
     let result = s == .correct ? l.correct : s == .wrong ? l.wrong : nil
-    let name = side == .word ? Ruby.plain(p.word) : p.meaning
-    return ChoiceShell(state: s, layout: .tile, markAt: .tile, haptics: false, selectedOnly: true, recenterWrapped: side == .word, label: (side == .word ? Text(TRubyText.japanese(name)) : Text(name)) + Text(result.map { ", \($0)" } ?? ""), onSelect: { press(side, p.id) }) {
+    let name = side == .word ? Self.plainWord(p.word, lang: wordLang) : p.meaning
+    return ChoiceShell(state: s, layout: .tile, markAt: .tile, haptics: false, selectedOnly: true, recenterWrapped: side == .word, label: (side == .word ? Text(TRubyText.spoken(name, lang: wordLang)) : Text(name)) + Text(result.map { ", \($0)" } ?? ""), onSelect: { press(side, p.id) }) {
       if side == .word {
         // 낱말 덩이와 발음 줄은 칸 안에서 각각 가운데(웹 text-center) — 여러 줄 낱말의 줄 시작 맞춤은 덩이 안에서만
         VStack(alignment: .center, spacing: 0) {
@@ -115,15 +120,87 @@ public struct TMatchPairs: View {
   /// 줄을 바꿀 때 — 글자가 모두 네모(가나 · 한자 · 전각 부호)면 줄 시작을 맞춘 덩이를 도장 자리를 양쪽에 비운 폭(반 글자 여유)으로 감싸 칸 가운데에,
   /// 그 밖(라틴 글자 · 숫자 · 띄어쓰기가 섞임)은 띄어 쓴 낱말 단위로 줄마다 가운데. 라틴 낱말은 body 로도 줄보다 길 때만 끊는다
   private func word(_ source: String) -> some View {
-    let square = Ruby.allSquare(Ruby.plain(source))
+    let plain = Self.plainWord(source, lang: wordLang)
+    let square = japanese && Ruby.allSquare(plain)
     let wordBreak = !square
     let align: TFlowLayout.RowAlignment = square ? .start : .center
+    let first = TRubyText(source, style: Self.wordStyle(width: width, ts.type), weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align, lang: wordLang)
+    let body = TRubyText(source, style: ts.type.body, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align, lang: wordLang)
     return ViewThatFits(in: .horizontal) {
-      TRubyText(source, style: Self.wordStyle(width: width, ts.type), weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align)
-      MatchWordWrap(limit: square ? squareWrap(source) : nil) {
-        TRubyText(source, style: ts.type.body, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align)
+      first
+      if Self.hyphenates(source, lang: wordLang) {
+        // 띄어쓰기 없는 한 낱말 — body 한 줄로도 안 들어갈 때만 그 언어 사전의 음절 자리에서 하이픈으로(SwiftUI Text 는 하이픈을 넣지 않는다)
+        body
+        hyphenated(source) ?? AnyView(body)
+      } else {
+        MatchWordWrap(limit: square ? squareWrap(source) : nil) { body }
       }
     }
+  }
+
+  /// 하이픈으로 끊은 줄 — 폭을 알기 전이면 nil(body 로 줄바꿈). 글꼴 · 크기 · 행간은 RubyLine 과 같은 토큰 값, 줄마다 가운데
+  private func hyphenated(_ source: String) -> AnyView? {
+    guard let width else { return nil }
+    let m = TenseigoTextMetrics(ts.type.body, family: .jp, dynamicTypeSize: dynamicTypeSize, weight: ts.type.jaLine.weight, legibility: legibility)
+    // 칸 글 자리 — 글이 넘칠 때 TileInset 이 주는 폭(왼쪽 space.1, 오른쪽 도장 자리)
+    let room = Self.tileWidth(width) - TenseigoSpace.s1 - TenseigoComponent.Choice.keySize
+    let lines = Self.hyphenLines(source, lang: wordLang, room: room) { NSAttributedString(string: $0, attributes: [.font: m.font, .kern: m.tracking]).size().width }
+    return AnyView(
+      Text(lines.joined(separator: "\n"))
+        .tenseigoText(ts.type.body, family: .jp, weight: ts.type.jaLine.weight)
+        .multilineTextAlignment(.center)
+        .typesettingLanguage(Locale.Language(identifier: wordLang))
+        // 글 자리를 다 쓰고 줄마다 가운데 — 띄어 쓴 구(TFlowLayout .center)와 같은 자리(웹 #38)
+        .frame(maxWidth: .infinity)
+    )
+  }
+
+  /// 칸 글 자리 `room` 에 맞춰 낱말을 줄로 나눈다 — 줄 끝은 그 언어 사전의 음절 자리(CFStringGetHyphenationLocationBeforeIndex)에서 「-」 를 붙여 끊고,
+  /// 들어가는 음절 자리가 없으면 글자에서 끊는다(웹 overflow-wrap). 시스템 하이픈(UILabel · TextKit)은 U+2010 을 넣는데 일본어 글꼴에서는 그 글자가 1em 이라 앞에 빈칸이 생긴다
+  nonisolated static func hyphenLines(_ word: String, lang: String, room: CGFloat, measure: (String) -> CGFloat) -> [String] {
+    let locale = Locale(identifier: lang) as CFLocale
+    var lines: [String] = []
+    var rest = word
+    while measure(rest) > room + TFlowLayout.tolerance, rest.count > 1 {
+      let ns = rest as NSString
+      var before = ns.length
+      var cut: String?
+      while true {
+        let at = CFStringGetHyphenationLocationBeforeIndex(ns, before, CFRange(location: 0, length: ns.length), 0, locale, nil)
+        guard at != kCFNotFound, at > 0, at < before else { break }
+        let head = ns.substring(to: at) + "-"
+        if measure(head) <= room + TFlowLayout.tolerance {
+          cut = head
+          rest = ns.substring(from: at)
+          break
+        }
+        before = at
+      }
+      if let cut {
+        lines.append(cut)
+        continue
+      }
+      // 음절 자리로는 안 들어간다 — 앞에서부터 들어가는 데까지 글자로(한 글자는 늘 남긴다)
+      var fit = String(rest.prefix(1))
+      for c in rest.dropFirst() {
+        guard measure(fit + String(c)) <= room + TFlowLayout.tolerance else { break }
+        fit.append(c)
+      }
+      lines.append(fit)
+      rest = String(rest.dropFirst(fit.count))
+    }
+    lines.append(rest)
+    return lines
+  }
+
+  /// 칸에 그릴 낱말 글자 — 일본어면 후리가나 표기를 뺀 글자, 아니면 적힌 그대로
+  nonisolated static func plainWord(_ source: String, lang: String) -> String {
+    WordEntryRules.isJapanese(lang) ? Ruby.plain(source) : source
+  }
+
+  /// 하이픈으로 끊을 낱말인가 — 일본어가 아니고 띄어쓰기가 없는 한 낱말(띄어 쓴 구는 낱말 사이에서만 줄을 바꾼다, 웹 #40)
+  nonisolated static func hyphenates(_ source: String, lang: String) -> Bool {
+    !WordEntryRules.isJapanese(lang) && !source.isEmpty && !source.contains(where: \.isWhitespace)
   }
 
   /// 네모 글자 낱말을 줄 바꿀 폭 — 칸에서 도장 자리를 양쪽에 뺀 폭 + 반 글자(웹 match-word max-width), 후리가나 묶음은 나뉘지 않으니 가장 긴 묶음 폭 아래로는 줄이지 않는다
@@ -171,7 +248,9 @@ public struct TMatchPairs: View {
       if let external { external.wrappedValue = next } else { own = next }
       let done = pairs.allSatisfy { next.contains($0.id) }
       let p = pairs.first { $0.id == word }
-      AccessibilityNotification.Announcement(done ? AttributedString(t.matchDone) : Ruby.fill(t.matchHit, ja: "word", Ruby.plain(p?.word ?? ""), ["meaning": p?.meaning ?? ""])).post()
+      // 일본어가 아닌 낱말은 알림 안에서도 화면 언어 그대로(웹과 같음)
+      let word = Self.plainWord(p?.word ?? "", lang: wordLang)
+      AccessibilityNotification.Announcement(done ? AttributedString(t.matchDone) : japanese ? Ruby.fill(t.matchHit, ja: "word", word, ["meaning": p?.meaning ?? ""]) : Ruby.fill(t.matchHit, "word", AttributedString(word), ["meaning": p?.meaning ?? ""])).post()
       if done { onComplete?(TMatchStats(pairs: pairs.count, attempts: attempts, mistakes: mistakes)) }
     } else {
       mistakes += 1

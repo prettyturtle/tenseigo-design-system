@@ -152,8 +152,13 @@ public enum TWordEntryLayout: Sendable, CaseIterable {
 enum WordEntryRules {
   /// 일본어 모양인가 — "ja" 로 시작하는 태그(ja-JP · ja-Latn)와 빈 값(웹 /^ja(-|$)/i). Locale.identifier 꼴(ja_JP)도 일본어로 본다
   nonisolated static func isJapanese(_ lang: String) -> Bool {
-    let l = lang.lowercased()
+    let l = lang.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     return l.isEmpty || l == "ja" || l.hasPrefix("ja-") || l.hasPrefix("ja_")
+  }
+
+  /// 글에 달 언어 — 일본어면 "ja", 아니면 앞뒤 공백을 뗀 값(웹 isJaLang · wordLang.trim())
+  nonisolated static func language(_ lang: String) -> String {
+    isJapanese(lang) ? "ja" : lang.trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
   /// 쌓인 모양인가 — 일본어가 아닌 표현은 layout 과 상관없이 늘 쌓는다
