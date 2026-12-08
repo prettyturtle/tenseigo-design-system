@@ -66,6 +66,9 @@ public struct TQRCode: View {
     return rows
   }
 
+  /// 한 줄의 바이트 수 — 폭을 4 의 배수로 올린 값
+  nonisolated static func rowStride(_ width: Int) -> Int { (width + 3) / 4 * 4 }
+
   nonisolated static func makeMatrix(_ value: String, level: Level) -> [[Bool]]? {
     guard fits(value, level: level), let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
     filter.setValue(Data(value.utf8), forKey: "inputMessage")
@@ -73,12 +76,14 @@ public struct TQRCode: View {
     guard let image = filter.outputImage else { return nil }
     let width = Int(image.extent.width)
     let height = Int(image.extent.height)
-    var pixels = [UInt8](repeating: 0, count: width * height)
+    // 줄 바이트 수는 4 의 배수여야 한다 — 아니면 iOS 18 은 그리지 않고 넘어가 판 전체가 검은 칸이 된다
+    let stride = rowStride(width)
+    var pixels = [UInt8](repeating: 0, count: stride * height)
     pixels.withUnsafeMutableBytes { buffer in
-      context.render(image, toBitmap: buffer.baseAddress!, rowBytes: width, bounds: image.extent, format: .L8, colorSpace: nil)
+      context.render(image, toBitmap: buffer.baseAddress!, rowBytes: stride, bounds: image.extent, format: .L8, colorSpace: nil)
     }
     // 생성기가 붙인 가장자리 빈 줄을 걷어 낸다 — 기호의 첫 · 끝 줄에는 늘 검은 칸(찾기 무늬)이 있다
-    var rows = (0..<height).map { y in (0..<width).map { x in pixels[y * width + x] < 128 } }
+    var rows = (0..<height).map { y in (0..<width).map { x in pixels[y * stride + x] < 128 } }
     while let first = rows.first, !first.contains(true) { rows.removeFirst() }
     while let last = rows.last, !last.contains(true) { rows.removeLast() }
     guard !rows.isEmpty else { return nil }

@@ -37,6 +37,7 @@ export const releases: Release[] = [
     version: NEXT,
     items: [
       { type: 'fixed', text: 'SwiftUI Table 의 머리 칸 글이 좁은 표에서 말줄임으로 잘리던 것을 고쳤습니다(웹 whitespace-nowrap 과 같음) — 머리 글은 한 줄 그대로 두고, 넘치면 표가 넓어져 가로로 밉니다', page: '/data-display/table' },
+      { type: 'fixed', text: 'SwiftUI QRCode 가 iOS 18 에서 판 전체를 검은 칸으로 그리던 것을 고쳤습니다 — 그리기 판의 줄 바이트 수를 4 의 배수로 맞췄습니다', page: '/data-display/qrcode' },
       { type: 'fixed', text: 'SwiftUI DescriptionList 의 값을 VoiceOver 가 글로 읽습니다 — 값이 비어 「—」 만 보일 때 누르는 요소처럼 잡혀 접근성 검사의 누르는 영역에 걸리던 것을 고쳤습니다', page: '/data-display/description-list' },
       { type: 'fixed', text: 'SwiftUI 패키지가 Xcode 26 에서 빌드되지 않던 것을 고쳤습니다 — ChoiceCard 의 진동 조건을 고르는 식을 컴파일러가 풀지 못해 멈췄습니다. 모양 · 동작은 그대로입니다', page: '/learning/choice-card' },
       { type: 'fixed', text: 'SwiftUI Spinner · Progress(끝없음) · Skeleton 의 숨쉬기와 막대 흐름, ChatThread 입력 중 점, AudioButton 파형이 앱이 뜨는 첫 화면에 처음부터 있으면 한 번 움직이고 멈추던 것을 고쳤습니다(동작 줄이기 켬 · 끔 모두). 되풀이하는 움직임을 키프레임으로 걸고, 같은 곡선을 키프레임에 쓰는 토큰 TenseigoCurve 를 더했습니다', page: '/feedback/spinner' },

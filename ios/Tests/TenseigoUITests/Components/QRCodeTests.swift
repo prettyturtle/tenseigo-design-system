@@ -13,6 +13,10 @@ import Testing
     #expect(TQRCode.matrix("https://tenseigo.app", level: .M) == m)
   }
 
+  @Test func rowStrideIsAMultipleOfFour() {
+    #expect([21, 22, 23, 24, 25].map(TQRCode.rowStride) == [24, 24, 24, 24, 28])
+  }
+
   @Test func higherLevelIsDenser() throws {
     let text = String(repeating: "あ", count: 30)
     let low = try #require(TQRCode.matrix(text, level: .L))
