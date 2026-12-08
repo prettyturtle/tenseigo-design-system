@@ -710,21 +710,21 @@ TChatThread(
   }
 />`,
             swift: `// 같은 일: ScrollView 는 화면 폭 그대로, 안쪽 말 묶음만 폭을 제한해 가운데로
-// TenseigoSheet.maxWidth 는 네이티브 토큰 내보내기와 함께 따라올 이름
-TChatThread(messages: messages, contentMaxWidth: TenseigoSheet.maxWidth) {
+// 안 주면 sheet.maxWidth — SwiftUI 는 처음부터 이 폭의 가운데 열로 그려 왔다
+TChatThread(messages: messages, contentMaxWidth: TenseigoComponent.Sheet.maxWidth) {
   TChatComposer(text: $draft, onSend: send)
-    .frame(maxWidth: TenseigoSheet.maxWidth)
+    .frame(maxWidth: TenseigoComponent.Sheet.maxWidth)
 }
-// 부품 안: ScrollView { LazyVStack { … }.frame(maxWidth: contentMaxWidth).frame(maxWidth: .infinity) }`,
+// 부품 안: ScrollView { VStack { … }.frame(maxWidth: contentMaxWidth).frame(maxWidth: .infinity) }`,
             kotlin: `// 같은 일: LazyColumn 은 화면 폭 그대로, 아이템만 폭을 제한해 가운데로
-// TenseigoSheet.maxWidth 는 네이티브 토큰 내보내기와 함께 따라올 이름
+// sheetMaxWidth 는 앱이 둔 sheet.maxWidth 값 — Compose 토큰 내보내기에는 아직 부품 토큰이 없다
 TChatThread(
   messages = messages,
-  contentMaxWidth = TenseigoSheet.maxWidth,
+  contentMaxWidth = sheetMaxWidth,
   composer = {
     TChatComposer(
       value = draft, onValueChange = { draft = it }, onSend = ::send,
-      modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = TenseigoSheet.maxWidth),
+      modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = sheetMaxWidth),
     )
   },
 )

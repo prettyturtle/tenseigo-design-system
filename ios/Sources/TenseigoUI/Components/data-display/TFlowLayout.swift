@@ -25,8 +25,8 @@ public struct TFlowLayout: Layout {
     self.alignment = alignment
   }
 
-  init(spacing: CGFloat, lineSpacing: CGFloat, inset: CGFloat) {
-    self.init(spacing: spacing, lineSpacing: lineSpacing)
+  init(spacing: CGFloat, lineSpacing: CGFloat, inset: CGFloat, alignment: RowAlignment = .start) {
+    self.init(spacing: spacing, lineSpacing: lineSpacing, alignment: alignment)
     self.inset = inset
   }
 
@@ -53,7 +53,7 @@ public struct TFlowLayout: Layout {
     let inner = bounds.width - 2 * e
     let sizes = sizes(subviews, ProposedViewSize(width: inner, height: proposal.height))
     let arranged = Self.arrange(sizes: sizes, maxWidth: inner, spacing: spacing, lineSpacing: lineSpacing, glued: subviews.map { $0[TFlowGlue.self] })
-    let frames = Self.aligned(arranged.frames, lines: arranged.lines, width: inner, spacing: spacing, alignment: alignment)
+    let frames = Self.aligned(arranged.frames, lines: arranged.lines, width: inner, spacing: spacing, alignment: alignment, hangs: subviews.map { $0[TFlowHang.self] })
     for (view, frame) in zip(subviews, frames) {
       view.place(at: CGPoint(x: bounds.minX + e + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
     }
@@ -117,12 +117,15 @@ public struct TFlowLayout: Layout {
     return (frames, CGSize(width: lines.isEmpty ? 0 : widest, height: y), lines)
   }
 
-  /// 앞 맞춤 자리를 줄마다 정렬대로 옮긴다 — 남는 폭은 가운데 반 · 끝 전부 · 사이 고르게(한 개뿐인 줄은 앞)
-  nonisolated static func aligned(_ frames: [CGRect], lines: [[Int]], width: CGFloat, spacing: CGFloat, alignment: RowAlignment) -> [CGRect] {
+  /// 앞 맞춤 자리를 줄마다 정렬대로 옮긴다 — 남는 폭은 가운데 반 · 끝 전부 · 사이 고르게(한 개뿐인 줄은 앞).
+  /// `hangs[i]` 인 것(띄어쓰기)이 줄 끝에 남으면 쓴 폭에 넣지 않는다 — 웹처럼 줄 끝 빈칸은 정렬을 밀지 않는다
+  nonisolated static func aligned(_ frames: [CGRect], lines: [[Int]], width: CGFloat, spacing: CGFloat, alignment: RowAlignment, hangs: [Bool] = []) -> [CGRect] {
     guard alignment != .start else { return frames }
     var out = frames
     for line in lines {
-      let used = line.map { frames[$0].width }.reduce(0, +) + spacing * CGFloat(Swift.max(0, line.count - 1))
+      var shown = line[...]
+      while let last = shown.last, shown.count > 1, last < hangs.count, hangs[last] { shown = shown.dropLast() }
+      let used = shown.map { frames[$0].width }.reduce(0, +) + spacing * CGFloat(Swift.max(0, shown.count - 1))
       let extra = Swift.max(0, width - used)
       for (k, i) in line.enumerated() {
         let shift: CGFloat =
@@ -141,5 +144,10 @@ public struct TFlowLayout: Layout {
 
 /// TFlowLayout 의 자식이 앞 자식과 같은 줄에 있어야 하는가(일본어 금칙 — 줄 머리에 못 오는 작은 가나 · 닫는 괄호, 줄 끝에 못 오는 여는 괄호 뒤)
 struct TFlowGlue: LayoutValueKey {
+  static let defaultValue = false
+}
+
+/// 줄 끝에 남으면 정렬 폭에 넣지 않는 자식(띄어쓰기)
+struct TFlowHang: LayoutValueKey {
   static let defaultValue = false
 }

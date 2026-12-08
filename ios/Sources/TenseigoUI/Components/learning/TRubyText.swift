@@ -80,11 +80,26 @@ enum Ruby {
   static let noLineStart: Set<Character> = Set("、。，．・：；？！）」』】〕〉》〙〗〟’”｠»ゝゞヽヾーぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ々〻‐゠–〜～…‥)]},.!?:;")
   static let noLineEnd: Set<Character> = Set("（「『【〔〈《〘〖〝‘“｟«([{")
 
-  /// 칸 `text` 가 앞 칸 `previous` 와 같은 줄에 있어야 하나
-  static func glued(_ text: String, after previous: String?) -> Bool {
+  /// 칸 `text` 가 앞 칸 `previous` 와 같은 줄에 있어야 하나. `words` 면 띄어 쓴 낱말 단위로 — 네모가 아닌 글자끼리는 붙이고, 띄어쓰기는 줄 머리에 두지 않는다
+  static func glued(_ text: String, after previous: String?, words: Bool = false) -> Bool {
     guard let previous, let first = text.first, let last = previous.last else { return false }
-    return noLineStart.contains(first) || noLineEnd.contains(last)
+    if noLineStart.contains(first) || noLineEnd.contains(last) { return true }
+    guard words else { return false }
+    if first.isWhitespace { return true }
+    return !last.isWhitespace && !isSquare(first) && !isSquare(last)
   }
+
+  /// 1em 네모 글자인가 — 가나 · 한자 · 전각 부호(괄호 · 호환 한자 · 부수 · 확장 한자 포함, 뒤에 탁점 · 이체자 선택자가 붙어도). 웹 MatchPairs 의 squareChar 와 같은 범위
+  static func isSquare(_ c: Character) -> Bool {
+    let scalars = c.unicodeScalars
+    guard let head = scalars.first?.value else { return false }
+    let base: [ClosedRange<UInt32>] = [0x2E80...0x2FDF, 0x3000...0x30FF, 0x31F0...0x31FF, 0x3200...0x33FF, 0x3400...0x9FFF, 0xF900...0xFAFF, 0xFF01...0xFF60, 0xFFE0...0xFFE6, 0x20000...0x3134F]
+    let marks: [ClosedRange<UInt32>] = [0x3099...0x309A, 0xFE00...0xFE0F, 0xE0100...0xE01EF]
+    return base.contains { $0.contains(head) } && scalars.dropFirst().allSatisfy { s in marks.contains { $0.contains(s.value) } }
+  }
+
+  /// 글자가 모두 네모인가 — 띄어쓰기 · 반각 부호 · 라틴 글자 · 숫자가 하나라도 있으면 아니다
+  static func allSquare(_ s: String) -> Bool { !s.isEmpty && s.allSatisfy(isSquare) }
 
   /// 타자기 칸 수 — 후리가나가 붙은 조각은 통째로 한 칸(웹 `typewriterUnits`)
   static func units(_ segments: [Segment]) -> Int {
@@ -101,6 +116,9 @@ public struct TRubyText: View {
   private var weight: Font.Weight?
   /// 한자보다 넓은 읽기만큼 양옆에 자리를 둔다(부품 안에서만 — MatchPairs 칸)
   private var containReadings = false
+  /// 띄어 쓴 낱말 단위로 줄을 바꾸고(라틴 낱말은 줄보다 길 때만 끊는다) 줄마다 놓을 자리 — MatchPairs 칸
+  private var wordBreak = false
+  private var alignment: TFlowLayout.RowAlignment = .start
   private let pron: String?
   private let showReading: Bool
   private let progress: Double?
@@ -120,10 +138,12 @@ public struct TRubyText: View {
   }
 
   /// 부품 안에서만 — `weight` 는 단계와 다른 굵기, `readingRoom` 이면 후리가나 없는 글도 보이지 않는 읽기 줄을 둔다(한 무리의 높이를 맞출 때. 웹 전각 빈칸 읽기와 같다)
-  init(_ source: String, style: TenseigoTextStyle, weight: Font.Weight?, readingRoom: Bool, containReadings: Bool = false) {
+  init(_ source: String, style: TenseigoTextStyle, weight: Font.Weight?, readingRoom: Bool, containReadings: Bool = false, wordBreak: Bool = false, alignment: TFlowLayout.RowAlignment = .start) {
     self.init(source, style: style)
     self.weight = weight
     self.containReadings = containReadings
+    self.wordBreak = wordBreak
+    self.alignment = alignment
     if readingRoom && !Ruby.hasReading(source) { segments = [Ruby.Segment(text: Ruby.plain(source), reading: Ruby.blankReading)] }
   }
 
@@ -131,7 +151,7 @@ public struct TRubyText: View {
     let total = segments.reduce(0) { $0 + $1.text.count }
     let spoken = Ruby.spokenCount(total: total, progress: progress, timings: timings, currentTime: currentTime)
     VStack(alignment: .leading, spacing: 0) {
-      RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil, weight: weight, containReadings: containReadings)
+      RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil, weight: weight, containReadings: containReadings, wordBreak: wordBreak, alignment: alignment)
         // 접근성 모양을 글 한 장으로 바꾼다 — .ignore 요소는 바깥(ChatThread 대사 줄)이 accessibilityElement 를 다시 걸면 글자 칸이 낱낱이 새어 나온다
         .accessibilityRepresentation { RubySpoken(label: Text(Self.japanese(segments.map(\.text).joined()))) }
       if let pron {
@@ -162,6 +182,8 @@ struct RubyLine: View {
   var weight: Font.Weight? = nil
   /// 한자보다 넓은 읽기가 한쪽으로 나가는 가장 큰 폭만큼 양옆을 비운다 — 줄 머리 · 끝 읽기가 상자 밖으로 나가지 않게(웹 match-word 의 --match-ruby)
   var containReadings = false
+  var wordBreak = false
+  var alignment: TFlowLayout.RowAlignment = .start
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
@@ -213,7 +235,7 @@ struct RubyLine: View {
     // 둘째 줄부터의 읽기가 윗줄 글자를 덮지 않게 넘치는 만큼 줄 사이를 띄운다
     let lineUnits = units
     // 넓은 읽기 자리는 양옆 안쪽 여백으로 — 가장 넓은 칸이 들어갈 만큼만 써서 큰 글자에서 글자가 잘리지 않게
-    TFlowLayout(spacing: 0, lineSpacing: hasReading ? overflow : 0, inset: containReadings && hasReading ? Self.readingOverhang(segments, rubyScale: ts.type.rubyScale) * m.size : 0) {
+    TFlowLayout(spacing: 0, lineSpacing: hasReading ? overflow : 0, inset: containReadings && hasReading ? Self.readingOverhang(segments, rubyScale: ts.type.rubyScale) * m.size : 0, alignment: alignment) {
       ForEach(lineUnits) { u in
         let hidden = revealed.map { u.id >= $0 } ?? false
         base(u)
@@ -232,7 +254,8 @@ struct RubyLine: View {
           // 아직 안 보일 칸은 자리만 잡고 그리지 않는다 — 투명한 글이 화면 글로 남지 않게(접근성 검사가 대비 1:1 로 읽음). 띄어쓰기 칸도 잉크가 없어 같은 오판이 난다
           .modifier(Unrevealed(hidden: hidden || u.text.allSatisfy(\.isWhitespace)))
           // 금칙 — 작은 가나 · 닫는 괄호는 줄 머리에, 여는 괄호는 줄 끝에 두지 않는다(맨 바깥 수식어여야 Layout 이 읽는다)
-          .layoutValue(key: TFlowGlue.self, value: Ruby.glued(u.text, after: u.id > 0 ? lineUnits[u.id - 1].text : nil))
+          .layoutValue(key: TFlowGlue.self, value: Ruby.glued(u.text, after: u.id > 0 ? lineUnits[u.id - 1].text : nil, words: wordBreak))
+          .layoutValue(key: TFlowHang.self, value: u.text.allSatisfy(\.isWhitespace))
       }
     }
     .padding(.top, hasReading ? overflow : 0)

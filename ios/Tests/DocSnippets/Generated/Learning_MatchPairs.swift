@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/MatchPairs.page.tsx:88
+// site/src/pages/learning/MatchPairs.page.tsx:94
 struct DocSnippet_Learning_MatchPairs_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -15,7 +15,7 @@ struct DocSnippet_Learning_MatchPairs_1: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:107
+// site/src/pages/learning/MatchPairs.page.tsx:113
 struct DocSnippet_Learning_MatchPairs_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -23,7 +23,7 @@ struct DocSnippet_Learning_MatchPairs_2: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:122
+// site/src/pages/learning/MatchPairs.page.tsx:128
 struct DocSnippet_Learning_MatchPairs_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -32,13 +32,15 @@ struct DocSnippet_Learning_MatchPairs_3: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:153
+// site/src/pages/learning/MatchPairs.page.tsx:161
 struct DocSnippet_Learning_MatchPairs_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
     TMatchPairs(pairs: [
       TMatchPair(id: "hajimemashite", word: "はじめまして", pron: "하지메마시테", meaning: "처음 뵙겠습니다"),
       TMatchPair(id: "issho", word: "{一緒|いっしょ}に{行|い}きましょう", pron: "잇쇼니이키마쇼", meaning: "같이 가요"),
+      TMatchPair(id: "isshoukenmei", word: "{一生懸命|いっしょうけんめい}に{頑張|がんば}ります", meaning: "열심히 하겠습니다"),
+      TMatchPair(id: "pen", word: "This is a pen.", meaning: "이것은 펜입니다"),
       <#…#>
     ])
   }

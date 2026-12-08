@@ -36,6 +36,8 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'SwiftUI ChatThread 에 contentMaxWidth 를 더했습니다(웹 contentClassName 과 같음) — 굴림 칸은 화면 폭 그대로 두고 메시지만 그 폭의 가운데 열로 모읍니다. 안 주면 예전처럼 sheet.maxWidth 입니다', page: '/learning/chat-thread' },
+      { type: 'fixed', text: 'SwiftUI MatchPairs 의 라틴 글자 낱말이 칸에 들어가는데도 중간에서 끊기던 것을 고쳤습니다(웹 #37 · #38) — 띄어 쓴 낱말 단위로 줄을 바꾸고 줄마다 가운데에 둡니다. 가나 · 한자 낱말은 줄을 바꾸면 도장 자리를 양쪽에 비운 폭으로 감싸 덩이째 칸 가운데에 둡니다', page: '/learning/match-pairs' },
       { type: 'fixed', text: 'SwiftUI Table 의 머리 칸 글이 좁은 표에서 말줄임으로 잘리던 것을 고쳤습니다(웹 whitespace-nowrap 과 같음) — 머리 글은 한 줄 그대로 두고, 넘치면 표가 넓어져 가로로 밉니다', page: '/data-display/table' },
       { type: 'fixed', text: 'SwiftUI ChatThread 가 iOS 26 에서 처음부터 맨 아래를 놓쳐, 키보드가 올라오거나 새 말이 와도 따라 내려가지 않고 마지막 말이 입력 줄 뒤에 가려지던 것을 고쳤습니다 — 화면이 밀려 들어오는 동안 시스템이 굴림 자리를 옮긴 것을 사람이 위로 올린 것으로 읽었습니다. 이제 사람이 굴렸을 때만 맨 아래에서 벗어납니다', page: '/learning/chat-thread' },
       { type: 'fixed', text: 'SwiftUI QRCode 가 iOS 18 에서 판 전체를 검은 칸으로 그리던 것을 고쳤습니다 — 그리기 판의 줄 바이트 수를 4 의 배수로 맞췄습니다', page: '/data-display/qrcode' },

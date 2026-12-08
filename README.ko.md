@@ -313,11 +313,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ## iOS (SwiftUI)
 
-같은 토큰 · 부품을 SwiftUI 로도 씁니다. 저장소 맨 위의 `Package.swift` 를 Swift Package Manager 로 받습니다(최소 iOS 18, Swift 6). 판은 npm 과 같은 번호에 `v` 를 붙인 태그(npm 0.11.0 이면 `v0.11.0`)입니다.
+같은 토큰 · 부품을 SwiftUI 로도 씁니다. 저장소 맨 위의 `Package.swift` 를 Swift Package Manager 로 받습니다(최소 iOS 18, Swift 6). 판은 npm 과 같은 번호에 `v` 를 붙인 태그(npm 0.12.0 이면 `v0.12.0`)입니다.
 
 ```swift
 // Package.swift — 또는 Xcode › File › Add Package Dependencies… 에 저장소 주소를 넣습니다
-.package(url: "https://github.com/prettyturtle/tenseigo-design-system", .upToNextMinor(from: "0.11.0"))
+.package(url: "https://github.com/prettyturtle/tenseigo-design-system", .upToNextMinor(from: "0.12.0"))
 ```
 
 ```swift

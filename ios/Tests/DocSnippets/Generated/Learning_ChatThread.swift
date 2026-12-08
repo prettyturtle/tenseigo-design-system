@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/ChatThread.page.tsx:367
+// site/src/pages/learning/ChatThread.page.tsx:443
 struct DocSnippet_Learning_ChatThread_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -13,7 +13,7 @@ struct DocSnippet_Learning_ChatThread_1: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:388
+// site/src/pages/learning/ChatThread.page.tsx:464
 struct DocSnippet_Learning_ChatThread_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -23,7 +23,7 @@ struct DocSnippet_Learning_ChatThread_2: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:414
+// site/src/pages/learning/ChatThread.page.tsx:490
 struct DocSnippet_Learning_ChatThread_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -36,7 +36,7 @@ struct DocSnippet_Learning_ChatThread_3: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:448
+// site/src/pages/learning/ChatThread.page.tsx:524
 struct DocSnippet_Learning_ChatThread_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -47,7 +47,7 @@ struct DocSnippet_Learning_ChatThread_4: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:475
+// site/src/pages/learning/ChatThread.page.tsx:551
 struct DocSnippet_Learning_ChatThread_5: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -58,7 +58,7 @@ struct DocSnippet_Learning_ChatThread_5: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:502
+// site/src/pages/learning/ChatThread.page.tsx:578
 struct DocSnippet_Learning_ChatThread_6: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -68,7 +68,7 @@ struct DocSnippet_Learning_ChatThread_6: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:525
+// site/src/pages/learning/ChatThread.page.tsx:601
 struct DocSnippet_Learning_ChatThread_7: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -78,7 +78,7 @@ struct DocSnippet_Learning_ChatThread_7: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:551
+// site/src/pages/learning/ChatThread.page.tsx:627
 struct DocSnippet_Learning_ChatThread_8: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -88,7 +88,7 @@ struct DocSnippet_Learning_ChatThread_8: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:570
+// site/src/pages/learning/ChatThread.page.tsx:646
 struct DocSnippet_Learning_ChatThread_9: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -102,7 +102,7 @@ struct DocSnippet_Learning_ChatThread_9: View {
   }
 }
 
-// site/src/pages/learning/ChatThread.page.tsx:610
+// site/src/pages/learning/ChatThread.page.tsx:686
 struct DocSnippet_Learning_ChatThread_10: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -111,5 +111,19 @@ struct DocSnippet_Learning_ChatThread_10: View {
       TChatMessage(id: <#job.id#>, side: .other, name: "튜터", line: "", transient: true, footer: AnyView(TSkeleton(lines: 3))),
     ], otherStyle: .text, animateNew: true)
     // 끝나면 같은 id 로 transient 없이 결과를 넣는다 — TChatMessage(id: job.id, side: .other, name: "튜터", line: result)
+  }
+}
+
+// site/src/pages/learning/ChatThread.page.tsx:712
+struct DocSnippet_Learning_ChatThread_11: View {
+  @Environment(\.tenseigo) private var ts
+  var body: some View {
+    // 같은 일: ScrollView 는 화면 폭 그대로, 안쪽 말 묶음만 폭을 제한해 가운데로
+    // 안 주면 sheet.maxWidth — SwiftUI 는 처음부터 이 폭의 가운데 열로 그려 왔다
+    TChatThread(messages: <#messages#>, contentMaxWidth: TenseigoComponent.Sheet.maxWidth) {
+      TChatComposer(text: <#$draft#>, onSend: <#send#>)
+        .frame(maxWidth: TenseigoComponent.Sheet.maxWidth)
+    }
+    // 부품 안: ScrollView { VStack { <#T##…##EmptyView#> }.frame(maxWidth: contentMaxWidth).frame(maxWidth: .infinity) }
   }
 }

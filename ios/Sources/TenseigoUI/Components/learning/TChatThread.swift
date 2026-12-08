@@ -101,6 +101,8 @@ public struct TChatThread<Composer: View>: View {
   private let olderStatus: TLoadMore.Status
   private let onLoadOlder: (() -> Void)?
   private let animateNew: Bool
+  /// 메시지 칸의 최대 폭 — 굴림 칸은 바깥 폭 그대로(막대는 오른쪽 끝, 양옆 여백에서도 굴러감) 두고 내용만 가운데로. nil 이면 sheet.maxWidth(지금 그대로)
+  private let contentMaxWidth: CGFloat?
   private let composer: Composer
   /// 앱이 말 한 줄을 꾸미는 자리(웹 className · data) — 없으면 줄을 감싸지 않는다
   private var rowModifier: ((TChatMessage, AnyView) -> AnyView)?
@@ -119,11 +121,14 @@ public struct TChatThread<Composer: View>: View {
 
   private static var bottomID: String { "tenseigo-chat-bottom" }
 
+  /// 가운데 열 폭 — 앱이 준 contentMaxWidth, 없으면 sheet.maxWidth
+  private var columnWidth: CGFloat { contentMaxWidth ?? TenseigoComponent.Sheet.maxWidth }
+
   /// `typing` 을 주면 그 사람이 입력 중인 점 세 개가 맨 아래에. `plain` 은 일반 채팅(대사를 풀지 않고 상대 말도 가리지 않는다 — 말마다 TChatMessage.plain 이 이긴다), `plainRuby` 는 plain 인 말 안의 `{漢字|かんじ}` 만 후리가나로. `composer` 는 아래 입력 자리.
   /// `otherStyle: .text` 는 상대 말을 말풍선 없는 글 문단으로(상대가 한 명뿐인 AI 튜터처럼), `showMeIdentity: false` 는 내 이름 · 얼굴을 숨기고, `fitMine` 은 내 말풍선을 글 길이만큼(최대 88%).
   /// `onLoadOlder` 는 위 끝 근처까지 올리면 부른다 — 받은 말은 messages 앞에 붙이고, 더 없으면 빼지 말고 `olderStatus: .end`.
   /// `animateNew` 는 화면이 뜬 뒤 뒤에 붙은 말이 아래에서 올라오며 나타난다(한 번에 여럿이면 차례로). 처음 그린 말 · 앞에 붙인 말은 움직이지 않는다
-  public init(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, plainRuby: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
+  public init(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, plainRuby: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, contentMaxWidth: CGFloat? = nil, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
     self.messages = messages
     self.typing = typing
     self.meName = meName
@@ -136,13 +141,14 @@ public struct TChatThread<Composer: View>: View {
     self.olderStatus = olderStatus
     self.onLoadOlder = onLoadOlder
     self.animateNew = animateNew
+    self.contentMaxWidth = contentMaxWidth
     self.composer = composer()
   }
 
   /// `rowModifier` 는 말 한 줄(구분선 · 말풍선 · 시각 줄)을 앱이 꾸미는 자리 — 웹의 className · data 대신. 검색으로 찾은 말 칠하기 등.
   /// 줄 높이를 바꾸는 꾸밈(여백 · 테두리)은 그 말이 처음 그려질 때부터 주고, 투명도 · 이동은 쓰지 않는다(옅음 · 보던 자리 지키기와 겹친다)
-  public init<Row: View>(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, plainRuby: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, @ViewBuilder rowModifier: @escaping (_ message: TChatMessage, _ row: AnyView) -> Row, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
-    self.init(messages: messages, typing: typing, meName: meName, label: label, plain: plain, plainRuby: plainRuby, otherStyle: otherStyle, showMeIdentity: showMeIdentity, fitMine: fitMine, olderStatus: olderStatus, onLoadOlder: onLoadOlder, animateNew: animateNew, composer: composer)
+  public init<Row: View>(messages: [TChatMessage], typing: String? = nil, meName: String? = nil, label: String? = nil, plain: Bool = false, plainRuby: Bool = false, otherStyle: TChatOtherStyle = .bubble, showMeIdentity: Bool = true, fitMine: Bool = false, olderStatus: TLoadMore.Status = .idle, onLoadOlder: (() -> Void)? = nil, animateNew: Bool = false, contentMaxWidth: CGFloat? = nil, @ViewBuilder rowModifier: @escaping (_ message: TChatMessage, _ row: AnyView) -> Row, @ViewBuilder composer: () -> Composer = { EmptyView() }) {
+    self.init(messages: messages, typing: typing, meName: meName, label: label, plain: plain, plainRuby: plainRuby, otherStyle: otherStyle, showMeIdentity: showMeIdentity, fitMine: fitMine, olderStatus: olderStatus, onLoadOlder: onLoadOlder, animateNew: animateNew, contentMaxWidth: contentMaxWidth, composer: composer)
     self.rowModifier = { AnyView(rowModifier($0, $1)) }
   }
 
@@ -177,8 +183,8 @@ public struct TChatThread<Composer: View>: View {
           .accessibilityLabel(label ?? t.chatLog)
         }
         .padding(TenseigoSpace.s4)
-        // 넓은 화면(아이패드)에서는 가운데 열(sheet.maxWidth) — 말풍선이 화면 폭을 따라 끝없이 늘지 않게
-        .frame(maxWidth: TenseigoComponent.Sheet.maxWidth)
+        // 넓은 화면(아이패드)에서는 가운데 열(contentMaxWidth, 기본 sheet.maxWidth) — 말풍선이 화면 폭을 따라 끝없이 늘지 않게. 값만 바뀌어 켜고 꺼도 굴림 자리 · 펼침이 그대로
+        .frame(maxWidth: columnWidth)
         .frame(maxWidth: .infinity)
         .coordinateSpace(.named(chatContentSpace))
       }
@@ -323,7 +329,7 @@ public struct TChatThread<Composer: View>: View {
         // fitMine 이면 글 길이만큼, 아니면 꽉 — 어느 쪽이든 최대는 줄 폭의 88%
         .modifier(FitWidth(fits: me && fitMine, alignment: me ? .trailing : .leading))
         // 웹 max-w-[88%] — 줄 폭(안쪽 여백을 뺀)의 88%
-        .containerRelativeFrame(.horizontal, alignment: me ? .trailing : .leading) { w, _ in Self.bubbleMaxWidth(container: w) }
+        .containerRelativeFrame(.horizontal, alignment: me ? .trailing : .leading) { w, _ in Self.bubbleMaxWidth(container: w, column: columnWidth) }
       }
       if m.status != nil || m.time != nil {
         statusLine(m, me: me)
@@ -458,8 +464,8 @@ public struct TChatThread<Composer: View>: View {
   nonisolated static var bubbleWidth: CGFloat { 0.88 } // tokens-only: 웹 말풍선 최대 폭 max-w-[88%]
 
   /// 말풍선 최대 폭 — 가운데 열(굴림 칸 폭과 sheet.maxWidth 중 작은 쪽)에서 안쪽 여백을 뺀 줄 폭의 88%
-  nonisolated static func bubbleMaxWidth(container: CGFloat) -> CGFloat {
-    (Swift.min(container, TenseigoComponent.Sheet.maxWidth) - TenseigoSpace.s4 * 2) * bubbleWidth
+  nonisolated static func bubbleMaxWidth(container: CGFloat, column: CGFloat = TenseigoComponent.Sheet.maxWidth) -> CGFloat {
+    (Swift.min(container, column) - TenseigoSpace.s4 * 2) * bubbleWidth
   }
 
   /// 얼굴 색 — 정하지 않으면 상대 accent · 나 neutral(웹 `msg.tone ?? (me ? 'neutral' : 'accent')`)

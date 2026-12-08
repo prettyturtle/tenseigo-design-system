@@ -89,3 +89,76 @@ import Testing
     #expect(TileInset.fit(width: nil, ideal: CGSize(width: 180, height: 24)) { _ in .zero }.leading == key)
   }
 }
+
+// MatchPairs 낱말 줄바꿈(이슈 #37 · #38) — 네모 글자 판정 · 낱말 단위 붙임 · 네모 낱말의 줄 바꿀 폭 · 줄 끝 빈칸
+@Suite struct MatchPairsWordWrapRules {
+  let key = TenseigoComponent.Choice.keySize
+
+  @Test func squareCharsMatchWebRange() {
+    for s in ["ありがとう", "カタカナ", "一生懸命", "（はい）", "ＡＢＣ", "㈱", "⺮", "𠮷", "か\u{3099}", "葛\u{E0100}"] {
+      #expect(Ruby.allSquare(s), "\(s) 는 네모")
+    }
+    for s in ["Tokyo", "OK です", "3時", "はい!", "はい ください", ""] {
+      #expect(!Ruby.allSquare(s), "\(s) 는 네모가 아니다")
+    }
+  }
+
+  @Test func wordModeGluesLatinLettersButNotKana() {
+    // 라틴 글자끼리는 붙이고(낱말 중간에서 안 끊음) 띄어쓰기 뒤에서는 끊을 수 있다
+    #expect(Ruby.glued("o", after: "T", words: true))
+    #expect(!Ruby.glued("T", after: " ", words: true))
+    // 띄어쓰기는 줄 머리에 두지 않는다
+    #expect(Ruby.glued(" ", after: "o", words: true))
+    // 가나 사이 · 가나와 라틴 사이는 그대로 끊을 수 있다
+    #expect(!Ruby.glued("か", after: "あ", words: true))
+    #expect(!Ruby.glued("で", after: "K", words: true))
+    // 낱말 단위가 아니면 예전 그대로(금칙만)
+    #expect(!Ruby.glued("o", after: "T"))
+    #expect(Ruby.glued("ょ", after: "し"))
+  }
+
+  @Test func squareWrapLeavesStampRoomOnBothSidesPlusHalfChar() {
+    let tile: CGFloat = 153, em: CGFloat = 16
+    #expect(TMatchPairs.squareWrap(tile: tile, em: em, inset: 0, group: 0) == tile - 2 * key + em / 2)
+    // 후리가나 묶음은 나뉘지 않으니 가장 긴 묶음 + 양옆 읽기 자리보다 좁히지 않는다
+    #expect(TMatchPairs.squareWrap(tile: tile, em: em, inset: 4, group: 8) == 8 * em + 8)
+    #expect(TMatchPairs.tileWidth(320) == (320 - TenseigoSpace.s3) / 2)
+  }
+
+  @Test func wrappedSquareWordRecentersWithItsOwnWidth() {
+    let cell: CGFloat = 153
+    let ideal = CGSize(width: 160, height: 24)
+    let wrapped = CGSize(width: 64, height: 48)
+    // 기본(뜻 칸 · 다른 부품)은 줄인 여백 그대로
+    #expect(TileInset.fit(width: cell, ideal: ideal) { _ in wrapped }.leading == TenseigoSpace.s1)
+    // 낱말 칸은 줄을 바꿔도 덩이 폭으로 가운데
+    #expect(TileInset.fit(width: cell, ideal: ideal, recenterWrapped: true) { _ in wrapped }.leading == TileInset.leading(width: cell, content: 64))
+  }
+
+  @Test func trailingSpaceDoesNotShiftCenteredLine() {
+    let frames = [CGRect(x: 0, y: 0, width: 30, height: 10), CGRect(x: 30, y: 0, width: 4, height: 10)]
+    let out = TFlowLayout.aligned(frames, lines: [[0, 1]], width: 100, spacing: 0, alignment: .center, hangs: [false, true])
+    #expect(out[0].minX == 35)
+    // 표시가 없으면 예전 그대로
+    #expect(TFlowLayout.aligned(frames, lines: [[0, 1]], width: 100, spacing: 0, alignment: .center)[0].minX == 33)
+  }
+
+  @Test func latinWordStaysWholeWhenItFits() {
+    // 「Thank you」 를 글자마다 8pt 로 — 한 줄 40pt 면 낱말 단위로 「Thank 」 / 「you」
+    let text = Array("Thank you").map(String.init)
+    let glued = text.indices.map { $0 > 0 && Ruby.glued(text[$0], after: text[$0 - 1], words: true) }
+    let lines = TFlowLayout.arrange(sizes: text.map { _ in CGSize(width: 8, height: 10) }, maxWidth: 48, spacing: 0, lineSpacing: 0, glued: glued).lines
+    #expect(lines.map { $0.map { text[$0] }.joined() } == ["Thank ", "you"])
+  }
+}
+
+// ChatThread 가운데 열 폭(이슈 #39)
+@Suite struct ChatThreadContentWidth {
+  @Test func bubbleFollowsContentMaxWidth() {
+    #expect(TChatThread<EmptyView>.bubbleMaxWidth(container: 1024, column: 480) == (480 - TenseigoSpace.s4 * 2) * 0.88)
+    // 굴림 칸이 더 좁으면 굴림 칸 폭
+    #expect(TChatThread<EmptyView>.bubbleMaxWidth(container: 390, column: 480) == (390 - TenseigoSpace.s4 * 2) * 0.88)
+    // 주지 않으면 sheet.maxWidth(예전 그대로)
+    #expect(TChatThread<EmptyView>.bubbleMaxWidth(container: 1024) == (TenseigoComponent.Sheet.maxWidth - TenseigoSpace.s4 * 2) * 0.88)
+  }
+}

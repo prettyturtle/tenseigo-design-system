@@ -158,6 +158,8 @@ struct ChoiceShell<Content: View>: View {
   var haptics = true
   /// 「선택됨」 을 고른 상태에만 붙인다(MatchPairs — 맞힌 짝은 선택이 아니다). 기본은 고름 · 정답 · 오답 모두
   var selectedOnly = false
+  /// 격자 칸(tile)에서 줄을 바꾼 글도 그 덩이 폭으로 가운데에(MatchPairs 의 가나 · 한자 낱말 — 웹 #37). 기본은 줄인 왼쪽 여백 그대로
+  var recenterWrapped = false
   let label: Text
   var onSelect: (() -> Void)?
   @ViewBuilder let content: () -> Content
@@ -236,7 +238,7 @@ struct ChoiceShell<Content: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .aspectRatio(ChoiceGeometry.cardAspect, contentMode: .fit)
     case .tile:
-      TileInset { c.multilineTextAlignment(.center) }
+      TileInset(recenterWrapped: recenterWrapped) { c.multilineTextAlignment(.center) }
         .padding(.vertical, TenseigoSpace.s3)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .frame(minHeight: TenseigoComponent.Choice.minHeight)
@@ -269,25 +271,27 @@ struct ChoiceShell<Content: View>: View {
 /// 격자 칸(tile)의 좌우 여백 — 오른쪽은 늘 도장 자리(choice.keySize). 왼쪽도 같은 폭이라 글이 칸 가운데 오고,
 /// 글이 안 들어갈 때만 왼쪽을 space.1 까지 줄인 뒤 그래도 넘치면 남은 폭 안에서 줄을 바꾼다(웹 ChoiceShell tile 의 줄어드는 ::before)
 struct TileInset: Layout {
+  var recenterWrapped = false
+
   /// 칸 폭 `width` 에 알맞은 폭 `content` 인 글을 둘 때의 왼쪽 여백 — keySize(가운데) … space.1
   nonisolated static func leading(width: CGFloat, content: CGFloat) -> CGFloat {
     Swift.min(TenseigoComponent.Choice.keySize, Swift.max(TenseigoSpace.s1, width - TenseigoComponent.Choice.keySize - content))
   }
 
   /// 왼쪽 여백과 내용 크기 — 폭을 정해 주지 않으면(ideal) 줄이지 않는다. `refit` 은 글 자리 폭으로 다시 물은 크기
-  nonisolated static func fit(width: CGFloat?, ideal: CGSize, refit: (CGFloat) -> CGSize) -> (leading: CGFloat, size: CGSize) {
+  nonisolated static func fit(width: CGFloat?, ideal: CGSize, recenterWrapped: Bool = false, refit: (CGFloat) -> CGSize) -> (leading: CGFloat, size: CGSize) {
     guard let width else { return (TenseigoComponent.Choice.keySize, ideal) }
     let leading = Self.leading(width: width, content: ideal.width)
     let room = Swift.max(0, width - leading - TenseigoComponent.Choice.keySize)
     if ideal.width <= room + TFlowLayout.tolerance { return (leading, ideal) }
     let size = refit(room)
     // 줄을 바꾸지 않고 들어갔으면(한 단계 작게 그린 낱말) 그 폭으로 여백을 다시 골라 가운데에 — 줄을 바꾼 글은 줄인 여백 그대로
-    guard size.height <= ideal.height + TFlowLayout.tolerance else { return (leading, size) }
+    guard recenterWrapped || size.height <= ideal.height + TFlowLayout.tolerance else { return (leading, size) }
     return (Self.leading(width: width, content: size.width), size)
   }
 
   private func fit(_ width: CGFloat?, _ v: LayoutSubview) -> (leading: CGFloat, size: CGSize) {
-    Self.fit(width: width, ideal: v.sizeThatFits(.unspecified)) { v.sizeThatFits(ProposedViewSize(width: $0, height: nil)) }
+    Self.fit(width: width, ideal: v.sizeThatFits(.unspecified), recenterWrapped: recenterWrapped) { v.sizeThatFits(ProposedViewSize(width: $0, height: nil)) }
   }
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

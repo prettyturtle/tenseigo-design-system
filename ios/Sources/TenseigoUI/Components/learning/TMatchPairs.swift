@@ -53,6 +53,8 @@ public struct TMatchPairs: View {
   /// 부품이 받은 폭 — 화면 폭이 아니라 담는 칸 폭(웹 @container)
   @State private var width: CGFloat?
   @Environment(\.tenseigo) private var ts
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   /// `seed` 는 뜻 줄을 섞는 씨앗(같으면 늘 같은 순서 — 웹과 같은 수열). 낱말 줄은 넘긴 순서 그대로. `matched` 를 주면 맞힌 짝을 부모가 가진다
   public init(pairs: [TMatchPair], seed: Int = 1, matched: Binding<Set<String>>? = nil, defaultMatched: Set<String> = [], wordsLabel: String? = nil, meaningsLabel: String? = nil, onComplete: ((TMatchStats) -> Void)? = nil) {
@@ -94,7 +96,7 @@ public struct TMatchPairs: View {
     let s = state(side, p.id)
     let result = s == .correct ? l.correct : s == .wrong ? l.wrong : nil
     let name = side == .word ? Ruby.plain(p.word) : p.meaning
-    return ChoiceShell(state: s, layout: .tile, markAt: .tile, haptics: false, selectedOnly: true, label: (side == .word ? Text(TRubyText.japanese(name)) : Text(name)) + Text(result.map { ", \($0)" } ?? ""), onSelect: { press(side, p.id) }) {
+    return ChoiceShell(state: s, layout: .tile, markAt: .tile, haptics: false, selectedOnly: true, recenterWrapped: side == .word, label: (side == .word ? Text(TRubyText.japanese(name)) : Text(name)) + Text(result.map { ", \($0)" } ?? ""), onSelect: { press(side, p.id) }) {
       if side == .word {
         // 낱말 덩이와 발음 줄은 칸 안에서 각각 가운데(웹 text-center) — 여러 줄 낱말의 줄 시작 맞춤은 덩이 안에서만
         VStack(alignment: .center, spacing: 0) {
@@ -108,14 +110,38 @@ public struct TMatchPairs: View {
     .foregroundStyle(ts.colors.text)
   }
 
-  /// 낱말 — jaLine 한 줄로 칸에 안 들어가면 그 낱말만 body 한 줄, 그래도 안 들어가면 body 로 줄을 바꾼다(줄 시작을 맞춘 덩이째 칸 가운데, 웹 #34).
+  /// 낱말 — jaLine 한 줄로 칸에 안 들어가면 그 낱말만 body 한 줄, 그래도 안 들어가면 body 로 줄을 바꾼다(웹 #34 · #37 · #38).
   /// 담는 폭이 container.matchPairs 보다 좁으면 처음부터 body(wordStyle). 굵기는 늘 jaLine 것, 한자보다 넓은 읽기만큼 양옆을 비워 판정에도 넣는다.
-  /// 마지막 자식은 한 줄에 안 들어가면 제안 폭으로 줄을 바꾼다
+  /// 줄을 바꿀 때 — 글자가 모두 네모(가나 · 한자 · 전각 부호)면 줄 시작을 맞춘 덩이를 도장 자리를 양쪽에 비운 폭(반 글자 여유)으로 감싸 칸 가운데에,
+  /// 그 밖(라틴 글자 · 숫자 · 띄어쓰기가 섞임)은 띄어 쓴 낱말 단위로 줄마다 가운데. 라틴 낱말은 body 로도 줄보다 길 때만 끊는다
   private func word(_ source: String) -> some View {
-    ViewThatFits(in: .horizontal) {
-      TRubyText(source, style: Self.wordStyle(width: width, ts.type), weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true)
-      TRubyText(source, style: ts.type.body, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true)
+    let square = Ruby.allSquare(Ruby.plain(source))
+    let wordBreak = !square
+    let align: TFlowLayout.RowAlignment = square ? .start : .center
+    return ViewThatFits(in: .horizontal) {
+      TRubyText(source, style: Self.wordStyle(width: width, ts.type), weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align)
+      MatchWordWrap(limit: square ? squareWrap(source) : nil) {
+        TRubyText(source, style: ts.type.body, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align)
+      }
     }
+  }
+
+  /// 네모 글자 낱말을 줄 바꿀 폭 — 칸에서 도장 자리를 양쪽에 뺀 폭 + 반 글자(웹 match-word max-width), 후리가나 묶음은 나뉘지 않으니 가장 긴 묶음 폭 아래로는 줄이지 않는다
+  private func squareWrap(_ source: String) -> CGFloat? {
+    guard let width else { return nil }
+    let em = TenseigoTextMetrics(ts.type.body, family: .jp, dynamicTypeSize: dynamicTypeSize, legibility: legibility).size
+    let segments = Ruby.parse(source)
+    let inset = RubyLine.readingOverhang(segments, rubyScale: ts.type.rubyScale) * em
+    let group = segments.filter { $0.reading != nil }.map(\.text.count).max() ?? 0
+    return Self.squareWrap(tile: Self.tileWidth(width), em: em, inset: inset, group: group)
+  }
+
+  /// 격자 칸 하나의 폭 — 두 열, 사이 space.3(EqualTiles)
+  nonisolated static func tileWidth(_ width: CGFloat) -> CGFloat { (width - TenseigoSpace.s3) / 2 }
+
+  /// 네모 글자 낱말을 줄 바꿀 폭 — max(칸 − 2 × choice.keySize + 반 글자, 가장 긴 후리가나 묶음 + 양옆 읽기 자리). `inset` 은 넓은 읽기 자리 한쪽 폭
+  nonisolated static func squareWrap(tile: CGFloat, em: CGFloat, inset: CGFloat, group: Int) -> CGFloat {
+    Swift.max(tile - 2 * TenseigoComponent.Choice.keySize + em / 2, CGFloat(group) * em + 2 * inset)
   }
 
   private func state(_ side: Side, _ id: String) -> TChoiceCardState {
@@ -217,5 +243,23 @@ private struct EqualTiles: Layout {
       let at = CGPoint(x: bounds.minX + CGFloat(col) * (g.cell.width + spacing), y: bounds.minY + CGFloat(row) * (g.cell.height + rowSpacing))
       v.place(at: at, proposal: ProposedViewSize(g.cell))
     }
+  }
+}
+
+/// 줄 바꿀 폭을 `limit` 아래로 묶는다(넘겨받은 폭이 더 좁으면 그 폭) — 덩이는 실제 줄 폭만큼이라 바깥(TileInset)이 칸 가운데에 둔다
+private struct MatchWordWrap: Layout {
+  let limit: CGFloat?
+
+  private func inner(_ proposal: ProposedViewSize) -> ProposedViewSize {
+    guard let limit, let width = proposal.width else { return proposal }
+    return ProposedViewSize(width: Swift.min(width, limit), height: proposal.height)
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    subviews.first?.sizeThatFits(inner(proposal)) ?? .zero
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: bounds.origin, proposal: inner(ProposedViewSize(width: bounds.width, height: bounds.height)))
   }
 }

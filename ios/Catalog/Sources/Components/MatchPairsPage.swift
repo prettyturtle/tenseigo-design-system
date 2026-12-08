@@ -19,7 +19,7 @@ struct MatchPairsPage: View {
     TMatchPair(id: "arigatou", word: "ありがとう", pron: "아리가토", meaning: "고마워요"),
     TMatchPair(id: "sumimasen", word: "すみません", pron: "스미마셍", meaning: "실례합니다"),
   ]
-  /// 여섯 글자 이상 낱말(이슈 #34) — 문서 「긴 낱말」 예시와 같다
+  /// 여섯 글자 이상 낱말(이슈 #34) · 라틴 낱말과 네모 글자 덩이(#37 · #38) — 문서 「긴 낱말」 예시와 같다
   private let long = [
     TMatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"),
     TMatchPair(id: "hajimemashite", word: "はじめまして", pron: "하지메마시테", meaning: "처음 뵙겠습니다"),
@@ -27,6 +27,10 @@ struct MatchPairsPage: View {
     TMatchPair(id: "itterasshai", word: "いってらっしゃい", pron: "잇테랏샤이", meaning: "다녀오세요"),
     TMatchPair(id: "issho", word: "{一緒|いっしょ}に{行|い}きましょう", pron: "잇쇼니이키마쇼", meaning: "같이 가요"),
     TMatchPair(id: "uketamawatte", word: "{承|うけたまわ}っております", pron: "우케타마왓테오리마스", meaning: "잘 받았습니다"),
+    TMatchPair(id: "consonant", word: "consonant", meaning: "자음"),
+    TMatchPair(id: "isshoukenmei", word: "{一生懸命|いっしょうけんめい}に{頑張|がんば}ります", meaning: "열심히 하겠습니다"),
+    TMatchPair(id: "pen", word: "This is a pen.", meaning: "이것은 펜입니다"),
+    TMatchPair(id: "nice", word: "nice to meet you.", meaning: "만나서 반가워요"),
   ]
 
   var body: some View {
@@ -57,7 +61,7 @@ struct MatchPairsPage: View {
         TMatchPairs(pairs: greetings)
           .frame(width: 248) // tokens-only: 확인용 폭
       }
-      CatalogSection(title: "긴 낱말", note: "칸에 들어가지 않는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body) 그려 한 줄에 넣습니다. 같은 줄의 짧은 낱말은 그대로입니다. 작게 그려도 들어가지 않으면 칸 안에서 줄을 바꾸고, 줄은 모두 같은 자리에서 시작하며 줄 덩이는 칸 가운데에 놓입니다. 한자보다 넓은 후리가나도 칸 안에 들어가도록 그만큼 자리를 둡니다.") {
+      CatalogSection(title: "긴 낱말", note: "칸에 들어가지 않는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body) 그려 한 줄에 넣습니다. 같은 줄의 짧은 낱말은 그대로입니다. 작게 그려도 들어가지 않으면 칸 안에서 줄을 바꿉니다. 가나 · 한자 · 전각 부호로만 된 낱말은 줄이 모두 같은 자리에서 시작하고 줄 덩이는 도장 자리를 비운 채 칸 가운데에 놓입니다. 라틴 글자 낱말은 칸에 들어가면 중간에서 끊지 않고, 띄어쓰기가 섞인 낱말은 줄마다 가운데에 놓입니다. 한자보다 넓은 후리가나도 칸 안에 들어가도록 그만큼 자리를 둡니다.") {
         ForEach([(153, 318), (140, 292), (120, 252)], id: \.1) { cell, width in
           Text("칸 폭 \(cell)pt (전체 \(width)pt)").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted)
           TMatchPairs(pairs: long)
