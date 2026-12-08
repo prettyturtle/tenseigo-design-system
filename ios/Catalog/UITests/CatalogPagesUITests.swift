@@ -315,6 +315,8 @@ final class CatalogPagesUITests: XCTestCase {
 
     // 규칙 5 — 흐르는 띠(TMarquee) 안 TTestimonial 인용문 text/surface 18.86 · 16.60, 부가 줄 textMuted/surface 7.38 · 7.35 — 움직이는 중에 재어 바탕을 틀리게 읽음(iOS 26)
     Skip(page: "component:Marquee", type: .contrast, labels: ["“한 장면씩 들었더니 일본어가 귀에 들어와요.”", "학습 30일째"], rule: 5),
+    // 규칙 5 — 같은 띠의 낱말 칩 accentStrong/accentSoft 4.67(밝게 최소) · 7.44(어둡게 최소) — 어느 낱말이 걸릴지는 재는 순간 띠 자리에 따라 바뀌어 띠의 낱말을 모두 둔다
+    Skip(page: "component:Marquee", type: .contrast, labels: ["おはよう", "こんにちは", "ありがとう", "すみません", "よろしく", "おつかれさま"], rule: 5),
 
 
     // 규칙 10 — 긴 List(IndexBarPage)의 구역 머리 글자
