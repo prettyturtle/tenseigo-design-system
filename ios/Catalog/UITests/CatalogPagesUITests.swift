@@ -2,7 +2,7 @@ import XCTest
 
 /// 카탈로그의 모든 페이지를 열어 보고 접근성 검사를 한다 — 부품 페이지가 생기면 자동으로 대상에 들어온다(catalog.json 의 「있음」).
 /// 페이지는 개발 빌드 실행 인자 `-route` 로 바로 연다(CatalogApp.swift 의 Route.launchArgument)
-// hako-debt: 페이지마다 앱을 새로 띄운다(모드 두 가지 × 페이지). 만든 부품이 50개를 넘어 CI 가 30분을 넘기면 분류 페이지에서 눌러 들어가는 방식으로 바꾼다
+// hako-debt: 페이지마다 앱을 새로 띄운다(모드 두 가지 × 페이지) — 부품 165개에 한 벌 50분 남짓이라 CI 는 job 넷으로 나눈다(CATALOG_SHARD). job 하나가 40분을 넘기면 나눔을 늘리거나 분류 페이지에서 눌러 들어가는 방식으로 바꾼다
 @MainActor
 final class CatalogPagesUITests: XCTestCase {
   private struct Index: Decodable {
@@ -225,8 +225,8 @@ final class CatalogPagesUITests: XCTestCase {
     Skip(page: "component:HoverCard", type: .contrast, labels: ["이름을 누르면 미리보기 카드가 뜹니다."], prefix: true, rule: 5),
     // 제목 text/bg 17.32 · 17.86, 강조 accentStrong/bg 5.34 · 11.91(wash 위 4.73 · 10.28)
     Skip(page: "component:Hero", type: .contrast, labels: ["일본에서,"], prefix: true, rule: 5),
-    // text/correctSoft 16.70 · 14.17
-    Skip(page: "component:Highlight", type: .contrast, labels: ["🍣を食べに行きます。"], rule: 5),
+    // text/correctSoft 16.70 · 14.17 · text/accentSoft 16.02 · 13.60(iOS 26)
+    Skip(page: "component:Highlight", type: .contrast, labels: ["🍣を食べに行きます。", "今日は学校に行きます。学校は近いです。"], rule: 5),
     // textMuted/bg 6.78 · 7.91, textMuted/surface 7.38 · 7.35 — 글자 뒤로 목록 구분선이 지나감
     Skip(page: "component:IndexBar", type: .contrast, labels: ["た", "ま"], rule: 5),
     // 글자 text/bg 17.32 · 17.86, 원 테두리 borderInput/bg 3.28 · 3.97(그림 요소 기준 3 이상)
@@ -250,6 +250,9 @@ final class CatalogPagesUITests: XCTestCase {
     Skip(page: "component:CodeBlock", type: .hitRegion, labels: ["pnpm --filter @tenseigo/web dev", "import { Button } from '@tenseigo/ui/actions/Button';", " ", "export function Save({ onSave }: { onSave: () => void }) {", "}", "let ok = true"], rule: 8),
     Skip(page: "component:CodeBlock", type: .hitRegion, labels: ["  return <Button onClick={onSave}>저장</Button>;"], prefix: true, rule: 8),
 
+    // 규칙 7 — BottomCTAPage 는 아래에 붙인 칸(safeAreaInset)이 위쪽을 바탕색으로 서서히 덮는다 — 그 밑을 지나는 설명 글(iOS 26)
+    Skip(page: "component:BottomCTA", type: .contrast, labels: ["가로는 보조 왼쪽 · 주요 오른쪽입니다."], prefix: true, rule: 7),
+
     // 규칙 10 — 긴 List(IndexBarPage)의 구역 머리 글자
     Skip(page: "component:IndexBar", type: .dynamicType, labels: ["さ"], rule: 10),
 
@@ -257,6 +260,8 @@ final class CatalogPagesUITests: XCTestCase {
     // TSpeakerBubble 아래 줄 ViewThatFits(한 줄에 안 들어가면 「글자로 보기」 가 다음 줄로) — ChatThread 상대 말풍선도 같은 부품
     Skip(page: "component:SpeakerBubble", type: .dynamicType, labels: ["글자로 보기"], rule: 11),
     Skip(page: "component:ChatThread", type: .dynamicType, labels: ["글자로 보기"], rule: 11),
+    // TToolbar 는 ViewThatFits 로 한 줄(HStack) · 줄바꿈(TFlowLayout) 두 벌을 고른다(iOS 26)
+    Skip(page: "component:Toolbar", type: .dynamicType, labels: ["처음부터", "느리게", "자막 숨기기", "후리가나"], rule: 11),
     // TeacherMarksPage 격자는 큰 글자에서 4열 → 2열 — 첫 줄에 남는 ◎ · △ 는 통과하고 자리를 옮기는 여섯만 걸린다
     Skip(page: "component:TeacherMarks", type: .dynamicType, labels: ["☆ 별", "큰 하나마루 — 만점", "くるくる — 잘한 줄", "물결 밑줄", "화살표 — 다시 보기", "「」 강조"], rule: 11),
 
@@ -314,7 +319,17 @@ final class CatalogPagesUITests: XCTestCase {
       XCTAssertTrue(only.isSubset(of: Set(all.map(\.name))), "CATALOG_ONLY 에 모르는 부품 \(only.subtracting(all.map(\.name)))")
       pages = pages.filter { only.contains($0.name) }
     }
+    if let (k, n) = Self.shard {
+      pages = pages.enumerated().filter { $0.offset % n == k - 1 }.map(\.element)
+    }
     for c in pages { check("component:\(c.name)") }
+  }
+
+  /// CI 가 부품 페이지를 여러 job 에 나눠 돈다 — `TEST_RUNNER_CATALOG_SHARD=2/4` 면 넷 중 둘째 몫(차례대로 번갈아). 정하지 않으면 전부
+  private static let shard: (Int, Int)? = ProcessInfo.processInfo.environment["CATALOG_SHARD"].flatMap { v in
+    let p = v.split(separator: "/").compactMap { Int($0) }
+    guard p.count == 2, p[1] > 0, (1...p[1]).contains(p[0]) else { return nil }
+    return (p[0], p[1])
   }
 
   /// 고치는 동안 몇 페이지만 — `TEST_RUNNER_CATALOG_ONLY=Stamp,NameSeal xcodebuild test …`(xcodebuild 가 TEST_RUNNER_ 를 떼고 넘긴다). CI 는 정하지 않아 전부
