@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.12.0',
+    date: '2026-12-08',
     items: [
       { type: 'added', text: 'ChatThread 에 메시지 칸 class contentClassName 을 더했습니다 — 넓은 화면에서 부품을 좁히지 않고 메시지만 가운데 칸(예: max-w-(--sheet-max-width))에 모읍니다. 스크롤 막대는 오른쪽 끝에 남고 양옆 여백에서도 굴러가며, 「새 메시지 보기」는 칸 가운데에 뜹니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/chat-thread' },
       { type: 'fixed', text: 'MatchPairs 에서 영어처럼 라틴 글자로 된 낱말이 칸에 들어가는데도 중간에서 끊기던 것(「consona / nt」)을 고쳤습니다. 줄 폭을 한 글자 단위로 깎는 것은 글자가 모두 가나 · 한자 · 전각 부호인 낱말에만 적용합니다. 라틴 글자가 섞인 낱말은 칸에 들어가면 한 줄이고, 작게 그려도 칸보다 길 때만 끊습니다. 새 속성은 없습니다', page: '/learning/match-pairs' },
