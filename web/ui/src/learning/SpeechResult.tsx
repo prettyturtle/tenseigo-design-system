@@ -1,7 +1,7 @@
 'use client';
 import type { HTMLAttributes } from 'react';
 import { cn } from '../lib/cn.ts';
-import { rubyPlain } from '../lib/ruby.ts';
+import { isJaLang, rubyPlain } from '../lib/ruby.ts';
 import { fill } from '../lib/uiText.ts';
 import { useLearnText, useUiText } from '../theme/UiTextProvider.tsx';
 import { AudioButton } from './AudioButton.tsx';
@@ -75,7 +75,7 @@ export function SpeechResult({ words = [], interim, score, scoreLabel, recording
   const t = useUiText();
   const L = useLearnText();
   const said = (j: SpeechJudge) => <span className="sr-only">{`, ${L[JUDGE_TEXT[j]]}`}</span>;
-  const ja = !wordLang || /^ja(-|$)/i.test(wordLang);
+  const ja = isJaLang(wordLang);
   const lang = ja ? 'ja' : wordLang;
   if (variant === 'compact')
     return (

@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'MatchPairs 에 낱말의 언어 wordLang(기본 ja)을 더했습니다 — wordLang="en" 처럼 주면 낱말에 그 언어가 붙어 화면 읽기가 영어로 읽고, 작게 그려도 칸에 안 들어가는 낱말(pronunciation)은 아무 글자에서나 끊지 않고 그 언어 사전의 음절 자리에서 하이픈으로 끊습니다(pronuncia- / tion). 칸에 들어가는 낱말은 글자 크기 · 자리가 그대로이고, 후리가나 표기는 읽지 않고 적힌 글자 그대로 그립니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/match-pairs' },
+    ],
+  },
+  {
     version: '0.12.0',
     date: '2026-12-08',
     items: [
