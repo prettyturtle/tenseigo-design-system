@@ -21,6 +21,8 @@ import type { AddressInfo } from 'node:net';
 import { extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+// 자동화 전용 Chrome(CHROME_PATH)이 있으면 그것을 쓴다 — 사용자의 Chrome 앱을 화면 없이 띄우면 macOS 가 켜진 Chrome 으로 여겨 사용자가 눌러도 창이 안 뜬다
+const chromeLaunch = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
 import { build } from 'vite';
 import type { HydrationMode } from '../src/hydration/HydrationApp.tsx';
 
@@ -93,7 +95,7 @@ function diffLines(message: string): string[] {
 }
 
 const failures: string[] = [];
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch(chromeLaunch);
 try {
   for (const [i, combo] of COMBOS.entries()) {
     console.log(`▸ ${combo.name} — ${targets.length}페이지`);
