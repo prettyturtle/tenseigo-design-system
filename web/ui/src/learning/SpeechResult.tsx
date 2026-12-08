@@ -76,7 +76,7 @@ export function SpeechResult({ words = [], interim, score, scoreLabel, recording
   const L = useLearnText();
   const said = (j: SpeechJudge) => <span className="sr-only">{`, ${L[JUDGE_TEXT[j]]}`}</span>;
   const ja = isJaLang(wordLang);
-  const lang = ja ? 'ja' : wordLang;
+  const lang = ja ? 'ja' : wordLang!.trim();
   if (variant === 'compact')
     return (
       <div role="group" aria-label={label ?? t.speechResult} className={cn('min-w-0 wrap-break-word', className)} {...rest}>

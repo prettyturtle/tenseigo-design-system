@@ -198,6 +198,7 @@
   max-width: max(round(down, var(--match-even) + 0.5em - var(--match-ruby) * 2em, 1em) + var(--match-ruby) * 2em, var(--match-group) * 1em + var(--match-ruby) * 2em + var(--match-group-reading) * var(--type-ruby-scale) * var(--type-ruby-tracking), var(--match-room) - var(--match-square) * clamp(0px, (var(--match-width) * 1em - var(--match-room)) * 1000, var(--match-room)));
   /* 마지막 수단의 끊기 — 조상의 lang="ko"(base 층)에 기대지 않는다. 쓰는 앱이 <html lang="ja"> 여도 칸 밖으로 넘치지 않게 */
   overflow-wrap: break-word;
+  /* hako-debt: 일본어가 아닌 낱말(wordLang)은 조상의 word-break 를 물려받아 break-all 칸 안에서는 하이픈 대신 글자 단위로 끊긴다, 쓰는 앱이 그런 칸에 두면 word-break: normal 을 더하고 브라우저로 다시 잰다 */
 }
 
 @keyframes tg-shake {

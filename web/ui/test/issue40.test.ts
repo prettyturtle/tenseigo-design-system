@@ -60,5 +60,7 @@ describe('#40 isJaLang — 공백만인 wordLang 은 기본(일본어)', () => {
   it('SpeechResult 도 주지 않은 것과 같다', () => {
     const words = [{ text: '{今日|きょう}は', judge: 'correct' as const }];
     expect(renderToStaticMarkup(h(SpeechResult, { words, wordLang: '  ' }))).toBe(renderToStaticMarkup(h(SpeechResult, { words })));
+    // 앞뒤 공백은 떼고 lang 에 싣는다 — MatchPairs 와 같게
+    expect(renderToStaticMarkup(h(SpeechResult, { words, wordLang: ' en ' }))).toBe(renderToStaticMarkup(h(SpeechResult, { words, wordLang: 'en' })));
   });
 });
