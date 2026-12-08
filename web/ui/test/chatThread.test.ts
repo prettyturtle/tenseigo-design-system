@@ -400,3 +400,40 @@ describe('#12 임시 줄의 서버 그림', () => {
     expect(render({ messages, animateNew: true })).toBe(render({ messages }));
   });
 });
+
+describe('#39 메시지 칸 (contentClassName) — 굴림 칸은 넓게, 메시지만 가운데 칸으로', () => {
+  const col = 'max-w-(--sheet-max-width)';
+  const cases: Record<string, Record<string, unknown>> = {
+    기본: { messages: [other('1'), mine('2')] },
+    '입력 중': { messages: [other('1'), mine('2')], typing: '하루' },
+    '앞쪽 불러오기': { messages: [other('1'), mine('2')], onLoadOlder: () => {}, typing: '하루' },
+    '앞쪽 끝': { messages: [other('1'), mine('2')], onLoadOlder: () => {}, olderStatus: 'end' },
+  };
+  const scrollerTag = /<div class="([^"]*overflow-y-auto[^"]*)">/;
+  for (const [name, p] of Object.entries(cases)) {
+    it(`${name} — 굴림 칸 안 내용 전체(앞쪽 불러오기 · 숨은 상태 글 · log · 입력 중)를 한 칸이 감싼다`, () => {
+      const plainOut = render(p);
+      const out = render({ ...p, contentClassName: col });
+      // 입력 자리 · 「새 메시지 보기」가 없으면 굴림 칸이 맨 끝 — 닫는 태그 셋(굴림 칸 · relative 칸 · 바깥)으로 끝난다
+      const tail = '</div></div></div>';
+      const [open] = plainOut.match(scrollerTag)!;
+      const inner = plainOut.slice(plainOut.indexOf(open) + open.length, -tail.length);
+      const [openWith, scrollerClass] = out.match(scrollerTag)!;
+      const expected = `${openWith}<div class="mx-auto w-full ${col}">${inner}</div>${tail}`;
+      expect(out.slice(-expected.length)).toBe(expected);
+      // 양쪽 스크롤 막대 자리를 같게 — 칸 가운데가 굴림 칸(「새 메시지 보기」 · 바깥 입력 줄)의 가운데와 맞는다
+      expect(scrollerClass!.split(' ')).toContain('[scrollbar-gutter:stable_both-edges]');
+    });
+  }
+  it('주지 않으면 감싸는 칸 · 스크롤 막대 자리 설정이 없다', () => {
+    const out = render(cases['앞쪽 불러오기']!);
+    expect(out).not.toContain('mx-auto w-full');
+    expect(out).not.toContain('scrollbar-gutter');
+  });
+  it('className 은 그대로 바깥 상자에 — 굴림 칸을 좁히지 않는다', () => {
+    const out = render({ ...cases['기본']!, className: 'h-120', contentClassName: col });
+    expect(out.startsWith('<div class="flex min-h-0 min-w-0 flex-col h-120">')).toBe(true);
+    expect(out.match(scrollerTag)![1]).not.toContain(col);
+  });
+  it('빈 문자열이면 주지 않은 것과 같다', () => expect(render({ ...cases['기본']!, contentClassName: '' })).toBe(render(cases['기본']!)));
+});

@@ -805,6 +805,106 @@ async function chatChecks(browser: Browser, label: string) {
   await close();
 }
 
+// 넓은 화면 가운데 칸(contentClassName, #39) — 굴림 칸은 상자 폭 그대로 · 칸과 입력 줄의 폭 · 가운데가 같음 · 여백에서 휠로 굴러감 ·
+// 앞쪽을 붙여도 보던 자리 · 칸을 껐다 켠 뒤에도 스트리밍으로 길어지는 말을 따라 내려감
+async function chatColumnChecks(browser: Browser, label: string) {
+  const { page, errors, close } = await open(browser, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+  page.setDefaultTimeout(8000);
+  const problems: string[] = [];
+  try {
+    await go(page, '/learning/chat-thread');
+    const demo = page.locator('[data-smoke-column]');
+    await demo.evaluate((d) => d.closest('figure')!.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(300);
+    const geo = () =>
+      demo.evaluate((d) => {
+        const sc = d.querySelector('[role=log]')!.closest<HTMLElement>('.overflow-y-auto')!;
+        const root = sc.parentElement!.parentElement!;
+        const col = sc.firstElementChild!;
+        // 입력 자리(shrink-0) > 테두리 칸 > ChatComposer
+        const composer = root.lastElementChild!.firstElementChild!.firstElementChild!;
+        const r = (e: Element) => e.getBoundingClientRect();
+        const mid = (b: DOMRect) => b.left + b.width / 2;
+        return {
+          scRight: r(sc).right,
+          rootRight: r(root).right - parseFloat(getComputedStyle(root).borderRightWidth),
+          colW: r(col).width,
+          colMax: parseFloat(getComputedStyle(col).maxWidth),
+          composerW: r(composer).width,
+          colMid: mid(r(col)),
+          composerMid: mid(r(composer)),
+          marginX: (r(sc).left + r(col).left) / 2,
+          midY: r(sc).top + sc.clientHeight / 2,
+        };
+      });
+    // 굴림 칸 — 맨 아래 · 맨 위로 보내거나(bottom · top) 값을 읽는다
+    const scroller = (op: 'bottom' | 'top' | 'scrollTop' | 'scrollHeight' | 'gap') =>
+      demo.evaluate((d, o) => {
+        const sc = d.querySelector('[role=log]')!.closest<HTMLElement>('.overflow-y-auto')!;
+        if (o === 'bottom') sc.scrollTop = sc.scrollHeight;
+        if (o === 'top') sc.scrollTop = 0;
+        return o === 'scrollHeight' ? sc.scrollHeight : o === 'gap' ? sc.scrollHeight - sc.scrollTop - sc.clientHeight : sc.scrollTop;
+      }, op);
+    const g = await geo();
+    if (Math.abs(g.scRight - g.rootRight) > 1) problems.push(`굴림 칸 오른쪽 끝이 상자 안쪽 끝과 ${(g.rootRight - g.scRight).toFixed(1)}px 떨어짐`);
+    if (Math.abs(g.colW - g.colMax) > 1) problems.push(`메시지 칸 폭 ${g.colW.toFixed(1)} (max-width ${g.colMax})`);
+    if (Math.abs(g.colW - g.composerW) > 1) problems.push(`메시지 칸 폭 ${g.colW.toFixed(1)} ≠ 입력 줄 폭 ${g.composerW.toFixed(1)}`);
+    if (Math.abs(g.colMid - g.composerMid) > 1) problems.push(`메시지 칸 가운데가 입력 줄 가운데와 ${(g.colMid - g.composerMid).toFixed(1)}px 어긋남`);
+
+    // 왼쪽 여백에서 휠 — 그 자리가 굴림 칸이고 위로 굴러간다
+    await scroller('bottom');
+    await page.waitForTimeout(300);
+    const st0 = await scroller('scrollTop');
+    const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.matches('.overflow-y-auto'), [g.marginX, g.midY]);
+    if (!hit) problems.push('왼쪽 여백 자리가 굴림 칸이 아님');
+    await page.mouse.move(g.marginX, g.midY);
+    await page.mouse.wheel(0, -240);
+    await page.waitForTimeout(500);
+    const st1 = await scroller('scrollTop');
+    if (!(st1 < st0 - 1)) problems.push(`왼쪽 여백에서 휠을 굴려도 굴러가지 않음 (${st0} → ${st1})`);
+
+    // 앞쪽 불러오기 — 붙인 뒤 보던 말이 제자리
+    await scroller('top');
+    await page.waitForTimeout(100);
+    // 붙기 전 앞쪽 말 수를 함께 받아, 마운트 때 미리 불러온 묶음이 있어도 실제로 붙는 순간을 지나서 잰다
+    const { top: top0, n: older0 } = await demo.evaluate((d) => {
+      const a = d.querySelector<HTMLElement>('[role=log] > *')!;
+      a.dataset.smokeAnchor = '1';
+      return { top: a.getBoundingClientRect().top, n: d.querySelector('[role=log]')?.previousElementSibling?.childElementCount ?? 0 };
+    });
+    await page.waitForFunction((n) => (document.querySelector('[data-smoke-column] [role=log]')?.previousElementSibling?.childElementCount ?? 0) > n, older0);
+    await page.waitForTimeout(400);
+    const top1 = await demo.evaluate((d) => d.querySelector('[data-smoke-anchor]')!.getBoundingClientRect().top);
+    if (Math.abs(top1 - top0) > 1) problems.push(`가운데 칸에서 앞쪽을 붙인 뒤 보던 말이 ${(top1 - top0).toFixed(1)}px 움직임`);
+
+    // 칸을 껐다 켠 뒤(켬 → 끔 → 켬) 스트리밍 — 같은 말풍선이 길어져도 맨 아래를 따라간다
+    // hako-debt: 데모가 칸을 준 채 시작해 「안 줌 → 줌」 첫 감싸기(log 를 다시 만드는 경우)의 ResizeObserver 재연결은 이 단계가 못 본다, 그 회귀가 나오면 key 로 새로 띄우는 숨은 버튼을 더해 검사한다
+    for (let i = 0; i < 2; i++) {
+      await demo.evaluate((d) => d.querySelector<HTMLButtonElement>('[data-smoke-column-toggle]')!.click());
+      await page.waitForTimeout(200);
+    }
+    if (Math.abs((await geo()).colW - g.colW) > 1) problems.push('칸을 다시 켰는데 폭이 처음과 다름');
+    await scroller('bottom');
+    await page.waitForTimeout(300);
+    await demo.locator('textarea').fill('うん！');
+    await demo.locator('textarea').press('Enter');
+    await page.waitForSelector('[data-smoke-column="streaming"]', { timeout: 4000 });
+    const h0 = await scroller('scrollHeight');
+    await page.waitForSelector('[data-smoke-column="idle"]', { timeout: 6000 });
+    await page.waitForTimeout(400);
+    const grown = (await scroller('scrollHeight')) - h0;
+    const gap = await scroller('gap');
+    if (grown < 20) problems.push(`스트리밍으로 ${grown}px 만 길어짐 — 검사가 그 경우를 못 봄`);
+    else if (gap > 1) problems.push(`칸을 껐다 켠 뒤 스트리밍으로 ${grown}px 길어진 말을 따라가지 않음 (맨 아래에서 ${gap.toFixed(1)}px)`);
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  if (problems.length) fail(`${label} 가운데 칸: ${problems.join(', ')}`);
+  else ok(`${label} 가운데 칸: 굴림 칸은 상자 끝까지 · 칸과 입력 줄의 폭 · 가운데 같음 · 여백에서 휠로 굴러감 · 앞쪽을 붙여도 보던 자리 · 칸을 껐다 켠 뒤에도 스트리밍을 따라 내려감`);
+  await close();
+}
+
 // 새 말 등장(animateNew) — 매 프레임 줄마다 투명도 · 세로 이동을 적어, 뒤에 붙은 말만 · 차례로 · 줄 높이 그대로 움직이는지 본다
 async function chatAnimateChecks(browser: Browser, label: string) {
   const problems: string[] = [];
@@ -1199,12 +1299,14 @@ console.log('▸ 대화 (Chromium · WebKit)');
 {
   const c = await chromium.launch({ channel: 'chrome' });
   await chatChecks(c, 'Chrome');
+  await chatColumnChecks(c, 'Chrome');
   await chatAnimateChecks(c, 'Chrome');
   await composerBoxChecks(c, 'Chrome');
   await c.close();
   try {
     const wk = await webkit.launch();
     await chatChecks(wk, 'WebKit');
+    await chatColumnChecks(wk, 'WebKit');
     await chatAnimateChecks(wk, 'WebKit');
     await composerBoxChecks(wk, 'WebKit');
     await wk.close();
@@ -1757,6 +1859,8 @@ function matchPairsLongMeasure() {
     );
   return {
     ja: token('--type-ja-line-size'),
+    // 후리가나 글자 하나의 자간(낱말 글자 크기 대비) = type.ruby.scale × type.ruby.tracking
+    rubyTrack: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--type-ruby-scale')) * parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--type-ruby-tracking')),
     body: token('--type-body-size'),
     boundary: token('--container-match-pairs'),
     boxes: [...document.querySelectorAll('[data-smoke-long]')].map((box) => {
@@ -1785,9 +1889,20 @@ function matchPairsLongMeasure() {
         // 후리가나를 뺀 글자
         const plain = wordBox.cloneNode(true) as HTMLElement;
         plain.querySelectorAll('[data-furi]').forEach((x) => x.remove());
+        // 줄을 안 바꿨을 때의 폭 — 라틴 낱말(이슈 #37)이 실제로 한 줄에 들어가는지 본다
+        const probe = wordBox.cloneNode(true) as HTMLElement;
+        probe.style.cssText += ';position:absolute;visibility:hidden;white-space:nowrap;max-width:none';
+        wordBox.parentElement!.appendChild(probe);
+        const natural = probe.getBoundingClientRect().width;
+        probe.remove();
         return {
           text: plain.textContent ?? '',
           n: Number(wordBox.style.getPropertyValue('--match-chars')),
+          square: wordBox.style.getPropertyValue('--match-square') === '1',
+          // 후리가나가 붙은 가장 긴 한자 묶음(글자 수) — 줄에서 나뉘지 않는다
+          group: Number(wordBox.style.getPropertyValue('--match-group')),
+          groupReading: Number(wordBox.style.getPropertyValue('--match-group-reading')),
+          natural,
           // 후리가나 여유(한쪽) — 지금 글자 크기 기준
           ruby: parseFloat(getComputedStyle(wordBox).paddingLeft),
           room,
@@ -1796,6 +1911,35 @@ function matchPairsLongMeasure() {
           lines: lines.length,
           startSpread: Math.max(...lines.map((x) => x.l)) - Math.min(...lines.map((x) => x.l)),
           blockOff: Math.abs((L + Rr) / 2 - (O.left + O.right) / 2),
+          // 칸(칠한 면) 가운데에서 — 바깥 칸이 글 자리를 다 쓰면 왼쪽 빈 조각이 줄어 칸 왼쪽으로 쏠린다(이슈 #37).
+          // 낱말 상자의 왼쪽 틈 - 오른쪽 틈(금칙과 무관한 폭 셈)과 실제 줄 덩이의 칸 가운데 어긋남(금칙 포함)
+          boxGap: (() => {
+            const B = wordBox.getBoundingClientRect();
+            return Math.abs(B.left - F.left - (F.right - B.right));
+          })(),
+          tileOff: Math.abs((L + Rr) / 2 - (F.left + F.right) / 2),
+          // 줄마다 가운데(이슈 #38): 줄 가운데끼리의 차이 · 상자(후리가나 여백 안) 가운데에서 가장 먼 줄 · 상자 가운데의 칸 가운데 어긋남(+ 오른쪽)
+          lineSpread: Math.max(...lines.map((x) => (x.l + x.r) / 2)) - Math.min(...lines.map((x) => (x.l + x.r) / 2)),
+          lineBoxOff: (() => {
+            const B = wordBox.getBoundingClientRect();
+            const c = (B.left + B.right) / 2;
+            return Math.max(...lines.map((x) => Math.abs((x.l + x.r) / 2 - c)));
+          })(),
+          boxTileOff: (() => {
+            const B = wordBox.getBoundingClientRect();
+            return (B.left + B.right) / 2 - (F.left + F.right) / 2;
+          })(),
+          // 도장 자리(choice.keySize) - 왼쪽 여백(space.1)
+          keyGap: pr - parseFloat(cs.paddingLeft),
+          // 발음 줄 폭(글 그대로) · 줄 바꾼 낱말 상자의 가장 큰 폭(칸 - 2 × 도장 자리 + 반 글자)
+          pronW: (() => {
+            const p = wordBox.parentElement!.querySelector('.pron');
+            if (!p) return 0;
+            const range = document.createRange();
+            range.selectNodeContents(p);
+            return range.getBoundingClientRect().width;
+          })(),
+          evenCap: F.width - 2 * pr + parseFloat(getComputedStyle(wordBox).fontSize) / 2,
           outText: Math.max(F.left - inkL, inkR - F.right),
           intoKey: inkR - (F.right - pr),
           furiOff: furiOff(wordBox),
@@ -1810,6 +1954,13 @@ async function matchPairsLongChecks(browser: Browser, label: string) {
   const problems: string[] = [];
   const notes: string[] = [];
   let maxOff = 0;
+  let maxTileOff = 0;
+  // 칸 가운데 검사를 실제로 받은 칸 수 — 전체 · 후리가나 여유가 있는 칸(max-width 식의 후리가나 여백 갈래)
+  let centerChecked = 0;
+  let centerCheckedRuby = 0;
+  // 줄마다 가운데 검사를 받은 줄 바꾼 비네모 낱말 수(이슈 #38) · 상자 가운데의 칸 가운데 어긋남 가장 큼
+  let phraseChecked = 0;
+  let maxPhraseOff = 0;
   type M = Awaited<ReturnType<typeof matchPairsLongMeasure>>;
   const check = (m: M, box: M['boxes'][number], name: string) => {
     for (const c of box.cells) {
@@ -1820,12 +1971,36 @@ async function matchPairsLongChecks(browser: Browser, label: string) {
       const fs = box.rootW >= m.boundary - 0.01 && need(m.ja) <= c.room + 0.01 ? m.ja : m.body;
       if (Math.abs(c.fs - fs) > 0.01) problems.push(`${n} 글자 크기 ${c.fs} (기대 ${fs}, 글 자리 ${c.room.toFixed(1)})`);
       if (c.fw !== '500') problems.push(`${n} 굵기 ${c.fw} (jaLine 500 이어야)`);
-      const one = need(fs) <= c.room + 0.01;
-      if (one && c.lines !== 1) problems.push(`${n} 들어가는데 ${c.lines}줄`);
-      if (!one && c.lines < 2) problems.push(`${n} 안 들어가는데 ${c.lines}줄`);
-      if (c.startSpread > 0.5) problems.push(`${n} 줄 시작이 ${c.startSpread.toFixed(1)}px 어긋남`);
+      // 라틴 글자가 섞인 낱말은 한 글자 = 1em 이 아니라 실제 폭으로 — 들어가면 한 줄(중간에서 끊지 않음), 안 들어갈 때만 끊는다(이슈 #37)
+      // 라틴 낱말의 한 줄 폭은 따로 잰 값이라 글 자리와 0.5px 안쪽으로 붙으면 어느 쪽이든 맞다고 본다
+      const one = c.square ? need(fs) <= c.room + 0.01 : c.natural <= c.room - 0.5;
+      const two = c.square ? !one : c.natural > c.room + 0.5;
+      if (one && c.lines !== 1) problems.push(`${n} 들어가는데 ${c.lines}줄${c.square ? '' : `(한 줄 폭 ${c.natural.toFixed(1)}, 글 자리 ${c.room.toFixed(1)})`}`);
+      if (two && c.lines < 2) problems.push(`${n} 안 들어가는데 ${c.lines}줄`);
+      // 네모 글자 낱말은 줄 시작을 맞추고, 그 밖의 낱말(띄어 쓴 라틴 구 등)은 줄마다 가운데(이슈 #38)
+      if (c.square && c.startSpread > 0.5) problems.push(`${n} 줄 시작이 ${c.startSpread.toFixed(1)}px 어긋남`);
+      if (!c.square && c.lines > 1) {
+        phraseChecked++;
+        maxPhraseOff = Math.max(maxPhraseOff, Math.abs(c.boxTileOff));
+        if (c.lineSpread > 1.5) problems.push(`${n} 줄 가운데끼리 ${c.lineSpread.toFixed(1)}px 어긋남(줄마다 가운데여야)`);
+        if (c.lineBoxOff > 1.5) problems.push(`${n} 줄이 상자 가운데에서 ${c.lineBoxOff.toFixed(1)}px 벗어남`);
+        // 상자가 글 자리를 다 쓰므로 칸 가운데에서 왼쪽으로 (도장 자리 - 왼쪽 여백) ÷ 2 까지 비킨다(styles.css match-word 의 hako-debt)
+        if (Math.abs(c.boxTileOff) > c.keyGap / 2 + 0.5) problems.push(`${n} 줄 바꾼 상자가 칸 가운데에서 ${c.boxTileOff.toFixed(1)}px(${(c.keyGap / 2).toFixed(1)} 넘음)`);
+      }
       // 금칙으로 첫 줄이 짧아지면 덩이가 반 글자 이내로 치우친다(styles.css match-word 의 hako-debt)
       if (c.blockOff > c.fs / 2 + 0.5) problems.push(`${n} 글 덩이가 가운데에서 ${c.blockOff.toFixed(1)}px 벗어남(반 글자 ${(c.fs / 2).toFixed(1)} 넘음)`);
+      // 줄을 바꾼 가나 · 한자 낱말의 상자는 칸 가운데 — 좌우 틈 차이가 반 글자 이내(이슈 #37). 금칙으로 짧아진 첫 줄은 위 blockOff 가 따로 본다.
+      // 한 줄 낱말 · 라틴 낱말은 전처럼 도장이 없는 왼쪽 여백을 줄여 쓸 수 있다.
+      // 발음 줄이 상자 상한보다 넓은 칸은 뺀다 — 바깥 칸이 발음 줄 폭으로 넓어져 왼쪽으로 쏠리는 것은 알려진 한계(styles.css match-word 의 hako-debt).
+      // 후리가나 한자 묶음이 상한보다 넓은 칸도 뺀다 — 상자가 묶음 폭까지 넓어진다(같은 hako-debt). 이런 칸도 도장 자리 침범(intoKey)은 아래에서 본다
+      if (c.square && c.lines > 1 && c.pronW <= c.evenCap + 0.5 && (c.group + c.groupReading * m.rubyTrack) * c.fs + 2 * c.ruby <= c.evenCap + 0.5) {
+        maxTileOff = Math.max(maxTileOff, c.tileOff);
+        centerChecked++;
+        if (c.ruby > 0) centerCheckedRuby++;
+        if (c.boxGap > c.fs / 2 + 0.5) problems.push(`${n} 줄 바꾼 덩이의 좌우 틈이 ${c.boxGap.toFixed(1)}px 다름(반 글자 ${(c.fs / 2).toFixed(1)} 넘음)`);
+        // 실제 줄 덩이: 상자 여유(반 글자 → 가운데에서 1/4) + 금칙으로 짧아진 첫 줄(가운데에서 1/2) = 3/4 글자까지
+        if (c.tileOff > c.fs * 0.75 + 0.5) problems.push(`${n} 줄 바꾼 덩이가 칸 가운데에서 ${c.tileOff.toFixed(1)}px 벗어남(3/4 글자 ${(c.fs * 0.75).toFixed(1)} 넘음)`);
+      }
       if (c.outText > 0.5) problems.push(`${n} 글 · 후리가나가 칸 밖으로 ${c.outText.toFixed(1)}px`);
       if (c.intoKey > 0.5) problems.push(`${n} 글 · 후리가나가 도장 자리 안으로 ${c.intoKey.toFixed(1)}px`);
       if (c.furiOff > 0.5) problems.push(`${n} 후리가나가 한자 가운데에서 ${c.furiOff.toFixed(1)}px 벗어남`);
@@ -1846,6 +2021,8 @@ async function matchPairsLongChecks(browser: Browser, label: string) {
     const card = m.boxes.find((b) => b.want === 318)?.cells ?? [];
     if (density === 'app' && card.find((c) => c.text === 'はじめまして')?.lines !== 1) problems.push('318px(칸 153) はじめまして 가 한 줄이 아님');
     if (density === 'app' && card.find((c) => c.text === 'こんにちは')?.fs !== m.ja) problems.push('318px(칸 153) こんにちは 가 jaLine 크기가 아님');
+    // 이슈 #37: 같은 칸의 consonant(라틴 9글자)는 body 한 줄 — 「consona / nt」 로 끊기지 않는다
+    if (density === 'app' && card.find((c) => c.text === 'consonant')?.lines !== 1) problems.push('318px(칸 153) consonant 가 한 줄이 아님');
     // 줄 머리 후리가나가 넓은 낱말(承)이 줄을 바꾸는 칸이 적어도 하나 있어야 여유를 본 셈이다
     if (!m.boxes.some((b) => b.cells.some((c) => c.ruby > 1 && c.lines > 1))) problems.push(`${D}후리가나 여유가 있는 낱말이 줄을 바꾸는 칸이 없음`);
     // 첫 칸의 폭을 바꿔 가며 — 296 경계 앞뒤와 더 좁은 폭
@@ -1869,8 +2046,12 @@ async function matchPairsLongChecks(browser: Browser, label: string) {
   if (errors.length) problems.push(`${D}콘솔 오류 ${errors.join(' | ')}`);
   await close();
   }
+  // 검사가 헛돌지 않았는지 — 후리가나 여유가 있고 줄을 바꾼 가나 · 한자 칸이 가운데 검사를 받아야 한다(「긴 낱말」 예제의 一生懸命に頑張ります)
+  // 띄어 쓴 라틴 구가 줄을 바꾸는 칸이 「긴 낱말」 예제(This is a pen. · nice to meet you.)에 있어야 줄마다 가운데를 본 셈이다
+  if (!phraseChecked) problems.push('줄 바꾼 라틴 구가 줄마다 가운데 검사를 받지 않음');
+  if (!centerCheckedRuby) problems.push(`후리가나 여유가 있는 줄 바꾼 칸이 가운데 검사를 받지 않음(검사한 칸 ${centerChecked})`);
   if (problems.length) fail(`${label} MatchPairs 긴 낱말: ${problems.join(', ')}`);
-  else ok(`${label} MatchPairs 긴 낱말: 들어가는 낱말은 jaLine 그대로 · 칸에 안 들어가는 낱말만 body 한 줄 · body 로도 안 들어가면 줄 시작이 같은 덩이로 가운데(± 반 글자, 가장 큼 ${maxOff.toFixed(1)}px) · 굵기 500 · 글 · 후리가나가 칸 · 도장 자리 안 · 후리가나 한자 위 가운데 · app · site · admin (폭:글자 수 크기/줄 ${notes.join(' ')})`);
+  else ok(`${label} MatchPairs 긴 낱말: 들어가는 낱말은 jaLine 그대로 · 칸에 안 들어가는 낱말만 body 한 줄 · body 로도 안 들어가면 네모 글자 낱말은 줄 시작이 같은 덩이로 가운데(± 반 글자, 가장 큼 ${maxOff.toFixed(1)}px · 줄 바꾼 덩이는 칸 가운데에서도 좌우 틈 차이 반 글자 이내 — 금칙 포함 실제 줄 어긋남 3/4 글자 이내, 가장 큼 ${maxTileOff.toFixed(1)}px, 검사한 칸 ${centerChecked} · 그중 후리가나 여유 ${centerCheckedRuby}; 줄 바꾼 라틴 구 줄마다 가운데 ${phraseChecked}칸, 상자의 칸 가운데 어긋남 가장 큼 ${maxPhraseOff.toFixed(1)}px) · 굵기 500 · 글 · 후리가나가 칸 · 도장 자리 안 · 후리가나 한자 위 가운데 · app · site · admin (폭:글자 수 크기/줄 ${notes.join(' ')})`);
 }
 
 if (targets.includes('/learning/match-pairs')) {

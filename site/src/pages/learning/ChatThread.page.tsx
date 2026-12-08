@@ -90,6 +90,82 @@ function WithComposer() {
   );
 }
 
+// 넓은 화면 — 굴림 칸은 상자 폭 그대로, 메시지와 입력 줄만 가운데 칸으로.
+// 상대 말도 늘 보인다 — 「글자로 보기」를 누르면 그 말풍선까지 굴러가며 앞쪽 불러오기가 돌아 예제가 들썩인다
+const COLUMN_START: ChatMessage[] = (
+  [
+    ...START,
+    { id: 'm4', side: 'me', line: 'サッカーをしたよ。', meaning: '축구를 했어.', time: '오후 4:12' },
+    { id: 'm5', side: 'other', name: '하루', avatarText: '春', line: REPLIES[0]!, time: '오후 4:12' },
+    { id: 'm6', side: 'me', line: '{試合|しあい}にも{出|で}たよ！', meaning: '시합에도 나갔어!', time: '오후 4:13' },
+    { id: 'm7', side: 'other', name: '하루', avatarText: '春', line: REPLIES[1]!, time: '오후 4:13' },
+  ] satisfies ChatMessage[]
+).map((x) => (x.side === 'other' ? { ...x, revealable: false } : x));
+
+// 앞쪽 대화 — 여섯 개씩 두 묶음 뒤에 끝
+const columnOlder = (round: number): ChatMessage[] =>
+  Array.from({ length: 6 }, (_, i) => ({
+    id: `col-old-${round}-${i}`,
+    ...(i % 2 ? { side: 'me' as const } : { side: 'other' as const, name: '하루', avatarText: '春', revealable: false }),
+    line: `メッセージ ${round}-${i + 1}`,
+  }));
+
+// 답은 받는 대로 같은 말풍선에 이어 붙는다(스트리밍)
+const STREAMED = 'すごいね！試合に出られたなんて、本当によかったね。次の試合はいつ？私もお弁当を作って、応援に行きたいな。';
+
+function ColumnDemo() {
+  const [messages, setMessages] = useState(COLUMN_START);
+  const [typing, setTyping] = useState<string | undefined>();
+  const [streaming, setStreaming] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'end'>('idle');
+  // 스모크 검사 전용 — 숨은 버튼(data-smoke-column-toggle)으로 메시지 칸을 껐다 켠다. 화면에도 화면 읽기에도 나오지 않는다
+  const [column, setColumn] = useState(true);
+  const round = useRef(2);
+  const n = useRef(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
+  const loadOlder = () => {
+    setStatus('loading');
+    later(1200, () => {
+      const r = round.current--;
+      setMessages((cur) => [...columnOlder(r), ...cur]);
+      setStatus(r === 1 ? 'end' : 'idle');
+    });
+  };
+  const send = (line: string) => {
+    const id = `col-${n.current++}`;
+    setMessages((cur) => [...cur, { id: `${id}-me`, side: 'me', line, time: '오후 4:14' }]);
+    setTyping('하루');
+    later(1600, () => {
+      setTyping(undefined);
+      setStreaming(true);
+      setMessages((cur) => [...cur, { id, side: 'other', name: '하루', avatarText: '春', revealable: false, line: '', time: '오후 4:14' }]);
+      const steps = Math.ceil(STREAMED.length / 3);
+      for (let k = 1; k <= steps; k++) later(60 * k, () => setMessages((cur) => cur.map((x) => (x.id === id ? { ...x, line: STREAMED.slice(0, 3 * k) } : x))));
+      later(60 * steps + 60, () => setStreaming(false));
+    });
+  };
+  return (
+    <div className="contents" data-smoke-column={streaming ? 'streaming' : 'idle'}>
+      <ChatThread
+        className="h-120 w-full rounded-lg border border-border bg-bg"
+        contentClassName={column ? 'max-w-(--sheet-max-width)' : undefined}
+        messages={messages}
+        typing={typing}
+        onLoadOlder={loadOlder}
+        olderStatus={status}
+        composer={
+          <div className="border-t border-border">
+            <ChatComposer className="mx-auto max-w-(--sheet-max-width)" onSend={send} disabled={!!typing || streaming} placeholder="日本語で話してみよう" />
+          </div>
+        }
+      />
+      <button type="button" hidden data-smoke-column-toggle onClick={() => setColumn((c) => !c)} />
+    </div>
+  );
+}
+
 // 일반 채팅 — 날짜 · 시각 글자는 실제로는 정한 시간대 · 언어로 만들어 넘긴다
 const PLAIN_START: ChatMessage[] = [
   { id: 'p1', side: 'other', name: '지민', avatarText: '지', divider: '11월 26일 수요일', line: '내일 스터디 몇 시에 해?', time: '오후 9:12' },
@@ -618,6 +694,44 @@ TChatThread(
           }}
         >
           <TransientDemo />
+        </Example>
+        <Example
+          title="넓은 화면에서 가운데 칸 (contentClassName)"
+          description="넓은 화면에서 메시지만 가운데 칸에 모으려면 ChatThread 를 좁히지 말고 contentClassName 에 토큰 폭을 줍니다. className 으로 ChatThread 를 좁히면 스크롤 막대가 칸 옆으로 들어오고, 양옆 여백에서는 휠로 스크롤되지 않습니다. contentClassName 은 앞쪽 불러오기 · 말 · 입력 중을 감싸는 칸에 붙고, 스크롤은 상자 폭 그대로라 막대는 오른쪽 끝에 있고 양옆 여백에서도 굴러갑니다. 「새 메시지 보기」는 칸 가운데에 뜹니다. 입력 줄은 부품 밖이라 composer 안에서 가운데를 맞춥니다. contentClassName 에는 폭(max-w-*)만 주고, 처음부터 같은 값을 줍니다 — 최대 폭은 좁은 화면에서 아무 일도 하지 않으니 화면 폭에 따라 넣었다 뺄 필요가 없습니다. 주지 않으면 지금 모양 그대로입니다. 보내 보면 하루가 입력 중이었다가 답을 이어 쓰고, 위로 올리면 앞쪽 대화를 불러옵니다."
+          code={{
+            web: `<ChatThread
+  className="h-full"                            // 상자(스크롤)는 화면 폭 그대로
+  contentClassName="max-w-(--sheet-max-width)"  // 메시지만 가운데 칸으로 (토큰 폭)
+  messages={messages}
+  composer={
+    <div className="border-t border-border">
+      <ChatComposer className="mx-auto max-w-(--sheet-max-width)" onSend={send} />
+    </div>
+  }
+/>`,
+            swift: `// 같은 일: ScrollView 는 화면 폭 그대로, 안쪽 말 묶음만 폭을 제한해 가운데로
+// TenseigoSheet.maxWidth 는 네이티브 토큰 내보내기와 함께 따라올 이름
+TChatThread(messages: messages, contentMaxWidth: TenseigoSheet.maxWidth) {
+  TChatComposer(text: $draft, onSend: send)
+    .frame(maxWidth: TenseigoSheet.maxWidth)
+}
+// 부품 안: ScrollView { LazyVStack { … }.frame(maxWidth: contentMaxWidth).frame(maxWidth: .infinity) }`,
+            kotlin: `// 같은 일: LazyColumn 은 화면 폭 그대로, 아이템만 폭을 제한해 가운데로
+// TenseigoSheet.maxWidth 는 네이티브 토큰 내보내기와 함께 따라올 이름
+TChatThread(
+  messages = messages,
+  contentMaxWidth = TenseigoSheet.maxWidth,
+  composer = {
+    TChatComposer(
+      value = draft, onValueChange = { draft = it }, onSend = ::send,
+      modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = TenseigoSheet.maxWidth),
+    )
+  },
+)
+// 부품 안: LazyColumn(Modifier.fillMaxSize(), horizontalAlignment = CenterHorizontally) { items(…) { Row(Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()) } }`,
+          }}
+        >
+          <ColumnDemo />
         </Example>
       </Section>
       <Section title="속성">

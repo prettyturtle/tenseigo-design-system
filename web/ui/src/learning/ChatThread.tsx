@@ -85,7 +85,15 @@ export interface ChatThreadProps {
   olderStatus?: LoadMoreStatus;
   /** 화면이 뜬 뒤 뒤에 붙은 말이 아래에서 올라오며 나타난다(한 번에 여럿이면 차례로). 처음 그림 · 앞에 붙인 말은 움직이지 않는다 (기본 false) */
   animateNew?: boolean;
+  /** 바깥 상자(굴림 칸 포함)의 class */
   className?: string;
+  /**
+   * 메시지 칸의 class — 주면 굴림 칸 안 내용(앞쪽 불러오기 · 말 · 입력 중)을 가운데 칸(mx-auto w-full)이 감싸고 이 class 가 붙는다. 보통 토큰 폭 `max-w-(--sheet-max-width)`.
+   * 굴림 칸은 바깥 상자 폭 그대로라 스크롤 막대는 오른쪽 끝, 양옆 여백에서도 굴러간다. 안 주면 지금 그대로.
+   * 폭(max-w-*)만 준다 — position · transform · overflow · 위아래 여백은 앞쪽 불러오기의 자리 보정과 맨 아래 따라가기를 흔든다.
+   * 처음부터 같은 class 를 준다 — max-w 는 좁은 화면에서 아무 일도 안 하니 화면 폭에 따라 넣었다 뺄 필요가 없다(빼도 감싸는 칸은 남는다)
+   */
+  contentClassName?: string;
 }
 
 /** 맨 아래에서 이만큼 안이면 붙어 있다고 본다 (space.12) */
@@ -255,6 +263,7 @@ export function ChatThread({
   olderStatus,
   animateNew = false,
   className,
+  contentClassName,
 }: ChatThreadProps) {
   const t = useUiText();
   const m = useMotionTokens();
@@ -273,6 +282,9 @@ export function ChatThread({
   // onLoadOlder 를 한 번 받으면 구조를 고정한다 — 넣었다 빼도 log 가 새로 만들어지지 않게(끝나면 빼지 말고 olderStatus="end")
   const [withOlder, setWithOlder] = useState(onLoadOlder !== undefined);
   if (!withOlder && onLoadOlder) setWithOlder(true);
+  // 메시지 칸도 한 번 받으면 감싸는 칸을 계속 둔다 — 넣었다 빼도 log 가 새로 만들어지지 않게
+  const [wrapped, setWrapped] = useState(!!contentClassName);
+  if (!wrapped && contentClassName) setWrapped(true);
   // 처음 그린 첫 말부터가 log — 나중에 앞에 붙인 말은 log 밖에 둔다
   const [liveFrom, setLiveFrom] = useState(first);
   // 지난 그림의 log 말들 — liveFrom 말이 지워졌을 때 이어 받을 말을 고른다
@@ -338,7 +350,7 @@ export function ChatThread({
     ro.observe(box);
     if (olderList.current) ro.observe(olderList.current);
     return () => ro.disconnect();
-  }, [withOlder]);
+  }, [withOlder, wrapped]);
 
   const older = withOlder ? (onLoadOlder ? (olderStatus ?? 'idle') : 'end') : undefined;
   // 맨 위 「불러오는 중」 줄이 생기거나 없어질 때 — 그 줄이 보이는 영역 위면 보던 자리를 지키고, 보이면(맨 위를 보는 중) 지금 자리를 기준으로
@@ -479,37 +491,51 @@ export function ChatThread({
     </div>
   );
 
+  const content = (
+    <>
+      {/* onLoadOlder 가 없으면 자식 차례를 예전 그대로 둔다(서버 그림의 id 가 바뀌지 않게) */}
+      {older ? (
+        <>
+          {/* 늘 그려 둔다 — end 가 되며 새로 생긴 칸은 읽어 주지 않는 화면 읽기가 있다. 글은 end 일 때만(그 전엔 LoadMore 가 읽는다) */}
+          <p role="status" className="sr-only">
+            {older === 'end' && olderAdded > 0 && fill(t.loadMoreLoaded, { n: olderAdded })}
+          </p>
+          {older !== 'end' && <LoadMore status={older} onLoadMore={askOlder} count={split} errorLabel={t.chatOlderError} />}
+          <div ref={olderList} className={cn('flex min-w-0 flex-col gap-4', split > 0 && 'mb-4')}>
+            {messages.slice(0, split).map(renderMessage)}
+          </div>
+          {logView}
+        </>
+      ) : (
+        logView
+      )}
+      {typing && (
+        <div className="mt-4">
+          <div aria-hidden>
+            {textOther ? <TypingDots /> : <SpeakerBubble name={typing} line="" revealable={false} className="w-fit max-w-[88%]" footer={<TypingDots />} />}
+          </div>
+          <span role="status" className="sr-only">
+            {fill(t.chatTyping, { name: typing })}
+          </span>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div className={cn('flex min-h-0 min-w-0 flex-col', className)}>
       <div className="relative min-h-0 flex-1">
-        {/* relative — 안쪽 화면 읽기 전용(sr-only · absolute) 요소의 기준점이 이 칸이 되어 칸 밖으로 새지 않는다 */}
-        <div ref={scroller} onScroll={onScroll} onWheel={userScroll} onTouchStart={userScroll} className="relative h-full overflow-y-auto overscroll-contain px-4 py-4">
-          {/* onLoadOlder 가 없으면 자식 차례를 예전 그대로 둔다(서버 그림의 id 가 바뀌지 않게) */}
-          {older ? (
-            <>
-              {/* 늘 그려 둔다 — end 가 되며 새로 생긴 칸은 읽어 주지 않는 화면 읽기가 있다. 글은 end 일 때만(그 전엔 LoadMore 가 읽는다) */}
-              <p role="status" className="sr-only">
-                {older === 'end' && olderAdded > 0 && fill(t.loadMoreLoaded, { n: olderAdded })}
-              </p>
-              {older !== 'end' && <LoadMore status={older} onLoadMore={askOlder} count={split} errorLabel={t.chatOlderError} />}
-              <div ref={olderList} className={cn('flex min-w-0 flex-col gap-4', split > 0 && 'mb-4')}>
-                {messages.slice(0, split).map(renderMessage)}
-              </div>
-              {logView}
-            </>
-          ) : (
-            logView
-          )}
-          {typing && (
-            <div className="mt-4">
-              <div aria-hidden>
-                {textOther ? <TypingDots /> : <SpeakerBubble name={typing} line="" revealable={false} className="w-fit max-w-[88%]" footer={<TypingDots />} />}
-              </div>
-              <span role="status" className="sr-only">
-                {fill(t.chatTyping, { name: typing })}
-              </span>
-            </div>
-          )}
+        {/* relative — 안쪽 화면 읽기 전용(sr-only · absolute) 요소의 기준점이 이 칸이 되어 칸 밖으로 새지 않는다.
+            메시지 칸이 있으면 스크롤 막대 자리를 양쪽에 같게 두어 칸 가운데가 「새 메시지 보기」 · 바깥 입력 줄의 가운데와 맞는다 */}
+        <div
+          ref={scroller}
+          onScroll={onScroll}
+          onWheel={userScroll}
+          onTouchStart={userScroll}
+          className={cn('relative h-full overflow-y-auto overscroll-contain px-4 py-4', contentClassName && '[scrollbar-gutter:stable_both-edges]')}
+        >
+          {/* 메시지 칸은 position 을 두지 않는다 — 앞쪽 말 칸의 offsetTop · sr-only 의 기준이 그대로 굴림 칸이다 */}
+          {wrapped ? <div className={cn('mx-auto w-full', contentClassName)}>{content}</div> : content}
         </div>
         {unread && (
           <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
