@@ -19,7 +19,8 @@ final class ChatComposerBoxUITests: XCTestCase {
     XCTAssertTrue(photo.waitForExistence(timeout: 2), "앞 도구(사진 추가)가 없습니다")
 
     let before = span(field, photo)
-    let photoTop = photo.frame.minY
+    // 칸 기준 자리 — 키보드가 뜨면 화면이 통째로 밀려 올라가기도 한다(iOS 26)
+    let photoTop = photo.frame.minY - field.frame.minY
     XCTAssertLessThan(photo.frame.minY, field.frame.maxY, "빈 칸인데 도구가 칸 아래에 있습니다 — 처음은 한 줄이어야 합니다")
 
     field.tap()
@@ -32,7 +33,7 @@ final class ChatComposerBoxUITests: XCTestCase {
     field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: long.count))
     settle()
     XCTAssertEqual(span(field, photo), before, accuracy: 1, "글을 다 지웠는데 처음 한 줄 높이로 돌아오지 않았습니다")
-    XCTAssertEqual(photo.frame.minY, photoTop, accuracy: 1, "글을 다 지웠는데 앞 도구가 제자리로 돌아오지 않았습니다")
+    XCTAssertEqual(photo.frame.minY - field.frame.minY, photoTop, accuracy: 1, "글을 다 지웠는데 앞 도구가 제자리로 돌아오지 않았습니다")
   }
 
   /// 칸과 앞 도구를 함께 감싸는 높이 — 한 줄이면 도구 높이, 두 줄이면 칸 위부터 도구 아래까지
