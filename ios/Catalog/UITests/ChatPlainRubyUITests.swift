@@ -24,7 +24,8 @@ final class ChatPlainRubyUITests: XCTestCase {
 
     try app.performAccessibilityAudit(for: [.contrast, .textClipped, .dynamicType, .elementDetection]) { issue in
       // 이 테스트는 섞은 설명 줄만 본다 — 페이지의 다른 줄은 카탈로그 페이지 검사가 맡는다
-      guard let e = issue.element else { return false }
+      // 요소를 짚지 못한 결과는 이 줄의 것인지 알 수 없다(iOS 26 의 글자 인식 — ios/Catalog/A11Y-AUDIT.md 규칙 20)
+      guard let e = issue.element else { return issue.auditType == .elementDetection }
       return !e.label.hasPrefix("자기소개에서는")
     }
 
