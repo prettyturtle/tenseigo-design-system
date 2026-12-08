@@ -866,17 +866,19 @@ async function chatColumnChecks(browser: Browser, label: string) {
     // 앞쪽 불러오기 — 붙인 뒤 보던 말이 제자리
     await scroller('top');
     await page.waitForTimeout(100);
-    const top0 = await demo.evaluate((d) => {
+    // 붙기 전 앞쪽 말 수를 함께 받아, 마운트 때 미리 불러온 묶음이 있어도 실제로 붙는 순간을 지나서 잰다
+    const { top: top0, n: older0 } = await demo.evaluate((d) => {
       const a = d.querySelector<HTMLElement>('[role=log] > *')!;
       a.dataset.smokeAnchor = '1';
-      return a.getBoundingClientRect().top;
+      return { top: a.getBoundingClientRect().top, n: d.querySelector('[role=log]')?.previousElementSibling?.childElementCount ?? 0 };
     });
-    await page.waitForFunction(() => (document.querySelector('[data-smoke-column] [role=log]')?.previousElementSibling?.childElementCount ?? 0) >= 6);
+    await page.waitForFunction((n) => (document.querySelector('[data-smoke-column] [role=log]')?.previousElementSibling?.childElementCount ?? 0) > n, older0);
     await page.waitForTimeout(400);
     const top1 = await demo.evaluate((d) => d.querySelector('[data-smoke-anchor]')!.getBoundingClientRect().top);
     if (Math.abs(top1 - top0) > 1) problems.push(`가운데 칸에서 앞쪽을 붙인 뒤 보던 말이 ${(top1 - top0).toFixed(1)}px 움직임`);
 
     // 칸을 껐다 켠 뒤(켬 → 끔 → 켬) 스트리밍 — 같은 말풍선이 길어져도 맨 아래를 따라간다
+    // hako-debt: 데모가 칸을 준 채 시작해 「안 줌 → 줌」 첫 감싸기(log 를 다시 만드는 경우)의 ResizeObserver 재연결은 이 단계가 못 본다, 그 회귀가 나오면 key 로 새로 띄우는 숨은 버튼을 더해 검사한다
     for (let i = 0; i < 2; i++) {
       await demo.evaluate((d) => d.querySelector<HTMLButtonElement>('[data-smoke-column-toggle]')!.click());
       await page.waitForTimeout(200);
