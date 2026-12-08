@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'ChatThread 에 메시지 칸 class contentClassName 을 더했습니다 — 넓은 화면에서 부품을 좁히지 않고 메시지만 가운데 칸(예: max-w-(--sheet-max-width))에 모읍니다. 스크롤 막대는 오른쪽 끝에 남고 양옆 여백에서도 굴러가며, 「새 메시지 보기」는 칸 가운데에 뜹니다. 주지 않으면 지금 모양 그대로입니다', page: '/learning/chat-thread' },
+    ],
+  },
+  {
     version: '0.11.2',
     date: '2026-12-07',
     items: [

@@ -805,6 +805,104 @@ async function chatChecks(browser: Browser, label: string) {
   await close();
 }
 
+// 넓은 화면 가운데 칸(contentClassName, #39) — 굴림 칸은 상자 폭 그대로 · 칸과 입력 줄의 폭 · 가운데가 같음 · 여백에서 휠로 굴러감 ·
+// 앞쪽을 붙여도 보던 자리 · 칸을 껐다 켠 뒤에도 스트리밍으로 길어지는 말을 따라 내려감
+async function chatColumnChecks(browser: Browser, label: string) {
+  const { page, errors, close } = await open(browser, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: true });
+  page.setDefaultTimeout(8000);
+  const problems: string[] = [];
+  try {
+    await go(page, '/learning/chat-thread');
+    const demo = page.locator('[data-smoke-column]');
+    await demo.evaluate((d) => d.closest('figure')!.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(300);
+    const geo = () =>
+      demo.evaluate((d) => {
+        const sc = d.querySelector('[role=log]')!.closest<HTMLElement>('.overflow-y-auto')!;
+        const root = sc.parentElement!.parentElement!;
+        const col = sc.firstElementChild!;
+        // 입력 자리(shrink-0) > 테두리 칸 > ChatComposer
+        const composer = root.lastElementChild!.firstElementChild!.firstElementChild!;
+        const r = (e: Element) => e.getBoundingClientRect();
+        const mid = (b: DOMRect) => b.left + b.width / 2;
+        return {
+          scRight: r(sc).right,
+          rootRight: r(root).right - parseFloat(getComputedStyle(root).borderRightWidth),
+          colW: r(col).width,
+          colMax: parseFloat(getComputedStyle(col).maxWidth),
+          composerW: r(composer).width,
+          colMid: mid(r(col)),
+          composerMid: mid(r(composer)),
+          marginX: (r(sc).left + r(col).left) / 2,
+          midY: r(sc).top + sc.clientHeight / 2,
+        };
+      });
+    // 굴림 칸 — 맨 아래 · 맨 위로 보내거나(bottom · top) 값을 읽는다
+    const scroller = (op: 'bottom' | 'top' | 'scrollTop' | 'scrollHeight' | 'gap') =>
+      demo.evaluate((d, o) => {
+        const sc = d.querySelector('[role=log]')!.closest<HTMLElement>('.overflow-y-auto')!;
+        if (o === 'bottom') sc.scrollTop = sc.scrollHeight;
+        if (o === 'top') sc.scrollTop = 0;
+        return o === 'scrollHeight' ? sc.scrollHeight : o === 'gap' ? sc.scrollHeight - sc.scrollTop - sc.clientHeight : sc.scrollTop;
+      }, op);
+    const g = await geo();
+    if (Math.abs(g.scRight - g.rootRight) > 1) problems.push(`굴림 칸 오른쪽 끝이 상자 안쪽 끝과 ${(g.rootRight - g.scRight).toFixed(1)}px 떨어짐`);
+    if (Math.abs(g.colW - g.colMax) > 1) problems.push(`메시지 칸 폭 ${g.colW.toFixed(1)} (max-width ${g.colMax})`);
+    if (Math.abs(g.colW - g.composerW) > 1) problems.push(`메시지 칸 폭 ${g.colW.toFixed(1)} ≠ 입력 줄 폭 ${g.composerW.toFixed(1)}`);
+    if (Math.abs(g.colMid - g.composerMid) > 1) problems.push(`메시지 칸 가운데가 입력 줄 가운데와 ${(g.colMid - g.composerMid).toFixed(1)}px 어긋남`);
+
+    // 왼쪽 여백에서 휠 — 그 자리가 굴림 칸이고 위로 굴러간다
+    await scroller('bottom');
+    await page.waitForTimeout(300);
+    const st0 = await scroller('scrollTop');
+    const hit = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.matches('.overflow-y-auto'), [g.marginX, g.midY]);
+    if (!hit) problems.push('왼쪽 여백 자리가 굴림 칸이 아님');
+    await page.mouse.move(g.marginX, g.midY);
+    await page.mouse.wheel(0, -240);
+    await page.waitForTimeout(500);
+    const st1 = await scroller('scrollTop');
+    if (!(st1 < st0 - 1)) problems.push(`왼쪽 여백에서 휠을 굴려도 굴러가지 않음 (${st0} → ${st1})`);
+
+    // 앞쪽 불러오기 — 붙인 뒤 보던 말이 제자리
+    await scroller('top');
+    await page.waitForTimeout(100);
+    const top0 = await demo.evaluate((d) => {
+      const a = d.querySelector<HTMLElement>('[role=log] > *')!;
+      a.dataset.smokeAnchor = '1';
+      return a.getBoundingClientRect().top;
+    });
+    await page.waitForFunction(() => (document.querySelector('[data-smoke-column] [role=log]')?.previousElementSibling?.childElementCount ?? 0) >= 6);
+    await page.waitForTimeout(400);
+    const top1 = await demo.evaluate((d) => d.querySelector('[data-smoke-anchor]')!.getBoundingClientRect().top);
+    if (Math.abs(top1 - top0) > 1) problems.push(`가운데 칸에서 앞쪽을 붙인 뒤 보던 말이 ${(top1 - top0).toFixed(1)}px 움직임`);
+
+    // 칸을 껐다 켠 뒤(켬 → 끔 → 켬) 스트리밍 — 같은 말풍선이 길어져도 맨 아래를 따라간다
+    for (let i = 0; i < 2; i++) {
+      await demo.evaluate((d) => d.querySelector<HTMLButtonElement>('[data-smoke-column-toggle]')!.click());
+      await page.waitForTimeout(200);
+    }
+    if (Math.abs((await geo()).colW - g.colW) > 1) problems.push('칸을 다시 켰는데 폭이 처음과 다름');
+    await scroller('bottom');
+    await page.waitForTimeout(300);
+    await demo.locator('textarea').fill('うん！');
+    await demo.locator('textarea').press('Enter');
+    await page.waitForSelector('[data-smoke-column="streaming"]', { timeout: 4000 });
+    const h0 = await scroller('scrollHeight');
+    await page.waitForSelector('[data-smoke-column="idle"]', { timeout: 6000 });
+    await page.waitForTimeout(400);
+    const grown = (await scroller('scrollHeight')) - h0;
+    const gap = await scroller('gap');
+    if (grown < 20) problems.push(`스트리밍으로 ${grown}px 만 길어짐 — 검사가 그 경우를 못 봄`);
+    else if (gap > 1) problems.push(`칸을 껐다 켠 뒤 스트리밍으로 ${grown}px 길어진 말을 따라가지 않음 (맨 아래에서 ${gap.toFixed(1)}px)`);
+  } catch (e) {
+    problems.push(`멈춤 — ${(e as Error).message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`콘솔 오류 ${errors.join(' | ')}`);
+  if (problems.length) fail(`${label} 가운데 칸: ${problems.join(', ')}`);
+  else ok(`${label} 가운데 칸: 굴림 칸은 상자 끝까지 · 칸과 입력 줄의 폭 · 가운데 같음 · 여백에서 휠로 굴러감 · 앞쪽을 붙여도 보던 자리 · 칸을 껐다 켠 뒤에도 스트리밍을 따라 내려감`);
+  await close();
+}
+
 // 새 말 등장(animateNew) — 매 프레임 줄마다 투명도 · 세로 이동을 적어, 뒤에 붙은 말만 · 차례로 · 줄 높이 그대로 움직이는지 본다
 async function chatAnimateChecks(browser: Browser, label: string) {
   const problems: string[] = [];
@@ -1199,12 +1297,14 @@ console.log('▸ 대화 (Chromium · WebKit)');
 {
   const c = await chromium.launch({ channel: 'chrome' });
   await chatChecks(c, 'Chrome');
+  await chatColumnChecks(c, 'Chrome');
   await chatAnimateChecks(c, 'Chrome');
   await composerBoxChecks(c, 'Chrome');
   await c.close();
   try {
     const wk = await webkit.launch();
     await chatChecks(wk, 'WebKit');
+    await chatColumnChecks(wk, 'WebKit');
     await chatAnimateChecks(wk, 'WebKit');
     await composerBoxChecks(wk, 'WebKit');
     await wk.close();
