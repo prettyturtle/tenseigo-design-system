@@ -41,7 +41,7 @@ describe('MatchPairs 긴 낱말', () => {
       [...renderToStaticMarkup(h(MatchPairs, { pairs: list.map((word, i) => ({ id: String(i), word, meaning: '뜻' })) })).matchAll(/\bmatch-word\b[^"]*" style="[^"]*--match-square:(\d)/g)].map((m) => Number(m[1]));
     expect(square(['ありがとうございます', '{承|うけたまわ}っております', 'コーヒー', '「はい」'])).toEqual([1, 1, 1, 1]);
     // 결합 탁점(NFD) · 반탁점 · 이체자 선택자가 붙은 글자, 확장 B 한자도 한 글자 네모
-    expect(square(['\u304b\u3099', '\u304b\u309a', '\u845b\u{E0100}', '\u{20B9F}る'])).toEqual([1, 1, 1, 1]);
+    expect(square(['\u304b\u3099', '\u304b\u309a', '\u845b\u{E0100}', '\u{20B9F}る', '㈱', '㍻'])).toEqual([1, 1, 1, 1, 1, 1]);
     expect(square(['consonant', 'Tシャツ', '100円', 'thank you'])).toEqual([0, 0, 0, 0]);
     // 반각 가나 · 라틴 · 이모지 · 반각 부호
     expect(square(['\uff76', 'a', '\u{1F600}', 'T', 'はい!'])).toEqual([0, 0, 0, 0, 0]);

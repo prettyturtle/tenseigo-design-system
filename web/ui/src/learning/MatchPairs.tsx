@@ -46,7 +46,7 @@ type Side = 'word' | 'meaning';
  * --match-square 는 글자가 모두 1em 네모(가나 · 한자 · 전각 부호)인지 — 반각 부호 · 띄어쓰기가 하나라도 있으면 0 — 그때만 줄 폭을 한 글자 단위로 깎고 줄 시작을 맞춘다(이슈 #37, 라틴 낱말은 깎으면 중간에서 끊긴다). 그 밖의 낱말은 줄마다 가운데(이슈 #38)
  */
 // 네모 글자 하나 + 뒤에 붙는 결합 탁점 · 반탁점 · 이체자 선택자(한 글자로 묶인 것). 확장 B 이후 한자도 네모
-const squareChar = /^[\u3000-\u30ff\u31f0-\u31ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff60\uffe0-\uffe6\u{20000}-\u{3134f}][\u3099\u309a\ufe00-\ufe0f\u{e0100}-\u{e01ef}]*$/u;
+const squareChar = /^[\u2e80-\u2fdf\u3000-\u30ff\u31f0-\u31ff\u3200-\u33ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff60\uffe0-\uffe6\u{20000}-\u{3134f}][\u3099\u309a\ufe00-\ufe0f\u{e0100}-\u{e01ef}]*$/u;
 function matchWordVars(word: string) {
   const segs = parseRuby(word);
   const chars = segs.flatMap((s) => graphemes(s.text, 'ja'));
