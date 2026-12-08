@@ -169,9 +169,9 @@ struct ChoiceShell<Content: View>: View {
 
   var body: some View {
     shell
-      .tenseigoHaptic(.selection, trigger: state, when: haptics ? Self.became(.selected) : Self.never)
-      .tenseigoHaptic(.success, trigger: state, when: haptics ? Self.became(.correct) : Self.never)
-      .tenseigoHaptic(.error, trigger: state, when: haptics ? Self.became(.wrong) : Self.never)
+      .tenseigoHaptic(.selection, trigger: state, when: Self.became(.selected, if: haptics))
+      .tenseigoHaptic(.success, trigger: state, when: Self.became(.correct, if: haptics))
+      .tenseigoHaptic(.error, trigger: state, when: Self.became(.wrong, if: haptics))
   }
 
   @ViewBuilder
@@ -219,9 +219,9 @@ struct ChoiceShell<Content: View>: View {
 
   nonisolated static func pressed(_ s: TChoiceCardState) -> Bool { s == .selected || s == .correct || s == .wrong }
   nonisolated static func selectedTrait(_ s: TChoiceCardState, selectedOnly: Bool) -> Bool { selectedOnly ? s == .selected : pressed(s) }
-  /// 처음 그릴 때는 조용하고, 그 상태로 바뀌는 순간에만 진동한다
-  nonisolated static func became(_ target: TChoiceCardState) -> @Sendable (TChoiceCardState, TChoiceCardState) -> Bool { { old, new in old != new && new == target } }
-  nonisolated static func never(_: TChoiceCardState, _: TChoiceCardState) -> Bool { false }
+  /// 처음 그릴 때는 조용하고, 그 상태로 바뀌는 순간에만 진동한다. `enabled` 가 false 면 늘 조용하다
+  /// (삼항식으로 두 함수 중 고르면 Xcode 26 컴파일러가 식을 풀지 못해 빌드가 멈춘다)
+  nonisolated static func became(_ target: TChoiceCardState, if enabled: Bool = true) -> @Sendable (TChoiceCardState, TChoiceCardState) -> Bool { { old, new in enabled && old != new && new == target } }
 
   @ViewBuilder
   private func facePadding(_ c: Content) -> some View {

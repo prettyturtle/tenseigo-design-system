@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'fixed', text: 'SwiftUI 패키지가 Xcode 26 에서 빌드되지 않던 것을 고쳤습니다 — ChoiceCard 의 진동 조건을 고르는 식을 컴파일러가 풀지 못해 멈췄습니다. 모양 · 동작은 그대로입니다', page: '/learning/choice-card' },
       { type: 'fixed', text: 'SwiftUI Spinner · Progress(끝없음) · Skeleton 의 숨쉬기와 막대 흐름, ChatThread 입력 중 점, AudioButton 파형이 앱이 뜨는 첫 화면에 처음부터 있으면 한 번 움직이고 멈추던 것을 고쳤습니다(동작 줄이기 켬 · 끔 모두). 되풀이하는 움직임을 키프레임으로 걸고, 같은 곡선을 키프레임에 쓰는 토큰 TenseigoCurve 를 더했습니다', page: '/feedback/spinner' },
       { type: 'fixed', text: 'SwiftUI 에서 후리가나 줄(RubyText)로 일본어를 그리는 부품 — RubyText · TypewriterText · WordTile · Flashcard · WordEntry · ChoiceCard · SpeechResult · 대사 줄 — 이 줄을 바꿀 때 웹과 같은 일본어 금칙을 지킵니다 — 작은 가나(ょ · っ 등) · 닫는 괄호 · 구두점은 줄 머리에, 여는 괄호는 줄 끝에 두지 않고 앞 글자와 함께 다음 줄로 넘깁니다', page: '/learning/ruby-text' },
       { type: 'fixed', text: 'SwiftUI MatchPairs 의 칸에 안 들어가는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body, 굵기는 그대로) 그려 한 줄에 넣고, 그래도 넘치면 줄을 바꾸되 줄은 모두 같은 자리에서 시작하고 줄 덩이는 칸 가운데에 옵니다(웹 0.11.1 과 같음). 한자보다 넓은 후리가나도 칸 밖으로 나가지 않습니다. 낱말과 발음 줄은 웹처럼 칸 안에서 각각 가운데에 옵니다(예전에는 두 줄의 왼쪽 끝을 맞췄습니다). 이미 한 줄에 들어가던 낱말은 그대로이고 새 속성은 없습니다', page: '/learning/match-pairs' },

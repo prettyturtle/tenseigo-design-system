@@ -15,6 +15,7 @@ import Testing
     #expect(TChoiceCardState.allCases.filter(\.graded) == [.correct, .wrong, .dim])
     #expect(ChoiceShell<EmptyView>.became(.correct)(.selected, .correct))
     #expect(!ChoiceShell<EmptyView>.became(.correct)(.correct, .correct))
+    #expect(!ChoiceShell<EmptyView>.became(.correct, if: false)(.selected, .correct))
   }
 
   @Test func wordTileNames() {
