@@ -34,7 +34,9 @@ const NARROW = [
   { width: 288, max: 'max-w-72' },
   { width: 248, max: 'max-w-62' },
 ];
-// 여섯 글자 이상 낱말(이슈 #34) — 6 · 7 · 8 · 9 글자, 그대로 남는 다섯 글자, 줄 머리 후리가나가 한자보다 넓은 낱말(承). 스모크가 잰다
+// 여섯 글자 이상 낱말(이슈 #34) — 6 · 7 · 8 · 9 글자, 그대로 남는 다섯 글자, 줄 머리 후리가나가 한자보다 넓은 낱말(承),
+// 라틴 글자 낱말(이슈 #37 — 들어가면 중간에서 끊지 않음), 발음 줄 없이 줄을 바꾸는 후리가나 낱말(이슈 #37 — 후리가나 여유가 있어도 칸 가운데),
+// 띄어 쓴 라틴 구(이슈 #38 — 줄을 바꾸면 줄마다 가운데). 스모크가 잰다
 const LONG = [
   { id: 'konnichiwa', word: 'こんにちは', pron: '곤니치와', meaning: '안녕하세요' },
   { id: 'hajimemashite', word: 'はじめまして', pron: '하지메마시테', meaning: '처음 뵙겠습니다' },
@@ -42,6 +44,10 @@ const LONG = [
   { id: 'itterasshai', word: 'いってらっしゃい', pron: '잇테랏샤이', meaning: '다녀오세요' },
   { id: 'issho', word: '{一緒|いっしょ}に{行|い}きましょう', pron: '잇쇼니이키마쇼', meaning: '같이 가요' },
   { id: 'uketamawatte', word: '{承|うけたまわ}っております', pron: '우케타마왓테오리마스', meaning: '잘 받았습니다' },
+  { id: 'consonant', word: 'consonant', meaning: '자음' },
+  { id: 'isshoukenmei', word: '{一生懸命|いっしょうけんめい}に{頑張|がんば}ります', meaning: '열심히 하겠습니다' },
+  { id: 'pen', word: 'This is a pen.', meaning: '이것은 펜입니다' },
+  { id: 'nice', word: 'nice to meet you.', meaning: '만나서 반가워요' },
 ];
 // 칸 하나의 폭 153 · 140 · 120 — 화면 390 의 카드 안 · 화면 360 · 320 쯤
 const LONG_WIDTHS = [
@@ -141,24 +147,30 @@ export default function MatchPairsPage() {
         </Example>
         <Example
           title="긴 낱말"
-          description="칸에 들어가지 않는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body) 그려 한 줄에 넣습니다. 같은 줄의 짧은 낱말은 그대로입니다. 작게 그려도 들어가지 않으면 칸 안에서 줄을 바꿉니다. 줄은 모두 같은 자리에서 시작하고, 줄 덩이는 칸 가운데에 놓입니다. 금칙(작은 가나는 줄 머리에 두지 않음)으로 첫 줄이 짧아지면 덩이가 반 글자 이내로 치우칩니다. 한자보다 넓은 후리가나도 칸 안에 들어가도록 그만큼 자리를 둡니다. 글자 수로 정하므로 화면이 뜬 뒤 글자 크기가 바뀌지 않습니다."
+          description="칸에 들어가지 않는 긴 낱말은 그 낱말만 글자를 한 단계 작게(type.body) 그려 한 줄에 넣습니다. 같은 줄의 짧은 낱말은 그대로입니다. 작게 그려도 들어가지 않으면 칸 안에서 줄을 바꿉니다. 글자가 모두 가나 · 한자 · 전각 부호인 낱말은 줄이 모두 같은 자리에서 시작하고, 줄 덩이는 도장 자리를 비운 채 칸 가운데에 놓입니다(좌우 틈 차이 반 글자 이내). 그래서 한 줄에 들어가는 글자가 하나 줄어 줄 수가 늘 수 있고, 모든 칸이 가장 높은 칸에 맞추므로 판 전체가 높아질 수 있습니다. 발음 줄은 단어 중간에서 꺾이지 않도록 폭을 묶지 않으므로, 발음 줄이 낱말보다 훨씬 길면 좌우 틈 차이가 최대 24px 까지 납니다. 금칙(작은 가나는 줄 머리에 두지 않음)으로 첫 줄이 짧아지면 덩이가 반 글자 이내로 더 치우칩니다. 한자보다 넓은 후리가나도 칸 안에 들어가도록 그만큼 자리를 둡니다. 영어처럼 라틴 글자로 된 낱말(consonant)은 칸에 들어가면 중간에서 끊지 않고, 작게 그려도 칸보다 길 때만 끊습니다. 반각 부호나 띄어쓰기가 섞인 낱말(This is a pen.)은 줄을 바꾸면 줄마다 가운데에 놓되, 도장 자리 앞의 글 자리를 다 쓰므로 칸 가운데보다 최대 12px 왼쪽에 놓입니다. 라틴 글자도 한 글자로 세므로 띄어 쓴 구는 들어갈 폭에서도 작게 그려질 수 있습니다. 글자 수로 정하므로 화면이 뜬 뒤 글자 크기가 바뀌지 않습니다."
           code={{
             web: `<MatchPairs
   pairs={[
     { id: 'hajimemashite', word: 'はじめまして', pron: '하지메마시테', meaning: '처음 뵙겠습니다' },
     { id: 'issho', word: '{一緒|いっしょ}に{行|い}きましょう', pron: '잇쇼니이키마쇼', meaning: '같이 가요' },
+    { id: 'isshoukenmei', word: '{一生懸命|いっしょうけんめい}に{頑張|がんば}ります', meaning: '열심히 하겠습니다' },
+    { id: 'pen', word: 'This is a pen.', meaning: '이것은 펜입니다' },
     …
   ]}
 />`,
             swift: `TMatchPairs(pairs: [
   MatchPair(id: "hajimemashite", word: "はじめまして", pron: "하지메마시테", meaning: "처음 뵙겠습니다"),
   MatchPair(id: "issho", word: "{一緒|いっしょ}に{行|い}きましょう", pron: "잇쇼니이키마쇼", meaning: "같이 가요"),
+  MatchPair(id: "isshoukenmei", word: "{一生懸命|いっしょうけんめい}に{頑張|がんば}ります", meaning: "열심히 하겠습니다"),
+  MatchPair(id: "pen", word: "This is a pen.", meaning: "이것은 펜입니다"),
   …
 ])`,
             kotlin: `TMatchPairs(
   pairs = listOf(
     MatchPair(id = "hajimemashite", word = "はじめまして", pron = "하지메마시테", meaning = "처음 뵙겠습니다"),
     MatchPair(id = "issho", word = "{一緒|いっしょ}に{行|い}きましょう", pron = "잇쇼니이키마쇼", meaning = "같이 가요"),
+    MatchPair(id = "isshoukenmei", word = "{一生懸命|いっしょうけんめい}に{頑張|がんば}ります", meaning = "열심히 하겠습니다"),
+    MatchPair(id = "pen", word = "This is a pen.", meaning = "이것은 펜입니다"),
     …
   ),
 )`,

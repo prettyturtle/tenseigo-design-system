@@ -40,16 +40,28 @@ type Side = 'word' | 'meaning';
 
 /**
  * 낱말 칸의 글자 수(후리가나 제외)와 후리가나 여유(한자 밖으로 한쪽에 나가는 가장 큰 폭, 글자 수 단위) — match-word(styles.css)가 쓴다.
- * 렌더할 때 글자로 정하므로 서버와 브라우저가 같다. 후리가나 자간(type.ruby.tracking)은 셈에 넣지 않는다 — 5글자 읽기에도 0.03em 이 안 되고 칸 왼쪽 여백(space.1) 안이다
+ * 렌더할 때 글자로 정하므로 서버와 브라우저가 같다. 후리가나 자간(type.ruby.tracking)은 여유 셈에 넣지 않는다 — 5글자 읽기에도 0.03em 이 안 되고 칸 왼쪽 여백(space.1) 안이다.
+ * --match-group 은 후리가나가 붙은 가장 긴 한자 묶음의 글자 수 — 묶음은 줄에서 나뉘지 않아 줄 바꾼 상자도 그보다 좁아지지 않는다.
+ * --match-group-reading 은 가장 긴 읽기의 글자 수 — 그 폭에는 후리가나 자간까지 넣는다(9글자 읽기면 0.09em, 줄 끝에서 도장 자리로 넘치지 않게).
+ * --match-square 는 글자가 모두 1em 네모(가나 · 한자 · 전각 부호)인지 — 반각 부호 · 띄어쓰기가 하나라도 있으면 0 — 그때만 줄 폭을 한 글자 단위로 깎고 줄 시작을 맞춘다(이슈 #37, 라틴 낱말은 깎으면 중간에서 끊긴다). 그 밖의 낱말은 줄마다 가운데(이슈 #38)
  */
-function matchWordVars(word: string): CSSProperties {
+// 네모 글자 하나 + 뒤에 붙는 결합 탁점 · 반탁점 · 이체자 선택자(한 글자로 묶인 것). 확장 B 이후 한자도 네모
+const squareChar = /^[\u3000-\u30ff\u31f0-\u31ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff60\uffe0-\uffe6\u{20000}-\u{3134f}][\u3099\u309a\ufe00-\ufe0f\u{e0100}-\u{e01ef}]*$/u;
+function matchWordVars(word: string) {
   const segs = parseRuby(word);
-  const chars = segs.reduce((n, s) => n + graphemes(s.text, 'ja').length, 0);
+  const chars = segs.flatMap((s) => graphemes(s.text, 'ja'));
   const over = new Set(segs.filter((s) => s.reading).map((s) => `(${graphemes(s.reading!, 'ja').length} * var(--type-ruby-scale) - ${graphemes(s.text, 'ja').length}) / 2`));
-  return { '--match-chars': chars, '--match-ruby': over.size ? `max(0, ${[...over].join(', ')})` : 0 } as CSSProperties;
+  return {
+    '--match-chars': chars.length,
+    '--match-ruby': over.size ? `max(0, ${[...over].join(', ')})` : 0,
+    '--match-square': chars.every((c) => squareChar.test(c)) ? 1 : 0,
+    '--match-group': Math.max(0, ...segs.filter((s) => s.reading).map((s) => graphemes(s.text, 'ja').length)),
+    '--match-group-reading': Math.max(0, ...segs.filter((s) => s.reading).map((s) => graphemes(s.reading!, 'ja').length)),
+  } satisfies Record<`--match-${string}`, string | number>;
 }
 
 function Tile({ side, pair, state, result, onPress, disabled }: { side: Side; pair: MatchPair; state: ChoiceState; result?: string; onPress: () => void; disabled?: boolean }) {
+  const vars = matchWordVars(pair.word);
   // 진동은 누를 때 MatchPairs 가 한 번만 울린다 (짝을 맞히면 두 칸이 함께 바뀐다)
   return (
     <ChoiceShell state={state} layout="tile" markAt="tile" haptics={false} aria-pressed={state === 'selected'} disabled={disabled} onSelect={onPress}>
@@ -57,7 +69,7 @@ function Tile({ side, pair, state, result, onPress, disabled }: { side: Side; pa
         <span className="block">
           {/* 담는 폭이 container.matchPairs(다섯 글자 낱말이 jaLine 으로 들어가는 가장 좁은 폭)보다 좁으면 body 크기로, 굵기는 jaLine 그대로(500).
               그보다 넓어도 칸에 안 들어가는 긴 낱말은 그 낱말만 body 로, 그래도 넘치면 줄을 한 덩이로 맞춘다(match-word — styles.css) */}
-          <span className="inline-block align-top match-word @max-match-pairs:text-body @max-match-pairs:font-medium" style={matchWordVars(pair.word)}>
+          <span className={cn('inline-block align-top match-word @max-match-pairs:text-body @max-match-pairs:font-medium', vars['--match-square'] === 1 && 'text-start')} style={vars as CSSProperties}>
             <RubyText>{pair.word}</RubyText>
           </span>
           {pair.pron && (
@@ -97,6 +109,7 @@ export interface MatchPairsProps {
  * 아니면 둘 다 「오답」 패턴(좌우 흔들림 뒤 ✓)을 잠깐 보이고 돌아온다. 칠·누름·도장은 ChoiceCard 와 같은 껍데기(ChoiceShell)다.
  * 두 줄의 칸 높이는 같게 맞춘다(auto-rows-fr) — 후리가나·발음 줄로 낱말 칸이 높아도 줄끼리 어긋나지 않는다.
  * 줄 칸은 minmax(0, 1fr)(grid-cols-1)라 긴 글이 칸을 줄 밖으로 밀지 않고 칸 안에서 줄을 바꾼다. 좁은 칸의 여백은 ChoiceShell tile 이 맡는다.
+ * 낱말 칸 셈(styles.css match-word)은 두 줄 사이 간격을 gap-3(space.3)으로 잡으므로 className 으로 gap-* 을 바꾸지 않는다.
  * 뿌리는 @container 라 내용 폭을 따르는 부모(w-fit · 가운데 맞춘 flex 줄) 안에서 0 으로 줄지 않게 담는 칸 폭을 채운다(w-full).
  * 같은 줄에서 다시 누르면 고른 것을 바꾸고, 고른 칸을 또 누르면 풀린다. 결과는 앱 공용 알림 영역(announce)으로 읽어 준다
  */
