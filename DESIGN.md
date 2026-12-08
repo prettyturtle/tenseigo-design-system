@@ -404,7 +404,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | **ReportCard** | 통지표 5단계 성적. |
 | **BondHearts · CharacterCard** | 인연 하트 · 인물 도감 칸 (실루엣 → 해금). |
 | **CharacterAvatar** | 3D 캐릭터 얼굴. 표정·말하기 상태를 받습니다. |
-| **ChatThread** | AI 회화 연습의 대화. SpeakerBubble 이 상대 · 나 차례로 쌓이고, 입력 중 표시와 「새 메시지 보기」가 있습니다. 시각은 넘긴 글자 그대로. 상대 말을 글 문단으로(`otherStyle="text"`) · 내 이름과 얼굴 숨기기 · 내 말 글 길이 맞춤 · 이어 말하기(`continued`). 위로 올려 앞쪽 대화를 불러와도(`onLoadOlder`) 보던 자리를 지킵니다. 새 말이 아래에서 차례로 올라오게(`animateNew`) · 확정 전 말을 글자 없이 옅게(`pending`) · 줄에 앱 표시(메시지 `className` · `data`). 맨 끝 뼈대 같은 임시 줄(`transient`)은 새 말 판정의 기준점이 아닙니다. |
+| **ChatThread** | AI 회화 연습의 대화. SpeakerBubble 이 상대 · 나 차례로 쌓이고, 입력 중 표시와 「새 메시지 보기」가 있습니다. 시각은 넘긴 글자 그대로. 상대 말을 글 문단으로(`otherStyle="text"`) · 내 이름과 얼굴 숨기기 · 내 말 글 길이 맞춤 · 이어 말하기(`continued`). 위로 올려 앞쪽 대화를 불러와도(`onLoadOlder`) 보던 자리를 지킵니다. 새 말이 아래에서 차례로 올라오게(`animateNew`) · 확정 전 말을 글자 없이 옅게(`pending`) · 줄에 앱 표시(메시지 `className` · `data`). 맨 끝 뼈대 같은 임시 줄(`transient`)은 새 말 판정의 기준점이 아닙니다. 넓은 화면에서는 부품을 좁히지 말고 메시지 칸만 가운데로(`contentClassName`) — 스크롤 막대는 오른쪽 끝에 남습니다. |
 | **TypewriterText** | 비주얼 노벨처럼 한 글자씩 나타나는 대사 — 후리가나 낱말은 통째로, 누르면 끝까지, 화면 읽기는 처음부터 전부. |
 | **ChatComposer** | AI 회화 입력 줄 — 답변 예시 칩, 마이크, 자라는 여러 줄 칸, 보내기(입력기 조합 중 Enter 는 보내지 않음). ChatThread 의 composer 자리에. 앱이 칸에 포커스를 줄 때는 `autoFocus` · `ref`(스크롤 없음). 버튼을 품는 상자 `variant="box"`(앞 도구 `leading` · 뒤 도구 `trailing`, 한 줄 ↔ 두 줄), 주 버튼 음성 모드 `onVoiceMode` · 정지 `responding` · `onStop`. 보낸 뒤 칸에 커서를 다시 둘지 `refocusOnSend`(기본 true · false · `'auto'` = 마우스 화면에서만). 답변 예시 칩 줄은 넘치면 옆으로 밀고 더 있는 쪽 끝을 흐리며, `wrapSuggestions` 면 줄을 바꿔 감는다. |
 | **SpeechResult** | 말하기 결과 — 낱말마다 판정 칠(WordTile 채점 칠, 비슷함은 점선, 누락 `missing` 은 칠 없는 짧은 점선 + 옅은 글자), 점수, 내 녹음·대사 다시 듣기. 표 칸에는 글자만 모양(`variant="compact"`). |
@@ -457,7 +457,7 @@ DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — �
 | DatePicker | 단위 `granularity` 월 · 주 · 연 | 리포트 기간, 생년 |
 | NumberStepper | 삭제형(`onRemove` — 가장 작을 때 − 자리가 삭제) · 저장 중(`loading`) | 장바구니 수량 |
 | Chip | 작은 크기 `size="sm"`(높이 28) — 선택 칩은 체크 자리를 늘 잡아 두어 골라도 폭이 같다 | 표 위 필터, 그래프 범례 |
-| ChatThread | 일반 채팅(`plain`, 말마다 다르게 메시지 `plain`) · 글 그대로인 줄 안의 후리가나(`plainRuby`) · 보냄 상태(보내는 중 · 보냄 · 읽음 · 보내지 못했어요) · 답장 인용 · 날짜 구분선 · 글 문단(`otherStyle="text"`) · 앞쪽 불러오기(`onLoadOlder`) · 새 말 등장(`animateNew`) · 확정 전 옅게(`pending`) · 임시 줄(`transient`) | 문의 채팅, 일반 대화, 한국어 설명과 일본어 대사를 섞은 학습 대화 |
+| ChatThread | 일반 채팅(`plain`, 말마다 다르게 메시지 `plain`) · 글 그대로인 줄 안의 후리가나(`plainRuby`) · 보냄 상태(보내는 중 · 보냄 · 읽음 · 보내지 못했어요) · 답장 인용 · 날짜 구분선 · 글 문단(`otherStyle="text"`) · 앞쪽 불러오기(`onLoadOlder`) · 새 말 등장(`animateNew`) · 확정 전 옅게(`pending`) · 임시 줄(`transient`) · 넓은 화면 가운데 칸(`contentClassName`) | 문의 채팅, 일반 대화, 한국어 설명과 일본어 대사를 섞은 학습 대화 |
 | ChatComposer | 버튼을 품는 상자(`variant="box"`) — 한 줄이면 양 끝이 둥글고(radius.full), 글이 줄을 바꾸거나 도구가 안쪽 폭의 2/3 를 넘으면 위 칸 / 아래 도구 줄(radius.xl, 높이는 gentle 스프링). 주 버튼은 음성 모드 시작 · 보내기 · 답변 정지로 바뀌어도 같은 버튼. `refocusOnSend={false}` 면 보낸 뒤 칸에서 커서를 빼 휴대폰 키보드를 내린다 — `'auto'` 는 손가락 화면(`(pointer: fine)` 이 아닐 때)일 때만 뺀다. 키보드로 버튼 · 칩을 눌렀으면 칸으로(앱이 onSend 에서 옮긴 포커스는 그대로), 답하는 동안 꺼졌다 풀릴 때의 autoFocus 도 같은 값을 따른다 | AI 튜터 대화 입력 줄 |
 | InlineEdit | 밖에서 열고 닫기(`editing` · `onEditingChange(editing, reason)`) — 끝난 이유(저장 · 취소 · 칸 밖)를 저장이 끝난 뒤 알림. 제어 중 저장이 실패하면 편집을 유지하고 오류 테두리 · 문구 | 목록 줄의 「이름 수정」 |
 | Tabs | 패널 자리 높이(`panelHeight="selected"`) — 고른 패널 높이만 차지하고, 바꿀 때 높이가 gentle 스프링으로 바뀐다(동작 줄이기면 즉시). 고르지 않은 패널은 높이 0 으로 접어 두어(DOM 에 남김) 입력값 · 넘긴 장이 남는다. `swipeable` 과 함께면 쓰지 않는다 | 요약은 길고 목록은 짧은 기록 화면 |
