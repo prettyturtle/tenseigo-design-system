@@ -31,7 +31,14 @@ final class ChatComposerBoxUITests: XCTestCase {
     XCTAssertGreaterThanOrEqual(photo.frame.minY, field.frame.maxY - 1, "두 줄인데 앞 도구가 칸 아래 줄로 내려가지 않았습니다")
 
     field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: long.count))
-    settle()
+    // CI 러너가 느리면 지우기 일부가 늦게 들거나 빠진다 — 칸에 친 글이 남아 있으면 남은 만큼 더 지운다
+    for _ in 0..<3 {
+      let left = (field.value as? String) ?? ""
+      guard !left.isEmpty, long.hasPrefix(left) else { break }
+      field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: left.count))
+    }
+    // 스프링이 멈출 때까지 — 고정 1초는 느린 러너에서 모자랐다(최대 5초)
+    for _ in 0..<10 where abs(span(field, photo) - before) > 1 { settle(0.5) }
     XCTAssertEqual(span(field, photo), before, accuracy: 1, "글을 다 지웠는데 처음 한 줄 높이로 돌아오지 않았습니다")
     XCTAssertEqual(photo.frame.minY - field.frame.minY, photoTop, accuracy: 1, "글을 다 지웠는데 앞 도구가 제자리로 돌아오지 않았습니다")
   }
@@ -42,7 +49,7 @@ final class ChatComposerBoxUITests: XCTestCase {
   }
 
   /// gentle 스프링이 멈출 때까지
-  private func settle() {
-    _ = XCTWaiter().wait(for: [XCTestExpectation(description: "상자 높이 스프링이 멈춤")], timeout: 1)
+  private func settle(_ seconds: TimeInterval = 1) {
+    _ = XCTWaiter().wait(for: [XCTestExpectation(description: "상자 높이 스프링이 멈춤")], timeout: seconds)
   }
 }
