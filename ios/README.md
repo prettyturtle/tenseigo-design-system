@@ -2,7 +2,7 @@
 
 English | [한국어](README.ko.md)
 
-The SwiftUI component package. iOS 18 or later, Swift 6 language mode. The package is defined by the `Package.swift` at the repository root (Swift Package Manager reads only the root file); the code lives in this folder.
+The SwiftUI component package. iOS 18 or later, Swift 6 language mode. The package is defined by the `Package.swift` at the repository root (Swift Package Manager reads only the root file); the code lives in this folder. To add it to an app, see the [iOS section of the root README](../README.md#ios-swiftui).
 
 | Module | Location | Contents |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 [English](README.md) | 한국어
 
-SwiftUI 부품 패키지입니다. 최소 iOS 18, Swift 6 언어 모드. 패키지 정의는 저장소 맨 위의 `Package.swift` 이고(Swift Package Manager 는 맨 위 파일만 읽습니다), 코드는 이 폴더에 있습니다.
+SwiftUI 부품 패키지입니다. 최소 iOS 18, Swift 6 언어 모드. 패키지 정의는 저장소 맨 위의 `Package.swift` 이고(Swift Package Manager 는 맨 위 파일만 읽습니다), 코드는 이 폴더에 있습니다. 앱에 넣는 법은 [맨 위 README 의 iOS 절](../README.ko.md#ios-swiftui)에 있습니다.
 
 | 모듈 | 자리 | 내용 |
 |---|---|---|
