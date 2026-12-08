@@ -2,7 +2,7 @@ import XCTest
 
 /// 카탈로그의 모든 페이지를 열어 보고 접근성 검사를 한다 — 부품 페이지가 생기면 자동으로 대상에 들어온다(catalog.json 의 「있음」).
 /// 페이지는 개발 빌드 실행 인자 `-route` 로 바로 연다(CatalogApp.swift 의 Route.launchArgument)
-// hako-debt: 페이지마다 앱을 새로 띄운다(모드 두 가지 × 페이지) — 부품 165개에 한 벌 50분 남짓이라 CI 는 job 넷으로 나눈다(CATALOG_SHARD). job 하나가 40분을 넘기면 나눔을 늘리거나 분류 페이지에서 눌러 들어가는 방식으로 바꾼다
+// hako-debt: 페이지마다 앱을 새로 띄운다(모드 두 가지 × 페이지) — 부품 165개에 한 벌 50분 남짓이라(걸린 페이지는 두 번 재어 더 걸린다) CI 는 job 다섯으로 나눈다(CATALOG_SHARD). job 하나가 40분을 넘기면 나눔을 늘리거나 분류 페이지에서 눌러 들어가는 방식으로 바꾼다
 @MainActor
 final class CatalogPagesUITests: XCTestCase {
   private struct Index: Decodable {
@@ -76,25 +76,35 @@ final class CatalogPagesUITests: XCTestCase {
     let topBarsBottom = max(bar.frame.maxY, modePill.exists ? modePill.frame.maxY : 0)
     let page = route ?? "home"
     // 규칙 15 — 한 번 재서 걸린 것은 같은 화면을 다시 재어 두 번 다 걸린 것만 실패로 본다(움직임 · 그리기 시점에 따라 한 번만 나는 결과)
-    var first: Set<String> = []
+    let first = try measure(app, bar: bar, topBarsBottom: topBarsBottom, page: page, name: name, skipping: skipping, pass: 1)
+    guard !first.isEmpty else { return }
+    let second = try measure(app, bar: bar, topBarsBottom: topBarsBottom, page: page, name: name, skipping: skipping, pass: 2)
+    for key in first.keys.sorted() where second[key] == nil { print("접근성 검사 경고(첫 번째에만 · 규칙 15) [\(name)] \(key)") }
+    for (key, what) in second.sorted(by: { $0.key < $1.key }) {
+      if first[key] == nil { print("접근성 검사 경고(두 번째에만 · 규칙 15) [\(name)] \(what)") } else { XCTFail("접근성 검사 [\(name)] \(what)") }
+    }
+  }
+
+  /// 한 번 재기 — 판정 규칙을 거치고 남은 결과(열쇠 → 설명). 모드 막대 글까지 큰 글자로 걸린 회차는 큰 글자 결과를 믿지 않는다(규칙 19)
+  private func measure(_ app: XCUIApplication, bar: XCUIElement, topBarsBottom: CGFloat, page: String, name: String, skipping: XCUIAccessibilityAuditType, pass: Int) throws -> [String: String] {
+    var found: [String: String] = [:]
+    var dynamicType: [String] = []
+    var chromeHit = false
     try app.performAccessibilityAudit(for: Self.audits.subtracting(skipping)) { issue in
-      if self.judgedFine(issue, app: app, bar: bar, topBarsBottom: topBarsBottom, page: page, name: name) { return true }
-      first.insert(Self.key(issue))
+      if self.judgedFine(issue, app: app, bar: bar, topBarsBottom: topBarsBottom, page: page, name: name, log: pass == 1) { return true }
+      let key = Self.key(issue)
+      found[key] = "\(issue.compactDescription) — \(Self.describe(issue))"
+      if issue.auditType == .dynamicType {
+        dynamicType.append(key)
+        if let e = issue.element, e.frame.maxY <= topBarsBottom { chromeHit = true }
+      }
       return true
     }
-    guard !first.isEmpty else { return }
-    try app.performAccessibilityAudit(for: Self.audits.subtracting(skipping)) { issue in
-      if self.judgedFine(issue, app: app, bar: bar, topBarsBottom: topBarsBottom, page: page, name: name, log: false) { return true }
-      let what = Self.describe(issue)
-      guard first.contains(Self.key(issue)) else {
-        print("접근성 검사 경고(두 번째에만 · 규칙 15) [\(name)] \(issue.compactDescription) — \(what)")
-        return true
-      }
-      first.remove(Self.key(issue))
-      print("접근성 검사 [\(name)] \(issue.compactDescription) — \(what)")
-      return false
+    if chromeHit {
+      print("접근성 검사 경고(\(pass)번째 · 모드 막대까지 큰 글자 · 규칙 19) [\(name)] 큰 글자 결과 \(dynamicType.count)개를 실패로 보지 않음")
+      for key in dynamicType { found[key] = nil }
     }
-    for gone in first.sorted() { print("접근성 검사 경고(첫 번째에만 · 규칙 15) [\(name)] \(gone)") }
+    return found
   }
 
   /// 같은 결과인지 견줄 열쇠 — 검사 종류와 요소 이름(자리는 움직일 수 있어 뺀다)
@@ -287,6 +297,13 @@ final class CatalogPagesUITests: XCTestCase {
     Skip(page: "component:Hero", type: .textClipped, labels: ["일본에서,"], prefix: true, rule: 18),
     Skip(page: "component:StickerBook", type: .textClipped, labels: ["7일 연속 등교하면 받아요", "30일 연속 등교하면 받아요"], rule: 18),
     Skip(page: "component:CharacterCard", type: .textClipped, labels: ["부활동 견학에서 만나요"], rule: 18),
+
+    // 규칙 5 — 흐르는 띠(TMarquee) 안 TTestimonial 인용문 text/surface 18.86 · 16.60 — 움직이는 중에 재어 바탕을 틀리게 읽음(iOS 26)
+    Skip(page: "component:Marquee", type: .contrast, labels: ["“한 장면씩 들었더니 일본어가 귀에 들어와요.”"], rule: 5),
+
+    // 규칙 20 — 글자 인식이 요소를 짚지 못한 결과(iOS 26, 두 번 다)
+    // hako-debt: 어느 글인지 모른다 — iOS 18.4 에서는 나지 않는다. 검사 도구가 요소를 짚게 되면 이 줄을 지우고 다시 돌린다
+    Skip(page: "component:CommentThread", type: .elementDetection, labels: [], rule: 20),
 
     // 규칙 10 — 긴 List(IndexBarPage)의 구역 머리 글자
     Skip(page: "component:IndexBar", type: .dynamicType, labels: ["さ"], rule: 10),

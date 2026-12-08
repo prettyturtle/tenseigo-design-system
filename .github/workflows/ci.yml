@@ -38,15 +38,15 @@ jobs:
 
   # SwiftUI — 패키지 빌드 · Swift 테스트, 카탈로그 앱 빌드 · UI 테스트(모든 페이지를 열고 접근성 검사). 토큰 사본은 아래 tokens-integrity, 생성 파일 어긋남은 check 의 vitest 가 본다
   # PR 코드(Package.swift · project.yml · 테스트)가 실행되는 job — 비밀값 · 쓰기 권한 · artifact 업로드 · 캐시를 더하지 않는다
-  # 카탈로그 부품 페이지 검사는 한 벌에 50분이 넘어 넷으로 나눈다 — 패키지 테스트 · 첫 화면 · 부품 아닌 UI 테스트는 첫째, 분류 페이지는 둘째, 기초 페이지는 셋째 몫
+  # 카탈로그 부품 페이지 검사는 한 벌에 50분이 넘어 다섯으로 나눈다(macOS 동시 실행 상한 5) — 패키지 테스트 · 첫 화면 · 부품 아닌 UI 테스트는 첫째, 분류 페이지는 둘째, 기초 페이지는 셋째 몫
   ios:
-    name: ios (${{ matrix.shard }}/4)
+    name: ios (${{ matrix.shard }}/5)
     runs-on: macos-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     permissions:
       contents: read
     steps:
@@ -98,7 +98,7 @@ jobs:
           SIM: ${{ steps.sim.outputs.id }}
           # xcodebuild 는 TEST_RUNNER_ 를 떼고 UI 테스트에 넘긴다 — 화면 키보드가 안 뜨면 건너뛰지 않고 실패하게
           TEST_RUNNER_CI: "true"
-          TEST_RUNNER_CATALOG_SHARD: ${{ matrix.shard }}/4
+          TEST_RUNNER_CATALOG_SHARD: ${{ matrix.shard }}/5
           SHARD: ${{ matrix.shard }}
         working-directory: ios/Catalog
         run: |

@@ -7,8 +7,8 @@ struct CharacterCardPage: View {
   @State private var unlocked = false
   @State private var selected = "a"
   @State private var opened = ""
-  // 카탈로그용 그림 — 앱은 투명 배경 인물 그림 주소를 넘긴다
-  private let art = URL(string: "https://picsum.photos/seed/tenseigo-face/240/240")
+  // 카탈로그용 그림(앱 안에서 그린 data: 주소 — 바깥 서버에 접속하지 않고 CI 에서도 바로 뜬다). 앱은 투명 배경 인물 그림 주소를 넘긴다
+  private var art: URL? { URL(string: SamplePicture.face) }
 
   var body: some View {
     CatalogScroll {
