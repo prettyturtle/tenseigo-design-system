@@ -75,7 +75,9 @@ import Testing
     let a = L.arrange(sizes: [CGSize(width: 10, height: 26), CGSize(width: 20, height: 26)], baselines: [19, 20.5], kinds: [.glyph, .ruby], maxWidth: 100, rubyExtra: 8)
     #expect(a.frames[0].minY + 19 == a.frames[1].minY + 20.5)
     #expect(a.frames[1].minY == 8)
-    #expect(a.size.height == 8 + 20.5 + 7)
+    // 타입을 먼저 정한다 — Xcode 26 은 #expect 안의 CGFloat 와 소수 리터럴 덧셈을 제때 풀지 못한다
+    let height: CGFloat = 8 + 20.5 + 7
+    #expect(a.size.height == height)
   }
 
   // 들여쓰기 뒤 낱말이 안 들어가면 낱말째 다음 줄로(웹 pre-wrap), 폭 0 이면 한 글자씩, 폭이 없으면 줄바꿈 칸에서만
