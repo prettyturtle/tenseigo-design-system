@@ -199,7 +199,7 @@ export default function MatchPairsPage() {
       <Section title="일본어가 아닌 낱말">
         <Example
           title="영어 낱말 — 낱말의 언어(wordLang)"
-          description="일본어가 아닌 낱말은 wordLang 에 언어를 넘깁니다(예: en). 낱말에 그 언어가 붙어 화면 읽기가 영어 발음으로 읽습니다. 칸에 들어가는 낱말은 wordLang 없이 그릴 때와 글자 크기 · 자리가 같습니다. 작게 그려도 칸에 들어가지 않는 낱말(pronunciation)은 아무 글자에서나 끊지 않고, 그 언어 사전의 음절 자리에서 하이픈을 넣어 줄을 바꿉니다(pronun- / ciation). 후리가나 표기는 읽지 않고 적힌 글자 그대로 그립니다. 뜻 · 발음 줄 · 줄 이름은 화면 언어 그대로입니다."
+          description="일본어가 아닌 낱말은 wordLang 에 언어를 넘깁니다(예: en). 칸을 읽을 때 낱말을 그 언어(영어) 발음으로 읽습니다. 짝을 맞혔을 때 알림 · 뜻 · 발음 줄 · 줄 이름은 화면 언어 그대로입니다. 칸에 들어가는 낱말과 띄어 쓴 구(nice to meet you)는 wordLang 없이 그릴 때와 글자 크기 · 자리가 같습니다. 작게 그려도 칸에 들어가지 않는 한 낱말(pronunciation)은 아무 글자에서나 끊지 않고, 그 언어 사전의 음절 자리에서 하이픈을 넣어 줄을 바꿉니다. 이 칸 폭에서는 pronuncia- / tion 이고, 끊는 자리는 칸 폭에 따라 다릅니다. 후리가나 표기는 읽지 않고 적힌 글자 그대로 그립니다. 언어는 부품 하나에 하나라서, 한 판 안에서 일본어와 영어를 섞을 수 없습니다."
           code={{
             web: `<MatchPairs
   wordLang="en"

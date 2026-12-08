@@ -27,8 +27,7 @@ describe('#40 — wordLang 없이(또는 ja) 그리면 전과 같다 (서버 그
   it('영어 낱말을 wordLang 없이 넘긴 그림', () => {
     expect(html(EN)).toMatchSnapshot();
   });
-  it('wordLang="ja" · "ja-JP" 도 주지 않은 것과 같다', () => {
-    expect(html(JA, { wordLang: 'ja' } as Partial<MatchPairsProps>)).toBe(html(JA));
-    expect(html(JA, { wordLang: 'ja-JP' } as Partial<MatchPairsProps>)).toBe(html(JA));
+  it('wordLang="ja" · "ja-JP" · 빈 값 · 공백만 도 주지 않은 것과 같다', () => {
+    for (const wordLang of ['ja', 'ja-JP', '', '  ']) expect(html(JA, { wordLang })).toBe(html(JA));
   });
 });

@@ -70,9 +70,10 @@ function Tile({ side, pair, lang, state, result, onPress, disabled }: { side: Si
         <span className="block">
           {/* 담는 폭이 container.matchPairs(다섯 글자 낱말이 jaLine 으로 들어가는 가장 좁은 폭)보다 좁으면 body 크기로, 굵기는 jaLine 그대로(500).
               그보다 넓어도 칸에 안 들어가는 긴 낱말은 그 낱말만 body 로, 그래도 넘치면 줄을 한 덩이로 맞춘다(match-word — styles.css) */}
-          <span className={cn('inline-block align-top match-word @max-match-pairs:text-body @max-match-pairs:font-medium', vars['--match-square'] === 1 && 'text-start', !ja && 'hyphens-auto')} style={vars as CSSProperties}>
-            {/* 일본어가 아니면 lang 만 바꾸고 글꼴(jp)은 그대로 — 한 줄에 들어가는 낱말은 일본어로 그릴 때와 같은 크기 · 자리. 안 들어가면 그 언어 사전의 음절 자리에서 하이픈으로 끊는다(이슈 #40) */}
-            {ja ? <RubyText>{pair.word}</RubyText> : <span lang={lang} className="jp">{pair.word}</span>}
+          <span className={cn('inline-block align-top match-word @max-match-pairs:text-body @max-match-pairs:font-medium', vars['--match-square'] === 1 && 'text-start', !ja && !/\s/.test(pair.word) && 'hyphens-auto')} style={vars as CSSProperties}>
+            {/* 일본어가 아니면 lang 을 바꾸고 글꼴 · 자간은 jp 와 같게(font-jp tracking-normal) — .jp 클래스는 일본어 줄바꿈 규칙(line-break: strict)까지 끌고 온다.
+                하이픈은 띄어쓰기 없는 한 낱말에만 — 구에 걸면 들어갈 낱말도 줄 끝에서 하이픈으로 나뉜다(이슈 #40) */}
+            {ja ? <RubyText>{pair.word}</RubyText> : <span lang={lang} className="font-jp tracking-normal">{pair.word}</span>}
           </span>
           {pair.pron && (
             <span aria-hidden className="pron">
@@ -104,7 +105,7 @@ export interface MatchPairsProps {
   meaningsLabel?: string;
   /**
    * 낱말의 언어(BCP 47, 예: en). 기본 ja(빈 값 · ja-JP 등 ja 로 시작하는 태그도) — 후리가나 표기를 읽는다.
-   * 일본어가 아니면 word 를 적힌 글자 그대로(후리가나 표기를 읽지 않음) 그리고 그 lang 을 달아, 칸에 안 들어가는 낱말은 하이픈으로 끊고(hyphens: auto) 화면 읽기도 그 언어로 읽는다.
+   * 일본어가 아니면 word 를 적힌 글자 그대로(후리가나 표기를 읽지 않음) 그리고 그 lang 을 단다 — 칸의 읽어 주는 이름에서 낱말을 그 언어로 읽고, 칸보다 긴 한 낱말(띄어쓰기 없음)만 그 언어 사전의 음절 자리에서 하이픈으로 끊는다(hyphens: auto). 짝을 맞혔을 때 알림은 화면 언어 그대로다.
    * 글꼴 · 크기는 일본어와 같다. 뜻 · 발음 줄 · 줄 이름은 화면 언어 그대로
    */
   wordLang?: string;
@@ -134,7 +135,7 @@ export function MatchPairs({ pairs, seed = 1, matched: matchedProp, defaultMatch
   useEffect(() => () => clearTimeout(timer.current), []);
   const meanings = shuffleBySeed(pairs, seed);
   const ja = isJaLang(wordLang);
-  const lang = ja ? 'ja' : wordLang!;
+  const lang = ja ? 'ja' : wordLang!.trim();
 
   const press = (side: Side, id: string) => {
     clearTimeout(timer.current);
