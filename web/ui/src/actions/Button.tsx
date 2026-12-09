@@ -15,7 +15,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
   leadingIcon?: LucideIcon;
   trailingIcon?: LucideIcon;
-  /** 부모 너비를 꽉 채운다 */
+  /** 부모 너비를 꽉 채운다. 가로 줄(flex) 안에 다른 요소와 함께 두면 그 요소 몫을 뺀 남은 폭만 채운다(줄어든다) */
   block?: boolean;
   /** 주면 같은 모양의 링크(<a>)가 된다 — 다른 화면으로 옮기는 버튼. 꺼져 있으면 주소를 떼어 누를 수 없다 */
   href?: string;

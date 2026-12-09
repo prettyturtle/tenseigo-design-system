@@ -42,7 +42,8 @@
  *     Popover API 가 없는 창에서도 같은 자리에 뜸 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - ChatComposer 칩 줄(이슈 #33): 300 · 1440 에서 넘치면 처음엔 끝 쪽만 · 끝까지 밀면 처음 쪽만 흐림(space.12), Tab 으로 온 칩은 흐린 폭 안쪽(긴 칩은 줄 가운데 ±1px), wrapSuggestions 는 넘침 없이 칩이 다 보임,
  *     넘치지 않는 줄은 흐림 없이 전과 같은 자리, 뜬 뒤 칩이 움직이지 않음 (Chromium · WebKit, 그 페이지가 대상일 때만)
- * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부>[,…] (특정 페이지만), SMOKE_SECTION=<▸ 묶음 제목 일부>[,…] (특정 묶음만)
+ * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부>[,…] (특정 페이지만), SMOKE_SECTION=<▸ 묶음 제목 일부>[,…] (특정 묶음만),
+ *   SMOKE_LANES=<탭 수> (가로 넘침 · 누름 검사를 나눠 돌릴 탭, 기본 4)
  */
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -67,8 +68,10 @@ const fail = (m: string) => {
 const ok = (m: string) => console.log(`  ✓ ${m}`);
 // SMOKE_SECTION=<▸ 제목 일부>[,…] 이면 그 묶음만 돈다 — 고치는 중에 한 묶음만 다시 볼 때 (SMOKE_ONLY 와 함께 쓸 수 있다)
 const SECTIONS = process.env.SMOKE_SECTION?.split(',').map((x) => x.trim()).filter(Boolean);
+let sectionsRan = 0;
 const section = (title: string) => {
   if (SECTIONS && !SECTIONS.some((x) => title.includes(x))) return false;
+  sectionsRan++;
   console.log(`▸ ${title}`);
   return true;
 };
@@ -104,6 +107,7 @@ for (const d of await readdir(pagesDir, { withFileTypes: true })) {
   }
 }
 const targets = ONLY?.length ? pagePaths.filter((p) => ONLY.some((o) => p.includes(o))) : pagePaths;
+if (ONLY?.length && !targets.length) fail(`SMOKE_ONLY 에 맞는 페이지가 없음 (${ONLY.join(', ')})`);
 
 async function open(browser: Browser, width = 1440, height = 900, mode?: Record<string, unknown>) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: SHOTS ? 2 : 1 });
@@ -133,6 +137,26 @@ async function go(page: Page, path: string) {
     }
   }
 }
+
+// 서로 상관없는 페이지들을 탭(컨텍스트) 여러 개에 나눠 돈다 — 레이아웃 상자만 재는 검사용. 시간 · 움직임 프레임을 재는 검사는 하나씩 돈다
+const LANES = Math.max(1, Number(process.env.SMOKE_LANES) || 4);
+async function inLanes<T>(items: T[], make: () => ReturnType<typeof open>, fn: (page: Page, item: T, index: number) => Promise<void>) {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(LANES, items.length) }, async () => {
+      const lane = await make();
+      try {
+        while (next < items.length) {
+          const i = next++;
+          await fn(lane.page, items[i]!, i);
+        }
+      } finally {
+        await lane.close();
+      }
+    }),
+  );
+}
+const byIndex = (rows: [number, string][]) => rows.sort((a, b) => a[0] - b[0]).map((r) => r[1]);
 
 const shot = async (page: Page, name: string, fullPage = false) => {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `site-${name}.png`), fullPage });
@@ -347,6 +371,12 @@ function previewOverflow(): { roots: number; issues: string[] } {
     for (let a = e.parentElement; a && a !== root; a = a.parentElement) if (clipsX(a)) return true;
     return false;
   };
+  // 화면에 붙은(fixed) 요소와 그 안쪽은 미리보기 칸이 아니라 화면 기준이다 (BackToTop 등)
+  // hako-debt: transform · contain 조상에 갇힌 fixed 도 건너뛴다, fixed 예제가 미리보기 안에 생기면 조상 상자와 겹치는지까지 본다
+  const pinned = (e: Element, root: Element) => {
+    for (let a: Element | null = e; a && a !== root; a = a.parentElement) if (getComputedStyle(a).position === 'fixed') return true;
+    return false;
+  };
   const name = (e: Element) => `<${e.tagName.toLowerCase()}> .${(e.getAttribute('class') ?? '').trim().slice(0, 60)}`;
   const out: string[] = [];
   const roots = document.querySelectorAll(PREVIEW);
@@ -358,11 +388,7 @@ function previewOverflow(): { roots: number; issues: string[] } {
     const seen = new Set<Element>();
     for (const e of root.querySelectorAll('*')) {
       if (!(e instanceof HTMLElement || e instanceof SVGSVGElement) || !visible(e)) continue;
-      // 화면에 붙은(fixed) 요소와 그 안쪽은 미리보기 칸이 아니라 화면 기준이다 (BackToTop 등)
-      if (e.closest('[popover], dialog, .furi-r')) continue;
-      let pinned = false;
-      for (let a: Element | null = e; a && a !== root && !pinned; a = a.parentElement) pinned = getComputedStyle(a).position === 'fixed';
-      if (pinned) continue;
+      if (e.closest('[popover], dialog, .furi-r') || pinned(e, root)) continue;
       const r = e.getBoundingClientRect();
       const over = Math.max(r.right - R.right, R.left - r.left);
       if (over <= 1 || clippedBelow(e, root) || (e.parentElement && seen.has(e.parentElement))) continue;
@@ -373,7 +399,7 @@ function previewOverflow(): { roots: number; issues: string[] } {
     const textSeen = new Set<Element>();
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       const par = n.parentElement;
-      if (!n.textContent?.trim() || !par || textSeen.has(par) || !visible(par) || par.closest('.furi-r, [popover], dialog') || clipsX(par) || clippedBelow(par, root) || seen.has(par)) continue;
+      if (!n.textContent?.trim() || !par || textSeen.has(par) || !visible(par) || par.closest('.furi-r, [popover], dialog') || pinned(par, root) || clipsX(par) || clippedBelow(par, root) || seen.has(par)) continue;
       let block: Element = par;
       while (block !== root && getComputedStyle(block).display.startsWith('inline') && block.parentElement) block = block.parentElement;
       const bcs = getComputedStyle(block);
@@ -391,23 +417,26 @@ function previewOverflow(): { roots: number; issues: string[] } {
 
 if (section('가로 넘침 (1440 · 1024 · 768 · 390 · 320 — 320 은 백오피스 빼고)')) for (const width of [1440, 1024, 768, 390, 320]) {
   // 320 은 미리보기 안까지 재므로 움직임을 끈다 — 도장처럼 커졌다 돌아오는 중간 모습을 넘침으로 읽지 않게
-  const { page, close } = await open(chrome, width, 900, width === 320 ? { theme: 'light', season: 'spring', density: 'app', reducedMotion: true } : undefined);
-  const bad: string[] = [];
+  const mode = width === 320 ? { theme: 'light', season: 'spring', density: 'app', reducedMotion: true } : undefined;
+  const { page, close } = await open(chrome, width, 900, mode);
+  const badRows: [number, string][] = [];
   // 백오피스는 데스크톱 화면이라 가장 좁은 폰(320)을 목표로 하지 않는다
   const list = ['/', ...(width === 320 ? targets.filter((p) => !p.startsWith('/backoffice/')) : targets)];
-  const inside: string[] = [];
+  const insideRows: [number, string][] = [];
   let previewRoots = 0;
-  for (const p of list) {
-    await go(page, p);
-    const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
-    if (o.sw > o.cw) bad.push(`${p} (${o.sw} > ${o.cw})`);
+  await inLanes(list, () => open(chrome, width, 900, mode), async (pg, p, i) => {
+    await go(pg, p);
+    const o = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+    if (o.sw > o.cw) badRows.push([i, `${p} (${o.sw} > ${o.cw})`]);
     // 미리보기 상자는 overflow-hidden 이라 안에서 삐져나온 것이 문서 넘침에 잡히지 않는다 — 상자 안을 따로 본다
     if (width === 320) {
-      const r = await page.evaluate(previewOverflow);
+      const r = await pg.evaluate(previewOverflow);
       previewRoots += r.roots;
-      for (const m of r.issues) inside.push(`${p} ${m}`);
+      for (const m of r.issues) insideRows.push([i, `${p} ${m}`]);
     }
-  }
+  });
+  const bad = byIndex(badRows);
+  const inside = byIndex(insideRows);
   if (bad.length) fail(`${width}px 가로 넘침: ${bad.join(', ')}`);
   else ok(`${width}px — ${list.length}페이지 넘침 없음`);
   if (width === 320) {
@@ -466,10 +495,12 @@ if (section('가로 넘침 (1440 · 1024 · 768 · 390 · 320 — 320 은 백오
 }
 
 if (section('누를 때 이웃 들썩임 (0.5px)')) {
-  const { page, close } = await open(chrome, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+  const pressMode = { theme: 'light', season: 'spring', density: 'app', reducedMotion: false };
+  const { page, close } = await open(chrome, 1440, 900, pressMode);
   let checked = 0;
   let grabbedCount = 0;
-  for (const p of targets) {
+  const shifted: [number, string][] = [];
+  await inLanes(targets, () => open(chrome, 1440, 900, pressMode), async (page, p, pi) => {
     await go(page, p);
     const count = await page.locator('main figure button').count();
     let reloads = 0;
@@ -498,8 +529,8 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
         const before = await snap();
         const handle = await btn.elementHandle();
         const r = (await btn.boundingBox())!;
-        // 누름 모양(:active · 포커스 · 눌림 색)만 본다 — click 은 막아 「이전 달」·「카드 추가」처럼 내용을 바꾸는 게 일인 동작은 재지 않는다.
-        // pointerdown 에서 바로 움직이는 부품(IndexBar 훑기 등)은 그대로 걸린다
+        // 누름 모양(:active · 포커스 · 눌림 색)만 본다 — click 은 막아 「이전 달」·「카드 추가」처럼 내용을 바꾸는 게 일인 동작은 재지 않는다 (pointerdown 처리기는 그대로 돈다).
+        // hako-debt: click 뒤 선택 상태(aria-pressed · aria-checked · 탭 · 라디오)로 이웃이 들썩이는 것은 안 본다, 그런 회귀가 나면 토글 버튼만 click 을 허용하고 바뀌는 내용은 data-smoke-dynamic 으로 뺀다
         await page.evaluate(() => {
           const w = window as unknown as { __noClick?: (e: Event) => void; __pid?: number };
           w.__noClick = (e) => (e.stopPropagation(), e.preventDefault());
@@ -512,13 +543,21 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
         const during = await snap();
         // 누르자마자 포인터를 붙잡는 부품(Kanban 손잡이로 들기 · IndexBar 훑기)은 누름이 곧 동작이라 움직이는 게 맞다 — 재지 않는다
         // hako-debt: 이런 손잡이의 누름 모양 들썩임은 이 검사가 못 본다, 끄는 부품이 늘면 부품별 검사로
-        const grabbed = await btn.evaluate((b) => {
+        const grabbed = await handle!.evaluate((b) => {
           const id = (window as unknown as { __pid?: number }).__pid;
           for (let e: Element | null = b; e; e = e.parentElement) if (id !== undefined && e.hasPointerCapture(id)) return true;
           return false;
         });
         await page.mouse.up();
-        await page.waitForTimeout(450);
+        // 뗀 뒤 움직임(끝없는 것 빼고)이 멎을 때까지만 기다린다 — 길어도 450ms
+        await page.evaluate(async () => {
+          const frame = () => new Promise((r) => requestAnimationFrame(r));
+          await frame();
+          await frame();
+          const end = performance.now() + 450;
+          const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
+          while (performance.now() < end && moving()) await frame();
+        });
         // 손을 뗀 자리가 버튼 밖이면 click 이 안 생긴다 — 막는 처리기를 남겨 두지 않는다
         await page.evaluate(() => window.removeEventListener('click', (window as unknown as { __noClick: (e: Event) => void }).__noClick, true));
         // pointerdown 에서 스스로 사라지는 버튼이면 뒤 상자를 잴 수 없다 — 누르는 동안만 본다
@@ -532,7 +571,7 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
           continue;
         }
         checked++;
-        if (d > 0.5) fail(`${p} 「${name}」 누름 중/후 레이아웃 이동 ${d}px`);
+        if (d > 0.5) shifted.push([pi, `${p} 「${name}」 누름 중/후 레이아웃 이동 ${d}px`]);
       } catch (e) {
         // 다른 사람이 공용 파일을 고치면 Vite 가 페이지를 통째로 다시 불러온다 — 다시 열고 다음 버튼부터 이어 간다
         if (!/destroyed|navigat|detached|Target closed/i.test((e as Error).message) || ++reloads > 5) throw e;
@@ -540,7 +579,8 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
         await go(page, p);
       }
     }
-  }
+  });
+  for (const m of byIndex(shifted)) fail(m);
   ok(`버튼 ${checked}개 누름 검사 완료` + (grabbedCount ? ` (누르면 바로 붙잡는 손잡이 ${grabbedCount}개는 건너뜀)` : ''));
   await go(page, '/learning/stamp');
   await page.waitForTimeout(1500);
@@ -4152,5 +4192,7 @@ if ((targets.includes('/learning/chat-composer')) && section('ChatComposer 칩 �
   }
 }
 
+// 고르기에 오타가 있으면 아무것도 안 돌고 통과로 끝난다 — 실패로 알린다
+if (SECTIONS && !sectionsRan) fail(`SMOKE_SECTION 에 맞는 묶음이 없음 (${SECTIONS.join(', ')})`);
 console.log(failures.length ? `\n✗ ${failures.length}건 실패` : '\n✓ 스모크 검사 통과');
 process.exit(failures.length ? 1 : 0);
