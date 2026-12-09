@@ -55,7 +55,8 @@ export function Table({ caption, hideCaption, label, density = 'comfortable', ze
         aria-label={scrollable ? name : undefined}
         // 제목이 글자가 아닌 요소면 그 제목을 이름으로 가리킨다 — 이름 없는 영역이 되지 않게
         aria-labelledby={scrollable && !name && caption ? captionId : undefined}
-        className={cn('w-full min-w-0 overflow-auto rounded-md border border-border bg-surface text-body outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus', className)}
+        // relative — 칸 안의 sr-only 글(absolute)이 이 굴림 칸에 갇히게. 없으면 좁은 화면에서 표 너비만큼 페이지가 옆으로 넘친다
+        className={cn('relative w-full min-w-0 overflow-auto rounded-md border border-border bg-surface text-body outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus', className)}
       >
         <table
           aria-label={caption ? undefined : label}

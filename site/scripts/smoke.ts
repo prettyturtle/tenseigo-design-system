@@ -10,7 +10,7 @@
  *   - 1440 · 1024 · 768 · 390 에서 가로 넘침 없음 (모든 페이지), 320(가장 좁은 폰)에서도 없음 (백오피스 페이지만 빼고 — 데스크톱 화면)
  *     320 에서는 미리보기 상자([data-preview]) 안에서 상자 밖으로 나간 요소·글자도 없음 (상자가 overflow-hidden 이라 문서 넘침으로는 안 보인다),
  *     DatePicker 달력이 여는 첫 프레임부터 화면 안 [8, 312]
- *   - 누르는 동안 미리보기 안 요소의 레이아웃 상자가 0.5px 넘게 움직이지 않음 (모든 페이지의 버튼)
+ *   - 누르는 동안 · 뗀 뒤 미리보기 안 요소의 레이아웃 상자가 0.5px 넘게 움직이지 않음 (모든 페이지의 버튼, click 은 막고 누름 모양만)
  *   - 대화창·옆 시트 안의 Select·Combobox·DatePicker·Menu 가 겹침 위에 떠서 눌림 (밝게·어둡게)
  *   - 대화: ChatThread 앞쪽 불러오기(보던 자리 ±1px · 한 번만 · 「새 메시지 보기」 없음 · 칸이 줄어도 맨 아래), ChatComposer 는 답 뒤 칸으로 포커스를 돌리되 남의 포커스는 빼앗지 않음,
  *     refocusOnSend — 기본은 Enter · 버튼 모두 칸으로, false 는 Enter · 버튼이면 칸에서 빠지고 키보드로 누른 버튼 · 칩이면 칸으로 · 마우스로 누른 칩이면 그 자리,
@@ -42,7 +42,8 @@
  *     Popover API 가 없는 창에서도 같은 자리에 뜸 (Chromium · WebKit, 그 페이지가 대상일 때만)
  *   - ChatComposer 칩 줄(이슈 #33): 300 · 1440 에서 넘치면 처음엔 끝 쪽만 · 끝까지 밀면 처음 쪽만 흐림(space.12), Tab 으로 온 칩은 흐린 폭 안쪽(긴 칩은 줄 가운데 ±1px), wrapSuggestions 는 넘침 없이 칩이 다 보임,
  *     넘치지 않는 줄은 흐림 없이 전과 같은 자리, 뜬 뒤 칩이 움직이지 않음 (Chromium · WebKit, 그 페이지가 대상일 때만)
- * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부> (특정 페이지만)
+ * 옵션: SMOKE_URL, SMOKE_SHOTS=<스크린샷 폴더>, SMOKE_ONLY=<경로 일부>[,…] (특정 페이지만), SMOKE_SECTION=<▸ 묶음 제목 일부>[,…] (특정 묶음만),
+ *   SMOKE_LANES=<탭 수> (가로 넘침 · 누름 검사를 나눠 돌릴 탭, 기본 4)
  */
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -54,7 +55,7 @@ const chromeLaunch = process.env.CHROME_PATH ? { executablePath: process.env.CHR
 
 const BASE = process.env.SMOKE_URL ?? 'http://localhost:5190';
 const SHOTS = process.env.SMOKE_SHOTS;
-const ONLY = process.env.SMOKE_ONLY;
+const ONLY = process.env.SMOKE_ONLY?.split(',').map((x) => x.trim()).filter(Boolean);
 const failures: string[] = [];
 
 // 개발 서버면 경고만 하고 계속한다. 빌드본(vite preview)도 없는 주소에 index.html 을 200 으로 주므로 JS 로 답하는지까지 본다
@@ -65,6 +66,36 @@ const fail = (m: string) => {
   console.log(`  ✗ ${m}`);
 };
 const ok = (m: string) => console.log(`  ✓ ${m}`);
+// SMOKE_SECTION=<▸ 제목 일부>[,…] 이면 그 묶음만 돈다 — 고치는 중에 한 묶음만 다시 볼 때 (SMOKE_ONLY 와 함께 쓸 수 있다)
+const SECTIONS = process.env.SMOKE_SECTION?.split(',').map((x) => x.trim()).filter(Boolean);
+const sectionsHit = new Set<string>();
+const section = (title: string) => {
+  if (SECTIONS && !SECTIONS.some((x) => title.includes(x))) return false;
+  for (const x of SECTIONS ?? []) if (title.includes(x)) sectionsHit.add(x);
+  console.log(`▸ ${title}`);
+  return true;
+};
+// 묶음(▸ 줄)마다 걸린 시간을 남긴다 — 어디가 느린지 봐야 나눠 돌릴 곳을 고를 수 있다
+const timings: [string, number][] = [];
+{
+  const log = console.log.bind(console);
+  const t0 = Date.now();
+  let start = t0;
+  console.log = (...a: unknown[]) => {
+    if (typeof a[0] === 'string' && a[0].startsWith('▸')) {
+      const now = Date.now();
+      if (timings.length) timings.at(-1)![1] = now - start;
+      timings.push([a[0].slice(2, 60), 0]);
+      start = now;
+    }
+    log(...a);
+  };
+  process.on('exit', () => {
+    if (timings.length) timings.at(-1)![1] = Date.now() - start;
+    log(`\n⏱ 묶음별 시간 (긴 순, 모두 ${((Date.now() - t0) / 60000).toFixed(1)}분)`);
+    for (const [name, ms] of [...timings].sort((x, y) => y[1] - x[1])) log(`  ${(ms / 1000).toFixed(0).padStart(5)}초  ${name}`);
+  });
+}
 
 const pagesDir = new URL('../src/pages/', import.meta.url).pathname;
 const pagePaths: string[] = [];
@@ -75,7 +106,9 @@ for (const d of await readdir(pagesDir, { withFileTypes: true })) {
     if (m) pagePaths.push(`/${d.name}/${m[1]!.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}`);
   }
 }
-const targets = ONLY ? pagePaths.filter((p) => p.includes(ONLY)) : pagePaths;
+const targets = ONLY?.length ? pagePaths.filter((p) => ONLY.some((o) => p.includes(o))) : pagePaths;
+const onlyMissed = ONLY?.filter((o) => !pagePaths.some((p) => p.includes(o))) ?? [];
+if (onlyMissed.length) fail(`SMOKE_ONLY 에 맞는 페이지가 없음: ${onlyMissed.join(', ')}`);
 
 async function open(browser: Browser, width = 1440, height = 900, mode?: Record<string, unknown>) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: SHOTS ? 2 : 1 });
@@ -97,14 +130,37 @@ async function go(page: Page, path: string) {
       await page.waitForTimeout(150);
       return;
     } catch (e) {
-      if (attempt >= 2 || !/destroyed|navigat/i.test((e as Error).message)) {
+      // 탭이 가끔 통째로 멈춰 main 을 30초 안에 못 그린다(어느 페이지든) — 다시 열면 뜬다, 세 번째도 안 되면 진짜 문제로 본다
+      // hako-debt: 멈춤의 원인(탭 수 · 부하)은 못 가렸다, 다시 엶 줄이 자주 보이면 SMOKE_LANES=1 로 견줘 원인부터
+      if (attempt >= 2 || !/destroyed|navigat|Timeout/i.test((e as Error).message)) {
         // 어느 페이지·폭에서 멈췄는지 남긴다 — 스택만으로는 반복문 안의 어느 페이지인지 알 수 없다
         const v = page.viewportSize();
         throw new Error(`go(${path}) 실패 — 폭 ${v?.width}×${v?.height}, 시도 ${attempt + 1}, 지금 주소 ${page.url()}: ${(e as Error).message.split('\n')[0]}`, { cause: e });
       }
+      console.log(`  · ${path} ${/Timeout/i.test((e as Error).message) ? '시간 초과' : '다시 불러옴'} — 다시 엶 (시도 ${attempt + 2})`);
     }
   }
 }
+
+// 서로 상관없는 페이지들을 탭(컨텍스트) 여러 개에 나눠 돈다 — 레이아웃 상자만 재는 검사용. 시간 · 움직임 프레임을 재는 검사는 하나씩 돈다
+const LANES = ((n) => (Number.isFinite(n) && n >= 1 ? Math.floor(n) : 4))(Number(process.env.SMOKE_LANES ?? NaN));
+async function inLanes<T>(items: T[], make: () => ReturnType<typeof open>, fn: (page: Page, item: T, index: number) => Promise<void>) {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(LANES, items.length) }, async () => {
+      const lane = await make();
+      try {
+        while (next < items.length) {
+          const i = next++;
+          await fn(lane.page, items[i]!, i);
+        }
+      } finally {
+        await lane.close();
+      }
+    }),
+  );
+}
+const byIndex = (rows: [number, string][]) => rows.sort((a, b) => a[0] - b[0]).map((r) => r[1]);
 
 const shot = async (page: Page, name: string, fullPage = false) => {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `site-${name}.png`), fullPage });
@@ -116,8 +172,7 @@ const cssVar = (page: Page, v: string) => page.evaluate((x) => getComputedStyle(
 // ───── Chromium (설치된 Chrome) ─────
 const chrome = await chromium.launch(chromeLaunch);
 
-console.log('▸ 내비게이션 · 콘솔');
-{
+if (section('내비게이션 · 콘솔')) {
   const { page, errors, close } = await open(chrome, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
   await go(page, '/');
   const links = await page.locator('aside nav a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
@@ -130,14 +185,28 @@ console.log('▸ 내비게이션 · 콘솔');
   else ok(`검색 "toast" → ${found}개`);
   await page.fill('aside input[type=search]', '');
   await shot(page, 'home-1440', true);
-  for (const p of pagePaths) await go(page, p);
+  // 페이지마다 따로라 탭 여러 개에 나눠 연다 — 오류는 페이지 이름을 붙여 페이지 순서로 모은다
+  const opened: Awaited<ReturnType<typeof open>>[] = [];
+  const mode = { theme: 'light', season: 'spring', density: 'app', reducedMotion: false };
+  const pageErrors: [number, string][] = [];
+  const openLane = async () => {
+    const lane = await open(chrome, 1440, 900, mode);
+    opened.push(lane);
+    return lane;
+  };
+  await inLanes(targets, openLane, async (pg, p, i) => {
+    const laneErrors = opened.find((l) => l.page === pg)!.errors;
+    const from = laneErrors.length;
+    await go(pg, p);
+    for (const m of laneErrors.slice(from)) pageErrors.push([i, `${p}: ${m}`]);
+  });
+  errors.push(...byIndex(pageErrors));
   if (errors.length) fail(`콘솔 오류 ${errors.length}건: ${errors.slice(0, 3).join(' | ')}`);
   else ok('모든 페이지에서 콘솔 오류 0');
   await close();
 }
 
-console.log('▸ 전역 토글');
-{
+if (section('전역 토글')) {
   const { page, errors, close } = await open(chrome, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
   await go(page, '/');
   const accent0 = await cssVar(page, '--color-accent');
@@ -260,8 +329,7 @@ async function themeModeChecks(browser: Browser, label: string) {
   else ok(`${label} 화면 모드: system 은 첫 그림부터 기기 밝기 · 기기가 바뀌면 따라감 · 테마 버튼은 보이는 밝기의 반대로 고정(themeMode 저장) · 「시스템 설정」으로 되돌림 · 예전 저장값과 처음 연 사용자는 그대로 · 모르는 키 남김`);
 }
 
-console.log('▸ 화면 모드 — 시스템 설정 (Chromium · WebKit)');
-{
+if (section('화면 모드 — 시스템 설정 (Chromium · WebKit)')) {
   await themeModeChecks(chrome, 'Chrome');
   try {
     const wk = await webkit.launch();
@@ -272,8 +340,7 @@ console.log('▸ 화면 모드 — 시스템 설정 (Chromium · WebKit)');
   }
 }
 
-console.log('▸ 전역 토스트');
-{
+if (section('전역 토스트')) {
   const { page, close } = await open(chrome, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
   await go(page, '/feedback/toast');
   const preview = page.locator('main figure').nth(0);
@@ -323,6 +390,12 @@ function previewOverflow(): { roots: number; issues: string[] } {
     for (let a = e.parentElement; a && a !== root; a = a.parentElement) if (clipsX(a)) return true;
     return false;
   };
+  // 화면에 붙은(fixed) 요소와 그 안쪽은 미리보기 칸이 아니라 화면 기준이다 (BackToTop 등)
+  // hako-debt: transform · contain 조상에 갇힌 fixed 도 건너뛴다, fixed 예제가 미리보기 안에 생기면 조상 상자와 겹치는지까지 본다
+  const pinned = (e: Element, root: Element) => {
+    for (let a: Element | null = e; a && a !== root; a = a.parentElement) if (getComputedStyle(a).position === 'fixed') return true;
+    return false;
+  };
   const name = (e: Element) => `<${e.tagName.toLowerCase()}> .${(e.getAttribute('class') ?? '').trim().slice(0, 60)}`;
   const out: string[] = [];
   const roots = document.querySelectorAll(PREVIEW);
@@ -334,7 +407,7 @@ function previewOverflow(): { roots: number; issues: string[] } {
     const seen = new Set<Element>();
     for (const e of root.querySelectorAll('*')) {
       if (!(e instanceof HTMLElement || e instanceof SVGSVGElement) || !visible(e)) continue;
-      if (getComputedStyle(e).position === 'fixed' || e.closest('[popover], dialog, .furi-r')) continue;
+      if (e.closest('[popover], dialog, .furi-r') || pinned(e, root)) continue;
       const r = e.getBoundingClientRect();
       const over = Math.max(r.right - R.right, R.left - r.left);
       if (over <= 1 || clippedBelow(e, root) || (e.parentElement && seen.has(e.parentElement))) continue;
@@ -345,7 +418,7 @@ function previewOverflow(): { roots: number; issues: string[] } {
     const textSeen = new Set<Element>();
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       const par = n.parentElement;
-      if (!n.textContent?.trim() || !par || textSeen.has(par) || !visible(par) || par.closest('.furi-r, [popover], dialog') || clipsX(par) || clippedBelow(par, root) || seen.has(par)) continue;
+      if (!n.textContent?.trim() || !par || textSeen.has(par) || !visible(par) || par.closest('.furi-r, [popover], dialog') || pinned(par, root) || clipsX(par) || clippedBelow(par, root) || seen.has(par)) continue;
       let block: Element = par;
       while (block !== root && getComputedStyle(block).display.startsWith('inline') && block.parentElement) block = block.parentElement;
       const bcs = getComputedStyle(block);
@@ -361,26 +434,28 @@ function previewOverflow(): { roots: number; issues: string[] } {
   return { roots: roots.length, issues: out };
 }
 
-console.log('▸ 가로 넘침 (1440 · 1024 · 768 · 390 · 320 — 320 은 백오피스 빼고)');
-for (const width of [1440, 1024, 768, 390, 320]) {
+if (section('가로 넘침 (1440 · 1024 · 768 · 390 · 320 — 320 은 백오피스 빼고)')) for (const width of [1440, 1024, 768, 390, 320]) {
   // 320 은 미리보기 안까지 재므로 움직임을 끈다 — 도장처럼 커졌다 돌아오는 중간 모습을 넘침으로 읽지 않게
-  const { page, close } = await open(chrome, width, 900, width === 320 ? { theme: 'light', season: 'spring', density: 'app', reducedMotion: true } : undefined);
-  const bad: string[] = [];
+  const mode = width === 320 ? { theme: 'light', season: 'spring', density: 'app', reducedMotion: true } : undefined;
+  const { page, close } = await open(chrome, width, 900, mode);
+  const badRows: [number, string][] = [];
   // 백오피스는 데스크톱 화면이라 가장 좁은 폰(320)을 목표로 하지 않는다
   const list = ['/', ...(width === 320 ? targets.filter((p) => !p.startsWith('/backoffice/')) : targets)];
-  const inside: string[] = [];
+  const insideRows: [number, string][] = [];
   let previewRoots = 0;
-  for (const p of list) {
-    await go(page, p);
-    const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
-    if (o.sw > o.cw) bad.push(`${p} (${o.sw} > ${o.cw})`);
+  await inLanes(list, () => open(chrome, width, 900, mode), async (pg, p, i) => {
+    await go(pg, p);
+    const o = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+    if (o.sw > o.cw) badRows.push([i, `${p} (${o.sw} > ${o.cw})`]);
     // 미리보기 상자는 overflow-hidden 이라 안에서 삐져나온 것이 문서 넘침에 잡히지 않는다 — 상자 안을 따로 본다
     if (width === 320) {
-      const r = await page.evaluate(previewOverflow);
+      const r = await pg.evaluate(previewOverflow);
       previewRoots += r.roots;
-      for (const m of r.issues) inside.push(`${p} ${m}`);
+      for (const m of r.issues) insideRows.push([i, `${p} ${m}`]);
     }
-  }
+  });
+  const bad = byIndex(badRows);
+  const inside = byIndex(insideRows);
   if (bad.length) fail(`${width}px 가로 넘침: ${bad.join(', ')}`);
   else ok(`${width}px — ${list.length}페이지 넘침 없음`);
   if (width === 320) {
@@ -438,17 +513,19 @@ for (const width of [1440, 1024, 768, 390, 320]) {
   await close();
 }
 
-console.log('▸ 누를 때 이웃 들썩임 (0.5px)');
-{
-  const { page, close } = await open(chrome, 1440, 900, { theme: 'light', season: 'spring', density: 'app', reducedMotion: false });
+if (section('누를 때 이웃 들썩임 (0.5px)')) {
+  const pressMode = { theme: 'light', season: 'spring', density: 'app', reducedMotion: false };
+  const { page, close } = await open(chrome, 1440, 900, pressMode);
   let checked = 0;
-  for (const p of targets) {
-    await go(page, p);
-    const count = await page.locator('main figure button').count();
+  let grabbedCount = 0;
+  const shifted: [number, string][] = [];
+  await inLanes(targets, () => open(chrome, 1440, 900, pressMode), async (pg, p, pi) => {
+    await go(pg, p);
+    const count = await pg.locator('main figure button').count();
     let reloads = 0;
     for (let i = 0; i < count; i++) {
       try {
-        const btn = page.locator('main figure button').nth(i);
+        const btn = pg.locator('main figure button').nth(i);
         if (!(await btn.isVisible()) || !(await btn.isEnabled())) continue;
         const name = (await btn.getAttribute('aria-label')) ?? (await btn.innerText()).trim();
         if (/복사|다시 생성|알림 다시|후리가나|실행 취소/.test(name)) continue;
@@ -471,31 +548,64 @@ console.log('▸ 누를 때 이웃 들썩임 (0.5px)');
         const before = await snap();
         const handle = await btn.elementHandle();
         const r = (await btn.boundingBox())!;
-        await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-        await page.mouse.down();
-        await page.waitForTimeout(60);
+        // 누름 모양(:active · 포커스 · 눌림 색)만 본다 — click 은 막아 「이전 달」·「카드 추가」처럼 내용을 바꾸는 게 일인 동작은 재지 않는다 (pointerdown 처리기는 그대로 돈다).
+        // hako-debt: click 뒤 선택 상태(aria-pressed · aria-checked · 탭 · 라디오)로 이웃이 들썩이는 것은 안 본다, 그런 회귀가 나면 토글 버튼만 click 을 허용하고 바뀌는 내용은 data-smoke-dynamic 으로 뺀다
+        await pg.evaluate(() => {
+          const w = window as unknown as { __noClick?: (e: Event) => void; __pid?: number };
+          w.__noClick = (e) => (e.stopPropagation(), e.preventDefault());
+          window.addEventListener('click', w.__noClick, true);
+          window.addEventListener('pointerdown', (e) => (w.__pid = e.pointerId), { capture: true, once: true });
+        });
+        await pg.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+        await pg.mouse.down();
+        await pg.waitForTimeout(60);
         const during = await snap();
-        await page.mouse.up();
-        await page.waitForTimeout(450);
-        // 눌러서 내용이 바뀌는 버튼(항목 지우기·알림 닫기)은 누르는 동안만 본다
+        // 누르자마자 포인터를 붙잡는 부품(Kanban 손잡이로 들기 · IndexBar 훑기)은 누름이 곧 동작이라 움직이는 게 맞다 — 재지 않는다
+        // hako-debt: 이런 손잡이의 누름 모양 들썩임은 이 검사가 못 본다, 끄는 부품이 늘면 부품별 검사로
+        const grabbed = await handle!.evaluate((b) => {
+          const id = (window as unknown as { __pid?: number }).__pid;
+          for (let e: Element | null = b; e; e = e.parentElement) if (id !== undefined && e.hasPointerCapture(id)) return true;
+          return false;
+        });
+        await pg.mouse.up();
+        // 뗀 뒤 움직임(끝없는 것 빼고)이 멎을 때까지만 기다린다 — 길어도 450ms
+        // hako-debt: JS(rAF)로 돌리는 레이아웃 움직임은 getAnimations 에 안 잡힌다, 그런 부품이 생기면 그 부품만 고정 대기로
+        await pg.evaluate(async () => {
+          const frame = () => new Promise((r) => requestAnimationFrame(r));
+          const settle = async () => {
+            await frame();
+            await frame();
+            const end = performance.now() + 450;
+            const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
+            while (performance.now() < end && moving()) await frame();
+          };
+          // rAF 가 멈춘 탭에서도 반드시 끝나게
+          await Promise.race([settle(), new Promise((r) => setTimeout(r, 600))]);
+        });
+        // 손을 뗀 자리가 버튼 밖이면 click 이 안 생긴다 — 막는 처리기를 남겨 두지 않는다
+        await pg.evaluate(() => window.removeEventListener('click', (window as unknown as { __noClick: (e: Event) => void }).__noClick, true));
+        // pointerdown 에서 스스로 사라지는 버튼이면 뒤 상자를 잴 수 없다 — 누르는 동안만 본다
         const removed = !(await handle!.evaluate((b) => b.isConnected));
-        // 펼침 버튼(aria-expanded — Accordion · 접는 Sidebar)은 누른 뒤 아래가 내려가는 것이 의도된 동작이라 누르는 동안만 본다
-        const disclosure = !removed && (await handle!.evaluate((b) => b.hasAttribute('aria-expanded')));
-        const after = removed || disclosure ? during : await snap();
+        const after = removed ? during : await snap();
         const diff = (a: Record<string, number[]>, b: Record<string, number[]>) =>
           Math.max(0, ...Object.entries(a).flatMap(([k, row]) => (b[k] ? row.map((v, j) => Math.abs(v - b[k]![j]!)) : [])));
         const d = Math.max(diff(before.boxes, during.boxes), diff(before.boxes, after.boxes));
+        if (grabbed) {
+          grabbedCount++;
+          continue;
+        }
         checked++;
-        if (d > 0.5) fail(`${p} 「${name}」 누름 중/후 레이아웃 이동 ${d}px`);
+        if (d > 0.5) shifted.push([pi, `${p} 「${name}」 누름 중/후 레이아웃 이동 ${d}px`]);
       } catch (e) {
         // 다른 사람이 공용 파일을 고치면 Vite 가 페이지를 통째로 다시 불러온다 — 다시 열고 다음 버튼부터 이어 간다
         if (!/destroyed|navigat|detached|Target closed/i.test((e as Error).message) || ++reloads > 5) throw e;
         console.log(`  · ${p} 다시 불러옴 (버튼 ${i + 1}) — 이어서 검사`);
-        await go(page, p);
+        await go(pg, p);
       }
     }
-  }
-  ok(`버튼 ${checked}개 누름 검사 완료`);
+  });
+  for (const m of byIndex(shifted)) fail(m);
+  ok(`버튼 ${checked}개 누름 검사 완료` + (grabbedCount ? ` (누르면 바로 붙잡는 손잡이 ${grabbedCount}개는 건너뜀)` : ''));
   await go(page, '/learning/stamp');
   await page.waitForTimeout(1500);
   await shot(page, 'stamp', true);
@@ -566,8 +676,7 @@ async function rubyChecks(browser: Browser, label: string) {
   await close();
 }
 
-console.log('▸ 겹침 안의 고르기 (대화창 · 옆 시트 × 밝게 · 어둡게)');
-{
+if (section('겹침 안의 고르기 (대화창 · 옆 시트 × 밝게 · 어둡게)')) {
   // 목록·달력·메뉴가 모달(showModal) 위에 떠서 실제로 눌리는지 — body 로 빼던 때는 대화창 아래에 깔려 보이지 않았다
   const onTop = (l: import('playwright-core').Locator) =>
     l.evaluate((el) => {
@@ -1297,8 +1406,7 @@ async function composerBoxChecks(browser: Browser, label: string) {
   else ok(`${label} ChatComposer box: 한 줄 ↔ 두 줄이 직전 높이에서 이어지고 제 높이에서 멈춤 · 칸 · 포커스 · 글 그대로 · 동작 줄이기면 즉시 · 움직이는 중 되돌려도 튐 없음 · 주 버튼이 바뀌어도 포커스 유지(꺼지면 칸으로) · 답하는 중 Enter 안 보냄 · 도구가 많아도 아래 줄 하나에 넘침 없음(320 · 390 · 1280)`);
 }
 
-console.log('▸ 대화 (Chromium · WebKit)');
-{
+if (section('대화 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await chatChecks(c, 'Chrome');
   await chatColumnChecks(c, 'Chrome');
@@ -1317,16 +1425,17 @@ console.log('▸ 대화 (Chromium · WebKit)');
   }
 }
 
-console.log('▸ 후리가나 (Chromium · WebKit)');
-const chrome2 = await chromium.launch(chromeLaunch);
-await rubyChecks(chrome2, 'Chrome');
-await chrome2.close();
-try {
-  const wk = await webkit.launch();
-  await rubyChecks(wk, 'WebKit');
-  await wk.close();
-} catch (e) {
-  fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+if (section('후리가나 (Chromium · WebKit)')) {
+  const chrome2 = await chromium.launch(chromeLaunch);
+  await rubyChecks(chrome2, 'Chrome');
+  await chrome2.close();
+  try {
+    const wk = await webkit.launch();
+    await rubyChecks(wk, 'WebKit');
+    await wk.close();
+  } catch (e) {
+    fail(`WebKit 을 띄우지 못함 — npx playwright-core install webkit (${(e as Error).message.split('\n')[0]})`);
+  }
 }
 
 // InlineEdit 밖에서 열기(이슈 #10) — 서랍(Sheet) 안 목록 줄의 「이름 수정」 메뉴로 열고, 끝난 이유(reason)를 예제의 상태 줄로 확인한다.
@@ -1537,8 +1646,7 @@ async function wordEntryLangChecks(browser: Browser, label: string) {
   else ok(`${label} WordEntry 영어 표현: 320 · 390 에서 긴 문장이 줄바꿈되고 뜻이 표현 아래 · 글 칸이 줄 폭의 50% 이상 · 줄 밖으로 나간 것 없음`);
 }
 
-if (targets.includes('/learning/word-entry')) {
-  console.log('▸ WordEntry 영어 표현 (Chromium · WebKit)');
+if ((targets.includes('/learning/word-entry')) && section('WordEntry 영어 표현 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await wordEntryLangChecks(c, 'Chrome');
   await c.close();
@@ -1664,8 +1772,7 @@ async function wordEntryStackedChecks(browser: Browser, label: string) {
   else ok(`${label} WordEntry 일본어 쌓기: 320 · 390 에서 표현 · 뜻 · 줄 사이 선의 시작이 줄마다 같음(±1px) · 일본어 글꼴 · 줄 높이 · 후리가나가 글 칸 안 · 뜻이 표현 아래 · 넘침 없음 · 뜬 뒤 들썩임 없음`);
 }
 
-if (targets.includes('/learning/word-entry')) {
-  console.log('▸ WordEntry 일본어 쌓기 (Chromium · WebKit)');
+if ((targets.includes('/learning/word-entry')) && section('WordEntry 일본어 쌓기 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await wordEntryStackedChecks(c, 'Chrome');
   await c.close();
@@ -2150,8 +2257,7 @@ async function matchPairsWordLangChecks(browser: Browser, label: string) {
   else ok(`${label} MatchPairs 낱말의 언어: 칸보다 긴 한 낱말만 음절 자리에서 하이픈 · 들어가는 낱말은 wordLang 없을 때와 줄 수 · 폭이 같음 · 띄어 쓴 구는 하이픈 없음 (${notes.join(', ')})`);
 }
 
-if (targets.includes('/learning/match-pairs')) {
-  console.log('▸ MatchPairs 좁은 칸 · 긴 낱말 · 낱말의 언어 (Chromium · WebKit)');
+if ((targets.includes('/learning/match-pairs')) && section('MatchPairs 좁은 칸 · 긴 낱말 · 낱말의 언어 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await matchPairsNarrowChecks(c, 'Chrome');
   await matchPairsLongChecks(c, 'Chrome');
@@ -2242,8 +2348,7 @@ async function plainRubyChecks(browser: Browser, label: string) {
   }
 }
 
-if (PLAIN_RUBY.some((x) => targets.includes(x.path))) {
-  console.log('▸ 글 그대로인 줄 안의 후리가나 (Chromium · WebKit)');
+if ((PLAIN_RUBY.some((x) => targets.includes(x.path))) && section('글 그대로인 줄 안의 후리가나 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await plainRubyChecks(c, 'Chrome');
   await c.close();
@@ -2256,8 +2361,7 @@ if (PLAIN_RUBY.some((x) => targets.includes(x.path))) {
   }
 }
 
-console.log('▸ 제자리 편집 (Chromium · WebKit)');
-{
+if (section('제자리 편집 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await inlineEditChecks(c, 'Chrome');
   await c.close();
@@ -2312,8 +2416,7 @@ async function micButtonSizeChecks(browser: Browser, label: string) {
   else ok(`${label} MicButton 크기: sm 40 · md 56 · lg 72 지름과 아이콘 16 · 20 · 24, 가장 큰 고리가 안내 글자를 덮지 않음, 누를 수 있는 영역 44 이상`);
 }
 
-if (targets.includes('/learning/mic-button')) {
-  console.log('▸ MicButton 크기 (Chromium · WebKit)');
+if ((targets.includes('/learning/mic-button')) && section('MicButton 크기 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await micButtonSizeChecks(c, 'Chrome');
   await c.close();
@@ -2442,8 +2545,7 @@ async function answerLineSizeChecks(browser: Browser, label: string) {
   else ok(`${label} AnswerLine 작은 조각: 390 에서 sm 보관함 3줄 이하 · 기본보다 줄 수가 적음 · 조각 높이 44 이상 · 한 문제 안 조각 높이가 같음(글자 1.5배 포함) · 후리가나 틈 1px 이상 · 조각 밖 없음 · 누르기로 옮겨도 보관함 · 답 줄 높이 그대로이고 되돌림(sm · sm-ruby, app · site 밀도) · 320 · 390 예제 밖 없음 (${notes.join(', ')})`);
 }
 
-if (targets.includes('/learning/answer-line')) {
-  console.log('▸ AnswerLine 작은 조각 (Chromium · WebKit)');
+if ((targets.includes('/learning/answer-line')) && section('AnswerLine 작은 조각 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await answerLineSizeChecks(c, 'Chrome');
   await c.close();
@@ -2555,8 +2657,7 @@ async function tabsPanelHeightChecks(browser: Browser, label: string, reducedMot
   await close();
 }
 
-if (targets.includes('/navigation/tabs')) {
-  console.log('▸ Tabs 패널 높이 (Chromium · WebKit)');
+if ((targets.includes('/navigation/tabs')) && section('Tabs 패널 높이 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   for (const r of [false, true]) await tabsPanelHeightChecks(c, 'Chrome', r);
   await c.close();
@@ -2644,8 +2745,7 @@ async function swipeSelectedChecks(browser: Browser, label: string) {
   else ok(`${label} SwipeActions 고른 줄: 고른 바탕 · 올림 · 누름이 ListItem 칸과 「더 보기」 칸에서 같은 색 (밝게 · 어둡게), aria-current`);
 }
 
-if (targets.some((p) => p.includes('/data-display/swipe-actions'))) {
-  console.log('▸ SwipeActions 고른 줄 (Chromium · WebKit)');
+if ((targets.some((p) => p.includes('/data-display/swipe-actions'))) && section('SwipeActions 고른 줄 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await swipeSelectedChecks(c, 'Chrome');
   await c.close();
@@ -2741,8 +2841,7 @@ async function speechResultCompactChecks(browser: Browser, label: string) {
   else ok(`${label} SpeechResult 글자만 모양: 320 · 390 표 칸에서 글 한 줄로 흐르며(칸에 들어가면 한 줄, 넘으면 줄바꿈 · 긴 문장 2줄 이상) 칸 · 표 밖으로 넘치지 않음, 낱말마다 판정 글(누락 포함), 빈 칸은 「인식된 말 없음」 · 영어 문장(wordLang="en")은 낱말만 lang="en", 판정 글자는 화면 언어(두 모양)`);
 }
 
-if (targets.includes('/learning/speech-result')) {
-  console.log('▸ SpeechResult 글자만 모양 (Chromium · WebKit)');
+if ((targets.includes('/learning/speech-result')) && section('SpeechResult 글자만 모양 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await speechResultCompactChecks(c, 'Chrome');
   await c.close();
@@ -2802,8 +2901,7 @@ async function contentDiffTextChecks(browser: Browser, label: string) {
   else ok(`${label} ContentDiff 여러 줄 글: 390 에서 인물 · 일본어 칸 없음 · 긴 줄 접힘 · 표 밖으로 나간 것 없음 · 빈 줄도 한 줄 높이`);
 }
 
-if (targets.includes('/backoffice/content-diff')) {
-  console.log('▸ ContentDiff 여러 줄 글 (Chromium · WebKit)');
+if ((targets.includes('/backoffice/content-diff')) && section('ContentDiff 여러 줄 글 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await contentDiffTextChecks(c, 'Chrome');
   await c.close();
@@ -2884,8 +2982,7 @@ async function saveBarBlockedChecks(browser: Browser, label: string) {
   else ok(`${label} SaveBar saveDisabled: 꺼진 저장은 누르기 · Tab · focus() · 칸에서 Enter 로 저장되지 않고 막대 글을 설명으로 읽음, 막대 · guardUnload 그대로, 「취소」로 되돌림`);
 }
 
-if (targets.some((p) => p.includes('/backoffice/save-bar'))) {
-  console.log('▸ SaveBar saveDisabled (Chromium · WebKit)');
+if ((targets.some((p) => p.includes('/backoffice/save-bar'))) && section('SaveBar saveDisabled (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await saveBarBlockedChecks(c, 'Chrome');
   await c.close();
@@ -3028,8 +3125,7 @@ async function resizableStackChecks(browser: Browser, label: string) {
   await close();
 }
 
-if (targets.some((p) => p.includes('/backoffice/resizable'))) {
-  console.log('▸ Resizable 좁은 칸에서 쌓기 (Chromium · WebKit)');
+if ((targets.some((p) => p.includes('/backoffice/resizable'))) && section('Resizable 좁은 칸에서 쌓기 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await resizableStackChecks(c, 'Chrome');
   await c.close();
@@ -3118,8 +3214,7 @@ async function deviceFrameRealisticChecks(browser: Browser, label: string) {
   else ok(`${label} DeviceFrame realistic: 화면 402:874 ±1% · 카메라 자리 가운데 · 상태 줄과 내용 안 겹침 · 1440/390/320 가로 넘침 없음 · 뜬 뒤 들썩임 없음 · 어둡게에서 상태 줄만 바뀜 (${notes.join(', ')})`);
 }
 
-if (targets.some((p) => p.includes('/data-display/device-frame'))) {
-  console.log('▸ DeviceFrame 실물 모양 (Chromium · WebKit)');
+if ((targets.some((p) => p.includes('/data-display/device-frame'))) && section('DeviceFrame 실물 모양 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await deviceFrameRealisticChecks(c, 'Chrome');
   await c.close();
@@ -3226,8 +3321,7 @@ async function plainClipChecks(browser: Browser, label: string) {
   else ok(`${label} AudioClipPlayer review={false}: 유사도 배지 · 「들린 말」 없음 · 재생 버튼 · 시간 있음 · 빈 아래 줄 없음 · 목소리 줄 보임 · 320 · 390 넘침 없음 · 재생 · 속도 눌러도 들썩임 없음 (실제 재생 ${played}/2)`);
 }
 
-if (targets.includes('/backoffice/audio-clip-player')) {
-  console.log('▸ 재생만 하는 AudioClipPlayer (Chromium · WebKit)');
+if ((targets.includes('/backoffice/audio-clip-player')) && section('재생만 하는 AudioClipPlayer (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await plainClipChecks(c, 'Chrome');
   await c.close();
@@ -3386,8 +3480,7 @@ async function rotatingWordsChecks(browser: Browser, label: string) {
   else ok(`${label} RotatingWords 자리 폭: 멈춰 있을 때 지금 낱말 폭(±2px) · 뒤 글이 한 방향으로 미끄러짐 · 보이는 낱말 안 잘림 · 320 · 390 넘침 없음 · 다시 보기 첫 네 프레임 폭 그대로 · longest 폭 · 뒤 글 그대로 · 동작 줄이기는 안 바뀌고 안 움직임 (${notes.join(', ')})`);
 }
 
-if (targets.includes('/marketing/rotating-words')) {
-  console.log('▸ RotatingWords 자리 폭 (Chromium · WebKit)');
+if ((targets.includes('/marketing/rotating-words')) && section('RotatingWords 자리 폭 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await rotatingWordsChecks(c, 'Chrome');
   await c.close();
@@ -3535,8 +3628,7 @@ async function menuSheetFocusChecks(browser: Browser, label: string) {
   else ok(`${label} Menu 시트 포커스: 손가락 · 마우스로 열면 면(포커스 선 없음) · 그대로 Esc 면 연 버튼 · ↑ 로 끝 항목 · ↓ 로 첫 항목(포커스 선) · 키보드로 열면 첫 항목 · Esc 면 연 버튼 · popover 는 첫 항목 그대로 (${notes.join(', ')})`);
 }
 
-if (targets.includes('/overlays/menu')) {
-  console.log('▸ Menu 시트 열 때 포커스 (Chromium · WebKit)');
+if ((targets.includes('/overlays/menu')) && section('Menu 시트 열 때 포커스 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await menuSheetFocusChecks(c, 'Chrome');
   await c.close();
@@ -3672,8 +3764,7 @@ async function listLongValueChecks(browser: Browser, label: string) {
   else ok(`${label} ListItem 긴 값: 긴 글자 값 말줄임 · title 전체 값 · › 줄 안 · 제목 최소 폭 지킴(일본어 · 영어 · 언어 없음 화면 포함, 띄어쓰기 없는 긴 제목은 절반에서 멈춤) · 짧은 값 · 스위치 그대로 · 320 · 390 넘침 없음 (${notes.join(', ')})`);
 }
 
-if (targets.includes('/data-display/list')) {
-  console.log('▸ ListItem 긴 값 (Chromium · WebKit)');
+if ((targets.includes('/data-display/list')) && section('ListItem 긴 값 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await listLongValueChecks(c, 'Chrome');
   await c.close();
@@ -3797,8 +3888,7 @@ async function chartTooltipChecks(browser: Browser, label: string) {
   else ok(`${label} 그래프 말풍선: 카드 맨 아래에서도 네 모서리 보임 · 최상위 층 · 넉넉하면 전 자리(±0.5px, 마우스 · End · 굴린 뒤) · 화면 아래 끝이면 막대 위 · 막대를 덮지 않음 · 1440/390/320 가로 넘침 없음 (${notes.join(', ')})`);
 }
 
-if (CHART_TIP_CASES.some((x) => targets.includes(x.path))) {
-  console.log('▸ 그래프 말풍선 — 카드 맨 아래 (Chromium · WebKit)');
+if ((CHART_TIP_CASES.some((x) => targets.includes(x.path))) && section('그래프 말풍선 — 카드 맨 아래 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await chartTooltipChecks(c, 'Chrome');
   await c.close();
@@ -3998,8 +4088,7 @@ async function chartTooltipMoreChecks(browser: Browser, label: string) {
   else if (notes.length) ok(`${label} 그래프 말풍선 (굴림 · 첫 줄 · Popover 없음): ${notes.join(' · ')}`);
 }
 
-if (['/backoffice/schedule-timeline', '/backoffice/heatmap-grid', '/backoffice/uptime-bars'].some((p) => targets.includes(p))) {
-  console.log('▸ 그래프 말풍선 — 굴림 · 첫 줄 뒤집기 · Popover 없음 (Chromium · WebKit)');
+if ((['/backoffice/schedule-timeline', '/backoffice/heatmap-grid', '/backoffice/uptime-bars'].some((p) => targets.includes(p))) && section('그래프 말풍선 — 굴림 · 첫 줄 뒤집기 · Popover 없음 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await chartTooltipMoreChecks(c, 'Chrome');
   await c.close();
@@ -4114,8 +4203,7 @@ async function composerStripChecks(browser: Browser, label: string) {
   else ok(`${label} ChatComposer 칩 줄: 300 · 1440 에서 넘치면 처음엔 끝 쪽만(space.12) · 끝까지 밀면 처음 쪽만 흐림 · Tab 으로 온 칩은 흐린 폭 안쪽(긴 칩은 줄 가운데 ±1px) · 줄 감기는 넘침 없이 칩이 다 보임 · 넘치지 않는 줄은 흐림 없이 전과 같은 자리 · 뜬 뒤 칩이 움직이지 않음`);
 }
 
-if (targets.includes('/learning/chat-composer')) {
-  console.log('▸ ChatComposer 칩 줄 (Chromium · WebKit)');
+if ((targets.includes('/learning/chat-composer')) && section('ChatComposer 칩 줄 (Chromium · WebKit)')) {
   const c = await chromium.launch(chromeLaunch);
   await composerStripChecks(c, 'Chrome');
   await c.close();
@@ -4128,5 +4216,8 @@ if (targets.includes('/learning/chat-composer')) {
   }
 }
 
+// 고르기에 오타가 있으면 아무것도 안 돌고 통과로 끝난다 — 실패로 알린다
+const sectionsMissed = SECTIONS?.filter((x) => !sectionsHit.has(x)) ?? [];
+if (sectionsMissed.length) fail(`SMOKE_SECTION 이 돌린 묶음이 없음: ${sectionsMissed.join(', ')} — 제목이 안 맞거나, 맞는 묶음이 SMOKE_ONLY 로 고른 페이지와 무관해 건너뜀`);
 console.log(failures.length ? `\n✗ ${failures.length}건 실패` : '\n✓ 스모크 검사 통과');
 process.exit(failures.length ? 1 : 0);

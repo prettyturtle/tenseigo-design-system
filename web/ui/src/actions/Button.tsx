@@ -15,7 +15,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
   leadingIcon?: LucideIcon;
   trailingIcon?: LucideIcon;
-  /** 부모 너비를 꽉 채운다 */
+  /** 부모 너비를 꽉 채운다. 가로 줄(flex) 안에 다른 요소와 함께 두면 그 요소 몫을 뺀 남은 폭만 채운다(줄어든다) */
   block?: boolean;
   /** 주면 같은 모양의 링크(<a>)가 된다 — 다른 화면으로 옮기는 버튼. 꺼져 있으면 주소를 떼어 누를 수 없다 */
   href?: string;
@@ -79,7 +79,8 @@ export function ButtonShell({
   const link = href !== undefined;
   const { pressProps } = usePress<HTMLButtonElement>({ onPointerDown, onKeyDown, onKeyUp, disabled: inert, keys: link ? ['Enter'] : undefined });
   const base = cn(
-    'hit-area pressable disabled-state inline-flex shrink-0 cursor-pointer items-center justify-center py-1 whitespace-nowrap select-none',
+    // block 은 줄 옆에 다른 버튼이 있으면 남은 폭만 채운다(shrink) — 줄지 않으면 옆 버튼이 칸 밖으로 밀린다
+    `hit-area pressable disabled-state inline-flex ${block ? 'shrink' : 'shrink-0'} cursor-pointer items-center justify-center py-1 whitespace-nowrap select-none`,
     'outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus',
     loading && 'cursor-progress',
     block && 'w-full',

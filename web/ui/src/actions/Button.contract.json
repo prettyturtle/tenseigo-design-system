@@ -64,7 +64,7 @@
       "name": "block",
       "type": "boolean",
       "default": "false",
-      "description": "부모 너비를 꽉 채운다"
+      "description": "부모 너비를 꽉 채운다. 가로 줄(flex) 안에 다른 요소와 함께 두면 그 요소 몫을 뺀 남은 폭만 채운다(줄어든다)"
     },
     {
       "name": "onPress",

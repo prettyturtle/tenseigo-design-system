@@ -34,6 +34,15 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    upgrade: ['가로 줄 안의 Button block 을 예전처럼 줄지 않게 두려면 className="shrink-0" 을 줍니다(옆으로 미는 줄에 늘어놓은 경우 등).'],
+    items: [
+      { type: 'fixed', text: 'Table 칸 안에 화면 낭독기용 숨은 글(sr-only)이 있으면 좁은 화면에서 페이지 전체가 표 너비만큼 옆으로 넘치던 것을 고쳤습니다 — 숨은 글이 표의 굴림 칸 안에 머뭅니다. 보이는 모양은 그대로이고, 칸 안에 absolute 로 띄운 요소는 이제 표 상자를 기준으로 자리를 잡습니다', page: '/data-display/table' },
+      { type: 'fixed', text: 'Button block 을 가로 줄에 다른 버튼과 함께 두면 옆 버튼이 칸 밖으로 밀려나던 것을 고쳤습니다 — 이제 옆 버튼 몫을 뺀 남은 폭만 채웁니다. 혼자 있는 block 버튼은 그대로입니다', page: '/actions/button' },
+      { type: 'changed', text: '문서 사이트 스모크 검사 — 누름 검사는 누르는 모양만 보고(click 은 막음) 누르자마자 붙잡는 손잡이는 건너뜁니다. 화면에 붙은(fixed) 요소는 미리보기 넘침에서 뺍니다. 가로 넘침 · 누름 검사는 탭 4개(SMOKE_LANES)에 나눠 돌고, 누름 뒤에는 움직임이 멎을 때까지만 기다립니다. SMOKE_SECTION 으로 묶음을, SMOKE_ONLY 에 쉼표로 여러 페이지를 고를 수 있고, 묶음별 시간을 끝에 찍습니다' },
+    ],
+  },
+  {
     version: '0.14.0',
     date: '2026-12-09',
     items: [
