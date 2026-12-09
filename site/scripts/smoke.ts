@@ -160,6 +160,20 @@ async function inLanes<T>(items: T[], make: () => ReturnType<typeof open>, fn: (
     }),
   );
 }
+// 움직임(끝없는 것 빼고)이 멎을 때까지만 기다린다 — 길어도 450ms, rAF 가 멈춘 탭에서도 600ms 면 끝난다
+// hako-debt: JS(rAF)로 돌리는 레이아웃 움직임은 getAnimations 에 안 잡힌다, 그런 부품이 생기면 그 부품만 고정 대기로
+const settle = (page: Page) =>
+  page.evaluate(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    const run = async () => {
+      await frame();
+      await frame();
+      const end = performance.now() + 450;
+      const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
+      while (performance.now() < end && moving()) await frame();
+    };
+    await Promise.race([run(), new Promise((r) => setTimeout(r, 600))]);
+  });
 const byIndex = (rows: [number, string][]) => rows.sort((a, b) => a[0] - b[0]).map((r) => r[1]);
 
 const shot = async (page: Page, name: string, fullPage = false) => {
@@ -518,6 +532,7 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
   const { page, close } = await open(chrome, 1440, 900, pressMode);
   let checked = 0;
   let grabbedCount = 0;
+  let restlessCount = 0;
   const shifted: [number, string][] = [];
   await inLanes(targets, () => open(chrome, 1440, 900, pressMode), async (pg, p, pi) => {
     await go(pg, p);
@@ -544,8 +559,23 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
             }
             return { boxes: out, connected: b.isConnected };
           });
+        const diff = (a: Record<string, number[]>, b: Record<string, number[]>) =>
+          Math.max(0, ...Object.entries(a).flatMap(([k, row]) => (b[k] ? row.map((v, j) => Math.abs(v - b[k]![j]!)) : [])));
         await btn.scrollIntoViewIfNeeded();
-        const before = await snap();
+        // 「누르기 전」은 가만히 있는 모습이어야 한다 — 끌어와서 시작한 등장 움직임(FeatureCard)이나 스스로 글을 늘리는 부품(TypewriterText)이 멎을 때까지 본다
+        await settle(pg);
+        let before = await snap();
+        let restless = true;
+        for (let k = 0; k < 6 && restless; k++) {
+          await pg.waitForTimeout(150);
+          const again = await snap();
+          restless = diff(before.boxes, again.boxes) > 0.5;
+          before = again;
+        }
+        if (restless) {
+          restlessCount++;
+          continue;
+        }
         const handle = await btn.elementHandle();
         const r = (await btn.boundingBox())!;
         // 누름 모양(:active · 포커스 · 눌림 색)만 본다 — click 은 막아 「이전 달」·「카드 추가」처럼 내용을 바꾸는 게 일인 동작은 재지 않는다 (pointerdown 처리기는 그대로 돈다).
@@ -569,26 +599,12 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
         });
         await pg.mouse.up();
         // 뗀 뒤 움직임(끝없는 것 빼고)이 멎을 때까지만 기다린다 — 길어도 450ms
-        // hako-debt: JS(rAF)로 돌리는 레이아웃 움직임은 getAnimations 에 안 잡힌다, 그런 부품이 생기면 그 부품만 고정 대기로
-        await pg.evaluate(async () => {
-          const frame = () => new Promise((r) => requestAnimationFrame(r));
-          const settle = async () => {
-            await frame();
-            await frame();
-            const end = performance.now() + 450;
-            const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
-            while (performance.now() < end && moving()) await frame();
-          };
-          // rAF 가 멈춘 탭에서도 반드시 끝나게
-          await Promise.race([settle(), new Promise((r) => setTimeout(r, 600))]);
-        });
+        await settle(pg);
         // 손을 뗀 자리가 버튼 밖이면 click 이 안 생긴다 — 막는 처리기를 남겨 두지 않는다
         await pg.evaluate(() => window.removeEventListener('click', (window as unknown as { __noClick: (e: Event) => void }).__noClick, true));
         // pointerdown 에서 스스로 사라지는 버튼이면 뒤 상자를 잴 수 없다 — 누르는 동안만 본다
         const removed = !(await handle!.evaluate((b) => b.isConnected));
         const after = removed ? during : await snap();
-        const diff = (a: Record<string, number[]>, b: Record<string, number[]>) =>
-          Math.max(0, ...Object.entries(a).flatMap(([k, row]) => (b[k] ? row.map((v, j) => Math.abs(v - b[k]![j]!)) : [])));
         const d = Math.max(diff(before.boxes, during.boxes), diff(before.boxes, after.boxes));
         if (grabbed) {
           grabbedCount++;
@@ -605,7 +621,7 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
     }
   });
   for (const m of byIndex(shifted)) fail(m);
-  ok(`버튼 ${checked}개 누름 검사 완료` + (grabbedCount ? ` (누르면 바로 붙잡는 손잡이 ${grabbedCount}개는 건너뜀)` : ''));
+  ok(`버튼 ${checked}개 누름 검사 완료` + (grabbedCount ? ` (누르면 바로 붙잡는 손잡이 ${grabbedCount}개는 건너뜀)` : '') + (restlessCount ? ` (1초 넘게 스스로 움직이는 미리보기의 버튼 ${restlessCount}개는 건너뜀)` : ''));
   await go(page, '/learning/stamp');
   await page.waitForTimeout(1500);
   await shot(page, 'stamp', true);
