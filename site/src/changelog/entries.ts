@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.14.1',
+    date: '2026-12-09',
     upgrade: ['가로 줄 안의 Button block 을 예전처럼 줄지 않게 두려면 className="shrink-0" 을 줍니다(옆으로 미는 줄에 늘어놓은 경우 등).'],
     items: [
       { type: 'fixed', text: 'Table 칸 안에 화면 낭독기용 숨은 글(sr-only)이 있으면 좁은 화면에서 페이지 전체가 표 너비만큼 옆으로 넘치던 것을 고쳤습니다 — 숨은 글이 표의 굴림 칸 안에 머뭅니다. 보이는 모양은 그대로이고, 칸 안에 absolute 로 띄운 요소는 이제 표 상자를 기준으로 자리를 잡습니다', page: '/data-display/table' },
