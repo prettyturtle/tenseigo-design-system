@@ -1,5 +1,201 @@
 # @tenseigo/ui
 
+## 0.14.0
+
+### Minor Changes
+
+- a569716: 부품 계약의 SwiftUI · Compose 메모가 실제 토큰 이름을 씁니다. 없는 이름 `TenseigoColor` · `TenseigoType` · `TenseigoFont` · `TenseigoTokens.socialButton*` 은 환경 값(SwiftUI `ts.colors` · `ts.type` · `ts.springs`, Compose `Tenseigo.colors` · `Tenseigo.type`)과 부품 토큰(`TenseigoComponent.SocialButton`)으로, 글자는 `.font(...)` 대신 `.tenseigoText(...)` 로 고쳤습니다. 이름 규칙은 DESIGN.md 「이름 규칙」에 있습니다.
+  
+  네이티브 토큰도 이 규칙에 맞췄습니다. `Tokens.kt` 의 글자 묶음(`TenseigoTypeScale`)은 자체 타입 대신 Compose `TextStyle` 을 담아 `style = Tenseigo.type.body` 로 바로 씁니다(`TenseigoTextStyle` 은 없어졌습니다). `Tokens.swift` 의 `TenseigoFontFamily` 는 `sans` · `jp` · `mono` 세 경우를 가진 열거형이 되었고, 글꼴 이름 목록은 `.names` 로 읽습니다.
+- 9b2afbc: SwiftUI 를 웹 0.11.0 에 맞췄습니다. WordEntry 에 layout(.horizontal · .stacked), AnswerLine · WordTile 에 size(.md · .sm), ScrollFog 에 fade(.md · .lg), ChatComposer 에 wrapSuggestions 를 더했습니다. 고친 것은 세 가지입니다. Menu 를 키보드로 시트로 열면 고른 항목(없으면 첫 항목)에 키보드 포커스를 두고, ListItem 의 긴 글자 값은 한 줄 말줄임으로 자르며, MatchPairs 는 좁은 칸에서 열 밖으로 밀리지 않습니다. ChatComposer 의 답변 예시 칩 줄은 넘칠 때 끝을 흐립니다. Swift 토큰에는 TenseigoContainer.matchPairs(296)가 새로 나갑니다. 새로 더한 값(layout · size · fade · wrapSuggestions)은 주지 않으면 지금 모양 그대로지만, 고친 세 가지와 칩 줄 흐림은 기본 모양 · 동작이 바뀝니다.
+- SwiftUI 부품이 웹 0.6.0 의 개선 요청 #15 – #18 반영분을 따라왔습니다.
+  
+  - TChatComposer 에 `refocusOnSend`(`.always` 기본 · `.never` · `.auto`) — `.never` 면 칸에 커서가 있을 때 보낸 뒤 커서를 빼 키보드를 내리고, `.auto` 면 하드웨어 키보드를 쓸 때만 칸에 둡니다. 키보드로 보내기 버튼 · 칩을 눌러 보냈으면 어느 값이든 칸으로 돌아가고, 앱이 onSend 에서 옮긴 포커스는 그대로 둡니다. 꺼졌던 칸이 다시 켜질 때의 autoFocus 도 이 값을 따릅니다. 주지 않으면 손가락으로 쓰는 동작은 지금 그대로이고, 하드웨어 키보드로 보내기 버튼 · 칩에 포커스를 옮겨 보냈을 때만 이제 칸으로 돌아갑니다(전에는 꺼진 버튼에서 포커스가 사라졌습니다).
+  - TMicButton 에 `size`(`.sm` 40 · `.md` 56 · `.lg` 72, 기본 `.lg`) — 고리 자리 · 아이콘 · 안내 간격이 함께 바뀌고, `.sm` 도 누르는 영역은 44 입니다. 토큰 Tokens.swift 에 `TenseigoComponent.MicButton.sizeMd · sizeSm · ringRoomMd · ringRoomSm` 이 생겼습니다.
+  - SwipeActions 고른 줄 · 테마 「시스템 설정」은 부품을 바꾸지 않고 쓰는 법을 문서와 계약에 적었습니다 — 고른 줄은 `TListItem(..., selected: true)` 가 행 전체에 고른 바탕을 깔고, 시스템 설정은 `.tenseigo(theme: nil)` 이며 TThemeToggle 에는 지금 보이는 밝기(`ts.theme`)를 넘깁니다.
+- SwiftUI TSpeechResult 에 누락 판정(`judge: .missing`)과 표 칸에 넣는 글자만 모양(`variant: .compact`)을 더했습니다. 누락은 바탕 없이 짧은 점선 테두리(borderInput)와 옅은 글자(textMuted)로 그리고 「, 누락」으로 읽습니다. 글자만 모양은 점수 · 듣기 버튼 · 낱말 상자 없이 판정 바탕과 밑줄만 칠한 글이 놓인 칸의 글자 스타일로 줄을 바꾸며 흐르고, 비면 「인식된 말 없음」을 보입니다. `TSpeechResult.Judge` 로 빠짐없는 switch 를 쓴 코드는 `.missing` 칸을 더해야 합니다.
+- SwiftUI TSpeechResult 에 낱말의 언어 `wordLang`(기본 `"ja"`)을 더했습니다. 일본어가 아닌 문장이면 언어를 넘깁니다(예: `"en"`). 낱말과 받아 적는 중인 글에만 그 언어가 붙어 VoiceOver 가 그 언어 발음으로 읽고, 판정 글자 · 「인식된 말 없음」 · 묶음 이름은 화면 언어 그대로입니다. 후리가나 표기를 읽지 않고 글자 그대로 기본 글꼴로 그리며, 기본 모양 · 글자만 모양 둘 다 됩니다. 주지 않으면 지금처럼 일본어입니다.
+- SwiftUI ChatThread 에 말마다 plain · plainRuby(TChatMessage.plain · plainRuby)와 대화의 plainRuby 를, SpeakerBubble 에 plainRuby 를 더했습니다 — 웹 0.9.0 과 같습니다. 글 그대로인 줄 안의 `{漢字|かんじ}` 만 후리가나로 그리고, 후리가나가 든 줄만 위가 늘어납니다. VoiceOver 는 글 전체를 한 번에 읽고, 후리가나 조각의 한자만 일본어 음성으로 읽습니다. 주지 않으면 지금과 같습니다.
+  
+  ChatThread 대사 줄 안의 후리가나 대사(TRubyText)가 VoiceOver 에서 글자마다 따로 읽히던 것도 고쳤습니다.
+- b13abff: SwiftUI 부품 165개(계약이 있는 부품 전부, 시스템 기능 조합 포함)가 생겼습니다 — 학습(TChatThread · TChatComposer · TRubyText · TSpeakerBubble · TTypewriterText · TAudioButton · TMicButton · TPitchAccent · TSpeechResult · TChoiceCard · TWordTile · TAnswerLine · TMatchPairs · `.tFeedbackSheet` · TKanaCard · TKanaKeypad · TStrokeTrace · TFlashcard · TWordEntry · TProgressDots · TStreakCounter · TBondHearts · TLevelUp · TReportCard · TCharacterCard · TCharacterReaction · TTimelineSlot · TDailySchedule · TShareCard · TStickerBook), 도장(공용 TStamp 와 내장 도장 32개, TSealStamp · TSchoolStamp · TSeasonStamp · TNameSeal · TStampRally · TRadioTaisoCard — 도장 모양은 웹 정의에서 뽑은 stamps.json 을 함께 실어 세 플랫폼이 같습니다), 소개 페이지(TBrand · THero · TFeatureCard · TCTABand · TTestimonial · TFAQ · TMarquee · TPricingCard · TRotatingWords · TVideoDialog), 자료 보기(TCalendarHeatmap · TCommentThread · TEventCalendar · TRadarChart), 알림(TToast · `.tToaster` · TInlineAlert · TBanner · TErrorSummary), 고르기 목록(TSelect · TMultiSelect · TCombobox), 이동(TTabBar · TTabs · TSteps · TWizard · TSidebar · TIndexBar · TPagination · TTableOfContents), 날짜 · 시각(TCalendar · TDatePicker · TTimePicker · TWheelPicker), 고급 입력(TTagInput · TInlineEdit · TMentionInput · TTreeSelect · TCascader · TPhotoAttach · TImageCropper · TSignaturePad · TSwatchPicker), 겹 나머지(`.tLightbox` · `.tTour`), 표 · 구조(TTable · TDescriptionList · TTimeline · TTree · TChecklist), 동작 나머지(TSplitButton · TToolbar · TThemeToggle), 개발자 보기(TCodeBlock · TJsonViewer · TQRCode · TKbd · TDeviceFrame), 화면 틀(TAppScreen · TTopBar · TScreenTop, 쌓기는 시스템 NavigationStack), 떠 있는 것 · 창(TPopover · `.tTooltip` · THelpTip · TMenu · `.tContextMenu` · `.tDialog` · `.tSheet` · `.tActionSheet`), 입력칸(TFieldFrame · TTextField · TPhoneField · TNumberStepper), 동작(TSocialButton · TCopyButton · TBottomCTA), 알림함 · 표시(TNotificationCenter · TAiLabel · TSeasonParticles), 줄바꿈 배치 TFlowLayout(줄 정렬 `alignment:` 앞 · 가운데 · 끝 · 사이), 목록(TList · TListItem · TLoadMore · TAccordion, 밀어서 동작 · 당겨서 새로고침은 시스템 `.swipeActions` · `.refreshable`), 상태 화면(TProgress · TGauge · `.tLoadingOverlay` · TEmptyState · TResult), 작은 표시(TSpinner · TDivider · TBadge · `.tIndicator` · TSkeleton), 버튼(TButton · TButtonStyle · TIconButton · TButtonGroup · TLink), 고르기(TCheckbox · TCheckboxGroup · TRadioGroup · TSwitch · TAgreement), 설정 조작(TChip · TSegmentedControl · TSlider · TRangeSlider · TRating), 카드 · 그림(TCard · TImage · TAvatar · TAvatarGroup · TTag · TTagGroup), 숫자 · 시간(TPrice · TCountdown · TStopwatch · TRelativeTime, 굴러가는 숫자는 시스템 `.contentTransition(.numericText())`), 넘기기 · 글(TCarousel · TScrollFog · TTruncate · THighlight · TProse). 모양 · 움직임 · 진동 · 읽어 주는 글은 계약과 웹을 따르고 토큰만 씁니다. `.tenseigoText` 가 `weight:` 를 받아 계약이 단계와 다른 굵기를 정한 자리(「caption 600」)를 그립니다. 기본 문구에 체크 상자 「일부 선택됨」(`checkboxMixed`), 펼침 상태 「펼쳐짐 · 접힘」(`accordionExpanded` · `accordionCollapsed`), 오류 상태 「오류」(`invalidState`), 요금제 카드(`pricingRecommended` · `pricingPerMonth` · `pricingWon` · `pricingSaveYearly` · `pricingBilledYearly` · `pricingFreeNote` · `pricingPlan`), 자주 묻는 질문 제목(`faqTitle`), 트리 펼치기 · 접기(`treeExpand` · `treeCollapse`), 사진을 읽지 못함(`photoFailed`), 라디오 체조 카드 기본 제목(`radioTaisoTitle`), 일정 달력을 화면 읽기에서 옮기는 안내(`calendarSwipeHint`)이 더해졌습니다. AI-GUIDE.md 에 SwiftUI 앱용 「SwiftUI 앱」 절과 연결 한 줄이 생겼습니다. `.tenseigo()` 가 안쪽 시스템 부품의 tint 를 계절 포인트 색(accentStrong)으로 정합니다 — 앱 색을 쓰려면 `.tenseigo()` 안쪽에서 `.tint` 를 겁니다. TCopyButton 에 `sensitive:`(기기 밖으로 안 나가고 2분 뒤 사라지는 복사), TTextField 에 `revealed:` 가 있습니다. 웹 PhoneField 는 전각 숫자(０１０…)를 반각으로 받습니다. 웹 RangeSlider 는 두 손잡이가 범위 끝에서 겹쳐 있으면 움직일 수 있는 쪽을 잡습니다(전에는 끌기가 멈췄습니다). TPhotoAttach 는 사진의 위치 정보를 빼고 받습니다(`keepsLocation: true` 로 남김). TCodeBlock · TJsonViewer 에 `sensitiveCopy`, TChecklistItem 에 걸러 받는 `untrustedHref:`, TVideoDialog · TAudioButton 은 https · 앱 안 파일 주소만 재생하고 그 밖은 실패로 알리며(`onError:`), `.tIndicator` 에 `dotSize` · `countSide` 가 있습니다. 카탈로그 접근성 검사(밝게 · 어둡게)를 모든 부품 페이지에 돌려 고쳤습니다 — TSwitch · TCheckbox 가 이름과 꺼짐을 읽고, TCountdown · TStopwatch 는 남은 · 지난 시간을 말로 읽고, TProgress · TGauge 고리 안 숫자는 큰 글자에서 줄어들어 들어맞고, TCarousel 칸 설명은 웹 Card 처럼 잘리지 않습니다. 문서의 SwiftUI 예제와 계약 메모를 실제 API 에 맞췄고, 문서의 SwiftUI 예제는 이제 실제 부품으로 컴파일해 검사합니다.
+- 7ba42ce: SwiftUI TDeviceFrame 에 variant(.default · .realistic)를 더했습니다(웹 0.10.0 과 같음). .realistic 은 요즘 대표 휴대폰 비율(화면 402 × 874)의 금속 테 · 옆 버튼 · 카메라 자리 · 상태 줄 · 홈 표시를 그리고, 칸이 좁으면 모든 치수가 같은 비율로 줄어듭니다. 몸체는 화면 모드와 상관없이 어둡고 상태 줄 · 홈 표시는 화면 모드를 따릅니다. phone sm · md 에만 있고 lg · browser 는 기본 모양입니다. 주지 않으면 지금 모양 그대로입니다.
+- e54d6c8: SwiftUI 화면 틀 · 행동 · 자료 표시 부품을 앱이 가져다 쓰기만 하면 되게 고쳤습니다.
+  
+  - `TAppScreen(aside:)` 를 더했습니다 — 틀 폭이 1024 이상이면 본문 오른쪽 칸에 붙어 따라오고, 좁으면 본문 아래로 내려갑니다. 아이폰을 가로로 돌리면 위 막대와 아래 칸도 본문과 함께 흘러갑니다(DESIGN.md 6장 「가로 화면」).
+  - 시스템 「굵은 글씨」 설정을 모든 글자가 따릅니다. 아이패드 포인터를 올리면 누르는 부품이 옅게 덮입니다(웹 hover 와 같습니다).
+  - `TPagination` 번호 줄이 아이폰 폭을 넘치면 그 줄만 가로로 굴러갑니다. `TTable` 은 한 벌만 그리고, 이름이 없으면 「표」로, `TTimeline` 은 「타임라인」으로 읽습니다.
+  - 큰 글자에서 길게 누르면 크게 보기(`TTabBar` · `TIconButton` · `TButton` · `TTopBar` 제목 · `TTabs` · `TChip`)를 켰고, 큰 글자에서 넘치던 `TCard`(나눈 머리) · `TChip` · `TSplitButton` · `TCTABand` · `TPitchAccent` · `TKbd` 가 줄을 바꾸거나 쌓습니다.
+  - `TTree` 는 하드웨어 키보드 화살표로, `TEventCalendar` 일정은 Space 로 들고 화살표로 옮기고 읽기 프로그램 동작(하루 앞 · 뒤, 끝 시각)으로도 옮길 수 있습니다.
+  - `TChatThread` 는 넓은 화면에서 가운데 열에 놓이고, `TSidebar` 는 NavigationSplitView 칸 폭을 막대 폭에 맞춥니다. `TBottomCTA` 단추 줄은 폭이 바뀌어도 상태가 남습니다.
+  
+  이전 버전에서 올리는 법
+  
+  1. `TAppScreen<…>` 형을 직접 적었다면 새로 생긴 Aside 자리에 `EmptyView` 를 넣습니다.
+- e54d6c8: SwiftUI 입력 부품을 앱이 따로 손보지 않아도 되게 고쳤습니다.
+  
+  - 키보드: 키보드 종류를 주지 않으면 자동 채우기 종류로 고르고(이메일 · 웹 주소(URL) · 전화), 이메일 · 웹 주소(URL) · 아이디 칸은 첫 글자를 대문자로 바꾸지 않습니다. `TTextField` · `TTagInput` · `TCombobox` · `TPhoneField` 에 `onNext` 가 생겨, 주면 반환 키와 키보드 위 막대가 「다음」이 되고 다음 칸으로 초점을 넘깁니다. 칸 밖을 눌러 키보드를 내릴 때, 누른 버튼이 다른 칸으로 초점을 옮겼으면 그 칸의 키보드는 그대로 둡니다.
+  - 입력기 조합: `TTagInput` 은 일본어 · 한국어를 조합하는 동안 쉼표로 나누지 않고, 칸을 떠나면 친 글을 태그로 넣습니다. `TInlineEdit` 의 글자 수 상한과 `TMentionInput` 의 찾기는 조합이 끝난 뒤에 겁니다. `TChatComposer` 는 조합 중에 보내도 확정한 글을 보내고 칸을 비웁니다.
+  - 목록: `TCombobox` 는 칸 아래 자리가 키보드에 가리면 목록을 칸 위로 엽니다. `TTagInput` · `TMentionInput` 의 추천 목록은 열리면 키보드에 가리지 않게 화면을 굴립니다. 하드웨어 키보드의 ↑↓ · Return 으로 추천 · 보기를 고릅니다.
+  - 넓은 화면: `TCascader` · `TTreeSelect` 는 아이패드 · 맥에서 칸에 붙는 팝오버로 엽니다. `TSelect` · `TMultiSelect` · `TCombobox` 와 함께, 열린 채 기기를 돌리거나 창 크기가 바뀌어도 연 모양을 지킵니다. `TSignaturePad` 는 그은 때의 칸 비율을 저장해 칸 폭이 바뀌어도 서명을 늘이지 않습니다(`Value.aspect`).
+  - `TChatComposer`: `sendDisabled` 로 보내기만 끄면 칸과 키보드가 그대로입니다. 보낸 뒤나 fill 칩을 고른 뒤에는 키보드를 올리지 않습니다. 하드웨어 키보드의 Return 은 보내기(Shift+Return 은 줄바꿈)이고, 바탕은 홈 표시줄까지 내려갑니다.
+  - 읽기 프로그램: `TTextField` · `TNumberStepper` · `TRadioGroup` 의 오류는 값과 함께, `TCheckbox` 는 이름 뒤에 읽어 힌트를 끈 사람도 듣습니다. `TSelect`(시트) · `TMultiSelect` · `TCombobox` · 날짜 · 시각 고르기는 펼침 · 접힘을 읽습니다. `TSwitch` 는 기기의 「켬/끔 레이블」을 켰을 때만 길에 I · O 표시를 그립니다.
+  - `TCascader` · `TTreeSelect` · `TMultiSelect` 의 찾기 칸은 `TTextField` 검색 칸이라 초점 고리 · 지우기 단추가 웹과 같습니다.
+  
+  이전 버전에서 올리는 법
+  
+  1. 상대가 답하는 동안 보내기를 막으려고 `disabled: true` 로 두던 `TChatComposer` 는 `sendDisabled: true` 로 바꿉니다. `disabled` 는 칸까지 꺼 키보드가 내려갑니다.
+  2. 다음 칸으로 넘기려고 `submitLabel: .next` 와 `onSubmit` 에서 초점을 옮기던 칸은 `onNext:` 하나로 바꿀 수 있습니다(그대로 둬도 됩니다).
+  3. `TSignaturePad.Value` 를 저장하는 앱은 `aspect` 도 함께 저장합니다. 없으면 예전처럼 칸에 맞춰 그립니다.
+- e54d6c8: SwiftUI 덮개 · 알림 부품을 앱이 따로 손보지 않아도 되게 고쳤습니다.
+  
+  - 아이패드처럼 넓은 화면: `.tSheet` 는 가운데 창 높이가 내용만큼이고 손잡이 대신 닫기(×)를 답니다(`snapPoints` 는 쓰지 않음). `.tActionSheet` · `TNotificationCenter` 는 여는 버튼 옆 팝오버로 뜨고, 행동 목록 팝오버에는 「취소」 줄이 없습니다. 열린 채 회전하거나 창 크기가 바뀌어도 닫힐 때까지 연 모양을 지킵니다(`TMenu` 의 시트 갈래도).
+  - 키보드: `.tDialog` 는 하드웨어 Return 이 확인(위험 변형은 취소)을 누르고, 입력 변형은 첫 입력칸에 처음 포커스가 가며 Return 이 저장을 누릅니다. `.tTour` 는 열자마자 Esc 로 닫힙니다. `TPopover` 안 입력칸이 키보드를 올리면 키보드 위로 자리를 다시 잡습니다. 찾기 칸이 있는 시트는 글을 치는 동안 높이가 들썩이지 않습니다.
+  - 읽기 프로그램: 확인 창과 투어 단계는 제목부터 읽습니다. 투어 카드는 큰 글자에서도 화면 안에 머물고 글 칸만 구릅니다. `.tLoadingOverlay` 는 기다리는 동안 덮은 칸을 가리고, 끝나면 「완료했어요」를 알립니다. 행동 버튼이 있는 토스트는 스위치 제어가 켜져 있거나 키보드 포커스가 그 버튼에 있으면 저절로 닫히지 않습니다. `TPopover` 트리거는 열림 · 닫힘을 읽어 줍니다.
+  - 투명도 줄이기를 켜면 확인 창 · 투어 · 기다림 막과 부모 틀 안 시트의 막이 더 진해집니다. `TBanner` 의 굵은 앞부분도 「굵은 글씨」 설정을 따릅니다.
+  
+  이전 버전에서 올리는 법
+  
+  1. `.tActionSheet` 는 여는 버튼에 답니다. 화면 전체에 달아 두면 아이패드에서 팝오버가 화면 가장자리에 붙습니다.
+  2. 트리거가 자기 값(고른 날짜 등)을 읽어 주는 `TPopover` 는 `trigger: { toggle, isOpen in }` 꼴로 바꾸고 그 값에 열림을 함께 싣습니다. 인자 하나 꼴은 트리거에 「펼쳐짐」 · 「접힘」 값을 붙여 트리거의 값을 덮을 수 있습니다.
+  3. `title` 이 없는 `.tSheet` · `TPopover` 에는 `label` 을 줍니다. 둘 다 없으면 개발 빌드에서 멈춥니다.
+  4. 입력 변형 `.tDialog` 안 입력칸에 앱이 주던 첫 포커스 코드(`.focused` + `.task`)는 지워도 됩니다. 창이 첫 칸에 포커스를 주고, 남겨 두면 앱이 준 포커스가 이깁니다.
+- 9ce7db6: SwiftUI 패키지에 가변 글꼴 Pretendard · Noto Sans JP 가 들어가고, 글자를 입히는 `.tenseigoText(ts.type.body, family:)` 가 생겼습니다. 크기 · 행간 · 자간 · 굵기를 토큰대로 맞추고 큰 글자 설정에 크기와 행간이 같은 배율로 커집니다. 한국어 글 속 한자는 Noto Sans JP, 일본어 글 속 한글은 Pretendard 로 이어 그립니다. DESIGN.md 「글꼴 불러오기」의 iOS 칸을 이에 맞췄습니다.
+- d37e7e1: SwiftUI 패키지에 lucide 아이콘 전체(이 저장소가 생성에 쓴 lucide-react 1.63.0 판)가 들어가 `TIcon.heart`, `TIcon(.gift, size: .lg)`, `.label("좋아요")` 로 씁니다. 크기는 icon.size(16 · 20 · 24), 선 굵기는 icon.stroke 를 따르고 색은 둘레의 글자색을 따릅니다. 웹에서 쓰는 별칭(Home 등)도 같은 이름으로 있습니다. 웹에서 SwiftUI 와 같은 그림을 쓰려면 lucide-react 1.63.0 을 쓰세요 — 이 저장소가 lucide 를 올릴 때 SwiftUI 자료도 다시 만듭니다.
+- f40fead: SwiftUI 입력 부품의 키보드 · 포커스 동작을 iOS 앱 관례에 맞췄습니다. 모양은 그대로입니다.
+  
+  - `TTextField` 비밀번호 보기 단추를 눌러도 키보드가 내려갔다 올라오지 않고, 커서 자리와 친 글이 이어집니다
+  - `TTextField` 에 `submitLabel:` 을 더했습니다(없으면 지금처럼 칸 종류로 정함). 반환 키가 없는 숫자판 · 전화 · 여러 줄 · 코드 칸은 포커스가 있을 때 키보드 위에 「완료」 막대가 붙습니다 — `TPhoneField` · `TMentionInput` 도 같습니다
+  - `TInlineEdit` 은 편집 중 키보드 위에 「취소 · 완료」 막대가 붙습니다
+  - `TTagInput` 은 빈 칸에서 화면 키보드의 지우기로 마지막 태그를 지웁니다
+  - `TSlider` · `TRangeSlider` 는 가로로 끌 때만 값을 잡고 세로 끌기는 화면 스크롤로 넘깁니다. 누른 자리로 바로 가고, 진동은 칸이 20개 이하일 때 칸마다, 더 촘촘하면 양 끝에서만 울립니다
+  - `TCascader` · `TTreeSelect` · `TTagInput` 추천 · `TMentionInput` 목록 줄은 누를 때 줄어들지 않고 회색 바탕으로 칠해집니다
+  - 고르기 시트 목록을 굴리면 키보드가 내려갑니다
+  - 새 기본 문구 `keyboardDone`(완료 · 完了)
+  - 자리표시를 주지 않은 입력칸(`TTextField` · 코드 칸 · `TMentionInput` · `TTagInput` · `TChatComposer`)에 칸 이름이 회색 자리표시로 그려지던 것을 고쳤습니다 — 웹처럼 비어 있고, 화면 읽기는 칸 이름을 그대로 읽습니다
+  - `TTextField` 코드 칸이 넓은 화면(아이패드)에서 칸마다 화면 폭을 나눠 가지며 길게 늘어나던 것을 고쳤습니다 — 웹처럼 칸은 `otp.cellWidth`(48)까지만, 남는 폭은 오른쪽에 둡니다
+  - 입력 중 입력칸 밖을 누르면 초점을 빼고 키보드를 내립니다(기본 켜짐). 끄려면 맨 바깥에 `.tenseigo(dismissesKeyboardOnTapOutside: false)`, 안쪽 `.tenseigo` 에 주면 그 영역만 꺼집니다. 눌러도 키보드를 남길 영역은 새 수식어 `.tenseigoKeepsKeyboard()` 로 표시합니다(꺼진 · 읽기 전용이면 `false` 를 넘김) — `TTextField`(보기 · 지우기 · 마이크 · 코드 칸) · `TTagInput` · `TMentionInput` · `TCombobox` · `TInlineEdit` · `TChatComposer` 와 `TMultiSelect` · `TTreeSelect` · `TCascader` 의 찾기 목록은 이미 표시되어 있습니다
+  - `TAppScreen` 본문을 끌어내리면 키보드도 따라 내려갑니다
+  - `TBottomCTA` 가 키보드 위로 올라오면 아래 여백이 space.3 이라 버튼이 키보드에 붙지 않습니다(`TWizard` 아래 버튼도 같습니다)
+- d4a450f: SwiftUI 패키지에 부품이 함께 쓰는 누름 · 포커스 고리 · 누르는 영역 · 진동 · 등장 도구가 생겼습니다. 누름 `TPressStyle`(instant 로 줄고 snappy 로 복귀, 관리 화면은 누름 겹, 동작 줄이기는 투명도만 — 웹 `pressable` 과 같음), 키보드 포커스 고리 `.tenseigoFocusRing(cornerRadius:)`(Button 처럼 포커스를 받는 부품에 건다), 작은 그림의 누르는 영역을 44 로 넓히는 `.tenseigoHitArea()`, haptic 토큰 진동 `.tenseigoHaptic(_:trigger:)`(바뀐 방향을 따지는 `when:` 도), 목록 등장 `.tenseigoAppear(index:)`(늦춤은 duration.slow 까지) 와 넣고 빼는 전환 `TRiseTransition` 입니다.
+- 7413884: SwiftUI 학습 부품이 웹의 개선 요청 #3–#8 반영분을 따라왔습니다.
+  
+  - `TChatThread` 에 `otherStyle: .text`(상대 말을 글 문단으로) · `showMeIdentity: false`(내 이름 · 얼굴 숨김) · `fitMine`(내 말풍선을 글 길이만큼) · `olderStatus` · `onLoadOlder`(위로 올려 앞쪽 대화 불러오기 — 앞에 붙여도 보던 자리를 지키고 「새 메시지 보기」를 띄우지 않음)를 더했습니다. `TChatMessage(continued:)` 는 같은 사람이 이어 말할 때 얼굴 · 이름 줄을 한 번만 그립니다.
+  - `TSpeakerBubble(identity:)` — `.show`(기본) · `.continued` · `.hidden`.
+  - `TAudioButton` 천천히 버튼 글자가 화면 언어를 따릅니다(한국어 「천천히」 · 일본어 「ゆっくり」). 화면 읽기도 그 글자의 언어로 읽습니다.
+  - `TChatComposer(autoFocus:, focused:)` — 앱이 입력칸에 포커스를 줍니다. autoFocus 는 다른 칸의 포커스를 빼앗지 않습니다.
+  - `TFlashcard(swipeHint:)` — 카드 아래 밀기 방향 안내(기본 꺼짐, 장식).
+  - `TLoadMore` 의 「다시 시도」가 누를 때마다 다시 부릅니다(웹과 같음).
+- 7412334: SwiftUI 부품이 웹 0.3.0 의 개선 요청 #9–#11 반영분을 따라왔습니다.
+  
+  - `TChatComposer(variant: .box)` — 앞 도구(`leading`) · 칸 · 뒤 도구(`trailing`) · 주 버튼을 한 상자에 담고, 글이 길어지거나 도구가 많으면 위 칸 / 아래 도구 줄로 바뀝니다(gentle 스프링, 동작 줄이기면 바로). 주 버튼은 칸이 비면 음성 모드(`onVoiceMode`), 글이 있으면 보내기, 답하는 중(`responding`)이면 정지(`onStop`)입니다.
+  - `TInlineEdit(isEditing:, onEditingChange:)` — 앱이 편집을 열고 닫고, 끝난 방법(`TInlineEditReason` start · save · cancel · blur)을 받습니다.
+  - `TChatThread(animateNew:)` — 새 말이 아래에서 차례로 올라옵니다. `TChatMessage(pending: .sending | .listening)` 은 말풍선 바탕 · 대사 글자만 옅게 그리고 상태를 읽어 주며, `rowModifier` 로 앱이 줄을 꾸밉니다.
+  - `TSpeakerBubble(faded:)` — 바탕 · 대사 글자만 `TenseigoState.pending` 만큼 옅게.
+  - `TChatMessage(transient:)` — 웹 0.4.0 #12 를 따라왔습니다. 맨 끝 뼈대 같은 임시 줄은 새 말 판정의 기준점이 아니고, 「새 메시지 보기」는 임시 줄을 빼고 견줍니다. 임시 줄은 화면 읽기에서 숨깁니다.
+  - `TChatThread` 가 위 막대가 있는 화면에서 맨 아래를 맨 아래로 알아봅니다 — 전에는 위 막대 높이만큼 멀다고 봐서 새 말이 와도 따라 내려가지 않고 「새 메시지 보기」를 띄웠습니다.
+- 89749ff: SwiftUI ChatThread 에 contentMaxWidth 를 더했습니다(웹 contentClassName 과 같음). 굴림 칸은 화면 폭 그대로 두고 메시지만 그 폭의 가운데 열로 모읍니다. 안 주면 예전처럼 sheet.maxWidth 입니다. SwiftUI MatchPairs 는 라틴 글자 낱말을 띄어 쓴 낱말 단위로 줄을 바꿔 칸에 들어가면 중간에서 끊지 않고 줄마다 가운데에 두며, 가나 · 한자 낱말은 줄을 바꾸면 도장 자리를 양쪽에 비운 폭으로 감싸 칸 가운데에 둡니다(웹 #37 · #38 과 같음).
+- d364885: SwiftUI MatchPairs 에 낱말의 언어 wordLang(기본 "ja")을 더했습니다(웹 0.13.0 과 같음). 일본어가 아니면 낱말을 적힌 글자 그대로 그 언어로 읽고, 작게 그려도 칸에 안 들어가는 한 낱말만 그 언어 사전의 음절 자리에서 하이픈을 넣어 줄을 바꿉니다. 들어가는 낱말과 띄어 쓴 구는 모양이 그대로입니다. SwiftUI SpeechResult 의 wordLang 도 앞뒤 공백을 떼고 읽기 언어로 씁니다.
+- c7cf373: SwiftUI TRotatingWords 에 slotWidth(.current · .longest)를 더했습니다 — 기본 .current 는 자리 폭이 지금 낱말을 따라가고, 바뀔 때 폭이 base 동안 부드럽게 바뀌어 뒤 글이 따라옵니다(넓어지면 폭 먼저, 좁아지면 낱말이 나간 뒤). 예전처럼 가장 긴 낱말 폭에 고정하려면 slotWidth: .longest 를 줍니다. 가운데 맞춤에서 앞뒤 빈칸이 사라지던 것과, 큰 글자에서 앞 글 · 뒤 글이 글자마다 접히던 것도 고쳤습니다.
+- SwiftUI 부품이 웹 0.5.0 의 개선 요청 #13 · #14 반영분을 따라왔습니다.
+  
+  - TTabs 에 `panelHeight: .selected` — 고른 패널 높이만 차지하고, 탭을 바꾸면 높이가 gentle 스프링으로 따라가며 새 패널이 투명도로 나타납니다(동작 줄이기면 높이는 바로). 고른 패널 하나만 그리므로 패널 안 상태는 패널 밖(@State)에 둡니다. 주지 않으면 지금처럼 가장 긴 패널 높이입니다.
+  - TWordEntry 에 `lang` — 일본어가 아닌 표현은 후리가나 없이 글자 그대로, 표시 · 품사 / 표현 / 발음 / 뜻 / 설명을 쌓고 뒤 칸에는 듣기만 둡니다. 표현에는 화면 읽기 언어(languageIdentifier)가 붙습니다. 주지 않으면 지금 그대로입니다.
+- 8fe2371: SwiftUI 패키지에 모드를 정하는 `.tenseigo(theme:season:density:reduceMotion:language:)` 와 화면에서 읽는 `@Environment(\.tenseigo)`(`ts.colors` · `ts.type` · `ts.springs` · `ts.elevation`)가 생겼습니다. 정하지 않은 값은 바깥 `.tenseigo` 를, 그것도 없으면 기기(다크 모드 · 오늘 달 · 동작 줄이기 · 언어)를 따릅니다(화면 종류는 앱 `.app`). 창(상태 표시줄 · 알림창) 밝기는 맨 바깥 `.tenseigo` 가 밝기를 정했을 때만 맞추고, 앱이 직접 건 `.preferredColorScheme` 은 지우지 않습니다. 이를 위해 `Tokens.swift` 의 색 · 글자 · 그림자 · 스프링 묶음이 `Sendable` 이 되었습니다. 계절 페이지에 앱에서 모드를 정하는 법을 더했습니다.
+- 196db92: `Tokens.swift` 가 모든 토큰을 냅니다. 상태 투명도(`TenseigoState`) · 아이콘 크기와 선 굵기(`TenseigoIcon`) · 최소 터치 영역(`TenseigoSize`) · 화면 너비 기준(`TenseigoBreakpoint`) · 글꼴 이름 목록(`TenseigoFontFamily`) · 진동(`TenseigoHaptic`) · 누름 · 등장 간격(`TenseigoMotion`)과 부품 토큰(`TenseigoComponent.Button.heightMd` 처럼 부품 이름별)이 새로 들어왔고, 부품 색은 의미 색의 별칭(`TenseigoColors.buttonPrimaryBg`)입니다. 네이티브 출력에 박는 숫자 · 이름은 모양을 확인한 뒤에만 씁니다.
+- c76c28b: SwiftUI 패키지에 웹과 같은 기본 문구 사전(한국어 · 일본어, `uiText.ts` 에서 만듦)이 들어가 화면에서 `ts.messages.ui.cancel` 처럼 읽고, `{n}` 자리는 `TenseigoMessages.fill(_:_:)`, 조사 자리(`{f:이/가}`)는 `fillJosa(_:_:)` 로 채웁니다. 웹 `fill` · `fillJosa` 는 넘긴 값의 자기 키만 봅니다(`{constructor}` 같은 자리가 물려받은 함수로 채워지던 것을 고침). 언어는 `.tenseigo(language:)` 를 따릅니다. 몇 개만 바꾸기와 새 언어 넣기는 아직 SwiftUI 에 없습니다.
+- f40fead: `TopBar`(웹) · `TTopBar`(SwiftUI)에 `onClose` · `closeLabel` 을 더했습니다. 아래에서 올라온 화면(시트 · 전체 화면 덮개)은 뒤로 꺾쇠 대신 닫기(X) 버튼을 둡니다. `onBack` 과 함께 주면 `onBack` 이 이깁니다. 기존 화면은 바뀌지 않습니다.
+- f40fead: SwiftUI `TTopBar` 에 뒤로 버튼(`onBack`)이 있으면 밀어서 뒤로 가기가 됩니다 — 화면 왼쪽 가장자리에서, iOS 26 부터는 화면 한가운데서도. 시스템 막대를 숨기면(TAppScreen 에 이 막대를 두면 숨는다) iOS 가 이 몸짓을 꺼 버리던 것을 막대가 다시 켭니다. 첫 화면 · 화면이 넘어가는 중에는 시작하지 않고, 한가운데 밀기는 처음이 아닌 곳까지 넘긴 캐러셀 · 슬라이더 · 서명 칸 같은 화면 안의 끌기에 양보합니다.
+  
+  밀어서 뒤로는 `onBack` 을 거치지 않고 시스템이 바로 이전 화면으로 돌아갑니다. 나가기 전에 확인을 묻는 화면(편집 중 · 시험 중)은 `swipeBack: false` 를 주세요.
+
+### Patch Changes
+
+- f40fead: CopyButton 이 복사했을 때의 진동을 `haptic.success`(두 번 톡톡)에서 `haptic.selection`(짧은 한 번)으로 낮췄습니다 — 자주 누르는 작은 동작에 「성공」 진동은 셌습니다. 웹은 selection 진동이 없어 이제 울리지 않습니다.
+- 6b1e303: DESIGN.md 5장 「컴포넌트 목록」에 제 항목이 없던 부품 60개(Select · Tabs · Menu · Checkbox · Card · Tooltip · 도장 · 관리 화면의 FilterBar · CommandPalette 등)의 항목을 더했습니다. Switch 는 「Toggle」, 그래프 셋은 없는 이름 「Chart」 로 적혀 있던 것을 실제 이름으로 고쳤습니다. 쓰는 앱의 AI 지침(AI-GUIDE.md)이 이 목록부터 보게 하므로, 목록에서 빠진 부품을 다시 만드는 일을 막습니다.
+- 1c12b5c: DESIGN.md 3장 「파비콘」 표에 iOS 앱 아이콘을 만드는 법을 더했습니다 — 로고 표식 SVG 에서 바탕 네모의 둥근 모서리(`rx`)만 빼고(iOS 가 모서리를 깎습니다) 1024 × 1024 PNG 로, 투명한 칸 없이 내보냅니다.
+- 19c6c4b: DESIGN.md 「컴포넌트 목록」에서 실제로 없는 부품 이름(Text · Field · LiveAnnouncer · CharacterAvatar · SceneEditor)을 실제 이름(RubyText · FieldFrame · `announce()`)으로 고치거나 부품이 아니라고 밝혔습니다. ChartLegend · ChartTooltip 은 그래프 안의 조각이고 범례는 LineChart · BarChart 의 `legend` 로 단다고 적었습니다. SpeakerBubble 의 얼굴 칸 설명도 없는 CharacterAvatar 대신 Avatar 를 가리킵니다.
+- e9b019d: DESIGN.md 의 범례 안내에 ScatterChart 의 `legend` 를 더했습니다. 문서 사이트의 장면 편집 페이지(`/backoffice/scene-editor`) 제목을 없는 이름 SceneEditor 에서 실제 부품 이름 DialogueLineEditor 로 고쳤습니다.
+- b13abff: MentionInput 이 글에서 언급(`@[이름](id)`)을 찾는 방식을 한 번 훑기로 바꿨습니다 — 결과는 같고, 아주 긴 글(수십만 자)에서 입력이 몇 초씩 멈추던 일이 없어집니다.
+- SwiftUI MatchPairs 를 웹 0.11.1 에 맞췄습니다. 칸에 안 들어가는 긴 낱말은 그 낱말만 type.body 로 한 단계 작게 한 줄에 넣고, 그래도 넘치면 줄 시작을 맞춘 덩이째 칸 가운데에서 줄을 바꿉니다. 한자보다 넓은 후리가나는 칸 밖으로 나가지 않습니다. 낱말과 발음 줄은 웹처럼 칸 안에서 각각 가운데에 옵니다(예전에는 두 줄의 왼쪽 끝을 맞췄습니다). 이미 한 줄에 들어가던 낱말은 그대로이고 새 속성은 없습니다. 후리가나 줄(RubyText)로 일본어를 그리는 부품(RubyText · TypewriterText · WordTile · Flashcard · WordEntry · ChoiceCard · SpeechResult · 대사 줄)의 줄바꿈은 웹과 같은 일본어 금칙(작은 가나 · 닫는 괄호는 줄 머리에 두지 않음)을 지킵니다.
+- SwiftUI Spinner · Progress(끝없음) · Skeleton 의 숨쉬기와 막대 흐름, ChatThread 입력 중 점, AudioButton 파형이 앱이 뜨는 첫 화면에 처음부터 있으면 한 번 움직이고 멈추던 것을 고쳤습니다(동작 줄이기 켬 · 끔 모두). 되풀이하는 움직임을 키프레임으로 걸고, 같은 곡선을 키프레임에 쓰는 토큰 TenseigoCurve(standard · enter · exit · emphasized)를 더했습니다.
+- e0fa156: SwiftUI 부품 접근성 고침 — 큰 글자에서 글이 잘리지 않고, 화면에 안 보이는 글이 VoiceOver · 접근성 검사에 남지 않습니다. Avatar · Checklist 의 머리글자 · 번호는 그림으로 그려 이름은 한 번만 읽고, Brand · DatePicker · TimePicker · PhotoAttach · QRCode 는 큰 글자에서 줄을 바꿔 칸이 자랍니다. CharacterCard · SpeakerBubble · RubyText 의 가린 글은 그리지 않고 자리만 잡으며, ChatThread 의 읽음 표시와 ProgressDots 의 읽기 영역, RadioTaisoCard 날짜 칸의 큰 글자 상한, 입력칸 도움말 줄의 빈 요소를 고쳤습니다. 기본 크기의 모양은 그대로입니다.
+- f40fead: SwiftUI 부품의 애니메이션이 부품 밖으로 새거나 겹치던 것을 고쳤습니다 — 시간 · 곡선 · 모양은 그대로입니다.
+  
+  - `TAccordion` · `TTree` · `TTabs` · `TTabBar` · `TWizard` · `TAnswerLine`: 앱이 넘긴 값을 애니메이션과 함께 써서, 그 값을 읽는 앱의 다른 뷰(결과 글 · 탭 내용)까지 같이 움직이던 것. 이제 부품 모양만 움직이고 앱 값은 바로 바뀝니다(펼침으로 아래 내용이 밀리는 움직임은 그대로).
+  - `TBanner` · `TInlineAlert`(그리고 이를 쓰는 `TErrorSummary`): 앱이 `withAnimation` 으로 감싸지 않아도 부품이 스스로 접히고 펼쳐집니다. 감싸던 코드도 그대로 동작합니다.
+  - `TChoiceCard` · `TKanaCard` · `TMatchPairs` · `TSpeechResult` · `TSpeakerBubble`: 넓게 걸린 애니메이션이 글자 · 높이까지 움직이던 것을 바탕 · 테두리 · 투명도로 좁혔습니다.
+  - `TProgress` 모를 때 막대가 자리 잡는 중인 배치까지 되풀이해 흔들릴 수 있던 것, `TActionSheet` · 시트로 연 `TMenu` 의 누름 표시가 줄 내용까지 움직이던 것.
+  - `TTabs` 밑줄이 탭을 바꿀 때 튀고 바닥 선에 가려 흐리던 것, `.tLightbox` 넘기는 도중 다시 넘기면 꼬이던 것.
+- 7b6488e: SwiftUI ChatThread 가 iOS 26 에서 처음부터 맨 아래를 놓쳐, 키보드가 올라오거나 새 말이 와도 따라 내려가지 않고 마지막 말이 입력 줄 뒤에 가려지던 것을 고쳤습니다. 화면이 밀려 들어오는 동안 시스템이 굴림 자리를 옮긴 것을 사람이 위로 올린 것으로 읽었습니다 — 이제 사람이 굴렸을 때만 맨 아래에서 벗어납니다.
+- e0fa156: SwiftUI 실기기(iOS 26 이후) 고침 — API 는 그대로입니다.
+  
+  - `TPopover`(그리고 `THelpTip` · `TWordEntry` · `TActionSheet` 의 말풍선 · `TNotificationCenter`)를 시스템 팝오버 대신 직접 그립니다. iOS 26 부터 시스템이 둥근 패널 대신 자기 유리 면과 부풀어 오르는 움직임으로 그리던 것을, 계약의 면 · 움직임(트리거 쪽 4pt · 0.96 → 1, 닫힘은 흐려짐)으로 되돌렸습니다. 바깥은 손이 닿는 순간 닫히고, 열린 동안 VoiceOver 는 패널 안과 「닫기」만 읽습니다.
+  - `TMultiSelect` · `TDatePicker` · `TTimePicker` · `TTreeSelect` · `TCascader` 의 칸 겹침이 웹처럼 칸 앞쪽 아래에 붙고(폭은 칸 폭 이상 내용만큼), 투명도 + 4pt 로 열립니다. 열린 채 칸이 자라거나 화면이 돌면 자리를 다시 잡습니다.
+  - `TTabBar` 가 화면 키보드가 떠 있는 동안 접혀, 키보드 위로 따라 올라오지 않습니다(시스템 탭 막대와 같다).
+  - `TTextField` 비밀번호 칸을 바깥 `.focused(_:equals:)` 로 고르면(이메일 칸의 `onNext` 등) 초점이 숨은 칸으로 가서 키보드만 뜨고 칸은 비어 있던 것을 고쳤습니다.
+- 37b172d: SwiftUI Dialog 가 앞 창이 완전히 내려간 뒤에 onClosed 를 불러, 거기서 연 다음 창이 뜨지 않던 것을 고쳤습니다. SwiftUI Tooltip 의 말풍선은 감싼 굴림 칸의 가장자리 space.3 안으로 가로로 당겨져, 화면 끝이나 아이패드 나눈 화면의 칸 끝에서 잘리거나 옆 칸에 가려지지 않습니다.
+- f40fead: SwiftUI 부품의 동작 결함을 실기기 점검으로 고쳤습니다 — 모양은 그대로입니다.
+  
+  - `TTextField` 비밀번호 보기 단추가 눌러도 곧바로 다시 가려지던 것(가린 칸 ↔ 보이는 칸을 바꾸는 순간의 포커스 풀림을 「칸을 떠남」으로 봄)
+  - `TTabBar` 숫자 · 점 배지가 막대 위로 삐져나가 잘리던 것 — 웹처럼 아이콘 칸(56×32) 위끝에, 칸 가운데에서 8 오른쪽(아이콘 오른쪽 위)에 둡니다
+  - `.tLightbox` 옆으로 밀어 넘기면 그림이 가운데로 튕겨 돌아온 뒤 바뀌던 것 — 미는 쪽으로 빠지고 다음 그림이 반대쪽에서 들어옵니다. 아래로 밀어 닫으면 놓은 자리에서 아래로 마저 내려가며 사라집니다
+  - `TSteps` 끝낸 단계로 바뀔 때 체크가 튀어나오지 않던 것(`onStepPress` 를 줄 때)
+  - `TBondHearts` 새 하트의 고리가 퍼지지 않고 작은 원으로 멈춰 있던 것
+  - `TCountdown` 끝나는 때를 바꾼 뒤 째깍임이 멈춰 보일 수 있던 것
+  - `TTagInput` 완료로 태그를 넣으면 키보드가 내려가 다음 태그를 칠 수 없던 것
+  - `TMultiSelect` 고른 태그 위를 누르면 목록이 열리지 않던 것
+  - `TTreeSelect` 찾는 중에 펼치기 · 접기 단추가 아무 일도 안 하던 것
+  - `TCheckbox` · `TNumberStepper` · `TImageCropper` · `TPhotoAttach` 꺼진 상태에서 화면 읽기 동작이나 끌어 놓기가 먹던 것
+- f40fead: SwiftUI `TPopover`(그리고 이를 쓰는 `THelpTip` · `TDatePicker` · `TTimePicker` · `TMultiSelect` · `TWordEntry`)가 시스템 말풍선의 꼭지 없이 웹 Popover 와 같은 둥근 패널(surfaceRaised · 테두리 · radius.lg · 그림자, 트리거에서 8 떨어짐)로 열립니다. 위아래 뒤집기 규칙도 웹과 같습니다. 패널 내용은 트리거 자리의 환경(앱이 넣은 값 포함)을 그대로 받습니다. API 는 그대로입니다.
+- 6980b3a: SwiftUI QRCode 가 iOS 18 에서 판 전체를 검은 칸으로 그리던 것을 고쳤습니다 — 그리기 판의 줄 바이트 수를 4 의 배수로 맞춰, 기호가 제대로 나옵니다(iOS 26 은 원래 제대로 그렸습니다).
+- 13b33cc: SwiftUI Table 의 머리 칸 글이 좁은 표에서 말줄임으로 잘리던 것을 고쳤습니다(웹 whitespace-nowrap 과 같음) — 머리 글은 한 줄 그대로 두고, 넘치면 표가 넓어져 가로로 밉니다. DescriptionList 의 값은 VoiceOver 가 글로 읽습니다 — 값이 비어 「—」 만 보일 때 누르는 요소처럼 잡히던 것을 고쳤습니다.
+- 2dac630: SwiftUI 패키지가 Xcode 26 에서 빌드되지 않던 것을 고쳤습니다 — ChoiceCard 의 진동 조건을 고르는 식을 컴파일러가 풀지 못해 멈췄습니다. 모양 · 동작은 그대로입니다.
+- Updated dependencies [f40fead]
+- Updated dependencies [6b1e303]
+- Updated dependencies [1c12b5c]
+- Updated dependencies [19c6c4b]
+- Updated dependencies [e9b019d]
+- Updated dependencies [b13abff]
+- Updated dependencies [a569716]
+- Updated dependencies [9b2afbc]
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies [e0fa156]
+- Updated dependencies [f40fead]
+- Updated dependencies
+- Updated dependencies [7b6488e]
+- Updated dependencies [b13abff]
+- Updated dependencies [7ba42ce]
+- Updated dependencies [e0fa156]
+- Updated dependencies [37b172d]
+- Updated dependencies [e54d6c8]
+- Updated dependencies [e54d6c8]
+- Updated dependencies [e54d6c8]
+- Updated dependencies [9ce7db6]
+- Updated dependencies [d37e7e1]
+- Updated dependencies [f40fead]
+- Updated dependencies [f40fead]
+- Updated dependencies [d4a450f]
+- Updated dependencies [7413884]
+- Updated dependencies [7412334]
+- Updated dependencies [89749ff]
+- Updated dependencies [d364885]
+- Updated dependencies [f40fead]
+- Updated dependencies [6980b3a]
+- Updated dependencies [c7cf373]
+- Updated dependencies [13b33cc]
+- Updated dependencies
+- Updated dependencies [8fe2371]
+- Updated dependencies [196db92]
+- Updated dependencies [c76c28b]
+- Updated dependencies [2dac630]
+- Updated dependencies [f40fead]
+- Updated dependencies [f40fead]
+  - @tenseigo/design-tokens@0.14.0
+
 ## 0.13.0
 
 ### Minor Changes
