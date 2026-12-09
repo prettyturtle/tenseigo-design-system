@@ -566,17 +566,18 @@ export default function CardPage() {
     </Card>
   ))}
 </div>`,
-            swift: `@Environment(\\.tenseigo) private var ts
+            swift: `// snippet: partial
+@Environment(\\.tenseigo) private var ts
 
 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
   ForEach(categories) { c in
-    TCard(variant: .filled, padding: .sm) {
+    TCard(variant: .filled, padding: .sm) { open(c) } content: {
       VStack(spacing: 8) {
         c.icon.font(.system(size: 24)).foregroundStyle(ts.colors.accentStrong)
-        Text(c.label).font(TType.label)
+        Text(c.label).tenseigoText(ts.type.label)
       }
       .frame(maxWidth: .infinity)
-    } onPress: { open(c) }
+    }
   }
 }`,
             kotlin: `LazyVerticalGrid(columns = GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -584,7 +585,7 @@ LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
     TCard(variant = TCardVariant.Filled, padding = CardPadding.Sm, onPress = { open(c) }) {
       Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TIcon(icon = c.icon, size = TIconSize.Lg, color = Tenseigo.colors.accentStrong)
-        Text(text = c.label, style = TType.label)
+        Text(text = c.label, style = Tenseigo.type.label)
       }
     }
   }
@@ -613,7 +614,8 @@ LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
     ))}
   </List>
 </Card>`,
-            swift: `TCard(divided: true, title: "11월 26일 주문", description: order.number,
+            swift: `// snippet: partial
+TCard(divided: true, title: "11월 26일 주문", description: order.number,
   trailing: { TTag("배송 중", tone: .accent, size: .sm) },
   footer: {
     HStack {
@@ -730,11 +732,11 @@ const [, m, d] = event.day.split('-').map(Number);
 TCard(padding: .sm,
   leading: {
     VStack(spacing: 0) {
-      Text(event.date, format: .dateTime.month(.defaultDigits)).font(TType.caption)
-      Text(event.date, format: .dateTime.day()).font(TType.headline).monospacedDigit()
+      Text(event.date, format: .dateTime.month(.defaultDigits)).tenseigoText(ts.type.caption)
+      Text(event.date, format: .dateTime.day()).tenseigoText(ts.type.headline).monospacedDigit()
     }
     .frame(width: 48, height: 48)
-    .background(ts.colors.accentSoft, in: RoundedRectangle(cornerRadius: ts.radius.md))
+    .background(ts.colors.accentSoft, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
     .foregroundStyle(ts.colors.accentStrong)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(event.date, format: .dateTime.month().day()))
@@ -745,12 +747,12 @@ TCard(padding: .sm,
             kotlin: `TCard(padding = CardPadding.Sm,
   leading = {
     Column(
-      Modifier.size(48.dp).background(Tenseigo.colors.accentSoft, RoundedCornerShape(Tenseigo.radius.md))
+      Modifier.size(48.dp).background(Tenseigo.colors.accentSoft, RoundedCornerShape(TenseigoRadius.md))
         .clearAndSetSemantics { contentDescription = "\${event.month}월 \${event.day}일" },
       horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-      Text(text = "\${event.month}월", style = TType.caption, color = Tenseigo.colors.accentStrong)
-      Text(text = "\${event.day}", style = TType.headline, color = Tenseigo.colors.accentStrong)
+      Text(text = "\${event.month}월", style = Tenseigo.type.caption, color = Tenseigo.colors.accentStrong)
+      Text(text = "\${event.day}", style = Tenseigo.type.headline, color = Tenseigo.colors.accentStrong)
     }
   },
   title = event.title,
@@ -777,7 +779,7 @@ TCard(padding: .sm,
   TCard(padding: .sm, media: { TImage(src: p.image, alt: "", ratio: 1) }, title: p.name) { open(p) } content: {
     TPrice(amount: p.price, original: p.original, size: .sm)
   }
-  TIconButton("\\(p.name) 찜하기", icon: .heart, size: .sm, variant: .tonal, isPressed: $wished, fillWhenPressed: true, pop: true)
+  TIconButton("\\(p.name) 찜하기", icon: .heart, variant: .tonal, size: .sm, pressed: $wished, fillWhenPressed: true, pop: true)
     .padding(TenseigoSpace.s2)
 }`,
             kotlin: `Box {

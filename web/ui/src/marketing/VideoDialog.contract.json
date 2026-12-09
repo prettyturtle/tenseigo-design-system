@@ -139,7 +139,7 @@
   },
   "platform": {
     "web": "Image(onPress) + Dialog(variant alert, actions 닫기) 안 video[controls playsinline preload=metadata] > source + track. 닫기 요청에서 video.pause(). inline 은 누르면 같은 자리를 video[controls playsinline] 로 바꾸고 focus() · play()",
-    "swiftui": "Button { show = true } label: { AsyncImage(poster).overlay(Image(systemName: \"play.fill\")) }.fullScreenCover { VideoPlayer(player: AVPlayer(url:)) } — 닫을 때 player.pause(). inline 은 같은 자리를 VideoPlayer(player:) 로 바꾸고 player.play() — 화면을 벗어나면 pause()",
+    "swiftui": "TVideoDialog(title:src:poster:captions: [TVideoDialog.Caption(src:srcLang:label:isDefault:)], description:, ratio:, playLabel:, inline:, onOpenChange:, onError:) — TImage(pressLabel: ts.messages.ui.videoPlay) + 재생 표시, 누르면 .tDialog(variant: .alert) 안에 AVKit VideoPlayer(저절로 재생 안 함), 닫으면 player.pause(). inline 은 같은 자리를 VideoPlayer 로 바꾸고 play(). 자막은 WebVTT 를 읽어 기본 트랙을 videoOverlay 로 겹친다(같은 트랙은 한 번만 받음). 영상은 https · file 만 — 그 밖은 재생기를 만들지 않고 Logger + onError",
     "compose": "Box(Modifier.clickable { show = true }) { AsyncImage(poster); Icon(Play) }; if (show) Dialog { AndroidView(PlayerView(ExoPlayer)) } — onDismiss 에서 player.pause(). inline 은 같은 자리를 AndroidView(PlayerView) 로 바꾸고 player.play() — DisposableEffect 에서 release()",
     "notes": [
       "앱은 OS 영상 재생기(전체 화면)를 쓴다"

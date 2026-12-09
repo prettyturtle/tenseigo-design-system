@@ -52,7 +52,7 @@
   },
   "platform": {
     "web": "EmptyState 를 조합 — 종류별 tone · 아이콘 · 기본 문구만 정하고 headingLevel 을 넘긴다, action 자리에 ButtonGroup(vertical)",
-    "swiftui": "TEmptyState(tone:headingLevel:) 를 그대로 쓰고 종류별 tone · 아이콘 · 기본 문구만 — 제목에 .accessibilityAddTraits(.isHeader), 버튼은 VStack(spacing: space.2) 에 주요 → 보조",
-    "compose": "TEmptyState(tone, headingLevel) 를 그대로 쓰고 종류별 tone · 아이콘 · 기본 문구만 — 제목 Modifier.semantics { heading() }, 버튼은 Column(spacedBy(space.2)) 에 주요 → 보조"
+    "swiftui": "TEmptyState(tone:headingLevel:) 를 그대로 쓰고 종류별 tone · 아이콘 · 기본 문구만 — 제목에 .accessibilityAddTraits(.isHeader), 버튼은 VStack(spacing: TenseigoSpace.s2) 에 주요 → 보조",
+    "compose": "TEmptyState(tone, headingLevel) 를 그대로 쓰고 종류별 tone · 아이콘 · 기본 문구만 — 제목 Modifier.semantics { heading() }, 버튼은 Column(spacedBy(TenseigoSpace.s2)) 에 주요 → 보조"
   }
 }

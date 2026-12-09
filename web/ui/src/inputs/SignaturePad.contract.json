@@ -178,7 +178,7 @@
   },
   "platform": {
     "web": "<canvas> + Pointer Events(setPointerCapture · getCoalescedEvents · pressure), 기기 배율로 다시 그림, toDataURL('image/png')",
-    "swiftui": "PencilKit PKCanvasView(drawingPolicy .anyInput, PKInkingTool .pen) 또는 Canvas + DragGesture — 내보내기는 PKDrawing.image(from:scale:2) 를 밝은 화면 잉크로. 상태는 @Binding<SignatureValue>(mode · strokes · typed) — 획은 칸에 대한 비율 점이라 PKDrawing 과 따로 들고 저장한다",
+    "swiftui": "TSignaturePad(label, value: $sign, allowTyped:, status:, help:) { png in … } — Canvas + DragGesture(가운데점을 잇는 2차 곡선, 점은 칸에 대한 비율) · 「이름 입력」 은 TSegmentedControl + TTextField. 내보내기는 ImageRenderer(scale 2)로 밝은 화면 글자색 잉크 PNG. 상태는 @Binding<TSignaturePad.Value>(mode · strokes · typed · aspect). aspect 는 첫 획을 그은 칸의 가로 ÷ 세로 — 칸 폭이 바뀌어도(돌림 · 창 크기) 서명을 늘이지 않고 같은 비율로 가운데에 그린다(모르면 칸에 맞춤). 비율이 달라진 뒤 새 획을 그으면 기존 획을 지금 칸 기준으로 옮겨 둔다",
     "compose": "Canvas + pointerInput(detectDragGestures, PointerInputChange.pressure) — 내보내기는 ImageBitmap 에 다시 그려 PNG. 상태는 value: SignatureValue + onValueChange 로 올려 든다(hoisting)",
     "notes": [
       "폼으로 보내는 값은 PNG data URL 이다 — 서버는 「data:image/png;base64,」 로 시작하는지와 크기 상한을 확인한 뒤 저장한다"

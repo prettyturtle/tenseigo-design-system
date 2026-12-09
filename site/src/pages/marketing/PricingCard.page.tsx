@@ -117,9 +117,10 @@ export default function PricingCardPage() {
 {PLANS.map((p) => (
   <PricingCard key={p.id} plan={p} billing={billing} action={<Button size="lg" block>시작하기</Button>} />
 ))}`,
-            swift: `@State private var billing: TPricingCardBilling = .monthly
+            swift: `// snippet: partial
+@State private var billing: TPricingCardBilling = .monthly
 
-TSegmentedControl(label: "결제 주기", options: [
+TSegmentedControl("결제 주기", options: [
   TSegmentOption(value: TPricingCardBilling.monthly, label: "월간"),
   TSegmentOption(value: TPricingCardBilling.yearly, label: "연간 · 최대 36% 할인"),
 ], value: $billing)
@@ -167,7 +168,7 @@ PLANS.forEach { plan ->
 </Table>`,
             swift: `// 앱 요금제 화면 — Grid 로 같은 줄 · 같은 순서. 포함은 checkmark + accessibilityLabel("포함")
 Grid {
-  GridRow { Text("기능"); ForEach(plans) { Text($0.name).font(.tLabel) } }
+  GridRow { Text("기능"); ForEach(plans) { Text($0.name).tenseigoText(ts.type.label) } }
   ForEach(rows) { row in
     GridRow { Text(row.label); ForEach(plans) { plan in CompareMark(row.value(plan)) } }
   }

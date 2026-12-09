@@ -125,7 +125,7 @@
   },
   "platform": {
     "web": "Popover(trigger=작은 button) — FieldFrame·Switch·RadioGroup·Steps 의 labelHelp/help 가 이것을 그린다",
-    "swiftui": "라벨 뒤 Image(systemName: \"questionmark.circle\") 버튼 + .popover",
+    "swiftui": "THelpTip(label:title:placement:align:) { … } — 라벨 뒤 TIcon(.circleQuestionMark) 버튼(누르는 영역 44) + TPopover",
     "compose": "라벨 뒤 IconButton(Icons.HelpOutline) + Popup/RichTooltip"
   }
 }

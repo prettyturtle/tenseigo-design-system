@@ -275,7 +275,7 @@
   },
   "platform": {
     "web": "grid 7열, 섞은 색은 color-mix(in srgb, accent p%, surface)",
-    "swiftui": "LazyVGrid(columns: 7) — 단계 색은 accent.mix(with: surface, by: p) (iOS 18) 또는 미리 섞은 토큰, weeks 는 Canvas 로 칸을 그려 하나의 accessibilityLabel",
+    "swiftui": "TCalendarHeatmap(data:layout:month:weeks:today:selected:thresholds:unit:weekStartsOn:label:legend:fixedWeeks:restDays:) — weekdayLabels 인자는 없다 — 요일 글은 ts.messages.ui.weekdays(언어마다). today 는 ISO 날짜시간이면 앞 10자만. Grid 7열, 단계 색은 surface.mix(with: accent, by: 0.2 · 0.45)(iOS 18), weeks 는 작은 칸 묶음 하나에 accessibilityLabel 한 문장",
     "compose": "LazyVerticalGrid(GridCells.Fixed(7)) — lerp(surface, accent, p), weeks 는 Canvas + semantics { contentDescription }"
   }
 }

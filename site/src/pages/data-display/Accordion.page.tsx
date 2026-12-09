@@ -114,10 +114,10 @@ TAccordion(items = faq, value = open, onValueChange = { open = it })`,
           code={{
             web: `<Button variant="ghost" size="sm" aria-expanded={open} aria-controls="detail" onClick={() => setOpen(!open)}>{open ? '접기' : '보기'}</Button>
 <Collapsible id="detail" open={open} contentClassName="pb-3">…</Collapsible>`,
-            swift: `TButton(open ? "접기" : "보기", variant: .ghost, size: .sm) { withAnimation(TMotion.springGentle) { open.toggle() } }
+            swift: `TButton(open ? "접기" : "보기", variant: .ghost, size: .sm) { withAnimation(ts.springs.gentle) { open.toggle() } }
 if open { Text("…").transition(.opacity) }   // 높이는 부모 VStack 이 자란다`,
             kotlin: `TButton(text = if (open) "접기" else "보기", variant = ButtonVariant.Ghost, size = ButtonSize.Sm, onClick = { open = !open })
-AnimatedVisibility(open, enter = expandVertically(TMotion.springGentle()) + fadeIn(), exit = shrinkVertically() + fadeOut()) { Text("…") }`,
+AnimatedVisibility(open, enter = expandVertically(Tenseigo.springs.gentle.spec()) + fadeIn(), exit = shrinkVertically() + fadeOut()) { Text("…") }`,
           }}
         >
           <CollapsibleDemo />

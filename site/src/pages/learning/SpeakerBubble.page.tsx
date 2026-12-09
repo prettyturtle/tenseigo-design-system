@@ -74,7 +74,7 @@ TSpeakerBubble(
   pron: "[데와, 쿄-카쇼노 줏페-지오 히라이테 쿠다사이]",
   meaning: "그럼, 교과서 10쪽을 펴 주세요.",
   revealed: $revealed,
-  footer: { TAudioButton(src: URL(string: "/audio/line.mp3"), size: .sm, slow: false) }
+  footer: { TAudioButton(src: Bundle.main.url(forResource: "line", withExtension: "mp3"), size: .sm, slow: false) }
 )`,
             kotlin: `var revealed by remember { mutableStateOf(false) }
 
@@ -144,12 +144,12 @@ TSpeakerBubble(
             swift: `TSpeakerBubble(
   name: "민지", avatarText: "민", line: "3시 어때?\\n역 앞에서 봐요",
   revealable: false, plain: true,
-  quote: { Text("「내일 몇 시에 만나?」에 답장").font(TenseigoType.caption).foregroundStyle(TenseigoColor.textMuted).padding(.bottom, TenseigoSpace.s2) }
+  quote: { Text("「내일 몇 시에 만나?」에 답장").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.textMuted).padding(.bottom, TenseigoSpace.s2) }
 )`,
             kotlin: `TSpeakerBubble(
   name = "민지", avatarText = "민", line = "3시 어때?\\n역 앞에서 봐요",
   revealable = false, plain = true,
-  quote = { Text("「내일 몇 시에 만나?」에 답장", style = TenseigoType.caption, color = TenseigoColor.textMuted, modifier = Modifier.padding(bottom = TenseigoSpace.s2)) },
+  quote = { Text("「내일 몇 시에 만나?」에 답장", style = Tenseigo.type.caption, color = Tenseigo.colors.textMuted, modifier = Modifier.padding(bottom = TenseigoSpace.s2)) },
 )`,
           }}
         >

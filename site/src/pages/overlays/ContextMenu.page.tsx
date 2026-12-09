@@ -76,7 +76,7 @@ export default function ContextMenuPage() {
   )}
 </ContextMenu>`,
             swift: `TCard(title: "お疲れさまです", description: "다이치 선배 · 수고하셨습니다") {
-  TMenu(label: "대사 메뉴", items: items, onSelect: { … }) { toggle in TIconButton(label: "더 보기", icon: TIcon.ellipsis, size: .sm) { toggle() } }
+  TMenu(label: "대사 메뉴", items: items, onSelect: { … }) { toggle in TIconButton("더 보기", icon: .ellipsis, size: .sm) { toggle() } }
 }
 .tContextMenu(label: "대사 메뉴", items: items, onSelect: { value in … })   // 길게 누르기 · iPad 오른쪽 클릭`,
             kotlin: `TContextMenu(label = "대사 메뉴", items = items, onSelect = { value -> … }) {

@@ -247,7 +247,7 @@ import { ChatComposer } from '@tenseigo/ui/learning/ChatComposer';" />
       <Section title="예제">
         <Example
           title="답변 예시 · 마이크"
-          description="칩을 누르면 칸에 채워지고(고쳐서 보낼 수 있음) 그 칩이 골라진 모양이 됩니다. 칸은 한 줄에서 다섯 줄까지 자라고, 비어 있으면 보내기가 꺼집니다. ChatThread 의 composer 자리에 그대로 넣습니다."
+          description="칩을 누르면 칸에 채워지고(고쳐서 보낼 수 있음) 그 칩이 골라진 모양이 됩니다. 칸은 한 줄에서 다섯 줄까지 자라고, 비어 있으면 보내기가 꺼집니다. ChatThread 의 composer 자리에 그대로 넣습니다. 상대가 답하는 동안 보내기만 끄려면 앱은 sendDisabled 를 씁니다 — disabled 와 달리 칸과 키보드가 그대로입니다."
           code={{
             web: `<ChatComposer
   value={draft}
@@ -258,7 +258,7 @@ import { ChatComposer } from '@tenseigo/ui/learning/ChatComposer';" />
   mic={<IconButton label="말하기" icon={Mic} size="lg" variant="tonal" pressed={listening} onPressedChange={setListening} />}
 />`,
             swift: `TChatComposer(text: $draft, placeholder: "日本語で話してみよう", suggestions: ["楽しかった！", "まあまあかな。"], onSend: send) {
-  TIconButton(label: "말하기", icon: .mic, size: .lg, variant: .tonal, pressed: $listening)
+  TIconButton("말하기", icon: .mic, variant: .tonal, size: .lg, pressed: $listening)
 }`,
             kotlin: `TChatComposer(
   value = draft,
@@ -329,7 +329,7 @@ field.current?.focus({ preventScroll: true });`,
 // 원하는 때에 직접
 @FocusState private var composing: Bool
 TChatComposer(text: $draft, focused: $composing, onSend: send)
-composing = true`,
+  .onAppear { composing = true }`,
             kotlin: `TChatComposer(value = draft, onValueChange = { draft = it }, onSend = ::send, autoFocus = !isPhone, disabled = replying)
 
 // 원하는 때에 직접
@@ -389,10 +389,12 @@ TChatComposer(value = draft, onValueChange = { draft = it }, onSend = ::send, re
   responding: replying,
   onVoiceMode: enterVoice,
   onStop: stopReply,
-  onSend: send,
-  leading: { TIconButton(label: "사진 추가", icon: .imagePlus) },
-  mic: { TIconButton(label: "말하기", icon: .mic, pressed: $listening) }
-)`,
+  onSend: send
+) {
+  TIconButton("말하기", icon: .mic, pressed: $listening)
+} leading: {
+  TIconButton("사진 추가", icon: .imagePlus) { … }
+}`,
             kotlin: `TChatComposer(
   value = draft,
   onValueChange = { draft = it },
@@ -487,7 +489,7 @@ TChatComposer(value = draft, onValueChange = { draft = it }, onSend = ::send, re
 </List>
 <ChatComposer lang="ko" label="댓글" placeholder="댓글을 입력해 주세요" sendLabel="등록" maxRows={4} onSend={addComment} />`,
             swift: `TList(header: "댓글 \\(comments.count)") {
-  ForEach(comments) { TListItem(title: $0.name, description: $0.text) }
+  ForEach(comments) { TListItem($0.name, description: $0.text) }
 }
 TChatComposer(text: $draft, label: "댓글", placeholder: "댓글을 입력해 주세요", sendLabel: "등록", lang: .ko, maxRows: 4, onSend: addComment)`,
             kotlin: `TList(header = "댓글 \${comments.size}") {
@@ -520,6 +522,7 @@ TChatComposer(value = draft, onValueChange = { draft = it }, label = "댓글", p
         <A11yNotes
           items={[
             '일본어 입력기로 변환하는 중의 Enter 는 변환 확정이라 보내지 않습니다(Safari 의 keyCode 229 포함). Shift+Enter 는 줄바꿈입니다.',
+            '앱에서 화면 키보드의 Return 은 줄바꿈이고, 하드웨어 키보드의 Return 은 보내기입니다(Shift+Return 은 줄바꿈, 변환 중은 확정). 변환 중에 보내기 버튼을 누르면 변환을 확정한 글을 보냅니다.',
             '보낸 뒤에는 포커스가 칸으로 돌아옵니다. 보내기 버튼은 눌러도 칸의 포커스를 빼앗지 않아 휴대폰 키보드가 내려가지 않습니다.',
             'refocusOnSend 를 false 로 두면 Enter 로 보낸 뒤에도 칸에서 커서가 빠지고, 다음 Tab 은 페이지 처음부터 시작합니다. 키보드로 쓰는 사람도 있는 화면이면 마우스 화면에서는 칸으로 돌려주는 \'auto\' 를 씁니다.',
             '키보드로 보내기 버튼이나 칩을 눌러 보냈으면 refocusOnSend 값과 상관없이 칸으로 갑니다. 누른 버튼이 꺼지며 포커스를 잃지 않게 하기 위해서입니다. 다만 앱이 onSend 에서 포커스를 다른 곳으로 옮겼으면 칸으로 가져오지 않습니다(기본 true 는 예전처럼 칸으로).',

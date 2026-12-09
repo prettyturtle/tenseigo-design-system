@@ -160,7 +160,7 @@
   },
   "platform": {
     "web": "div role=grid > row > gridcell > Button(secondary). 탭 멈춤 하나(roving tabindex). 표시 달기는 순수 함수 markKana · applyMark",
-    "swiftui": "LazyVGrid(columns: 5) 의 Button(.bordered) 들 + 위 Picker(.segmented). 포커스는 @FocusState 로 칸 이동, .accessibilityElement(children: .contain) 묶음",
+    "swiftui": "TKanaKeypad(value: $text, script: Binding<TKanaScript>?, defaultScript:, label:) — 위 HStack { TSegmentedControl(히라가나 · 가타카나); TIconButton(.delete) }, 아래 행마다 HStack 다섯 칸의 Button + TButtonStyle(.secondary, block: true). ゛ ゜ 小 는 마지막 글자에 표시를 달 수 없으면 .disabled — 화면 읽기는 흐림으로 읽는다. 키보드 방향키 이동(웹 grid)은 iOS 에 없다",
     "compose": "LazyVerticalGrid(GridCells.Fixed(5)) 의 OutlinedButton 들 + SegmentedButton. 방향키는 Modifier.onKeyEvent + FocusRequester, semantics { collectionInfo }"
   }
 }

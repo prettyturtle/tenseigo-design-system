@@ -92,7 +92,7 @@
   },
   "platform": {
     "web": "SVG 두 원 + Motion rotate (linear, 무한)",
-    "swiftui": "Circle().trim(0, 0.28).stroke + rotationEffect + .animation(.linear(duration: 0.7).repeatForever(autoreverses: false))",
+    "swiftui": "Circle().inset(by: 굵기 / 2).trim(from: 0, to: 0.28).stroke(lineCap: .round) 위에 같은 원 18% — 회전은 .keyframeAnimator(repeating: true) 의 LinearKeyframe(360°, TenseigoDuration.deliberate)(곡선 없는 일정 속도), 동작 줄이기는 투명도 1 → 0.35 → 1 을 keyframeAnimator(repeating: true) + TenseigoCurve.standard 로 단계마다 TenseigoDuration.deliberate(phaseAnimator 는 앱 첫 화면에서 첫 단계 뒤 멈춰 쓰지 않는다). TSpinner(size:tone:label:decorative:)",
     "compose": "Canvas drawArc + rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(700, easing = LinearEasing)))",
     "notes": [
       "회전만은 일정한 속도(linear)가 맞다 — 곡선 토큰을 쓰지 않는 유일한 자리"

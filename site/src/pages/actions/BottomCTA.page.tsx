@@ -68,8 +68,8 @@ export default function BottomCTAPage() {
 />`,
             swift: `TBottomCTA(
   helper: "목표는 설정에서 언제든 바꿀 수 있어요",
-  secondary: .init("나중에", action: later),
-  primary: .init("시작하기", action: start)
+  primary: .init("시작하기", action: start),
+  secondary: .init("나중에", action: later)   // 보이는 자리는 보조 왼쪽 · 주요 오른쪽
 )`,
             kotlin: `TBottomCTA(
   helper = "목표는 설정에서 언제든 바꿀 수 있어요",
@@ -135,7 +135,8 @@ export default function BottomCTAPage() {
   primary={{ label: '이어서 하기', onClick: resume }}
 />
 <TabBar … />`,
-            swift: `VStack(spacing: 0) {
+            swift: `// snippet: partial
+VStack(spacing: 0) {
   TBottomCTA(size: .md, helper: "오늘 학습은 3분 남았어요", helperPlacement: .below, aboveTabs: true,
              primary: .init("이어서 하기", action: resume))
   TTabBar(…)
@@ -176,6 +177,7 @@ export default function BottomCTAPage() {
             'Tab 순서는 보이는 순서와 같습니다(가로: 보조 → 주요). 버튼 높이는 52 이상이라 누르는 영역 44 를 넘습니다.',
             '화면에 붙는 칸이므로, 뒤로 초점이 숨지 않게 화면이 scroll-padding 을 칸 높이만큼 줍니다(DESIGN.md 6장 「화면 높이」).',
             '키보드가 열렸을 때나 휴대폰을 가로로 돌렸을 때 붙이지 않는 판정은 화면(앱)이 합니다. 그때는 position 을 바꾸거나 칸을 본문 흐름에 둡니다.',
+            'SwiftUI 는 키보드가 뜨면 칸이 키보드 위로 올라오고, 아래 여백이 space.3(탭 위와 같음)으로 바뀌어 버튼이 키보드에 붙지 않습니다.',
           ]}
         />
       </Section>

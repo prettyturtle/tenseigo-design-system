@@ -180,8 +180,8 @@
   },
   "platform": {
     "web": "Button 의 껍데기(ButtonShell — 누름 · 꺼짐 · 로딩)에 회사 모양만 넘긴다, 로고는 인라인 SVG. 구글 G 는 공식 SVG 의 마스크·블러·원뿔 그라데이션을 그대로 옮기고(색은 토큰 변수), 같은 화면에 여러 개 있어도 id 가 겹치지 않는다",
-    "swiftui": "Button + ButtonStyle (Button 과 같은 스타일 — 로딩은 TSpinner(size: .sm, tone: .current, decorative: true) overlay). 로고는 회사 공식 자산(구글 G 는 공식 PNG/PDF, 카카오는 공식 심볼) — 구글 G 의 마스크·블러·원뿔 그라데이션은 SVG 변환이 안 되므로 SwiftUI 에서 다시 그리지 않는다. 색은 TenseigoTokens.socialButton*",
-    "compose": "Surface(onClick) (Button 과 같은 바탕 — 로딩은 TSpinner(size = TSpinnerSize.Sm, tone = TSpinnerTone.Current, decorative = true)) + 공식 자산 로고(구글 G 는 공식 PNG, 카카오는 공식 심볼 — 구글 G 는 필터·그라데이션이 벡터로 옮겨지지 않아 비트맵). 색은 TenseigoTokens.socialButton*",
+    "swiftui": "TSocialButton(_ title:provider:size:loading:block:action:) — TButton 과 같은 껍데기(누름 TPressStyle · 로딩은 TSpinner(size: .sm, tone: .current, decorative: true) overlay · 꺼짐은 .disabled). 카카오 심볼은 공식 SVG 경로를 Shape 로 옮겨 그린다. 구글 G 로고는 공식 자산(PNG/PDF)이 저장소에 들어오기 전까지 그리지 않는다(글만) — 마스크·블러·원뿔 그라데이션이라 SwiftUI 에서 다시 그리지 않고, 자산이 들어오면 Image 로 그 자리에 넣는다. 색은 TenseigoComponent.SocialButton.*",
+    "compose": "Surface(onClick) (Button 과 같은 바탕 — 로딩은 TSpinner(size = TSpinnerSize.Sm, tone = TSpinnerTone.Current, decorative = true)) + 공식 자산 로고(구글 G 는 공식 PNG, 카카오는 공식 심볼 — 구글 G 는 필터·그라데이션이 벡터로 옮겨지지 않아 비트맵). 색은 SocialButton 부품 토큰(socialButton.*)",
     "notes": [
       "글꼴: 구글 최신 지침(영문)의 버튼 글꼴은 Google Sans Medium 이다(한국어판 문서는 옛 Roboto). 웹은 Google Fonts 의 기존 글꼴 링크에 Google Sans 500 을 더해 불러오고, 한글은 앱 글꼴로 넘어간다. iOS·Android 는 Google Sans 를 앱에 넣는 것을 다음에 정한다.",
       "안쪽 여백·글자 사이 간격은 Button 값(md px-4 · lg px-6, 간격 8)이고 글자 크기도 Button 의 type.label·type.body 다. 구글 지침은 왼쪽 12 · 로고와 글 10 · 글자 14/20 이라 다르다. 구글 모서리는 카카오 지침의 12 에 맞춘 우리 선택이다.",

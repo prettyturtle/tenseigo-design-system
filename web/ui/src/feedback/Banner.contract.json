@@ -149,7 +149,7 @@
   },
   "platform": {
     "web": "Motion height auto 접기 (AnimatePresence)",
-    "swiftui": "화면 맨 위 VStack 첫 줄 + if 조건 + withAnimation(.easeInOut) 로 높이 접기 (safeAreaInset(edge: .top) 에 붙이면 내용이 함께 밀린다)",
+    "swiftui": "TBanner(open:tone:icon:showsIcon:title:text:onDismiss:action:) — 화면 맨 위 VStack 첫 줄(또는 .safeAreaInset(edge: .top)) + if open { … }.transition(.opacity + .move(edge: .top)), TenseigoEase.emphasized(TenseigoDuration.base). open 이 바뀌면 부품이 안쪽 표시 상태를 제 곡선으로 바꿔 아래 내용도 함께 밀린다(앱은 withAnimation 으로 감싸지 않는다 — open 을 읽는 앱의 다른 뷰까지 움직이지 않게). 문장이 최소 폭을 못 받으면 버튼을 아래 줄로 내리는 Layout",
     "compose": "AnimatedVisibility(expandVertically() + fadeIn(), shrinkVertically() + fadeOut()) 를 Scaffold topBar 아래에",
     "notes": []
   }

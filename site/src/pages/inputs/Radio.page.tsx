@@ -265,8 +265,8 @@ const dark = modeVars('dark', season);
   variant: .card,
   orientation: .horizontal,
   options: [
-    TRadioOption(value: "light", label: "라이트 모드", media: Preview().environment(\\.tokens, .light(season))),
-    TRadioOption(value: "dark", label: "다크 모드", media: Preview().environment(\\.tokens, .dark(season))),
+    TRadioOption(value: "light", label: "라이트 모드", media: Preview().tenseigo(theme: .light, season: season)),
+    TRadioOption(value: "dark", label: "다크 모드", media: Preview().tenseigo(theme: .dark, season: season)),
     TRadioOption(value: "system", label: "기기 설정", description: "기기가 정한 대로", media: SplitPreview(season)),
   ],
   value: $mode

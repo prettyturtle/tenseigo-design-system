@@ -34,7 +34,7 @@
   },
   "platform": {
     "web": "순수 함수 highlightSegments 로 조각을 나누고 <mark> 로 칠함",
-    "swiftui": "AttributedString 에서 같은 범위(코드 포인트 → String.Index)에 .backgroundColor(accentSoft) — Text(attributed)",
+    "swiftui": "THighlight(_:query:ranges:ignoreCase:tone:) — 조각마다 Text 에 customAttribute 를 달고 TextRenderer 가 그 조각 뒤에 TenseigoRadius.sm 모서리 바탕(ts.colors.accentSoft …)을 깐다(줄마다 따로). 글자 모양은 바깥 .tenseigoText 를 따른다",
     "compose": "buildAnnotatedString { withStyle(SpanStyle(background = accentSoft)) } — 범위는 코드 포인트를 String 인덱스로 바꿔서"
   }
 }

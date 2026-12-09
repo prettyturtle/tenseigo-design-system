@@ -184,12 +184,12 @@ TTabs(
   items: [
     TTabItem(id: "summary", label: "요약") { Summary() },
     TTabItem(id: "lessons", label: "목록", count: 2) { Lessons() },
-    TTabItem(id: "cards", label: "카드") { TCarousel("복습할 단어", index: $card) { ForEach(cards) { c in WordCard(c) } } },
+    TTabItem(id: "cards", label: "카드") { TCarousel("복습할 단어", index: $card) { WordCards() } },
   ],
   panelHeight: .selected
 )
-// 안쪽: 고른 패널 하나만 그리고 .transition(.opacity.animation(TenseigoEase.standard(TenseigoDuration.base)))
-//       + .animation(.spring(response: 0.5, dampingFraction: 1), value: tab) — 투명도는 높이 스프링을 타지 않는다`,
+// 고른 패널 하나만 그린다 — 패널 안 상태(넘긴 장 등)는 이렇게 패널 밖 @State 에 둔다
+// 새 패널은 투명도(duration.base · ease.standard)로 나타나고, 자리 높이는 gentle 스프링으로 따라간다`,
             kotlin: `TTabs(
   label = "학습 기록",
   value = tab,

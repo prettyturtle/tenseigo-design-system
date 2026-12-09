@@ -169,7 +169,7 @@
   },
   "platform": {
     "web": "toast() 저장소 + <Toaster> (portal, fixed). 모달 dialog 가 떠 있으면 그 밖은 inert 라 맨 위 모달 안으로 portal",
-    "swiftui": "앱 루트 ZStack 오버레이 + @Observable ToastCenter, .transition(.move(edge: .bottom).combined(with: .opacity)) + gentle 스프링",
+    "swiftui": "앱 루트에 .tToaster(max:offset:) 한 번 — @Observable TToastCenter 를 \\.toast 환경으로 넣고 화면 아래 가운데 overlay 에 쌓는다. 띄우기는 @Environment(\\.toast) 의 toast.show(_:tone:icon:duration:id:action:), 행동은 TToastAction. 들어옴은 아래 TenseigoSpace.s6 + 0.96 → 1(ts.springs.gentle), 나감은 TenseigoSpace.s2 내려가며 TenseigoEase.exit(TenseigoDuration.fast), 자리 이동은 .animation(gentle, value: 목록). 읽기는 AccessibilityNotification.Announcement(위험은 높은 우선순위), 화면 읽기 초점이 있는 동안 남은 시간을 멈춘다. VoiceOver 알림 우선순위는 danger 만 .high, 나머지는 .low(하던 말 뒤에). 화면 읽기 초점이 문구 · 행동 버튼에 있으면 남은 시간을 세지 않고, VoiceOver · 스위치 제어가 켜져 있고 행동 버튼이 있으면 저절로 닫지 않는다. 하드웨어 키보드 포커스(@FocusState)가 행동 버튼에 있는 동안도 남은 시간을 멈춘다. .tToaster() 밖에서 show 를 부르면 화면에는 뜨지 않고 알림만 나간다(개발 빌드는 멈춰 알린다)",
     "compose": "앱 루트 Box + SnackbarHostState 대신 자체 ToastHost (같은 모양·시간), AnimatedVisibility(slideInVertically + fadeIn)",
     "notes": [
       "쌓임 재배치는 웹 Motion layout · SwiftUI .animation(gentle, value: list) · Compose LazyColumn animateItem 으로 같은 스프링을 쓴다."

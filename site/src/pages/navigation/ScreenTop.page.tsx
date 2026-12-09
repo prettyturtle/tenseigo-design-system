@@ -38,8 +38,8 @@ export default function ScreenTopPage() {
   upper: "11월 27일 금요일",
   title: "오늘의 일과",
   lower: "새 장면 2개가 열렸어요. 아침 조회부터 시작해요.",
-  art: { TStamp(.maru, size: 64) },
-  bottom: { TButton("일과 목표 바꾸기", size: .sm, variant: .secondary) { } }
+  art: { TStamp(stamp: .maru, size: 64) },
+  bottom: { TButton("일과 목표 바꾸기", variant: .secondary, size: .sm) { } }
 )`,
             kotlin: `TScreenTop(
   upper = "11월 27일 금요일",

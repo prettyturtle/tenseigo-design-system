@@ -125,7 +125,7 @@
   },
   "platform": {
     "web": "CSS grid 한 칸(col 1 / row 1)에 두 값을 겹치고 motion 으로 opacity·y",
-    "swiftui": "ZStack { Text(월간).opacity; Text(연간).opacity } — ZStack 크기는 큰 쪽이라 이웃 고정. .monospacedDigit(), 전환은 .spring(snappy)",
+    "swiftui": "TPricingCard(plan: TPricingCard.Plan(id:name:monthly:yearly:description:features:recommended:), billing: TPricingCardBilling, badge:, action: { }) — 가격 · 아래 한 줄은 ZStack 에 월간 · 연간 두 값을 겹쳐 opacity · offset(TenseigoSpace.s2) 로 바꾼다(ZStack 크기는 큰 쪽이라 이웃 고정, .monospacedDigit(), 전환은 ts.springs.snappy, 동작 줄이기는 base 페이드). 월 환산 반올림 · 절약 % 내림은 웹 pricing.ts 와 같고, 글은 ts.messages.ui.pricingSaveYearly · pricingBilledYearly 등 · 금액은 ko-KR 자릿수",
     "compose": "Box { 두 Text 를 겹치고 graphicsLayer { alpha; translationY } } — Box 크기는 큰 쪽. FontFeature tnum, spring(snappy)",
     "notes": [
       "가격 계산은 pricing.ts (planPrice · yearlySavings) 와 같은 반올림을 세 플랫폼이 쓴다"

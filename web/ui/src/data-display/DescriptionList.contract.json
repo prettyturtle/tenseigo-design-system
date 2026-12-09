@@ -40,7 +40,7 @@
   },
   "platform": {
     "web": "<dl> + 컨테이너 쿼리 (@container — 칸 너비 320 미만이면 이름표가 값 위로)",
-    "swiftui": "LabeledContent(label) { value } 를 ViewThatFits { HStack · VStack } 로 감싸고, 여러 칸은 Grid(columns: n) — 짝마다 .accessibilityElement(children: .combine)",
+    "swiftui": "TDescriptionList(layout:columns:density:labelWidth:emptyText:items: [TDescriptionItem(_:value:description:full:) { 동작 }]) — 놓인 칸 폭(onGeometryChange)으로 1~3칸(Grid), 짝 하나의 칸이 320 보다 좁으면 이름표를 값 위(VStack)로. 짝마다 .accessibilityElement(children: .combine), 빈 값은 「—」 + accessibilityLabel(「없음」)",
     "compose": "BoxWithConstraints 로 너비를 보고 Row(이름표 weight 1, 값 weight 2) 또는 Column, 여러 칸은 LazyVerticalGrid — 짝마다 Modifier.semantics(mergeDescendants = true)"
   }
 }

@@ -178,7 +178,7 @@
   },
   "platform": {
     "web": "<button role=switch> + ::after 손잡이 (translate · width)",
-    "swiftui": "Toggle + 맞춤 ToggleStyle (Capsule + Circle, isPressed 로 손잡이 폭, .animation(snappy)) — 기본 Toggle 색을 토큰으로 덮는 것보다 계약 크기를 맞추기 쉽다",
+    "swiftui": "TSwitch(label, checked: $on, description:, hideLabel:, block:, disabled:) — 줄 전체가 Button, 51×31 Capsule 길 + Capsule 손잡이(누르는 동안 폭 thumb → thumbPressed, offset 은 ts.springs.snappy · 동작 줄이기는 바로). 읽기는 .accessibilityRepresentation { Toggle(label, isOn:) }. 기기의 「켬/끔 레이블」(UIAccessibility.isOnOffSwitchLabelsEnabled)을 켰을 때만 손잡이가 비운 쪽에 켬 I · 끔 O 표시를 knob 색으로 그린다 — 기본 모양은 그대로",
     "compose": "Row(Modifier.toggleable(role = Role.Switch)) + Box 길 + 손잡이 offset/width 를 animateDpAsState(snappy.spec())"
   }
 }

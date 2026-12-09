@@ -252,8 +252,8 @@ export default function ChipPage() {
             swift: `ForEach(reactions) { r in
   TChip(r.emoji, size: .sm, selected: binding(r), count: r.count).accessibilityLabel("\\(r.emoji) 반응 \\(r.count)개")
 }
-TIconButton("반응 추가", icon: .smilePlus, size: .sm, variant: .ghost) { showPicker = true }
-  .popover(isPresented: $showPicker) { HStack { ForEach(emojis) { e in TIconButton("\\(e) 반응") { react(e) } } } }`,
+TIconButton("반응 추가", icon: .smilePlus, variant: .ghost, size: .sm) { showPicker = true }
+  .popover(isPresented: $showPicker) { HStack { ForEach(emojis) { e in TIconButton("\\(e) 반응", size: .sm) { react(e) } content: { Text(e) } } } }`,
             kotlin: `reactions.forEach { r ->
   TChip(r.emoji, size = ChipSize.Sm, selected = r.mine, onSelectedChange = { react(r.emoji, it) }, count = r.count,
         modifier = Modifier.semantics { contentDescription = "\${r.emoji} 반응 \${r.count}개" })

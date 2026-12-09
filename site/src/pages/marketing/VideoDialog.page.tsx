@@ -112,10 +112,10 @@ loaded ? (
 )`,
             swift: `// 앱은 누른 뒤에 WKWebView 를 만든다 — 그 전에는 미리보기 그림만
 if loaded { EmbedWebView(url: embedURL).aspectRatio(16/9, contentMode: .fit) }
-else { TImage(url: poster, ratio: 16/9, radius: .lg, pressLabel: "사쿠라의 한마디 영상 불러오기") { loaded = true } }`,
+else { TImage(src: poster, alt: "", ratio: 16.0 / 9.0, radius: .lg, pressLabel: "사쿠라의 한마디 영상 불러오기") { loaded = true } }`,
             kotlin: `// 앱은 누른 뒤에 WebView 를 만든다 — 그 전에는 미리보기 그림만
 if (loaded) AndroidView(factory = { WebView(it).apply { loadUrl(embedUrl) } }, Modifier.aspectRatio(16f / 9f))
-else TImage(url = poster, ratio = 16f / 9f, radius = TRadius.Lg, pressLabel = "사쿠라의 한마디 영상 불러오기", onPress = { loaded = true })`,
+else TImage(url = poster, ratio = 16f / 9f, radius = TImageRadius.Lg, pressLabel = "사쿠라의 한마디 영상 불러오기", onPress = { loaded = true })`,
           }}
         >
           <ClickToLoad />

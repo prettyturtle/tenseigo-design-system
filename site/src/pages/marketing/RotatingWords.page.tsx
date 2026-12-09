@@ -44,9 +44,9 @@ export default function RotatingWordsPage() {
   <RotatingWords before="일본어로 " words={['주문', '길 묻기', '자기소개', '인사']} after=" 하기" />
 </h1>`,
             swift: `TRotatingWords(before: "일본어로 ", words: ["주문", "길 묻기", "자기소개", "인사"], after: " 하기")
-  .font(TenseigoFont.display)`,
+  .tenseigoText(ts.type.display)`,
             kotlin: `TRotatingWords(before = "일본어로 ", words = listOf("주문", "길 묻기", "자기소개", "인사"), after = " 하기",
-  style = TenseigoType.display)`,
+  style = Tenseigo.type.display)`,
           }}
         >
           <OneRound />
@@ -74,11 +74,11 @@ export default function RotatingWordsPage() {
   <RotatingWords slotWidth="longest" before="일본어로 " words={['주문', '길 묻기', '자기소개', '인사']} after=" 하기" />
 </h1>`,
             swift: `TRotatingWords(before: "일본어로 ", words: ["주문", "길 묻기", "자기소개", "인사"], after: " 하기", slotWidth: .longest)
-  .font(TenseigoFont.display)
+  .tenseigoText(ts.type.display)
   .frame(maxWidth: .infinity)`,
             kotlin: `Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
   TRotatingWords(before = "일본어로 ", words = listOf("주문", "길 묻기", "자기소개", "인사"), after = " 하기",
-    slotWidth = TRotatingWordsSlotWidth.Longest, style = TenseigoType.display)
+    slotWidth = TRotatingWordsSlotWidth.Longest, style = Tenseigo.type.display)
 }`,
           }}
         >

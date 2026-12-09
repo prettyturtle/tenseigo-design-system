@@ -162,7 +162,7 @@
   },
   "platform": {
     "web": "contextmenu · pointerdown 타이머(--tooltip-long-press) · keydown(Shift+F10 · ContextMenu) → 누른 점을 앵커로 Menu 의 MenuPanel",
-    "swiftui": ".contextMenu { Button … } (길게 누르기 · iPad 오른쪽 클릭 · 키보드는 시스템 몫) — 같은 행동을 Menu 버튼에도 둔다",
+    "swiftui": ".tContextMenu(label:items:selectedValue:disabled:onSelect:) — .contextMenu { TMenu 와 같은 항목 } (길게 누르기 · iPad 오른쪽 클릭 · 키보드는 시스템 몫) — 같은 행동을 TMenu 버튼에도 둔다",
     "compose": "Modifier.combinedClickable(onLongClick = { expanded = true; offset = 누른 점 }) + DropdownMenu(expanded, offset) — 마우스 오른쪽 클릭은 Modifier.onClick(matcher = PointerMatcher.mouse(PointerButton.Secondary))",
     "notes": [
       "iOS 는 대상이 떠오르는 미리보기를 시스템이 그린다 — 웹·Android 는 누른 자리 메뉴만"

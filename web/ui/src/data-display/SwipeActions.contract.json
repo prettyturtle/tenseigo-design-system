@@ -44,7 +44,7 @@
   },
   "platform": {
     "web": "pointer 이벤트 + translate. 가로 · 세로 판정 뒤 setPointerCapture, touch-action: pan-y. 묶음은 SwipeGroup 문맥. 밀리는 줄 한 겹이 바탕(surface · 고르면 accentSoft)과 상태 겹(::before, surface2 — 올림 반 · 누름 전부)을 칠하고, 안의 ListItem 은 문맥을 받아 제 바탕을 칠하지 않는다 (:has 로 ListItem 의 올림 · 누름 · aria-current 를 본다)",
-    "swiftui": "List 안이면 .swipeActions(edge:allowsFullSwipe:) + .contextMenu 로 같은 동작. List 밖이면 DragGesture + offset + spring(response: 0.30, dampingFraction: 0.85). 고른 줄은 .listRowBackground(TenseigoColor.accentSoft) — 행 전체(끝 단추 칸까지)에 깔리고 밀면 함께 밀린다 + .accessibilityAddTraits(.isSelected)",
+    "swiftui": "List 안이면 .swipeActions(edge:allowsFullSwipe:) + .contextMenu 로 같은 동작. List 밖이면 DragGesture + offset + spring(response: 0.30, dampingFraction: 0.85). 고른 줄은 TListItem(..., selected: true) — 줄이 .listRowBackground(accentSoft) 와 제 바탕을 함께 칠해 행 전체(밀면 함께 밀린다)가 고른 바탕이고 .isSelected 로 읽힌다. 누름(surface2)도 줄 전체(trailingAction 칸은 제 버튼이라 빠진다). 네이티브에는 「더 보기」 단추가 없고 같은 동작은 .contextMenu 에 둔다",
     "compose": "SwipeToDismissBox 대신 AnchoredDraggable(anchors 0 · -동작 너비) + 끝 IconButton 의 DropdownMenu 로 같은 동작. 고른 줄 · 누름 바탕은 밀리는 Row 한 겹(끝 IconButton 칸까지)의 background 로 — 안의 TListItem 은 containerColor 를 Transparent 로 두고 indication 을 Row 에 준다. 고른 줄은 Modifier.semantics { selected = true }"
   }
 }

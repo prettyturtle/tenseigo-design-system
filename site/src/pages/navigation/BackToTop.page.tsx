@@ -29,10 +29,13 @@ export default function BackToTopPage() {
   ScrollView { Color.clear.frame(height: 0).id("top"); content }
     .overlay(alignment: .bottomTrailing) {
       if showsBackToTop {
-        TIconButton(icon: .arrowUp, label: "맨 위로", variant: .outline) {
-          withAnimation(reduceMotion ? nil : .tGentle) { proxy.scrollTo("top", anchor: .top) }
+        TIconButton(ts.messages.ui.backToTop, icon: .arrowUp, variant: .outline) {
+          withAnimation(ts.reduceMotion ? nil : ts.springs.gentle) { proxy.scrollTo("top", anchor: .top) }
         }
-        .padding(TSpace.s4)
+        .background(ts.colors.surfaceRaised, in: Circle())
+        .shadow(color: .black.opacity(ts.elevation[1].opacity), radius: ts.elevation[1].blur / 2, y: ts.elevation[1].y)
+        .padding(TenseigoSpace.s4)
+        .transition(TRiseTransition(reduceMotion: ts.reduceMotion))
       }
     }
 }`,

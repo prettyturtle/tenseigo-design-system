@@ -91,7 +91,7 @@ export default function ActionSheetPage() {
 
       <Section title="예제">
         <Example
-          description="Sheet 위에 Menu 와 같은 줄을 늘어놓습니다. 열리면 첫 행동에 포커스가 가고, ↑ ↓ 로 옮겨 Enter 로 고릅니다. 고르거나 「취소」·바깥 누름·끌어내림·Esc 로 닫히면 포커스는 연 버튼으로 돌아갑니다."
+          description="Sheet 위에 Menu 와 같은 줄을 늘어놓습니다. 열리면 첫 행동에 포커스가 가고, ↑ ↓ 로 옮겨 Enter 로 고릅니다. 고르거나 「취소」·바깥 누름·끌어내림·Esc 로 닫히면 포커스는 연 버튼으로 돌아갑니다. 앱은 아이패드처럼 넓은 화면에서 여는 버튼 옆 팝오버로 뜨고 「취소」 줄이 없습니다(바깥을 누르면 취소) — 그래서 앱에서는 여는 버튼에 답니다."
           code={{
             web: `<ActionSheet
   open={open}
@@ -106,7 +106,8 @@ export default function ActionSheetPage() {
   ]}
   onSelect={(value) => …}
 />`,
-            swift: `.tActionSheet(
+            swift: `TIconButton("학습 기록 메뉴", icon: .ellipsis) { open = true }
+  .tActionSheet(
   isPresented: $open,
   label: "학습 기록 메뉴",
   title: "お疲れさまです",

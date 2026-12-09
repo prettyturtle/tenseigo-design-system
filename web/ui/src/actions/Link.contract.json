@@ -130,7 +130,7 @@
   },
   "platform": {
     "web": "<a> — 바깥은 target=_blank, rel 에 noopener noreferrer 를 더함. external 없이 target 으로 다른 창(이름 붙인 창 포함)을 열어도 rel 을 더하고 「새 창」을 읽는다 (lib/url opensNewWindow)",
-    "swiftui": "Link(destination:) 또는 Text 의 AttributedString 링크 (.underline), 혼자 서는 링크는 Button + openURL. subtle 은 Button(.plain) + textMuted 글자, frame(minHeight: size.touch)",
+    "swiftui": "TLink(_:href:variant:external:) — 문장 속은 Text(\"… \\(TLink(…)) …\") 로 끼우면 AttributedString 링크(.underline)가 되고 색은 .tenseigo() 아래면 저절로 accentStrong(루트 .tint). 문장에 끼운 바깥 링크의 ↗ 는 VoiceOver 가 화살표로 읽는다(글 조각마다 이름을 줄 수 없는 한계 — 새 창임은 문장 글이나 standalone 으로). href 가 주소로 읽히지 않으면 링크 모양 · 특성 없이 글자만. 뷰로 쓰면 Button + openURL(혼자 서는 · subtle 은 TPressStyle, 44pt), subtle 은 textMuted 글자 · frame(minHeight: TenseigoSize.touch). 사용자가 넣은 주소는 TLink.safeURL 로 거른다",
     "compose": "Text(buildAnnotatedString { withLink(LinkAnnotation.Url) }) + TextDecoration.Underline, 혼자 서는 링크는 TextButton. subtle 은 TextButton 대신 Text + clickable(minimumInteractiveComponentSize) + textMuted, 밑줄 없음"
   }
 }

@@ -91,7 +91,8 @@ Scaffold(
 >
   …
 </AppScreen>`,
-            swift: `TabView(selection: $tab) {
+            swift: `// snippet: partial
+TabView(selection: $tab) {
   NavigationStack { Home().navigationTitle("홈") }.tag("home")
   …
 }`,
@@ -136,14 +137,9 @@ Scaffold(
 >
   <Lines />
 </AppScreen>`,
-            swift: `@Environment(\.horizontalSizeClass) private var size
-
-TAppScreen(top: { TTopBar(title: "오늘 배운 말") }) {
-  if size == .regular {
-    HStack(alignment: .top, spacing: TSpace.s8) { Lines(); WeekCard().frame(maxWidth: TSize.popoverMaxWidth) }
-  } else {
-    VStack(spacing: TSpace.s6) { Lines(); WeekCard() }
-  }
+            swift: `// 틀 폭이 breakpoint.lg 이상이면 오른쪽 칸, 좁으면 본문 아래 — 창 크기를 바꿔도 패널 상태가 그대로 남는다
+TAppScreen(top: { TTopBar(title: "오늘 배운 말") }, aside: { WeekCard() }) {
+  Lines()
 }`,
             kotlin: `TAppScreen(
   topBar = { TTopBar(title = "오늘 배운 말") },
@@ -175,9 +171,11 @@ TAppScreen(top: { TTopBar(title: "오늘 배운 말") }) {
           items={[
             '화면 높이는 100vh 가 아니라 dvh 입니다 — 주소창이 접히고 펴질 때 따라 바뀝니다.',
             '위 막대와 아래 칸만 붙이고, 붙은 칸 높이만큼 scroll-padding 을 줘 Tab 초점이 칸 뒤로 숨지 않습니다. 큰 글자로 칸이 높아지면 다시 잽니다.',
-            '휴대폰 가로(화면 높이 480 미만이고 폭이 높이의 1.5배 이상)면 위 막대와 아래 칸도 본문과 함께 흘러갑니다. 서버 그림은 세로 화면 기준이고, 가로인지는 화면이 뜬 뒤에 압니다.',
+            '휴대폰 가로(화면 높이 480 미만이고 폭이 높이의 1.5배 이상)면 위 막대와 아래 칸도 본문과 함께 흘러갑니다. 서버 그림은 세로 화면 기준이고, 가로인지는 화면이 뜬 뒤에 압니다. SwiftUI 는 틀 크기로 같은 규칙을 씁니다.',
             '화면 가장자리에 닿는 것만 안전 영역만큼 띄웁니다. 위는 TopBar, 아래는 BottomCTA · TabBar 가 맡고, 칸이 없으면 본문이 간격과 안전 영역 중 큰 쪽을 띄웁니다. 좌우는 가로 화면의 노치만큼 틀이 띄웁니다.',
             'ScreenStack 안에 놓으면 틀이 스스로 굴러가는 칸이 되어, 화면마다 스크롤 자리를 따로 지킵니다.',
+            'SwiftUI 는 본문을 끌어내리면 키보드도 따라 내려갑니다. 본문 안에 따로 굴러가는 목록이 있으면 그 목록에 .scrollDismissesKeyboard(.never) 를 걸어, 목록을 굴릴 때 키보드가 내려가지 않게 합니다.',
+            'SwiftUI 에서 NavigationSplitView 의 detail 에 top 이 있는 TAppScreen 을 두면 시스템 막대와 함께 사이드바 여닫기 단추도 숨습니다. 사이드바를 다시 열 수 있게 TTopBar 의 leading 에 여닫는 단추를 둡니다(columnVisibility 를 바꾸는 TIconButton).',
           ]}
         />
       </Section>

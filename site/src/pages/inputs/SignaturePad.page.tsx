@@ -72,19 +72,20 @@ export default function SignaturePadPage() {
   status={missing ? 'error' : 'default'}
   help={missing ? '서명해 주세요. 그리기 어려우면 「이름 입력」을 눌러 주세요.' : undefined}
 />`,
-            swift: `TSignaturePad("보호자 서명", status: missing ? .error : .default, help: help) { png in signature = png }   // PencilKit`,
+            swift: `// snippet: partial
+TSignaturePad("보호자 서명", status: missing ? .error : .default, help: help) { png in signature = png }   // 손가락 획을 그려 두고 바뀔 때마다 PNG 로 넘긴다`,
             kotlin: `TSignaturePad(label = "보호자 서명", status = if (missing) FieldStatus.Error else FieldStatus.Default, help = help, onValueChange = { signature = it })`,
           }}
         >
           <ConsentDemo />
         </Example>
       </Section>
-      <Section title="저장한 서명 고치기" description="onValueChange 의 둘째 값(방식 · 획 · 이름)을 저장해 두었다가 value 나 defaultValue 로 넘기면 그 서명을 다시 보여 줍니다. 획은 칸에 대한 비율이라 칸 크기가 달라도 같은 서명입니다.">
+      <Section title="저장한 서명 고치기" description="onValueChange 의 둘째 값(방식 · 획 · 이름)을 저장해 두었다가 value 나 defaultValue 로 넘기면 그 서명을 다시 보여 줍니다. 획은 칸에 대한 비율이라 칸 크기가 달라도 같은 서명입니다. 앱은 그은 때의 칸 비율(aspect)도 함께 저장해, 기기를 돌려 칸 폭이 바뀌어도 서명을 늘이지 않고 가운데에 그립니다.">
         <Example
           code={{
             web: `const [sign, setSign] = useState<SignatureValue>(saved)   // { mode, strokes, typed }
 <SignaturePad label="서명" value={sign} onValueChange={(png, next) => (setSign(next), setPng(png))} />`,
-            swift: `TSignaturePad("서명", value: $sign) { png in signaturePng = png }   // sign: SignatureValue`,
+            swift: `TSignaturePad("서명", value: $sign) { png in signaturePng = png }   // sign: TSignaturePad.Value — 모드 · 획 · 친 이름`,
             kotlin: `TSignaturePad(label = "서명", value = sign, onValueChange = { png, next -> sign = next; signaturePng = png })`,
           }}
         >

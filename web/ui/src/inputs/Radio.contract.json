@@ -239,8 +239,11 @@
   },
   "platform": {
     "web": "<fieldset> + 숨긴 <input type=radio> + 그린 원",
-    "swiftui": "Picker(.inline) 대신 ForEach 로 Button 줄 + 맞춤 원, .accessibilityAddTraits(isSelected ? .isSelected : []) · variant=card: 보기마다 Button(카드 RoundedRectangle(radius.lg) + overlay strokeBorder 1pt border / 고르면 2pt accentStrong, 바탕 accentSoft) 안에 HStack(원 · media · 글자 · Spacer · trailing), 가로는 LazyVGrid(.adaptive(minimum: space 40)) 에 VStack(media 위). 고른 카드는 .accessibilityAddTraits(.isSelected)",
-    "compose": "Column(Modifier.selectableGroup()) + Row(Modifier.selectable(role = Role.RadioButton)) + Canvas 원 · variant=card: Surface(shape = RoundedCornerShape(radius.lg), border = BorderStroke(1/2pt), color = accentSoft 고름) + Row(원 · media · 글자 · trailing), 가로는 LazyVerticalGrid(GridCells.Adaptive(space 40)) 에 Column(media 위). 고르기 semantics 는 카드 Modifier 에"
+    "swiftui": "TRadioGroup(_ label:variant:orientation:options: [TRadioOption], value: Binding<String>, hideLabel:invalid:help:disabled:) — Picker(.inline) 대신 ForEach 로 Button 줄 + 맞춤 원, .accessibilityAddTraits(isSelected ? .isSelected : []) · variant=card: 보기마다 Button(카드 RoundedRectangle(TenseigoRadius.lg) + overlay strokeBorder 1pt border / 고르면 2pt accentStrong, 바탕 accentSoft) 안에 HStack(원 · media · 글자 · Spacer · trailing), 가로는 LazyVGrid(.adaptive(minimum: space 40)) 에 VStack(media 위). 고른 카드는 .accessibilityAddTraits(.isSelected). 이미 고른 보기를 다시 누르면 진동하지 않는다. invalid 면 줄마다 값으로 ts.messages.ui.invalidState(힌트를 끈 사람도 듣게). ↑↓←→ 는 다음 · 앞 활성 보기를 고르고 포커스도 옮긴다(끝에서 처음으로). 가로 줄 묶음은 TFlowLayout 으로 줄바꿈",
+    "compose": "Column(Modifier.selectableGroup()) + Row(Modifier.selectable(role = Role.RadioButton)) + Canvas 원 · variant=card: Surface(shape = RoundedCornerShape(TenseigoRadius.lg), border = BorderStroke(1/2pt), color = accentSoft 고름) + Row(원 · media · 글자 · trailing), 가로는 LazyVerticalGrid(GridCells.Adaptive(space 40)) 에 Column(media 위). 고르기 semantics 는 카드 Modifier 에",
+    "notes": [
+      "SwiftUI 는 value 를 Binding 으로만 받는다 — 웹의 비제어(defaultValue)가 필요하면 부르는 쪽이 @State 로 값을 둔다"
+    ]
   },
   "variants": [
     {

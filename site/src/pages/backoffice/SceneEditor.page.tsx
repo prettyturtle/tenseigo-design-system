@@ -10,10 +10,10 @@ import { A11yNotes, AdminNote, WEB_ONLY, type PropRow } from './AdminKit.tsx';
 import { clipPeaks, clipUrl, demoAnnotate, sceneLines, speakers } from './demo.ts';
 
 export const meta: PageMeta = {
-  title: 'SceneEditor',
+  title: 'DialogueLineEditor',
   category: 'backoffice',
   order: 10,
-  description: '장면 편집기의 대사 행 — 말하는 사람, 일본어(후리가나·한국어 발음 미리보기가 바로 따라옴), 한국어 뜻, 음성 상태. 행을 고쳐도 아래 행이 들썩이지 않습니다.',
+  description: '대사 행 — 말하는 사람, 일본어(후리가나·한국어 발음 미리보기가 바로 따라옴), 한국어 뜻, 음성 상태. 행을 고쳐도 아래 행이 들썩이지 않습니다. AudioClipPlayer 와 함께 장면 편집 화면을 이룹니다.',
   status: 'beta',
 };
 

@@ -169,7 +169,7 @@ export default function ComboboxPage() {
         </Example>
         <Example
           title="얼굴 · 설명이 있는 칸 · 휴대폰에서는 아래 시트로"
-          description="avatar · thumbnail · description 은 Select 와 같습니다. presentation=&quot;auto&quot; 면 휴대폰에서 찾기 칸이 붙은 아래 시트를 엽니다 — 칸은 고른 값만 보이고, 글자는 시트 안 찾기 칸에 칩니다. 이 예제는 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다."
+          description="avatar · thumbnail · description 은 Select 와 같습니다. presentation=&quot;auto&quot; 면 휴대폰에서 찾기 칸이 붙은 아래 시트를 엽니다 — 칸은 고른 값만 보이고, 글자는 시트 안 찾기 칸에 칩니다. 이 예제는 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다. 열린 채 기기를 돌리거나 창 크기가 바뀌어도 연 모양(떠 있는 목록 · 시트)을 지킵니다."
           code={{
             web: `<Combobox label="인물 찾기" options={people} presentation="auto" placeholder="이름으로 찾기" />`,
             swift: `TCombobox("인물 찾기", options: people, value: $who, presentation: .auto, placeholder: "이름으로 찾기")   // 휴대폰은 .sheet + .searchable`,
@@ -187,7 +187,8 @@ export default function ComboboxPage() {
   label="낱말"
   options={[{ value: 'sensei', label: '先生', lang: 'ja', keywords: ['선생님'] }, …]}
 />`,
-            swift: `TCombobox("낱말", options: words, value: $word)
+            swift: `// snippet: partial
+TCombobox("낱말", options: words, value: $word)
   .focused($focus, equals: .word)`,
             kotlin: `TCombobox(label = "낱말", options = words, value = word, onValueChange = { word = it }, modifier = Modifier.focusRequester(wordFocus))`,
           }}
@@ -207,7 +208,7 @@ export default function ComboboxPage() {
       </Section>
       <Section
         title="직접 입력 · 최근 검색어"
-        description="freeText 를 켜면 목록에 없는 글자도 값이 됩니다. 목록은 추천일 뿐이라 첫 칸을 미리 고르지 않고, Enter 는 친 글자를 냅니다(onSubmit). ↓ 로 추천을 가리킨 뒤 Enter 를 누르면 그 추천을 냅니다. removable 보기는 줄 끝 × 나 Shift+Delete 로 지웁니다. 머리글은 group 으로 붙입니다."
+        description="freeText 를 켜면 목록에 없는 글자도 값이 됩니다. 목록은 추천일 뿐이라 첫 칸을 미리 고르지 않고, Enter 는 친 글자를 냅니다(onSubmit). ↓ 로 추천을 가리킨 뒤 Enter 를 누르면 그 추천을 냅니다. removable 보기는 줄 끝 × 나 Shift+Delete 로 지웁니다. 머리글은 group 으로 붙입니다. 앱에서는 칸 아래 자리가 키보드에 가리면 목록을 칸 위로 열고, 하드웨어 키보드의 ↑↓ · Return 도 같습니다. onNext 를 주면 고르거나 낸 뒤 다음 칸으로 갑니다."
       >
         <Example
           title="검색 제안 — 최근 검색어 · 인기 검색어"

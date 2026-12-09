@@ -45,7 +45,10 @@
   },
   "platform": {
     "web": "Checkbox 여러 개 + Button(ghost sm) + Sheet. 검사 함수 allRequiredAgreed 를 함께 내보낸다",
-    "swiftui": "VStack { TCheckbox(전체, indeterminate) ; Divider ; ForEach(items) { HStack { TCheckbox ; TButton(\"보기\", .ghost) } } } + .sheet",
-    "compose": "Column { TCheckbox(TriState) ; HorizontalDivider ; items.forEach { Row { TCheckbox ; TButton(variant = Ghost) } } } + ModalBottomSheet"
+    "swiftui": "TAgreement(items: [TAgreementItem], value: $agreed, onView:, expand: .sheet | .inline, invalid:) — VStack { 전체 동의 체크 상자(indeterminate) ; TDivider ; ForEach(items) { HStack { 체크 상자 ; TButton(\"보기\", variant: .ghost, size: .sm) } } } + .tSheet(isPresented:title:snapPoints: [.half, .full], showClose: true), inline 은 항목 아래에 펼침(ts.springs.gentle). 가입 버튼은 TAgreement.allRequiredAgreed(items, agreed). disabled 는 체크 상자에만 — 「보기」는 꺼져도 열린다(웹과 같다). inline 의 「보기」는 펼침 상태(펼쳐짐 · 접힘)를 값으로 읽고, 동작 줄이기면 높이는 바로 · 내용만 투명도. 항목 줄은 폭 전체가 누르는 곳",
+    "compose": "Column { TCheckbox(TriState) ; HorizontalDivider ; items.forEach { Row { TCheckbox ; TButton(variant = Ghost) } } } + ModalBottomSheet",
+    "notes": [
+      "SwiftUI 는 value 를 Binding 으로만 받는다 — 웹의 비제어(defaultValue)가 필요하면 부르는 쪽이 @State 로 값을 둔다"
+    ]
   }
 }

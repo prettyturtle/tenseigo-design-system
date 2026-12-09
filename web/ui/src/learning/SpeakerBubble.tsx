@@ -16,7 +16,7 @@ export interface SpeakerBubbleProps extends Omit<HTMLAttributes<HTMLDivElement>,
   name: string;
   /** 이름 옆 관계·역할 (예: 담임) */
   role?: string;
-  /** 얼굴 칸 — CharacterAvatar 나 그림. 없으면 avatarText 한 글자 */
+  /** 얼굴 칸 — Avatar 나 그림(3D 얼굴도 그림으로). 없으면 avatarText 한 글자 */
   avatar?: ReactNode;
   /** 얼굴 칸에 그릴 한 글자 (예: 田) */
   avatarText?: string;

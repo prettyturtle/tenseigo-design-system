@@ -3,7 +3,8 @@
  *
  *   node scripts/release.ts pack     빌드된 패키지를 .release/ 에 묶는다 (pnpm pack — workspace:^ 를 실제 범위로). 의존성 코드가 도는 단계
  *   node scripts/release.ts publish  .release/ 의 묶음을 npm publish 로 올린다. node 내장 모듈과 npm CLI 만 쓴다 — CI 에서는 --provenance
- *   node scripts/release.ts tag      올라간 버전마다 git 태그 <이름>@<버전> 과 GitHub 릴리스를 만든다(원격에 없을 때만)
+ *   node scripts/release.ts tag      올라간 버전마다 git 태그 <이름>@<버전> 과 GitHub 릴리스를 만든다(원격에 없을 때만).
+ *                                    @tenseigo/ui 가 올라가면 Swift 패키지 태그 v<버전> 도 단다 — SwiftPM 은 이 태그로 판을 고른다(두 패키지는 늘 같은 버전)
  *   node scripts/release.ts          내 컴퓨터에서 한 번에 (첫 배포용) — 커밋 안 된 변경이 있으면 멈춘다. 태그는 만들기만 하고 push 는 사람이
  *   --dry-run                         pack 뒤 npm publish --dry-run 까지만
  *
@@ -157,13 +158,40 @@ function tag() {
   }
 }
 
+/** Swift 패키지(저장소 맨 위 Package.swift)의 판 — @tenseigo/ui 와 같은 번호에 v 를 붙인 태그. 웹 패키지가 npm 에 오른 뒤에만 단다 */
+function swiftTag() {
+  const ui = packages().find((p) => p.name === '@tenseigo/ui');
+  if (!ui) throw new Error('@tenseigo/ui 패키지를 찾지 못했습니다 — Swift 태그 v<버전> 을 정할 수 없습니다');
+  const t = `v${ui.version}`;
+  if (!published(ui)) {
+    const msg = `${tagOf(ui)} 이 아직 npm 에 안 보여 Swift 태그 ${t} 를 건너뜁니다`;
+    console.log(ci ? `::warning::${msg}` : `· ${msg}`);
+    return;
+  }
+  if (ci) {
+    if (remoteTag(t)) return;
+    if (!localTag(t)) run('git', ['tag', t]);
+    run('git', ['push', 'origin', `refs/tags/${t}`]);
+    console.log(`▸ Swift 태그 ${t}`);
+  } else if (!localTag(t)) {
+    run('git', ['tag', t]);
+    console.log(`▸ Swift 태그 ${t} — git push origin --tags 로 올리세요`);
+  }
+}
+
 if (step === 'pack') pack();
 else if (step === 'publish') publish();
-else if (step === 'tag') tag();
+else if (step === 'tag') {
+  tag();
+  swiftTag();
+}
 else if (step === 'all') {
   if (ci) throw new Error('CI 에서는 pack · publish · tag 를 단계별 job 으로 나눠 부릅니다');
   if (!dryRun && run('git', ['status', '--porcelain'])) throw new Error('커밋하지 않은 변경이 있습니다 — 배포는 커밋된 상태에서만 합니다');
   if (!dryRun) run('git', ['rev-parse', '--verify', 'HEAD']); // 커밋이 하나도 없으면 태그를 만들 수 없다
   if (pack().length) publish();
-  if (!dryRun) tag();
+  if (!dryRun) {
+    tag();
+    swiftTag();
+  }
 } else throw new Error(`모르는 단계: ${step} (pack · publish · tag)`);

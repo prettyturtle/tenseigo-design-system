@@ -89,7 +89,7 @@
   },
   "platform": {
     "web": "TextField 상자 안 <ul> 의 Tag + <input> (추천이 있으면 role=combobox + 최상위 층의 <ul role=listbox>)",
-    "swiftui": "TextField 상자 모양 안의 FlowLayout(Tag) + TextField(.onSubmit) — 추천은 .searchSuggestions 또는 겹침 List",
+    "swiftui": "TTagInput(label, tags: $tags, suggestions:, max:, submitLabel:, onNext:) — 입력칸 상자 안의 TFlowLayout(TTag sm · 지우기 ×) + TextField(.onSubmit 넣기, 쉼표 · 읽점이 들어오면 나눠 넣기). 추천은 칸 바로 아래 펼친 목록(좁혀진 추천 줄) — 누르면 넣는다. 빈 칸에서 지우기는 마지막 태그를 지운다 — 하드웨어 Backspace 는 .onKeyPress, 화면 키보드는 태그가 있을 때 칸 맨 앞에 두는 폭 없는 공백(U+200B)이 지워지는 것으로 안다(SwiftUI 는 빈 칸의 지우기를 알리지 않는다). 추천 줄 누름은 MenuRowStyle. 바깥에서 같은 태그가 두 번 들어오면 처음 것만 남긴다. 입력기 조합 중에는 쉼표로 나누지 않고 조합이 끝난 글로 나눈다(EditProbe). 하드웨어 ↑↓ 로 추천 줄을 옮기고(surface2 바탕) Return 으로 넣고 Esc 는 친 글을 비운다. 칸을 떠나면 친 글을 태그로 넣는다(웹 onBlur). max 에 닿아도 칸은 켜 두어 지우기 · 초점이 그대로다. 추천 목록이 열리면 둘러싼 스크롤을 굴려 키보드에 가리지 않게 한다. 빈 칸 Return 은 onNext",
     "compose": "TextField 상자 모양 안의 FlowRow(Tag) + BasicTextField(KeyboardActions) — 추천은 DropdownMenu"
   }
 }

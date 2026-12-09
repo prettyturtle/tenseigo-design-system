@@ -66,7 +66,7 @@
   },
   "platform": {
     "web": "<ul>|<ol> + <li> — 체크 상자 모드는 Checkbox, 읽기 전용은 아이콘 + sr-only 상태 글, 진행은 Progress bar",
-    "swiftui": "VStack(alignment: .leading) { ForEach(items) { HStack { Image(systemName: done ? \"checkmark.circle\" : \"circle\") · Text · Spacer · Link } } } — 체크 상자 모드는 Toggle(.checkbox 스타일 → TCheckbox), 진행은 ProgressView(value:total:)",
+    "swiftui": "TChecklist(title:ordered:showProgress:items: [TChecklistItem]) { id, done in } — 뒤 클로저가 있으면 줄마다 TCheckbox, 없으면 TIcon(.circleCheck · .circle) + 「(끝냄) · (아직 안 함)」 을 붙여 읽는 줄. 줄 끝 링크는 TLink(.standalone) + .accessibilityHint(줄 이름), 진행은 TProgress(size: .sm). href 는 URL(앱이 정한 믿을 수 있는 주소) 또는 untrustedHref: String(TLink.safeURL 로 http · https · mailto 만 남김). 체크 모드에서도 끝낸 줄은 글자만 옅게",
     "compose": "Column { items.forEach { Row(Modifier.heightIn(min = 44.dp)) { Icon(CheckCircle|Circle) 또는 TCheckbox · Text · TextButton(링크) } } } — 진행은 LinearProgressIndicator(progress = done / total), 상태는 semantics { stateDescription }"
   }
 }

@@ -251,7 +251,10 @@
   },
   "platform": {
     "web": "<fieldset> + <legend> + Checkbox(숨긴 <input type=checkbox>) 여러 개 + aria-live 안내 줄",
-    "swiftui": "VStack { Text(legend) ; ForEach { TCheckbox } ; Text(help) } .accessibilityElement(children: .contain) .accessibilityLabel(legend) · variant=card: 보기마다 Button(카드 RoundedRectangle(radius.lg) + overlay strokeBorder 1pt border / 고르면 2pt accentStrong, 바탕 accentSoft) 안에 HStack(체크 상자 · media · 글자 · Spacer · trailing), 가로는 LazyVGrid(.adaptive(minimum: space 40)) 에 VStack(media 위). 고른 카드는 .accessibilityAddTraits(.isSelected)",
-    "compose": "Column(Modifier.semantics { contentDescription = legend }) { options.forEach { TCheckbox(Modifier.toggleable(role = Role.Checkbox)) } ; Text(help) } · variant=card: Surface(shape = RoundedCornerShape(radius.lg), border = BorderStroke(1/2pt), color = accentSoft 고름) + Row(체크 상자 · media · 글자 · trailing), 가로는 LazyVerticalGrid(GridCells.Adaptive(space 40)) 에 Column(media 위). 고르기 semantics 는 카드 Modifier 에"
+    "swiftui": "TCheckboxGroup(_ label:variant:orientation:options: [TCheckboxOption], value: Binding<[String]>, spacing:hideLabel:min:max:invalid:help:disabled:) — VStack { Text(legend) ; ForEach { 체크 상자 줄 } ; Text(help) } .accessibilityElement(children: .contain) .accessibilityLabel(legend) · variant=card: 보기마다 Button(카드 RoundedRectangle(TenseigoRadius.lg) + overlay strokeBorder 1pt border / 고르면 2pt accentStrong, 바탕 accentSoft) 안에 HStack(체크 상자 · media · 글자 · Spacer · trailing), 가로는 LazyVGrid(.adaptive(minimum: space 40)) 에 VStack(media 위). 고른 카드는 .accessibilityAddTraits(.isSelected). 카드의 trailing(가격 등)도 VoiceOver 토글 라벨에 넣는다. invalid 면 상자마다 이름 뒤에 ts.messages.ui.invalidState. 가로 줄 묶음은 TFlowLayout 으로 줄바꿈",
+    "compose": "Column(Modifier.semantics { contentDescription = legend }) { options.forEach { TCheckbox(Modifier.toggleable(role = Role.Checkbox)) } ; Text(help) } · variant=card: Surface(shape = RoundedCornerShape(TenseigoRadius.lg), border = BorderStroke(1/2pt), color = accentSoft 고름) + Row(체크 상자 · media · 글자 · trailing), 가로는 LazyVerticalGrid(GridCells.Adaptive(space 40)) 에 Column(media 위). 고르기 semantics 는 카드 Modifier 에",
+    "notes": [
+      "SwiftUI 는 value 를 Binding 으로만 받는다 — 웹의 비제어(defaultValue)가 필요하면 부르는 쪽이 @State 로 값을 둔다"
+    ]
   }
 }

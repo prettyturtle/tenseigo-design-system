@@ -98,14 +98,14 @@ export default function MotionPage() {
           code={{
             web: `<motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
   transition={{ duration: m.duration('base'), ease: m.ease('enter'), delay: i * 0.03 }} />`,
-            swift: `@State private var shown = false
-
+            swift: `// base + enter, 아래에서 8(TenseigoSpace.s2) 올라오며 30ms(TenseigoMotion.stagger) 간격(늦춤은 TenseigoDuration.slow 까지) — 동작 줄이기면 투명도만
 ForEach(Array(words.enumerated()), id: \\.offset) { i, word in
-  Text(word)
-    .opacity(shown ? 1 : 0)
-    .offset(y: shown ? 0 : 8)
-    .animation(TenseigoEase.enter(TenseigoDuration.base).delay(Double(i) * 0.03), value: shown)
-}`,
+  Text(word).tenseigoAppear(index: i)
+}
+
+// 넣고 빼는 칸은 같은 움직임의 전환으로 — 움직임은 값을 바꾸는 쪽이 정한다
+if shown { Banner().transition(TRiseTransition(reduceMotion: ts.reduceMotion)) }
+Button("알림 보기") { withAnimation(TenseigoEase.enter(TenseigoDuration.base)) { shown = true } }`,
             kotlin: `words.forEachIndexed { i, word ->
   val p = remember { Animatable(0f) }
   LaunchedEffect(Unit) { p.animateTo(1f, tween(TenseigoDuration.base, delayMillis = i * 30, easing = TenseigoEase.enter)) }
@@ -163,6 +163,7 @@ x.animateTo(0f, keyframes {
           <li><b className="text-text">3. 감정의 순간엔 스프링.</b> 정답 도장, 시트, 하트.</li>
           <li><b className="text-text">4. 한 번에 하나만 주인공.</b> 목록은 30ms 간격으로.</li>
           <li><b className="text-text">5. 동작 줄이기를 존중.</b> 이동·확대 대신 투명도.</li>
+          <li><b className="text-text">6. 되풀이하는 움직임은 키프레임으로.</b> SwiftUI 는 keyframeAnimator(repeating: true) 에 같은 곡선의 TenseigoCurve 를 씁니다 — phaseAnimator 는 앱이 뜨는 첫 화면에서 한 단계 뒤 멈춥니다.</li>
         </ol>
       </Section>
 
@@ -182,7 +183,22 @@ const m = useMotionTokens();
 .animation(TenseigoEase.standard(TenseigoDuration.fast), value: selected)
 
 // 스프링 (밀도를 따름)
-.animation(ts.springs.bouncy, value: done)` },
+.animation(ts.springs.bouncy, value: done)
+
+// 누름 — instant 로 줄고 snappy 로 복귀(관리 화면은 누름 겹, 동작 줄이기는 투명도). 글자색은 Button 바깥에
+Button(action: save) { label }
+  .buttonStyle(TPressStyle(shape: RoundedRectangle(cornerRadius: TenseigoRadius.md)))
+  .foregroundStyle(ts.colors.onPrimary)
+
+// 작은 그림 버튼 — 누르는 영역은 44, 키보드 포커스엔 고리
+Button(action: close) { TIcon.x }
+  .buttonStyle(TPressStyle(.icon, shape: Circle()))
+  .tenseigoHitArea()
+  .tenseigoFocusRing(cornerRadius: TenseigoRadius.full)
+
+// 맞힌 수가 늘 때만 성공 진동
+ScoreView(count: correctCount)
+  .tenseigoHaptic(.success, trigger: correctCount, when: { old, new in new > old })` },
             { id: 'kotlin', label: 'Compose', lang: 'kotlin', code: `// 짧은 전환 (색 바꾸기)
 animateColorAsState(target, tween(TenseigoDuration.fast, easing = TenseigoEase.standard))
 

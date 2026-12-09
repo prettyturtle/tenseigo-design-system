@@ -271,7 +271,7 @@ TSelect(label = "화면 언어", options = languages, value = language, onValueC
         </Example>
         <Example
           title="얼굴 · 설명이 있는 칸 · 휴대폰에서는 아래 시트로"
-          description="칸마다 avatar(얼굴) · thumbnail(작은 그림) · description(한 줄 설명)을 줄 수 있습니다. 주면 줄이 늘어나고(최소 44), 주지 않으면 지금과 같습니다. presentation=&quot;auto&quot; 면 휴대폰(손가락 화면 · 640 보다 좁은 화면)에서 목록을 아래 시트로 열고, 화면이 뜬 뒤에 정하므로 서버가 그린 첫 화면은 늘 같습니다. 첫 칸이 auto(넓은 화면에서는 칸 아래, 휴대폰에서는 시트)이고, 두 번째 칸은 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다. 그림은 문서 사이트의 인물 그림이고, 실제 화면에서는 인물 데이터에서 받습니다."
+          description="칸마다 avatar(얼굴) · thumbnail(작은 그림) · description(한 줄 설명)을 줄 수 있습니다. 주면 줄이 늘어나고(최소 44), 주지 않으면 지금과 같습니다. presentation=&quot;auto&quot; 면 휴대폰(손가락 화면 · 640 보다 좁은 화면)에서 목록을 아래 시트로 열고, 화면이 뜬 뒤에 정하므로 서버가 그린 첫 화면은 늘 같습니다. 첫 칸이 auto(넓은 화면에서는 칸 아래, 휴대폰에서는 시트)이고, 두 번째 칸은 넓은 화면에서도 보이게 presentation=&quot;sheet&quot; 로 고정했습니다. 그림은 문서 사이트의 인물 그림이고, 실제 화면에서는 인물 데이터에서 받습니다. 열린 채 기기를 돌리거나 창 크기가 바뀌어도 연 모양을 지킵니다."
           code={{
             web: `const people = [
   { value: 'sakura', label: '사쿠라', avatar: { name: '사쿠라', src: sakuraFace }, description: '소꿉친구 · 유치원부터' },
@@ -279,7 +279,7 @@ TSelect(label = "화면 언어", options = languages, value = language, onValueC
 ];
 <Select label="말 거는 사람" options={people} />
 <Select label="말 거는 사람" options={people} presentation="auto" />   // 휴대폰에서는 아래 시트`,
-            swift: `TSelect("말 거는 사람", options: people, value: $who)                       // 칸: .option(avatar:, description:)
+            swift: `TSelect("말 거는 사람", options: people, value: $who)                       // 칸: TSelectOption(avatar:, description:)
 TSelect("말 거는 사람", options: people, value: $who, presentation: .auto)   // 휴대폰은 .sheet + List`,
             kotlin: `TSelect(label = "말 거는 사람", options = people, value = who, onValueChange = { who = it })
 TSelect(label = "말 거는 사람", options = people, value = who, onValueChange = { who = it }, presentation = TPresentation.Auto)`,
@@ -295,7 +295,8 @@ TSelect(label = "말 거는 사람", options = people, value = who, onValueChang
             web: `<ErrorSummary errors={[{ id: 'stage', message: '학년 단계를 선택해 주세요' }]} />
 <Select id="stage" label="학년 단계" options={stages} status="error" help="학년 단계를 선택해 주세요" />
 <Select label="화면 언어" options={[{ value: 'ko', label: '한국어' }, { value: 'ja', label: '日本語', lang: 'ja' }]} />`,
-            swift: `TSelect("학년 단계", options: stages, value: $stage)
+            swift: `// snippet: partial
+TSelect("학년 단계", options: stages, value: $stage)
   .focused($focus, equals: .stage)   // 오류 요약의 링크는 @FocusState 로 옮긴다
 TSelectOption(value: "ja", label: "日本語", lang: "ja")`,
             kotlin: `TSelect(label = "학년 단계", options = stages, value = stage, onValueChange = { stage = it }, modifier = Modifier.focusRequester(stageFocus))
@@ -319,14 +320,15 @@ TSelectOption(value = "ja", label = "日本語", lang = "ja")`,
     <span>{won(r.price * r.qty)}</span>
   </div>
 ))}`,
-            swift: `TSelect("사이즈", options: sizes, value: .constant(""), placeholder: "사이즈를 선택해 주세요") { addRow($0) }
+            swift: `// snippet: partial
+TSelect("사이즈", options: sizes, value: .constant(""), placeholder: "사이즈를 선택해 주세요") { addRow($0) }
 ForEach($rows) { $r in
-  HStack { Text(r.name); Spacer(); TNumberStepper("\\(r.name) 수량", hideLabel: true, value: $r.qty, min: 1, onRemove: { removeRow(r) }); Text(won(r.price * r.qty)) }
-    .padding(Space.s3).background(Color.tSurface2, in: .rect(cornerRadius: Radius.md))
+  HStack { Text(r.name); Spacer(); TNumberStepper("\\(r.name) 수량", value: $r.qty, min: 1, hideLabel: true, onRemove: { removeRow(r) }); Text(won(r.price * r.qty)) }
+    .padding(TenseigoSpace.s3).background(ts.colors.surface2, in: .rect(cornerRadius: TenseigoRadius.md))
 }`,
             kotlin: `TSelect(label = "사이즈", options = sizes, value = "", onValueChange = ::addRow, placeholder = "사이즈를 선택해 주세요")
 rows.forEach { r ->
-  Row(Modifier.background(TColor.surface2, RoundedCornerShape(TRadius.md)).padding(TSpace.s3)) {
+  Row(Modifier.background(Tenseigo.colors.surface2, RoundedCornerShape(TenseigoRadius.md)).padding(TenseigoSpace.s3)) {
     Text(r.name, Modifier.weight(1f)); TNumberStepper(label = "\${r.name} 수량", hideLabel = true, value = r.qty, onValueChange = { setQty(r, it) }, min = 1, onRemove = { removeRow(r) }); Text(won(r.price * r.qty))
   }
 }`,

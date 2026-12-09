@@ -91,7 +91,7 @@
   },
   "platform": {
     "web": "figure > blockquote + figcaption",
-    "swiftui": "VStack(alignment: .leading) + overlay(alignment: .topTrailing) { Stamp(animate: false) }, 얼굴은 Avatar 부품 (40pt, .accessibilityHidden(true))",
+    "swiftui": "TTestimonial(quote:name:meta:avatar:stamp:) — VStack(alignment: .leading) + overlay(alignment: .topTrailing) { TStamp(size: 52, animate: false, decorative: true) }, 얼굴은 TAvatar(name:initials:decorative: true), 카드는 accessibilityElement(children: .combine) 로 인용 + 이름",
     "compose": "Box { Column { … }; Stamp(Modifier.align(TopEnd)) }, 얼굴은 Avatar 부품 (40.dp, clearAndSetSemantics {})"
   }
 }

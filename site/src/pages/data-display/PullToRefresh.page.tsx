@@ -52,7 +52,7 @@ export default function PullToRefreshPage() {
 </PullToRefresh>`,
             swift: `List { … }
   .refreshable { await refetch() }
-  .toolbar { TIconButton(label: "새로고침", icon: TIcon.rotateCw) { Task { await refetch() } } }`,
+  .toolbar { TIconButton("새로고침", icon: .rotateCw) { Task { await refetch() } } }`,
             kotlin: `PullToRefreshBox(isRefreshing = refreshing, onRefresh = { refetch() }) {
   LazyColumn { … }
 }`,

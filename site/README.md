@@ -135,12 +135,12 @@ export default function ButtonPage() {
 - 토큰은 계약에 적힌 이름만. 값(숫자·색 코드)을 예제에 쓰지 않는다.
 
 **SwiftUI** (모듈 `TenseigoUI`)
-- 루트: `.tenseigo(theme:season:density:)` 수식어가 환경 값 `\.tenseigo` 를 내려 준다. 화면에서는 `@Environment(\.tenseigo) private var ts` 후 `ts.colors.textMuted`, `ts.type.jaLine`, `ts.springs.bouncy`. 크기는 `TenseigoSpace.s4`, `TenseigoRadius.lg`.
+- 루트: `.tenseigo(theme:season:density:reduceMotion:language:)` 수식어(정하지 않은 값은 기기를 따름)가 환경 값 `\.tenseigo` 를 내려 준다. 화면에서는 `@Environment(\.tenseigo) private var ts` 후 `ts.colors.textMuted`, `ts.type.jaLine`, `ts.springs.bouncy`. 크기는 `TenseigoSpace.s4`, `TenseigoRadius.lg`.
 - 열거형은 소문자 케이스: `variant: .secondary`, `size: .lg`, `tone: .warning`.
 - 누름(onPress)은 맨 끝 클로저: `TButton("계속하기") { start() }`. 다른 콜백은 이름 붙인 클로저: `onDismiss: { … }`.
 - 아이콘: `TIcon.trash2` (lucide 이름의 camelCase). 텍스트 첫 인자는 이름 없이: `TButton("나중에", variant: .secondary) { }`.
 - 상태: `@State private var open = true` 와 `$open` 바인딩(제어 모드), 비제어는 초기값 인자.
-- 글자 스타일·그림자: 글자는 `.tenseigoText(ts.type.jaLine)` 수식어(크기·줄 높이·자간을 함께), 그림자는 `ts.elevation[1]` (`shadow-1·2·3` = 0부터 센 `[0]·[1]·[2]`).
+- 글자 스타일·그림자: 글자는 `.tenseigoText(ts.type.body)` 수식어(크기·줄 높이·자간을 함께, 글 하나에), 일본어 글은 `.tenseigoText(ts.type.jaLine, family: .jp)`, 그림자는 `ts.elevation[1]` (`shadow-1·2·3` = 0부터 센 `[0]·[1]·[2]`).
 
 **Compose** (패키지 `app.tenseigo.ui`)
 - 루트: `TenseigoProvider(theme = …, season = …, density = …) { … }`. 화면에서는 `Tenseigo.colors.textMuted`, `Tenseigo.type.jaLine`, `Tenseigo.springs.bouncy`. 크기는 `TenseigoSpace.s4`, `TenseigoRadius.lg`.

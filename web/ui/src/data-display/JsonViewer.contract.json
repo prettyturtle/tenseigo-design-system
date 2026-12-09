@@ -49,7 +49,7 @@
   },
   "platform": {
     "web": "div[role=tree] 안에 펼친 줄만 div[role=treeitem] 으로 납작하게 + 로빙 tabindex. 위 줄은 CopyButton 둘",
-    "swiftui": "List 에 펼친 줄만 ForEach(깊이만큼 들여쓰기) + DisclosureGroup 대신 줄 탭으로 펼치기, .textSelection(.enabled) · 복사는 UIPasteboard, 색은 Text(foregroundStyle 토큰)",
+    "swiftui": "TJsonViewer(_ label:value: TJsonViewer.Value, expandDepth:pageSize:copyable:) — Value 는 글 리터럴(사전 · 배열 · 글자 · 수 · 참거짓 · nil) 또는 Value(data:) 로 만든다. 펼친 줄만 VStack 에 납작하게(깊이마다 TenseigoSpace.s5 들여쓰기, 줄 최소 TenseigoSize.touch), 줄 탭으로 펼치고 접기, 화살표는 rotationEffect + ts.springs.snappy. 위 줄은 고른 줄의 경로 + TCopyButton 둘(경로 · 값), 색은 Text(foregroundStyle 토큰). sensitiveCopy: true 면 복사한 글을 이 기기에만 두고 2분 뒤 지운다. 값 복사 글(두 칸 들여 쓴 JSON)은 누를 때 만든다. 묶음 줄은 「펼치기 · 접기」 이름 있는 동작도 준다(treeExpand · treeCollapse)",
     "compose": "LazyColumn 에 펼친 줄만 items(key = 경로) + Modifier.semantics { stateDescription(펼침) }, 복사는 ClipboardManager, 글자는 AnnotatedString 없이 Text 조각",
     "notes": ["JSON 은 부르는 쪽이 이미 파싱한 값으로 넘긴다 — 틀린 JSON 글자를 고치거나 알리는 일은 이 부품이 하지 않는다"]
   }

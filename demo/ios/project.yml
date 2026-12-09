@@ -1,0 +1,87 @@
+# 데모 앱 — 디자인 시스템 부품만 조합해 흔히 만드는 화면(스플래시 · 온보딩 · 홈 · 검색 · 알림 · 내 정보 …)을 보인다. 가상의 일본어 학습 클래스 서비스.
+# .xcodeproj 는 이 파일에서 만들고 git 에 올리지 않는다. 만들기: cd demo/ios && xcodegen
+name: TenseigoDemo
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: ko
+packages:
+  # hako-debt: 배포(R2) 전이라 저장소 패키지를 로컬 경로로 받는다 — 배포 뒤에는 쓰는 앱과 같은 자리에서 확인하도록 GitHub 태그를 정확히 고정(exactVersion)으로 바꾼다(demo/web 이 npm 버전을 고정하는 것과 같은 원칙)
+  Tenseigo:
+    path: ../..
+targets:
+  TenseigoDemo:
+    type: application
+    platform: iOS
+    sources:
+      # 동기화 폴더 — Swift 파일을 더하거나 지워도 xcodegen 을 다시 돌리지 않아도 된다
+      - path: Sources
+        type: syncedFolder
+      # 앱 아이콘은 카탈로그와 같은 그림(저장소 공용 로고 — web/ui/scripts/ios-app-icon.ts 가 만든다). 따로 그리지 않는다
+      - path: ../../ios/Catalog/Resources/Assets.xcassets
+    dependencies:
+      - package: Tenseigo
+        product: TenseigoUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tenseigo.demo
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: 텐세이고
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # 시뮬레이터는 서명 없이 돈다. 기기는 TENSEIGO_TEAM=<팀 ID> xcodegen 으로 — 팀 ID 를 이 파일에 적지 않는다
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ${TENSEIGO_TEAM}
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+  # 화면 밖 규칙(가격 · 검색 · 입력 검사 · 장바구니 · 피드 실패 차례)을 고정 — Swift Testing, 앱을 띄워 그 안에서 돈다
+  TenseigoDemoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+        type: syncedFolder
+    dependencies:
+      - target: TenseigoDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tenseigo.demo.tests
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ${TENSEIGO_TEAM}
+  # 큰 흐름(처음 켜기 → 결제 → 홈) · 탭 상태 · 화면마다 접근성 검사(performAccessibilityAudit).
+  # 시작 화면 · 모드는 개발 빌드 실행 인자(-demo.start 등, DemoApp.swift 의 DemoLaunch)로 고정한다
+  TenseigoDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        type: syncedFolder
+    dependencies:
+      - target: TenseigoDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tenseigo.demo.uitests
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TenseigoDemo
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ${TENSEIGO_TEAM}
+schemes:
+  # 확인: cd demo/ios && xcodegen && xcodebuild test -project TenseigoDemo.xcodeproj -scheme TenseigoDemo -destination 'platform=iOS Simulator,name=<기기>'
+  TenseigoDemo:
+    build:
+      targets:
+        TenseigoDemo: all
+        TenseigoDemoTests: [test]
+        TenseigoDemoUITests: [test]
+    test:
+      targets:
+        - TenseigoDemoTests
+        - TenseigoDemoUITests

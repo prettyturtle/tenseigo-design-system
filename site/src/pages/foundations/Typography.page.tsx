@@ -119,7 +119,7 @@ export default function TypographyPage() {
             swift: `@Environment(\\.tenseigo) private var ts
 
 VStack(alignment: .leading) {
-  TRubyText("{先輩|せんぱい}、お{疲|つか}れ{様|さま}です！").tenseigoText(ts.type.jaLine)
+  TRubyText("{先輩|せんぱい}、お{疲|つか}れ{様|さま}です！", style: ts.type.jaLine)
   Text("[센빠이, 오츠카레사마데스]").tenseigoText(ts.type.pron).foregroundStyle(ts.colors.pron)
   Text("선배, 수고하셨습니다!").tenseigoText(ts.type.body)
 }`,
@@ -202,7 +202,7 @@ VStack(alignment: .leading) {
 
 // 크기 · 줄 높이 · 자간을 함께, Dynamic Type 에 맞춰 커진다
 Text("선배에게 인사하는 날").tenseigoText(ts.type.title)
-TRubyText("お{早|はよ}う", pron: "[오하요-]").tenseigoText(ts.type.jaLine)` },
+TRubyText("お{早|はよ}う", style: ts.type.jaLine, pron: "[오하요-]")` },
             { id: 'kotlin', label: 'Compose', lang: 'kotlin', code: `Text("선배에게 인사하는 날", style = Tenseigo.type.title)
 ProvideTextStyle(Tenseigo.type.jaLine) {
   TRubyText(text = "お{早|はよ}う", pron = "[오하요-]")

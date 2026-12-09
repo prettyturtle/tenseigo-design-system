@@ -49,7 +49,7 @@ export default function BadgePage() {
   <IconButton label={\`알림, 읽지 않음 \${n}개\`} icon={Bell} />
   <Badge count={n} tone="danger" className="absolute top-0 left-1/2 ml-1" />
 </span>`,
-            swift: `TIconButton(label: "알림, 읽지 않음 \\(n)개", icon: TIcon.bell) { }
+            swift: `TIconButton("알림, 읽지 않음 \\(n)개", icon: TIcon.bell) { }
   .overlay(alignment: .topTrailing) {
     TBadge(count: n, tone: .danger)
   }`,

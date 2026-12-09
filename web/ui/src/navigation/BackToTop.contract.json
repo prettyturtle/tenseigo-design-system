@@ -114,7 +114,7 @@
   },
   "platform": {
     "web": "fixed 오른쪽 아래 + scroll 이벤트. window.scrollTo({ top: 0, behavior: 'smooth' }) 후 target.focus({ preventScroll: true })",
-    "swiftui": "ScrollViewReader 위에 겹친 TIconButton — 누르면 withAnimation { proxy.scrollTo(top, anchor: .top) }, 동작 줄이기면 애니메이션 없이",
+    "swiftui": "부품 없이 — ScrollViewReader 위에 겹친 TIconButton(ts.messages.ui.backToTop, icon: .arrowUp, variant: .outline) + surfaceRaised 바탕 · ts.elevation[1] 그림자. 보임은 onScrollGeometryChange 로 화면 하나만큼 내려갔는지, 들고 나기는 TRiseTransition. 누르면 withAnimation(gentle) { proxy.scrollTo(top, anchor: .top) }, 동작 줄이기면 애니메이션 없이",
     "compose": "Box 위에 겹친 TIconButton — 누르면 scope.launch { listState.animateScrollToItem(0) }, 동작 줄이기면 scrollToItem(0)",
     "notes": [
       "앱의 탭바는 지금 탭을 한 번 더 누르면 맨 위로 가는 것이 기본 — 이 버튼은 긴 목록 화면에만"

@@ -119,7 +119,7 @@
   },
   "platform": {
     "web": "SVG polygon · line · text (viewBox, 측정 없음) + sr-only table. 계열 색은 lib/chart.ts 의 toneClass",
-    "swiftui": "Canvas / Path 로 고리·축·다각형을 그리고 축 이름은 Text overlay, accessibilityElement(children: .ignore) + 축마다 accessibilityValue",
+    "swiftui": "TRadarChart(axes:series: [TRadarSeries], max:rings:size:label:legend:format:) — Canvas 로 고리 · 축 · 다각형을 그리고 축 이름은 Text overlay, accessibilityElement(children: .ignore) + 축마다 값을 accessibilityValue 로, accessibilityChartDescriptor 로 오디오 그래프",
     "compose": "Canvas(drawPath) 로 고리·축·다각형, 축 이름은 Text, Modifier.semantics { contentDescription } 에 축별 값"
   }
 }

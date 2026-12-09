@@ -208,7 +208,7 @@
   },
   "platform": {
     "web": "FileTrigger + Image + IconButton 격자, 순서는 SortableList 의 moveItem · 안내 문구, 놓일 자리는 가장 가까운 칸 가운데",
-    "swiftui": "PhotosPicker(maxSelectionCount: max − n) + LazyVGrid(.adaptive(minimum: size.touch×2)) — 순서는 .draggable/.dropDestination, 손잡이에 .accessibilityAction(named: 앞으로/뒤로)",
+    "swiftui": "TPhotoAttach(label, value: $items, max:) — PhotosPicker(maxSelectionCount: max − n) 칸 + LazyVGrid(.adaptive(minimum: TenseigoSize.touch×2)) 사진 칸(× TIconButton · 첫 칸 「대표」 TBadge). 순서는 .draggable/.dropDestination, VoiceOver 는 사진에서 .accessibilityAdjustableAction(위 · 아래로 쓸어 앞뒤로). 사진 권한 문구(Info.plist)는 앱 몫. 고른 사진은 ImageIO 로 위치 정보(GPS)를 뺀 data 로 넘긴다(keepsLocation: true 면 그대로). 칸에는 CGImageSourceCreateThumbnailAtIndex 로 만든 칸 크기 그림만 그리고, 50MB · 1억 화소를 넘는 파일은 받지 않는다. 읽는 동안 사진 고르기는 꺼지고, 합치기 직전에 남은 자리를 다시 잰다. VoiceOver 는 사진(+ 대표)만 한 요소로 읽고 위아래 쓸기로 순서를 바꾼다 — 빼기 버튼은 따로",
     "compose": "rememberLauncherForActivityResult(PickMultipleVisualMedia(max − n)) + LazyVerticalGrid(GridCells.Adaptive) — 순서는 detectDragGesturesAfterLongPress(손잡이), customActions(앞으로/뒤로)"
   }
 }

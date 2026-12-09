@@ -78,7 +78,21 @@ flowchart LR
 ### 이름 규칙
 
 - 점으로 구분하고, 낙타 표기(camelCase)로 씁니다: `color.textMuted`, `motion.spring.snappy`, `radius.md`.
-- 플랫폼 코드로 바뀔 때 이름이 자동 변환됩니다: CSS `--color-text-muted`, Swift `Color.textMuted`, Kotlin `TenseigoTheme.colors.textMuted`.
+- 플랫폼 코드로 바뀔 때 이름이 자동 변환됩니다. 밝기 · 계절 · 화면 종류에 따라 값이 바뀌는 것은 환경에서 읽고, 바뀌지 않는 것은 타입 이름으로 바로 씁니다.
+
+| 무엇 | 웹 | SwiftUI | Compose |
+|---|---|---|---|
+| 모드마다 다른 값 — 색 · 글자 · 스프링 · 그림자 | `text-text-muted`, `var(--color-text-muted)` | `@Environment(\.tenseigo) private var ts` 를 두고 `ts.colors.textMuted`, `ts.springs.snappy`, `ts.elevation[1]` | `Tenseigo.colors.textMuted`, `Tenseigo.springs.snappy`, `Tenseigo.elevation[1]` |
+| 글자 스타일 | `text-body` | `.tenseigoText(ts.type.body)` | `style = Tenseigo.type.body` (Compose `TextStyle`) |
+| 글꼴 묶음 — sans · jp · mono | `font-mono` | `.tenseigoText(ts.type.body, family: .mono)` | `fontFamily = Tenseigo.fonts.mono` |
+| 모드와 상관없는 값 — 간격 · 모서리 · 시간 · 곡선 · 상태 비율 · 부품 치수 | `p-4`, `rounded-md`, `duration-base` | `TenseigoSpace.s4`, `TenseigoRadius.md`, `TenseigoDuration.base`, `TenseigoComponent.Button.heightMd` | `TenseigoSpace.s4`, `TenseigoRadius.md`, `TenseigoDuration.base` — 상태 비율 · 부품 치수 · 화면 너비 기준(`TenseigoBreakpoint.sm`, Dp)은 Android 토큰을 넓힐 때 SwiftUI 와 같은 이름으로 |
+| 부품 | `<Button>` | `TButton`, 스타일은 `TButtonStyle` | `TButton` |
+| 앱 맨 위에서 모드 정하기 | `ThemeProvider` (동작 줄이기는 `reducedMotion`, 언어는 `UiTextProvider`) | `.tenseigo(theme:season:density:reduceMotion:language:)` — 정하지 않은 값은 기기를 따름 | `TenseigoProvider(theme, season, density, reduceMotion, language)` |
+
+- 그림자 번호는 단계보다 하나 작습니다 — `shadow-1` 이 `ts.elevation[0]`, `shadow-3` 이 `ts.elevation[2]` 입니다.
+- 앞글자 `T` 는 부품과 그 스타일에만 씁니다. 토큰은 언제나 `Tenseigo` 로 시작합니다 — 그림 이름 `TIcon` 과 아이콘 크기 토큰 `TenseigoIcon` 처럼 둘이 섞이지 않게 하려는 것입니다.
+- SwiftUI 에서 글자는 `.font(...)` 가 아니라 `.tenseigoText(...)` 로 입힙니다. `Font` 하나에는 행간과 자간이 담기지 않기 때문입니다.
+- 문서 사이트 예제와 계약 메모의 SwiftUI · Compose 코드가 이 규칙과 실제 토큰 이름(생성된 `Tokens.swift` · `Tokens.kt`)대로인지는 문서 사이트 테스트가 확인합니다.
 
 ---
 
@@ -120,6 +134,7 @@ flowchart LR
 - 숫자는 "크기/행간"이고 단위는 웹 px = iOS pt = Android sp 입니다.
 - 글꼴: 한국어 **Pretendard**, 일본어 **Noto Sans JP**. 세 플랫폼에 같은 글꼴 파일을 넣어 모양을 맞춥니다. **예외 하나**: SocialButton 의 구글 버튼 글만 구글 지침대로 **Google Sans Medium** 입니다(한글은 위 글꼴로 넘어감).
 - 큰 글자 설정을 켜면 배율대로 커지되, 일본어 대사와 후리가나의 비율은 유지합니다.
+- 시스템 「굵은 글씨」 설정을 켜면 앱(SwiftUI)은 굵기를 한 단계 올립니다 — 400 이하는 +200, 그 위는 +100, 900 이 상한입니다.
 - **후리가나 규칙 (학습 화면 규칙):** 후리가나는 한자 위에 단어 단위로 가운데 정렬합니다. 글자마다 띄워 분배하지 않고(「き ょ う」 금지), 읽기가 길어도 한자를 벌리지 않으며, 한자 윗선과 1px 이상 틈을 둡니다.
 
 ### 글꼴 불러오기 — 빨리, 그리고 들썩이지 않게
@@ -128,14 +143,17 @@ flowchart LR
 
 | | 웹 | iOS | Android |
 |---|---|---|---|
-| 어디서 받나 | 쓰는 앱의 도메인(CDN)에서 직접 제공합니다. 외부 글꼴 서버를 쓰지 않아 연결을 새로 맺는 시간이 없습니다. | 앱에 넣어 배포합니다. 받는 시간 0. | 앱에 넣어 배포합니다. 받는 시간 0. |
-| 얼마나 받나 | 글자 범위별로 잘게 나눈 조각(unicode-range) 중 화면에 나온 글자가 든 조각만 받습니다. Pretendard는 공식 dynamic-subset, Noto Sans JP는 직접 나눕니다. | 콘텐츠에 실제 나오는 글자만 남긴 축소본(서브셋)을 넣습니다. | iOS와 같습니다. |
+| 어디서 받나 | 쓰는 앱의 도메인(CDN)에서 직접 제공합니다. 외부 글꼴 서버를 쓰지 않아 연결을 새로 맺는 시간이 없습니다. | SwiftUI 패키지(TenseigoUI)에 들어 있어 따로 받지 않습니다. 첫 `.tenseigoText` 때 저절로 등록됩니다(UIKit 은 `TenseigoFonts.register()`). 받는 시간 0. | 앱에 넣어 배포합니다. 받는 시간 0. |
+| 얼마나 받나 | 글자 범위별로 잘게 나눈 조각(unicode-range) 중 화면에 나온 글자가 든 조각만 받습니다. Pretendard는 공식 dynamic-subset, Noto Sans JP는 직접 나눕니다. | 두 가변 글꼴 전체(Pretendard 6.7MB, Noto Sans JP 9.6MB, 앱 스토어 압축 전)를 넣습니다. 축소본(서브셋)은 아직 없습니다. | 콘텐츠에 실제 나오는 글자만 남긴 축소본(서브셋)을 넣습니다. |
 | 굵기 | 가변 글꼴(variable) 파일 하나로 400·500·700을 모두 냅니다. | 같은 가변 글꼴 | 같은 가변 글꼴 |
 | 처음 화면 | 가나와 자주 쓰는 한자가 든 조각 1~2개만 미리 받기(preload)로 지정합니다. | — | — |
 | 바뀌는 순간 | 글꼴이 오기 전엔 대체 글꼴로 먼저 보여 주고(font-display: swap), 대체 글꼴의 크기·높이를 진짜 글꼴과 맞춰(size-adjust, ascent-override) 바뀔 때 줄이 밀리지 않게 합니다. | 해당 없음 | 해당 없음 |
-| 콘텐츠 밖 글자 | 사용자가 친 글자 등 서브셋에 없는 글자는 그 조각만 추가로 받습니다. | 시스템 일본어 글꼴(Hiragino)로 자연스럽게 넘어갑니다. | 시스템 일본어 글꼴(Noto Sans CJK)로 넘어갑니다. Android 기본 글꼴과 같은 계열이라 차이가 거의 없습니다. |
+| 콘텐츠 밖 글자 | 사용자가 친 글자 등 서브셋에 없는 글자는 그 조각만 추가로 받습니다. | 전체를 넣어 거의 모든 글자를 우리 글꼴로 그립니다. 한국어 글 속 한자는 Noto Sans JP, 일본어 글 속 한글은 Pretendard 로 이어 그리고, 이모지처럼 두 글꼴에 없는 글자만 시스템 글꼴로 넘어갑니다(웹은 아직 한국어 글 속 한자를 시스템 글꼴로 그립니다). | 시스템 일본어 글꼴(Noto Sans CJK)로 넘어갑니다. Android 기본 글꼴과 같은 계열이라 차이가 거의 없습니다. |
 
-- 서브셋은 쓰는 앱이 자기 글자 목록(화면에 나올 대사·문구 전부)으로 빌드할 때 자동으로 뽑습니다. 콘텐츠가 늘면 다시 뽑습니다.
+- 웹 · Android 의 서브셋은 쓰는 앱이 자기 글자 목록(화면에 나올 대사·문구 전부)으로 빌드할 때 자동으로 뽑습니다. 콘텐츠가 늘면 다시 뽑습니다.
+- SwiftUI 는 `.tenseigoText(ts.type.body)` 로 글자를 입힙니다. 크기 · 행간 · 자간 · 굵기(가변 글꼴의 굵기 축)를 토큰대로 맞추고, 큰 글자 설정을 켜면 크기와 행간이 같은 배율로 커집니다. 일본어 글(`family: .jp`)은 웹 `.jp` 처럼 자간이 0 입니다. 글 하나(`Text` · `TRubyText`)에 겁니다.
+- SwiftUI 의 알려진 차이: iOS 18 은 글꼴 본래 줄 높이보다 좁은 행간을 그리지 못해, 일본어 글꼴(본래 약 1.45배)로 쓴 display · title · headline · label · caption 은 둘째 줄부터 웹보다 넓게 벌어집니다(한 줄 높이는 같습니다). 큰 글자 설정은 모든 역할을 본문과 같은 배율로 키워, 가장 큰 설정에서 앱 화면 display 가 약 96pt(사이트 밀도는 약 158pt), 가장 작은 설정에서 관리 화면 caption 이 약 10pt 가 됩니다.
+- 앱의 오픈소스 고지에 두 글꼴의 라이선스(SIL Open Font License 1.1)를 적습니다.
 - 시안 HTML은 미리보기용이라 외부 글꼴 서버(jsDelivr, Google Fonts)를 그대로 씁니다. 실제 구현에서는 위 표를 따릅니다. 시안이 Google Fonts 로 불러오는 Google Sans(구글 버튼 글)도 출시 구현에서는 다른 글꼴과 같이 쓰는 앱의 CDN 으로 옮깁니다.
 
 ### 간격 · 모서리 · 그림자
@@ -143,7 +161,7 @@ flowchart LR
 - **간격**: 4 단위 격자. `space.1`=4, `space.2`=8, `space.3`=12, `space.4`=16, `space.5`=20, `space.6`=24, `space.8`=32, `space.10`=40, `space.12`=48, `space.16`=64.
 - **모서리**: `radius.sm`, `radius.md`, `radius.lg`, `radius.xl`, `radius.full`. 값은 시안마다 달랐고(종이와 잉크는 작게, 말랑 점토는 크게 — 7장), 지금 값은 시안 C 의 것입니다.
 - **그림자**: `elevation.0`~`elevation.3`. 세 플랫폼에서 똑같이 그릴 수 있게 그림자는 "y 거리, 흐림, 투명도" 세 값만 씁니다.
-- **상태 비율**: 색이 아니라 비율입니다. `state.hover` 0.08 · `state.pressed` 0.12(내용 색을 이만큼 덮음) · `state.disabled` 0.38(비활성 투명도) · `state.dimmed` 0.22. **`state.dimmed`**(학습 화면 규칙)는 말하지 않는 사람을 흐리게 하는 값으로, 학습 화면 무대에서 무대에 선 사람이 말하는 동안 나머지 사람을 밝기 1 − 0.22 로 어둡게 합니다(밝은 화면 scrim `alpha.scrimLight` 와 같은 비율). 아무도 말하지 않을 때(설명 글)·무대 밖 사람이 말할 때는 흐리게 하지 않습니다. 바뀔 때는 `motion.duration.base` · `ease.standard` 로 스르륵 바뀌고, 움직임이 아니라 밝기 변화라 동작 줄이기에서도 같습니다(4장 원칙 5). (2026-11-23 결정) `state.pending` 0.65 는 보내는 중 · 받아 적는 중인 채팅 말풍선의 바탕색과 대사 글자색(color.text)을 이 비율로 바탕에 섞는 값입니다. 묶음 전체 투명도가 아니라서 후리가나 · 발음 · 뜻 · 이름은 제 색 그대로이고, 옅어진 바탕 위에서도 모든 글자가 4.5:1 이상입니다(가장 빠듯한 모드: 대사 5.5:1, 그대로인 글자 4.7:1). 바뀔 때는 base · standard 로 스르륵 바뀌고 동작 줄이기에서도 같습니다.
+- **상태 비율**: 색이 아니라 비율입니다. `state.hover` 0.08 · `state.pressed` 0.12(내용 색을 이만큼 덮음) · `state.disabled` 0.38(비활성 투명도) · `state.dimmed` 0.22. **`state.dimmed`**(학습 화면 규칙)는 말하지 않는 사람을 흐리게 하는 값으로, 학습 화면 무대에서 무대에 선 사람이 말하는 동안 나머지 사람을 밝기 1 − 0.22 로 어둡게 합니다(밝은 화면 scrim `alpha.scrimLight` 와 같은 비율). 아무도 말하지 않을 때(설명 글)·무대 밖 사람이 말할 때는 흐리게 하지 않습니다. 바뀔 때는 `motion.duration.base` · `ease.standard` 로 스르륵 바뀌고, 움직임이 아니라 밝기 변화라 동작 줄이기에서도 같습니다(4장 원칙 5). (2026-11-23 결정) `state.pending` 0.65 는 보내는 중 · 받아 적는 중인 채팅 말풍선의 바탕색과 대사 글자색(color.text)을 이 비율로 바탕에 섞는 값입니다. 묶음 전체 투명도가 아니라서 후리가나 · 발음 · 뜻 · 이름은 제 색 그대로이고, 옅어진 바탕 위에서도 모든 글자가 4.5:1 이상입니다(가장 빠듯한 모드: 대사 5.5:1, 그대로인 글자 4.7:1). 바뀔 때는 base · standard 로 스르륵 바뀌고 동작 줄이기에서도 같습니다. SwiftUI 는 아이패드 포인터를 올리면 `TPressStyle` 이 내용 색을 `state.hover` 만큼 덮습니다(웹 :hover 와 같고, 터치에서는 보이지 않습니다).
 
 ### 로고 표식
 
@@ -184,6 +202,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | 이 저장소의 Vite 앱 (`site` 등) | `vite.config.ts` 의 `plugins` 에 `tenseigoFavicon()`(`@tenseigo/ui/lib/favicon`)을 넣습니다. index.html 에는 따로 적지 않습니다. 이 플러그인은 원본(転)을 그대로 넣으므로, 자기 글자를 쓰는 Vite 앱은 쓰지 않고 아래 「그 밖의 앱」 방법을 씁니다. |
 | Next 앱 | `app/icon.svg` 에 위 방법으로 만든 파일을 둡니다(Tenseigo 앱은 원본을 그대로 복사). |
 | 정적 HTML (`docs/design/*.html` 등) | `<link rel="icon" type="image/svg+xml" href="…/web/ui/brand/favicon.svg">` 처럼 원본을 상대 경로로 가리킵니다. |
+| iOS 앱 아이콘 | 위 방법으로 만든 SVG 에서 바탕 네모의 `rx` 만 빼고(iOS 가 모서리를 깎습니다) 1024 × 1024 PNG 로, 투명한 칸 없이 내보냅니다. 이 저장소의 `ios/Catalog` 는 `ios-app-icon` 스크립트가 만듭니다. |
 | 그 밖의 앱 (자기 글자를 쓰는 Vite 앱 포함) | `public/favicon.svg` 에 위 방법으로 만든 파일을 두고 `href="/favicon.svg"` 로 씁니다. |
 
 `web/ui` 의 테스트(`test/favicon.test.ts`)가 **이 저장소의** 모든 HTML 과 복사본이 원본과 같은지 확인합니다. 새 페이지에서 빠뜨리면 테스트가 실패합니다. 저장소 밖의 앱은 이 테스트가 보지 않으므로, 틀이 바뀌면 복사본을 직접 다시 맞춥니다.
@@ -261,7 +280,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | **입력 오류** | 폼 입력칸이 오류로 바뀌는 순간 좌우로 6 → 5 → 3 → 2px 한 번 잦아들며 흔들림. 오답이 아니라 "다시 확인해 주세요" 신호라 한 번만 | slow + standard |
 | **화면 전환 (앞으로)** | 새 화면이 오른쪽에서 밀려오고 이전 화면은 살짝 왼쪽으로 | slow + emphasized |
 | **장면 진입** | 시간표의 장면 카드가 그대로 커지며 장면 제목 화면이 됨 (공유 요소 전환) | slow + gentle |
-| **목록 등장** | 아래에서 8px 올라오며 나타남, 30ms 간격 | base + enter |
+| **목록 등장** | 아래에서 8px 올라오며 나타남, 30ms 간격 (SwiftUI `.tenseigoAppear` 는 긴 목록 뒤쪽이 빈칸으로 오래 남지 않게 늦춤을 slow 에서 멈춤 — 웹은 상한 없음, 맞출 상한 토큰 미정) | base + enter |
 | **진행 막대** | 채워질 때 스프링으로 살짝 넘쳤다가 멈춤 | gentle |
 | **성적 숫자** | 0에서 결과까지 세어 올라감 | deliberate + standard |
 | **축하** | 하나마루 도장 + 작은 조각들이 한 번 흩날림 (계속 반복하지 않음) | deliberate + bouncy |
@@ -307,17 +326,28 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 
 | 컴포넌트 | 설명 | 앱 | 사이트 | 백오피스 |
 |---|---|---|---|---|
-| Text · RubyText | 일반 글자 · 후리가나가 붙은 일본어 글자 (한국어 발음 줄 선택) | ● | ● | ● |
+| RubyText | 후리가나가 붙은 일본어 글자 (한국어 발음 줄 선택). 일반 글자는 따로 부품 없이 글자 토큰(`type.*`)으로 쓴다 | ● | ● | ● |
 | Icon | 한 벌의 선 아이콘 (SVG 원본에서 세 플랫폼 자산을 생성) | ● | ● | ● |
 | Button · IconButton | 주요·보조·투명·위험 | ● | ● | ● |
+| ButtonGroup · Link | 버튼 묶음(떨어진 · 붙인 · 세로 · 너비 채우기) · 글자 링크(문장 속은 늘 밑줄, 혼자 서면 ›, 바깥 사이트는 ↗ 와 「새 창」) | ● | ● | ● |
+| ThemeToggle | 라이트 ↔ 다크 모드 전환 버튼 — IconButton 위에 해·달이 겹쳐 돌며 바뀌고, 앱 전체 모드가 바뀐다 | ● | ● | ● |
 | SocialButton | 카카오·구글 로그인 버튼. 색·로고는 각 회사 버튼 지침 값(토큰 `socialButton.*`)이라 바꾸지 않고 모드·계절을 따르지 않습니다. 모서리는 카카오 지침 12 에 구글도 맞춥니다 | ● | ● | |
 | Chip | 선택 칩, 필터 칩 | ● | | ● |
+| Select · Combobox · DatePicker | 입력칸 모양 버튼을 누르면 목록이 열리는 고르기 · 글자를 치면 목록이 좁혀지는 찾아 고르기(입력기 조합 중엔 좁히지 않음) · 누르면 달력이 열리는 날짜 고르기(값은 YYYY-MM-DD) | ● | ● | ● |
 | TextField | 일본어 입력기(IME) 변환 중에는 엔터를 제출로 치지 않고, 입력 검사(예: 로마자 경고)도 하지 않음 — 변환 중엔 「おt」처럼 로마자가 잠깐 섞이므로 변환이 끝난 뒤 검사 | ● | ● | ● |
-| Toggle · Slider · SegmentedControl | 설정 | ● | | ● |
-| Toast · Dialog · Sheet | 알림 · 확인 창 · 아래에서 올라오는 시트 (웹 넓은 화면은 옆에서 나오는 패널 side=right) | ● | ● | ● |
+| Switch · Slider · SegmentedControl | 설정 (앱의 Switch 는 기기 「켬/끔 레이블」 설정을 켰을 때만 길에 I · O 를 그림) | ● | | ● |
+| Checkbox · Radio | 체크 상자(라벨까지 줄 전체가 누르는 곳, 높이 44 이상) · 하나만 고르기(RadioGroup 이 묶음 라벨과 라디오를 만든다) | ● | ● | ● |
+| Toast · Dialog · Sheet | 알림 · 확인 창 · 아래에서 올라오는 시트 (웹 넓은 화면은 옆에서 나오는 패널 side=right, 앱의 넓은 화면은 내용 높이의 가운데 창 — 손잡이 대신 닫기) | ● | ● | ● |
+| Banner · InlineAlert | 페이지 맨 위 띠 알림(오프라인 · 점검 예정처럼 화면 전체의 지속 상태) · 카드·시트·폼 안의 지역 알림. 둘 다 스스로 사라지지 않고 닫기는 부모가 정한다 | ● | ● | ● |
+| Spinner | 기다림 표시 — 얼마나 남았는지 알면 Progress, 내용 모양을 알면 Skeleton, 버튼 안은 Button 의 loading | ● | ● | ● |
+| Badge · Tag | 누를 수 없는 작은 상태 꼬리표(글자 · 숫자 99+ · 점) · 분류 이름표(지울 수 있으면 × 버튼). 고르는 것은 Chip | ● | ● | ● |
+| Popover · Tooltip | 버튼 옆에 붙는 작은 패널(단어 뜻 · 짧은 설정, 화면을 막지 않음) · 짧은 이름표(마우스 올림 0.5초 · 포커스 · 길게 누르기 — 툴팁에만 정보를 두지 않음) | ● | ● | ● |
 | HelpTip | 라벨·제목 옆 작은 "?" — 누르면 그 자리에 도움말(쓰이는 곳 + 예시 한 줄). 특징적인 칸에만. 입력 칸은 `labelHelp`, 진행 단계(Steps)는 단계마다 `help` | | | ● |
 | (기본 문구) | 공유 부품의 기본 문구(취소·확인·저장·닫기·페이지 이동·맞는 항목 없음·불러오는 중·선택해 주세요·메뉴·다크 모드·비밀번호 보기 등)는 화면 언어를 따른다 — 앱이 `UiTextProvider locale="…"` 로 감싸면 그 언어로(내장은 ko · ja, 그 밖의 언어는 `messages` 로 — 아래 「기본 문구와 다국어」). 넘긴 문구가 이긴다. 서버에서 그리는 StatusBadge 는 `locale` 속성. 문구 표는 `lib/uiText.ts`(문서 `/backoffice/ui-text-provider`). 학습 부품(learning/*)의 읽어 주는 이름·기본 글자도 같은 장치로 따른다(`LEARN_TEXT` · `useLearnText`, 2026-11-16). 2026-11-27 부터 백오피스 부품(DataTable·FilterBar·DateRangePicker·StatCard 등)과 입력·이동 부품의 기본 문구도 모두 사전에서 나온다 | ● | ● | ● |
 | TopBar · TabBar · Sidebar | 상단 막대 · 하단 탭 · 백오피스 메뉴 | ● | | ● |
+| Tabs · Steps | 같은 화면 안 구역 바꾸기(패널을 한 칸에 겹쳐 바꿔도 아래가 들썩이지 않음) · 여러 단계로 된 일의 진행(가입 · 레벨 테스트) | ● | ● | ● |
+| Menu | 버튼을 누르면 펼쳐지는 행동 목록 — 항목 44pt, 고르면 닫히고 포커스는 연 버튼으로. `selectedValue` 를 주면 하나 고르기 메뉴, 위험 항목은 빨간 글자 | ● | ● | ● |
+| Breadcrumb · Pagination | 지금 위치까지의 길(길면 가운데 「…」) · 쪽 넘기기(칸 수가 늘 같아 버튼이 제자리, 좁으면 「3 / 12」) | | ● | ● |
 | SkipLink | 키보드 포커스가 올 때만 나타나는 「본문으로 건너뛰기」 링크 — 본문으로 포커스를 옮긴다 | ● | ● | ● |
 | Toolbar | 버튼·묶음을 한 줄로 두고 탭 멈춤 하나, 방향키·Home·End 로 옮기는 도구 막대 | | | ● |
 | BottomCTA | 모바일 화면 아래에 붙는 큰 주요 버튼 칸(안전 영역만큼 띄움, 순서는 Dialog 와 같음). 버튼 하나 · 나란히 · 위아래, sticky · fixed, 도움말 한 줄 | ● | | |
@@ -333,15 +363,21 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | WheelPicker | 열마다 위아래로 굴려 가운데 줄을 고르는 바퀴 고르기(휴대폰 시계처럼). 열 1개 이상, 보이는 줄 3·5 | ● | | |
 | TimePicker | 입력칸 모양 버튼을 누르면 칸에 붙어 오전·오후 · 시 · 분 바퀴가 열리는 시각 고르기. 값은 HH:mm, 12/24시간, 분 간격 | ● | | ● |
 | PhoneField | 치는 대로 한국 번호 모양으로 하이픈을 넣는 전화번호 칸. 값은 숫자만, 검사 함수 `isValidKrPhone` | ● | ● | ● |
+| NumberStepper | 수 고르기(− 값 +) — 폭이 고정이라 자릿수가 바뀌어도 옆이 밀리지 않는다 | ● | ● | ● |
 | Rating | 별 1~5개 고르기, 또는 평균을 반 별까지 보여 주는 읽기 전용 별점 | ● | ● | ● |
 | Calendar | 화면에 펼쳐 두는 한 달 달력(DatePicker 와 같은 칸) — 고른 날·오늘·점 찍힌 날·고를 수 없는 날 | ● | | ● |
-| Field (FieldFrame) | 입력 부품의 라벨·도움말·오류·묶음 틀. 앱에서 라벨·도움말을 손으로 그리지 않고 이 틀을 쓴다 | ● | ● | ● |
+| FieldFrame | 입력 부품의 라벨·도움말·오류·묶음 틀(문서 `/inputs/field`, 가져오기는 `@tenseigo/ui/inputs/TextField`). 앱에서 라벨·도움말을 손으로 그리지 않고 이 틀을 쓴다 | ● | ● | ● |
 | LoadingOverlay | 기다리는 동안 칸이나 화면을 반투명 막으로 덮고 기다림 표시 (delay 로 깜빡임 방지) | ● | | ● |
 | Indicator | 아바타·아이콘 버튼 모서리에 점·숫자 배지를 얹는다 | ● | | ● |
 | Tour | 화면 요소를 하나씩 비춰 주는 안내 카드(코치마크) — 단계 1/n, 이전·다음·건너뛰기 | ● | | |
+| Avatar · Accordion | 인물 얼굴(그림이 없으면 이름 머리글자) · 펼쳐 보는 묶음(자주 묻는 질문 · 설정 설명, 하나만 열기 · 여럿 열기) | ● | ● | ● |
 | Lightbox · Image | 비율이 정해진 그림(받는 동안 Skeleton, 실패하면 아이콘) · 눌러서 화면 가득 크게 보기(여러 장 넘기기, 아래로 밀어 닫기) | ● | ● | ● |
 | DescriptionList | 상세 화면의 「항목: 값」 짝 목록. 좁으면 이름표가 위로, 빈 값은 「—」 | | | ● |
 | Table | 정렬·선택 없는 기본 표 — 선·머리 칸은 DataTable 과 같음 | | ● | ● |
+| Card | 내용을 한 덩어리로 묶는 면 — 그림 · 머리(앞 칸 · 제목 · 설명 · 뒤 칸) · 본문 · 아래 칸. 카드 전체를 버튼·링크로, 고른 카드는 안쪽 고리라 크기가 그대로 | ● | ● | ● |
+| List · Divider | 한 줄씩 쌓는 목록(앞 칸 · 제목 · 설명 · 뒤 칸 · ›, 설정 · 단어장) · 가는 구분선(굵기 1, 가로 · 세로 · 가운데 글자) | ● | ● | ● |
+| AvatarGroup | 겹쳐 놓은 얼굴들 — max 를 넘으면 「+N」 하나로 | ● | ● | ● |
+| Kbd | 키보드 단축키 표시(⌘ K) — 하드웨어 키보드가 있는 화면에서만 그린다 | | ● | ● |
 | Tree | 급 → 단원 → 장면처럼 펼쳐 보는 계층(WAI-ARIA tree), 세 갈래 체크 선택 가능 | | | ● |
 | Highlight | 문장 속 낱말을 옅은 바탕으로 칠함(일본어는 낱말 경계 없이, 위치는 코드 포인트) | ● | ● | ● |
 | Truncate | 긴 글을 N줄로 자르고 정말 넘칠 때만 「더 보기 / 접기」 | ● | ● | ● |
@@ -351,7 +387,7 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | RollingNumber · Countdown | 값이 바뀌면 굴러가는 숫자(성적 숫자 패턴) · 끝나는 때까지 남은 시간(서버 그림은 serverNow 기준) | ● | ● | |
 | RelativeTime | 「방금·3분 전·어제·11월 3일」 — 서버 첫 그림은 날짜, 화면이 뜬 뒤 상대 시간 | ● | | ● |
 | SwipeActions | 목록 한 줄을 밀어 동작을 드러냄 — 같은 동작이 「더 보기」 메뉴에도 있어 밀기만이 유일한 길이 아님. 고른 줄 · 올림 · 누름 바탕은 「더 보기」 칸까지 밀리는 줄 전체에 | ● | | |
-| ActionSheet | 아래에서 올라오는 행동 목록 — 아이콘·이름(설명), 위험은 빨간 글자, 떨어진 「취소」 | ● | ● | |
+| ActionSheet | 아래에서 올라오는 행동 목록 — 아이콘·이름(설명), 위험은 빨간 글자, 떨어진 「취소」 (앱의 넓은 화면은 여는 버튼 옆 팝오버, 「취소」 없음) | ● | ● | |
 | ContextMenu | 오른쪽 클릭·길게 누르기·Shift+F10 으로 그 자리에 여는 Menu (지름길 — 같은 행동을 보이는 버튼에도) | ● | ● | ● |
 | HoverCard | 마우스 올림·포커스로 뜨는 미리보기 카드, 터치는 누름으로 — 안에 링크·버튼 가능 | | ● | ● |
 | (Sheet · Menu · Select 넓힘) | Sheet 멈춤 높이(snapPoints). Menu·Select·Combobox·MultiSelect `presentation="auto"` 면 휴대폰에서 아래 시트로, 항목에 얼굴·작은 그림·설명 | ● | ● | ● |
@@ -360,14 +396,16 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | Result | 결과 화면 — 끝냄·불러오지 못함·없는 페이지·볼 수 없음·모두 끝냄 (EmptyState 조합) | ● | ● | ● |
 | ScreenTop | 모바일 화면 내용 맨 위 큰 제목 칸 — 위 부제·제목·아래 부제, 오른쪽 그림, 아래 버튼 하나 | ● | ● | |
 | Gauge | 범위 안의 값을 반원으로 채우는 게이지 — 최소·최대, 기준 눈금, role=meter | ● | | ● |
+| Progress · Skeleton · EmptyState | 진행 막대 · 고리(얼마나 남았는지 모르면 조각이 흐름) · 불러오는 동안 내용 자리를 같은 크기로 잡아 두는 모양 · 비어 있을 때 무엇이 왜 비었고 다음에 무엇을 하면 되는지를 사람 말로 + 다음 행동 버튼 | ● | ● | ● |
+| CalendarHeatmap | 학습 기록 달력 — 그날 공부한 양만큼 계절 포인트 색이 진해짐(없음 · 조금 · 보통 · 많이) | ● | ● | ● |
 | (TopBar · Tabs 넓힘) | TopBar `large` — 굴리면 막대로 접히는 큰 제목. Tabs `swipeable` — 패널을 옆으로 밀어 넘김 · Tabs `panelHeight="selected"` — 고른 패널 높이만 차지(길이 차이가 큰 패널, 높이는 gentle 스프링) | ● | | |
 | IndexBar | 긴 목록 옆 세로 색인(あかさたな 등) — 누르거나 끌어 구역으로, 끄는 동안 큰 글자 말풍선 | ● | | |
 | AppScreen · ScreenStack | 앱 화면 틀(dvh · 안전 영역 · 붙는 위·아래 칸, 6장 규칙을 대신 지킴) · 화면을 쌓아 앞으로·뒤로 밀어 옮김(돌아오면 스크롤 자리 그대로) | ● | | |
 | Checklist | 끝냄 상태가 있는 할 일 목록 — 체크 상자 또는 ✓ · ○, 번호·설명·링크, 「3/5」 진행 | ● | ● | ● |
 | TagGroup | 태그 묶음 — 정한 줄 수를 넘으면 「+N」, 누르면 나머지를 팝오버로 | ● | ● | ● |
 | JsonViewer · DeviceFrame | 접고 펼치는 JSON 나무(값 종류별 색, 경로·값 복사) · 휴대폰·브라우저 창 모양 미리보기 틀(휴대폰은 토큰 면과 선의 기본 모양, 또는 요즘 대표 휴대폰 비율의 실물 모양) | | ● | ● |
-| Cascader · ImageCropper | 급 → 단원 → 장면처럼 단계마다 목록을 옆으로 여는 계층 고르기 · 정한 비율로 옮기고 확대·회전해 자르기(파일은 「적용」 때만) | ● | | ● |
-| announce · LiveAnnouncer | 화면에 보이지 않게 읽어 주는 말 — 앱 공용 알림 영역 하나로, 같은 말은 한 번만, 여러 말은 차례대로 | ● | ● | ● |
+| Cascader · ImageCropper | 급 → 단원 → 장면처럼 단계마다 목록을 옆으로 여는 계층 고르기(앱의 넓은 화면은 칸에 붙는 팝오버 — TreeSelect 도 같음, 열린 동안 기기를 돌려도 닫히지 않음) · 정한 비율로 옮기고 확대·회전해 자르기(파일은 「적용」 때만) | ● | | ● |
+| (`announce()` — `@tenseigo/ui/lib/announce`) | 화면에 보이지 않게 읽어 주는 말 — 앱 공용 알림 영역 하나로, 같은 말은 한 번만, 여러 말은 차례대로 | ● | ● | ● |
 | TopProgress · AiLabel · ErrorSummary | 화면 이동 중 맨 위 가는 막대 · AI 가 만든 내용 표시(「AI 생성」 + 도움말) · 긴 폼 맨 위 오류 모음(나타나면 포커스, 링크로 그 칸에) | ● | ● | ● |
 | TableOfContents · BackToTop | 읽는 절을 옅은 강조 바탕으로 표시하는 목차 · 내려가면 떠오르는 「맨 위로」 | ● | ● | |
 | LanguageSelect · Wizard | 언어 이름을 그 언어로 보이는 화면 언어 고르기 · 단계마다 검사하는 여러 단계 입력(Steps + 이전·다음·완료) | ● | ● | ● |
@@ -402,27 +440,41 @@ Tenseigo 앱은 글자를 바꾸지 않고 원본(転)을 그대로 씁니다.
 | **MicButton** | 말하기 녹음. 듣는 동안 고리가 소리 크기에 맞춰 커집니다. 크기는 sm 40 · md 56 · lg 72(기본) — 고리 자리 · 아이콘 · 안내 간격이 함께 바뀝니다. |
 | **TimelineSlot** | 학기 시간표의 장면 칸. 끝냄 · 열림 · 잠김. |
 | **ReportCard** | 통지표 5단계 성적. |
+| **StreakCounter** | 연속 학습 일수 — 오늘 목표를 채우면 불꽃이 켜지고 일수가 늘 때 톡 튐. 작은 알약(badge) · 이번 주 요일 칸(card) 두 모양. |
 | **BondHearts · CharacterCard** | 인연 하트 · 인물 도감 칸 (실루엣 → 해금). |
-| **CharacterAvatar** | 3D 캐릭터 얼굴. 표정·말하기 상태를 받습니다. |
+| (3D 캐릭터 얼굴) | 따로 부품이 없습니다. 얼굴 그림은 Avatar 의 그림 칸에 넣고, 표정(기본 · 기쁨 · 걱정 · 생각 · 놀람)에 따라 그림을 바꾸는 틀은 CharacterReaction 을 씁니다. 말하는 중 표시는 따로 없어 쓰는 쪽이 그림을 바꿔 넘깁니다. |
 | **ChatThread** | AI 회화 연습의 대화. SpeakerBubble 이 상대 · 나 차례로 쌓이고, 입력 중 표시와 「새 메시지 보기」가 있습니다. 시각은 넘긴 글자 그대로. 상대 말을 글 문단으로(`otherStyle="text"`) · 내 이름과 얼굴 숨기기 · 내 말 글 길이 맞춤 · 이어 말하기(`continued`). 위로 올려 앞쪽 대화를 불러와도(`onLoadOlder`) 보던 자리를 지킵니다. 새 말이 아래에서 차례로 올라오게(`animateNew`) · 확정 전 말을 글자 없이 옅게(`pending`) · 줄에 앱 표시(메시지 `className` · `data`). 맨 끝 뼈대 같은 임시 줄(`transient`)은 새 말 판정의 기준점이 아닙니다. 넓은 화면에서는 부품을 좁히지 말고 메시지 칸만 가운데로(`contentClassName`) — 스크롤 막대는 오른쪽 끝에 남습니다. |
 | **TypewriterText** | 비주얼 노벨처럼 한 글자씩 나타나는 대사 — 후리가나 낱말은 통째로, 누르면 끝까지, 화면 읽기는 처음부터 전부. |
-| **ChatComposer** | AI 회화 입력 줄 — 답변 예시 칩, 마이크, 자라는 여러 줄 칸, 보내기(입력기 조합 중 Enter 는 보내지 않음). ChatThread 의 composer 자리에. 앱이 칸에 포커스를 줄 때는 `autoFocus` · `ref`(스크롤 없음). 버튼을 품는 상자 `variant="box"`(앞 도구 `leading` · 뒤 도구 `trailing`, 한 줄 ↔ 두 줄), 주 버튼 음성 모드 `onVoiceMode` · 정지 `responding` · `onStop`. 보낸 뒤 칸에 커서를 다시 둘지 `refocusOnSend`(기본 true · false · `'auto'` = 마우스 화면에서만). 답변 예시 칩 줄은 넘치면 옆으로 밀고 더 있는 쪽 끝을 흐리며, `wrapSuggestions` 면 줄을 바꿔 감는다. |
+| **ChatComposer** | AI 회화 입력 줄 — 답변 예시 칩, 마이크, 자라는 여러 줄 칸, 보내기(입력기 조합 중 Enter 는 보내지 않음). ChatThread 의 composer 자리에. 앱은 `sendDisabled` 로 보내기만 끄고(칸 · 키보드 유지), 하드웨어 키보드 Return 은 보내기. 앱이 칸에 포커스를 줄 때는 `autoFocus` · `ref`(스크롤 없음). 버튼을 품는 상자 `variant="box"`(앞 도구 `leading` · 뒤 도구 `trailing`, 한 줄 ↔ 두 줄), 주 버튼 음성 모드 `onVoiceMode` · 정지 `responding` · `onStop`. 보낸 뒤 칸에 커서를 다시 둘지 `refocusOnSend`(기본 true · false · `'auto'` = 마우스 화면에서만). 답변 예시 칩 줄은 넘치면 옆으로 밀고 더 있는 쪽 끝을 흐리며, `wrapSuggestions` 면 줄을 바꿔 감는다. |
 | **SpeechResult** | 말하기 결과 — 낱말마다 판정 칠(WordTile 채점 칠, 비슷함은 점선, 누락 `missing` 은 칠 없는 짧은 점선 + 옅은 글자), 점수, 내 녹음·대사 다시 듣기. 표 칸에는 글자만 모양(`variant="compact"`). |
 | **WordEntry · WordPopover** | 어휘 하나를 단어장 목록 한 줄과 문장 속 낱말 팝오버로 — 후리가나·뜻·품사·발음·처음 만난 장면. 일본어가 아닌 표현(WordEntry `lang`)은 후리가나 없이 표현·뜻·예문을 위아래로 쌓는다. 일본어 표현도 `layout="stacked"` 면 후리가나와 함께 같은 모양으로 쌓는다. |
 | **StickerBook · DailySchedule · ShareCard** | 스티커 수첩(받음·실루엣·연도 도장) · 오늘의 일과 세 칸 도장(다 채우면 「참 잘했어요」) · 상장·졸업장·연속 등교를 누를 때만 이미지로 저장·공유. |
 | **StrokeTrace · PitchAccent · KanaKeypad** | 획마다 방향·자리를 채점하는 따라 쓰기(획 자료는 넘겨받음) · 박마다 높낮이 선과 내림 표시 · 50음 표 화면 가나 자판. |
 | **MatchPairs · CharacterReaction** | 낱말과 뜻 짝 맞추기 놀이판 · 상태별 그림을 스르륵 바꾸는 인물 반응 틀. |
+| **Flashcard** | 단어 카드 — 누르면 뒤집혀 뜻과 예문, 오른쪽으로 밀면 「알아요」 · 왼쪽은 「다시 볼래요」(아래 세 버튼이 같은 일). |
+| **LevelUp** | 레벨 업 축하 — 하나마루 꽃잎 고리 가운데 숫자가 새 레벨로 세어 올라가고 조각이 한 번 흩날림. 축하 Dialog · 레벨 화면 안에 놓는다. |
 | (넓힘) | TextField 일본어 답 `romaji`(로마자 → 가나), RubyText 노래방 표시(`progress`·`timings`), StreakCounter·CalendarHeatmap 「보건실 쉬는 날」, FeedbackSheet 「내 답」 줄. |
+
+**도장**
+
+도장 · 채점 펜 자국 부품입니다(`stamps` 분류).
+
+| 컴포넌트 | 설명 |
+|---|---|
+| **SealStamp · SchoolStamp** | 한자 인(済 · 検 · 合格 등, 원·네모·꽃 테두리) · 선생님 도장(よくできました 등 손글씨 히라가나 세로쓰기). |
+| **SeasonStamp · NameSeal** | 계절 도장(벚꽃 · 불꽃놀이 · 단풍 · 눈 결정, 그 계절 고정색) · 사용자 이름(1–4자) 인감. |
+| **TeacherMarks** | 채점 표시(빨간 펜) — ◎ · △ · ☆ · 큰 하나마루 · くるくる · 물결 밑줄 · 화살표 · 「」. 테두리 없음. |
+| **StampRally · RadioTaisoCard** | 칸마다 도장을 모으는 스탬프 랠리 카드(다 모으면 하나마루) · 여름방학 라디오 체조 출석 카드(빠짐없으면 皆勤). |
 
 **메인 사이트**
 
-SiteHeader(위 막대 — 좁으면 ☰ 시트) · AppStoreBadges(공식 배지 그림을 넘겨받음) · Marquee(흐르는 띠, 멈춤 버튼) · RotatingWords(바뀌는 낱말, 자리는 지금 낱말 폭 — `slotWidth="longest"` 는 가장 긴 낱말 폭에 고정) · VideoDialog(소개 영상 창, `inline` 은 그 자리 재생) · Hero(첫 화면) · FeatureCard(기능 소개) · PricingCard(요금제) · FAQ · Footer(연도는 쓰는 쪽이 넘김, `business` 사업자 정보) · SiteHeader 메뉴 `panel`(펼침 메뉴, 시트에서는 Accordion)
+SiteHeader(위 막대 — 좁으면 ☰ 시트) · AppStoreBadges(공식 배지 그림을 넘겨받음) · Marquee(흐르는 띠, 멈춤 버튼) · RotatingWords(바뀌는 낱말, 자리는 지금 낱말 폭 — `slotWidth="longest"` 는 가장 긴 낱말 폭에 고정) · VideoDialog(소개 영상 창, `inline` 은 그 자리 재생) · Hero(첫 화면) · FeatureCard(기능 소개) · PricingCard(요금제) · FAQ · CTABand(페이지 끝 행동 띠 — 장식 도장 · 제목 · 설명 · 버튼, 좁으면 쌓임) · Testimonial(사용 후기 카드) · Footer(연도는 쓰는 쪽이 넘김, `business` 사업자 정보) · SiteHeader 메뉴 `panel`(펼침 메뉴, 시트에서는 Accordion)
 
 **관리 화면(백오피스)**
 
 관리 화면에 쓰는 부품입니다. 콘텐츠·주문·문의 같은 운영 화면을 만드는 쪽이 그대로 가져다 씁니다(문서 사이트의 `/backoffice/*` 페이지).
 
-DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — 거르기·페이지·고른 행은 주소에 담는다) · StatCard(숫자 카드) · SegmentBar(상태별로 쌓은 진행 막대) · Chart(통계 그래프 — 여러 계열 묶음 · 쌓기, 막대 + 선, 점선 견주기, 범례 켜고 끄기) · HeatmapGrid(두 축 열지도 — 요일 × 시간, 학습 기록 달력과 같은 단계 색) · ScatterChart(점 그래프) · UptimeBars(날마다 가동 상태 막대 · 가동률) · Kanban(열마다 카드, 끌기 · 키보드로 옮기기, 열 최대) · EditableGrid(엑셀식 고치는 표 — 칸 이동 · 바로 수정 · TSV 붙여넣기 검사, 수식 없음) · QueryBuilder(조건 만들기 — 항목 · 비교 방법 · 값 줄, 모두 만족 · 하나라도 만족 그룹 두 겹, 한 문장 요약) · FormSection · StatusBadge(초안·검수 중·배포됨·실패 + 장면 버전 단계: 편집 중·원어민 검수·음성 제작·배포 대기·이전 버전·폐기 + 운영 상태: 문의 답변 대기·답변 완료·종료 / 신고 접수·수정 완료·반려 / 구독 이용 중·해지 예약·일시 정지·결제 실패·종료 / 환불 승인 완료·환불 완료 — 새 색 없이 기존 칠을 다시 씀) · SortableList(손잡이·키보드로 순서 바꾸기) · Resizable(끌어서 나누는 목록 | 상세 패널 — `stackBelow` 를 주면 놓인 칸이 좁을 때 위아래로 쌓음) · RichTextEditor(Markdown 일부를 쓰는 가벼운 서식 편집기 + 미리보기) · PageHeader(화면 머리) · **AdminShell**(화면 틀 — 옆 메뉴 칸 + 본문, 1024 미만이면 ☰ 서랍 · AdminMenuButton) · SaveStatus · SaveBar(저장 상태 한 줄 · 저장하지 않은 변경 막대 · 편집 잠금 띠) · ReviewThread(칸에 붙은 의견·수정 제안) · ProblemsPanel(검사 결과) · VersionHistory(버전 목록·비교·되돌리기) · TreeTable(계층 표) · FileList(올린 파일) · TransferList(두 목록 옮기기) · FunnelChart · BarList · ScheduleTimeline(일정 막대) · DataTable 열 고르기·좁게 보기·넉넉하게(행 32 · 40 · 56 — 한 표 안의 행은 같은 높이, 두 줄 칸 목록은 56) · DataTable 휴대폰 카드(640 미만, layout · 열의 card 역할) · Toolbar 넘침 「더 보기」 · **SceneEditor**(장면 편집기: 대사·문제 편집, 후리가나·발음 미리보기, 검사 결과, 음성 생성 상태)
+DataTable(정렬·필터·선택 · 서버에서 나눈 페이지 `total` — 거르기·페이지·고른 행은 주소에 담는다) · StatCard(숫자 카드) · SegmentBar(상태별로 쌓은 진행 막대) · LineChart · BarChart · DonutChart(통계 그래프 — 여러 계열 묶음 · 쌓기, 막대 + 선, 점선 견주기, SVG 와 토큰 색만. 범례 — LineChart · BarChart · ScatterChart 는 `legend` 로 켜고 끄는 칩, DonutChart 는 늘 붙음) · ChartLegend · ChartTooltip(그래프가 안에서 쓰는 범례 · 값 풍선 조각 — 그래프에 범례를 달 때는 따로 가져오지 않고 LineChart · BarChart · ScatterChart 의 `legend`) · Sparkline(작은 추세선) · HeatmapGrid(두 축 열지도 — 요일 × 시간, 학습 기록 달력과 같은 단계 색) · ScatterChart(점 그래프) · UptimeBars(날마다 가동 상태 막대 · 가동률) · Kanban(열마다 카드, 끌기 · 키보드로 옮기기, 열 최대) · EditableGrid(엑셀식 고치는 표 — 칸 이동 · 바로 수정 · TSV 붙여넣기 검사, 수식 없음) · QueryBuilder(조건 만들기 — 항목 · 비교 방법 · 값 줄, 모두 만족 · 하나라도 만족 그룹 두 겹, 한 문장 요약) · FormSection · StatusBadge(초안·검수 중·배포됨·실패 + 장면 버전 단계: 편집 중·원어민 검수·음성 제작·배포 대기·이전 버전·폐기 + 운영 상태: 문의 답변 대기·답변 완료·종료 / 신고 접수·수정 완료·반려 / 구독 이용 중·해지 예약·일시 정지·결제 실패·종료 / 환불 승인 완료·환불 완료 — 새 색 없이 기존 칠을 다시 씀) · SortableList(손잡이·키보드로 순서 바꾸기) · Resizable(끌어서 나누는 목록 | 상세 패널 — `stackBelow` 를 주면 놓인 칸이 좁을 때 위아래로 쌓음) · RichTextEditor(Markdown 일부를 쓰는 가벼운 서식 편집기 + 미리보기) · PageHeader(화면 머리) · **AdminShell**(화면 틀 — 옆 메뉴 칸 + 본문, 1024 미만이면 ☰ 서랍 · AdminMenuButton) · SaveStatus · SaveBar(저장 상태 한 줄 · 저장하지 않은 변경 막대 · 편집 잠금 띠) · ReviewThread(칸에 붙은 의견·수정 제안) · ProblemsPanel(검사 결과) · VersionHistory(버전 목록·비교·되돌리기) · TreeTable(계층 표) · FileList(올린 파일) · TransferList(두 목록 옮기기) · FunnelChart · BarList · ScheduleTimeline(일정 막대) · DataTable 열 고르기·좁게 보기·넉넉하게(행 32 · 40 · 56 — 한 표 안의 행은 같은 높이, 두 줄 칸 목록은 56) · DataTable 휴대폰 카드(640 미만, layout · 열의 card 역할) · Toolbar 넘침 「더 보기」 · FilterBar(표 위 필터 막대 — 상태 칩 + 검색 + 덧붙일 조작, 칩을 골라도 폭이 그대로) · BulkActionBar(고른 행 일괄 작업 막대 — 필터 자리에 겹쳐 떠서 표가 밀리지 않음) · DateRangePicker(기간 고르기 — 오늘 · 최근 7일 · 30일 · 이번 달 빠른 선택 + 한 달 달력) · CommandPalette(⌘K · Ctrl+K 로 여는 빠른 실행 — 흐린 검색으로 화면 이동 · 작업 실행, 키보드만으로 끝까지) · FileDropzone(파일 올리기 — 끌어다 놓기 · 버튼, 맞지 않는 파일은 이유와 함께 거름) · AuditLog(활동 기록 — 날짜별 세로 타임라인, 자동 작업은 「자동」 표시) · ContentDiff(장면 두 버전 나란히 비교 — 바뀐 글자만 진하게) · AudioClipPlayer(대사 음성 한 토막 — 파형 · 재생 · 음성 인식 유사도 · 다시 생성) · 장면 편집 화면(문서 `/backoffice/scene-editor` — 부품 하나가 아니라 DialogueLineEditor · AudioClipPlayer 를 조합한 화면: 대사·문제 편집, 후리가나·발음 미리보기, 검사 결과, 음성 생성 상태) · DialogueLineEditor(장면 편집기의 대사 행 — 말하는 사람 · 일본어 · 한국어 뜻 · 음성 상태)
 
 ### 변형 목록 — 자주 쓰는 컴포넌트
 
@@ -533,6 +585,7 @@ Esc(키보드)와 Android 뒤로 가기는 **모든 변형에서 "취소"로 닫
 3. **새 언어를 통째로 넣기.** `defineUiMessages({ ui, learn, status, stamps })` 로 만들면 빠진 키가 있을 때 타입 검사에서 바로 오류가 납니다. 요일 이름·날짜 틀(`dateFull` 등)도 사전에 있으니 언어를 더할 때 부품 코드를 고치지 않습니다. 이미 i18n 라이브러리를 쓰는 프로젝트는 그 라이브러리의 번역 함수로 이 묶음을 채워 넘기면 됩니다.
 4. **부품에 직접 넘긴 문구가 가장 먼저입니다.** `<Dialog actions={[{ value: 'confirm', label: '지우기', role: 'destructive' }]}>` 처럼 속성으로 넘기면 사전보다 앞섭니다. 화면마다 다른 문장은 속성으로, 모든 화면에 같은 기본 문구는 사전으로 바꿉니다.
 5. **서버에서 그리는 화면.** 서버 부품은 문맥 대신 `resolveUiText(locale, messages, fallback)` 로 같은 결과를 얻습니다. 언어는 서버가 정해 내려보내야(쿠키·계정 설정) 서버와 브라우저의 첫 화면이 같습니다(하이드레이션 0 규칙).
+6. **SwiftUI.** 같은 사전(`uiText.ts` 에서 만든 ko · ja)이 패키지에 들어 있습니다. 언어는 `.tenseigo(language:)` 로 정하고(정하지 않으면 앱이 실행 중인 언어, 일본어가 아니면 한국어), 화면에서는 `ts.messages.ui.cancel` 처럼 읽습니다. `{n}` 같은 자리는 `TenseigoMessages.fill(_:_:)`, 받침에 맞는 조사가 붙는 `{f:이/가}` 자리는 `fillJosa(_:_:)` 로 채웁니다 — 웹 `fill` · `fillJosa` 와 같은 표로 함께 테스트합니다. 사전을 못 읽으면 배포 빌드는 멈추지 않고 다른 언어나 빈 문구로 그립니다(개발 빌드는 깨진 사전을 바로 알도록 멈춥니다). 몇 개만 바꾸기와 새 언어 넣기는 아직 SwiftUI 에 없어, 그동안은 부품에 문구를 직접 넘깁니다.
 
 정의는 `web/ui/src/lib/uiText.ts`(사전·`defineUiMessages`·`resolveUiText`)와 `web/ui/src/theme/UiTextProvider.tsx`(`useUiText`·`useLearnText`·`useUiLocale`·`useUiLocaleTag`), 예시는 문서 사이트의 `/backoffice/ui-text-provider` 페이지에 있습니다. 새 부품에 문구를 더할 때는 `docs/writing-guide.md` 와 `docs/glossary.md` 를 따르고, 한국어와 일본어를 함께 채웁니다.
 
@@ -566,12 +619,13 @@ Esc(키보드)와 Android 뒤로 가기는 **모든 변형에서 "취소"로 닫
 | 화면 높이 | 화면 높이는 `100vh` 가 아니라 `dvh` 로 잽니다(주소창이 접히고 펴질 때 따라 바뀜). 위 막대와 아래 주요 버튼 칸만 화면에 붙이고(sticky), 그 밖의 큰 칸은 본문과 같이 흘러가게 둡니다. 큰 칸을 붙여야 하면 **화면 높이 700 이상일 때만** 붙입니다(학습 화면의 무대가 그렇습니다). 붙은 칸 뒤로 초점이 숨지 않게 `scroll-padding` 을 붙은 칸 높이만큼 줍니다. `AppScreen` 으로 화면을 깔면 붙은 위·아래 칸의 높이를 재어 이 값을 대신 넣습니다. |
 | 안전 영역 | 화면은 viewport 메타의 `viewport-fit=cover` 로 화면 끝까지 그립니다(앱과 소개 사이트 모두). **화면 가장자리에 붙는 것만** 안전 영역(`env(safe-area-inset-*)`)만큼 띄웁니다 — TopBar·TabBar 의 `safeArea`, Sheet·Toast 는 부품이 이미 합니다. 화면에서 직접 띄울 때는 `max(space.5, env(safe-area-inset-bottom))` 처럼 토큰 간격과 안전 영역 중 큰 쪽을 씁니다. |
 | 화면 키보드 | 앱은 viewport 메타에 `interactive-widget=resizes-content` 를 넣어 키보드가 열리면 화면 높이가 줄게 합니다. 그래서 아래 주요 버튼 칸은 키보드 위로 올라옵니다. 키보드가 열렸는지는 **입력칸에 초점이 있고, 보이는 높이(visualViewport)가 평소보다 120 넘게 줄었을 때**만 맞다고 봅니다. 초점만으로 보면 안드로이드에서 뒤로 가기로 키보드만 내린 때를 틀립니다. 키보드가 열린 동안에는 큰 장식(무대 그림 등)을 접어 입력칸과 문제가 보이게 합니다. 입력칸 글자는 16px 이상이어야 iOS 가 화면을 멋대로 확대하지 않습니다(`type.body` 17). **iOS Safari 의 한계:** `interactive-widget` 을 지원하지 않아 키보드가 아래 버튼 칸을 덮습니다. 그래서 입력칸에서 Enter 로도 제출되게 둡니다 — 알려진 한계(부채)이고, 키보드 위로 버튼을 올리는 일은 아직 하지 않습니다. |
-| 가로 화면 | 막지 않습니다. 가로로 돌리면 화면 높이가 낮아질 뿐이라, 위 「화면 높이」 규칙대로 붙이는 칸이 줄어 내용이 같이 흘러갑니다. **휴대폰 가로(화면 높이 480 미만이고 폭이 높이의 1.5배 이상)면 위 막대와 아래 버튼 칸도 붙이지 않습니다** — 둘이 붙으면 본문이 150px 남짓만 남기 때문입니다. 높이만 보면 안 됩니다: 세로 화면에서 키보드가 열려도 높이가 300 안팎으로 줄어, 그때 막대를 떼면 「확인」이 키보드 아래로 숨습니다. 폭이 `lg` 이상이면 넓은 화면 배치(가운데 열 + 옆 패널)가 됩니다. |
+| 가로 화면 | 막지 않습니다. 가로로 돌리면 화면 높이가 낮아질 뿐이라, 위 「화면 높이」 규칙대로 붙이는 칸이 줄어 내용이 같이 흘러갑니다. **휴대폰 가로(화면 높이 480 미만이고 폭이 높이의 1.5배 이상)면 위 막대와 아래 버튼 칸도 붙이지 않습니다** — 둘이 붙으면 본문이 150px 남짓만 남기 때문입니다. 높이만 보면 안 됩니다: 세로 화면에서 키보드가 열려도 높이가 300 안팎으로 줄어, 그때 막대를 떼면 「확인」이 키보드 아래로 숨습니다. 폭이 `lg` 이상이면 넓은 화면 배치(가운데 열 + 옆 패널)가 됩니다. SwiftUI 는 `TAppScreen` 이 실제 틀 크기(크기 등급이 아니라 폭 · 높이)로 같은 규칙을 쓰고, 옆 패널(`aside`)은 틀 폭 `lg` 이상에서 오른쪽 칸입니다. |
 | 큰 글자 설정 | 글자를 200% 까지 키워도 높이를 고정해 글을 자르지 않습니다(5장 「컴포넌트 계약」). 320 폭에서 큰 글자일 때는 줄바꿈이 늘어날 뿐, 가로로 밀리면 안 됩니다. |
 
 - **아래 주요 버튼 칸은 공유 부품 `BottomCTA`(2026-11-27 추가)입니다.** 화면마다 버튼 칸을 따로 만들지 않고 처음부터 `BottomCTA` 를 씁니다. 위 「화면 키보드」의 키보드 판정은 아직 공유 부품에 들어 있지 않으므로, 쓰는 앱이 표의 기준(입력칸 초점 + 보이는 높이 120 넘게 줄어듦)대로 직접 구현합니다.
 - **점검:** 문서 사이트 스모크(`site/scripts/smoke.ts`)가 모든 부품 페이지를 320·390·768·1024·1440 에서 열어 가로 넘침이 없는지 봅니다(백오피스 부품은 320 만 뺌). 320 에서는 미리보기 상자 안에서 상자 밖으로 나간 요소·글자와 달력(DatePicker)이 화면 안에 열리는지도 봅니다. 새 부품을 만들거나 모양을 바꿀 때도 320 에서 확인합니다. 스모크는 개발 서버가 아니라 빌드본(`vite build && vite preview`)에 대고 돌립니다 — 개발 서버는 페이지를 연달아 열 때 탭이 멈춰 시간 초과가 납니다(개발 서버를 가리키면 스모크가 맨 위에 경고합니다).
 - **네이티브:** 안전 영역은 SwiftUI `safeAreaInset`·Compose `WindowInsets.systemBars`, 키보드는 SwiftUI 기본 키보드 피하기·Compose `imePadding()` 으로 같은 결과를 냅니다.
+- **SwiftUI 키보드:** 입력 중 입력칸 밖을 누르면 초점을 빼고 키보드를 내립니다(`.tenseigo(dismissesKeyboardOnTapOutside:)`, 기본 켜짐 — 맨 바깥에서 끄면 앱 전체, 안쪽에서 끄면 그 영역만 꺼집니다). 누른 뒤에도 계속 쳐야 하는 단추 · 제안 목록은 `.tenseigoKeepsKeyboard()` 로 표시하고, 입력 부품의 보기 · 지우기 단추와 제안 목록은 이미 표시되어 있습니다. 키보드 위로 올라온 아래 버튼 칸(`TBottomCTA`)의 아래 여백은 탭 막대 위와 같은 space.3 입니다. 웹은 키보드 판정을 아직 쓰는 앱이 합니다(위 「화면 키보드」).
 
 ---
 

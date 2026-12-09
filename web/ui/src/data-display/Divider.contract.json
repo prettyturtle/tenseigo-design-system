@@ -66,7 +66,7 @@
   },
   "platform": {
     "web": "<div role=separator> 1px",
-    "swiftui": "Divider() 색을 border 로 (.overlay(border)), 글자형은 HStack { line; Text; line }",
+    "swiftui": "TDivider(orientation: Axis, label:, inset:) — Rectangle().fill(ts.colors.border) 1pt, 글자형은 HStack(spacing: TenseigoSpace.s3) { 선; Text; 선 }. 세로는 부모 높이만큼 늘어나므로 HStack 에 .fixedSize(horizontal: false, vertical: true)",
     "compose": "HorizontalDivider(thickness = 1.dp, color = border) / VerticalDivider"
   }
 }

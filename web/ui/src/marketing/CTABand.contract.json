@@ -103,7 +103,7 @@
   },
   "platform": {
     "web": "section @container + flex (좁으면 column)",
-    "swiftui": "ViewThatFits { HStack { … }; VStack(alignment: .leading) { … } }",
+    "swiftui": "TCTABand(title:description:tone: .accent | .surface, stamp: TStampDefinition? = .hanamaru, actions: { }) — onGeometryChange 로 자기 폭 672 이상이면 HStack, 아니면 VStack(alignment: .leading). 도장은 TStamp(size: 72, animate: false, decorative: true). 큰 글자(AX 크기)면 넓어도 VStack 으로 쌓는다",
     "compose": "BoxWithConstraints 폭 672dp 기준 Row / Column"
   }
 }

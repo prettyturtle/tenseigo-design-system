@@ -125,7 +125,8 @@ export default function KbdPage() {
     </section>
   ))}
 </Dialog>`,
-            swift: `@State private var open = false
+            swift: `// snippet: partial
+@State private var open = false
 
 TButton("단축키 보기", variant: .secondary, leadingIcon: TIcon.keyboard) { open = true }
   .tDialog(
@@ -136,7 +137,7 @@ TButton("단축키 보기", variant: .secondary, leadingIcon: TIcon.keyboard) { 
   ) {
     ForEach(groups) { g in
       Section(g.title) {
-        TDescriptionList(density: .compact, items: g.items.map { s in .init(s.what) { TKbd(keys: s.keys, label: s.label) } })
+        TDescriptionList(density: .compact, items: g.items.map { s in .init(s.what, value: nil) { TKbd(keys: s.keys, label: s.label) } })
       }
     }
   }`,
@@ -150,7 +151,7 @@ TDialog(
   onRequestClose = { open = false },
 ) {
   groups.forEach { g ->
-    Text(g.title, style = TenseigoType.caption, color = TenseigoColor.textMuted)
+    Text(g.title, style = Tenseigo.type.caption, color = Tenseigo.colors.textMuted)
     TDescriptionList(density = TDescriptionDensity.Compact, items = g.items.map { s -> DescriptionItem(s.what, value = { TKbd(keys = s.keys, label = s.label) }) })
   }
 }`,

@@ -102,7 +102,7 @@
   },
   "platform": {
     "web": "section aria-labelledby + data-display/Accordion type=multiple",
-    "swiftui": "VStack { 제목; ForEach { DisclosureGroup(isExpanded:) } } — 열림 Set<String> 을 @Binding 으로",
+    "swiftui": "TFAQ(items: [TFAQItem(id:question:answer:)], title:, description:, value: Binding<[String]> 또는 defaultValue:, onValueChange:, footer: { }) — VStack { 제목(기본 ts.messages.ui.faqTitle); TAccordion(type: .multiple, headingLevel: .h3) }",
     "compose": "Column { 제목; items.forEach { Accordion 행 (AnimatedVisibility) } } — 열림 Set 을 hoisting"
   }
 }

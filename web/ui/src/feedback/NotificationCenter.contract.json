@@ -158,10 +158,11 @@
   },
   "platform": {
     "web": "Indicator > IconButton(Popover trigger) + Popover(label 알림) > header + ul > li (제목 button/a 의 ::after 가 줄 전체를 덮고, 읽음 IconButton 은 그 위) + loadMore",
-    "swiftui": "Button { show = true } label: { Image(systemName: \"bell\").overlay(TBadge(count)) }.popover(isPresented:) { List(items) { … }.swipeActions { 읽음 } } — 휴대폰에서는 sheet",
+    "swiftui": "TNotificationCenter(items: [TNotificationItem], onSelect:, onMarkRead:, onMarkAllRead:) { 더 보기 } — TIconButton(.bell).tIndicator(count: unread).tSheet(isPresented:, title: 알림) { 모두 읽음 TButton(.ghost, .sm) ; TList(variant: .plain) { TListItem(제목, description: { 본문 · TRelativeTime }, leading: 동그라미 아이콘, trailingAction: { TBadge.dot · TIconButton(.check) }) } } — 빈 목록은 TEmptyState(size: .sm). 휴대폰은 시트, 넓은 화면(가로 regular — iPad)은 종 아래 꼭지 없는 팝오버(웹과 같은 패널 — 머리 「알림」, 폭 popover.maxWidth, 목록은 창 높이의 60% 에서 구름). 열 때 고른 모양은 닫힐 때까지 지킨다",
     "compose": "BadgedBox(badge = { Badge { Text(count) } }) { IconButton { Icon(Bell) } } + ModalBottomSheet { LazyColumn(items) { ListItem(…) } }",
     "notes": [
-      "앱은 알림 목록을 시트·화면으로 연다 — 웹 Popover 는 메인 사이트 · 백오피스 머리"
+      "앱은 휴대폰에서 알림 목록을 시트로 연다 — 웹 · iPad 는 Popover",
+      "iOS 는 알림을 누르면 시트를 먼저 닫고(isPresented = false) 그다음 onMarkRead · onSelect 를 부른다 — 그 알림의 화면으로 옮겨 가도 시트가 위에 남지 않게"
     ]
   }
 }

@@ -307,7 +307,7 @@
   },
   "platform": {
     "web": "<button> + body 에 띄운 달력 dialog. 날짜 계산은 지역 시간의 연·월·일만 쓴다",
-    "swiftui": "DatePicker(selection:in:displayedComponents: .date).datePickerStyle(.graphical) 를 popover/sheet 로. 값은 DateComponents 로 주고받아 시간대 영향을 없앤다 · granularity: week 는 graphical DatePicker 에서 고른 날을 그 주 일요일로 바꾸고 주를 띠로 덧그린다. month · year 는 맞춤 LazyVGrid(3열) 칸 — 같은 동그라미 칸과 머리",
+    "swiftui": "TDatePicker(label, granularity: .day | .week | .month | .year, value: $value, min:, max:) — 입력칸 모양 버튼 + TPopover(칸에 붙는 말풍선) 안에 TCalendar 와 같은 달 한 장. 값은 단위마다 글자('YYYY-MM-DD' · 주의 일요일 · 'YYYY-MM' · 'YYYY')라 시간대 영향이 없다. week 는 고른 주를 accentSoft 띠로, month · year 는 맞춤 LazyVGrid(3열) 칸 — 같은 동그라미 칸과 머리. 날 · 주 고르기의 범위 검사는 누른 날짜로(TCalendar.outOfRange), 월 · 연은 기간 값으로 — min 이 주 가운데여도 그 뒤 날을 누르면 그 주를 고른다",
     "compose": "Material3 DatePicker 를 토큰 색으로 덮어 DatePickerDialog 로. 값은 LocalDate · granularity: week 는 고른 날을 그 주 일요일로 바꾸고 주를 띠로 덧그린다. month · year 는 LazyVerticalGrid(GridCells.Fixed(3)) 맞춤 칸 — 같은 동그라미 칸과 머리"
   },
   "variants": [

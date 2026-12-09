@@ -39,7 +39,7 @@
   },
   "platform": {
     "web": "서버 그림은 전부, useLayoutEffect 에서 지우고 setInterval(1000/speed) 로 칸을 늘림. 글자 나누기는 Intl.Segmenter(lang, grapheme), 없으면 코드 포인트",
-    "swiftui": "Text 를 AttributedString 으로 그리고 남은 글자에 .foregroundColor(.clear) — 자리 유지. Task + Task.sleep 으로 칸을 늘리고 accessibilityLabel 은 전체 대사. 글자 나누기는 String 의 Character(그래핌)",
+    "swiftui": "TTypewriterText(source, lang: .ja | .ko, style:, speed:, finished:) { onDone } — TimelineView(.animation(minimumInterval: 1 / speed)) 의 시각으로 보일 칸 수를 세어(시작 시각은 화면이 뜬 뒤 onAppear) RubyLine 의 숨긴 칸은 opacity 0 으로 자리 유지. accessibilityLabel 은 전체 대사, 쓰는 중에만 누르면 끝까지(다 쓴 뒤의 누름은 부모에게), 동작 줄이기면 바로 전부. 글자 나누기는 String 의 Character(그래핌)",
     "compose": "buildAnnotatedString 으로 남은 글자를 Color.Transparent — 자리 유지. LaunchedEffect(text) { while (n < total) { delay(1000 / speed); n++ } }, semantics { contentDescription = 전체 }. 글자 나누기는 BreakIterator.getCharacterInstance()"
   }
 }

@@ -137,7 +137,7 @@
   },
   "platform": {
     "web": "section @container + CSS grid, 등장은 motion whileInView (IntersectionObserver)",
-    "swiftui": "ViewThatFits { HStack { 글; 그림 } ; VStack { … } } 또는 GeometryReader 폭 768 기준, wash 는 RadialGradient, 등장은 onAppear + .spring(gentle).delay(i × stagger)",
+    "swiftui": "THero(eyebrow:title: { Text + Text(강조).foregroundStyle(ts.colors.accentStrong) }, description:, actions: { }, trust:, visual: { }, headingLevel:) — onGeometryChange 로 자기 폭을 재어 TenseigoBreakpoint.md 이상이면 HStack, 아니면 VStack. 제목은 자기 폭 576 이상이면 type.display. wash 는 EllipticalGradient(ts.colors.wash), 알약 · 믿음 줄 · 그림은 onAppear 등장(18 떠오름 — 이동 ts.springs.gentle, 투명도 deliberate, i × TenseigoMotion.stagger 늦춤, 동작 줄이기는 base 페이드)",
     "compose": "BoxWithConstraints 폭 768dp 기준 Row/Column, wash 는 Brush.radialGradient, 등장은 LaunchedEffect + Animatable(spring gentle) 지연 i × stagger"
   }
 }

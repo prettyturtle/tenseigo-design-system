@@ -99,7 +99,7 @@ export default function MatchPairsPage() {
   onComplete={({ attempts, mistakes }) => save(attempts, mistakes)}
 />`,
             swift: `TMatchPairs(
-  pairs: [MatchPair(id: "neko", word: "{猫|ねこ}", pron: "네코", meaning: "고양이"), …],
+  pairs: [TMatchPair(id: "neko", word: "{猫|ねこ}", pron: "네코", meaning: "고양이"), …],
   seed: round,
   onComplete: { stats in save(stats.attempts, stats.mistakes) }
 )`,
@@ -132,7 +132,7 @@ export default function MatchPairsPage() {
             web: `<div className="w-full max-w-75">
   <MatchPairs pairs={[{ id: 'konnichiwa', word: 'こんにちは', pron: '곤니치와', meaning: '안녕하세요' }, …]} />
 </div>`,
-            swift: `TMatchPairs(pairs: [MatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"), …])
+            swift: `TMatchPairs(pairs: [TMatchPair(id: "konnichiwa", word: "こんにちは", pron: "곤니치와", meaning: "안녕하세요"), …])
   .frame(maxWidth: 300)`,
             kotlin: `TMatchPairs(
   pairs = listOf(MatchPair(id = "konnichiwa", word = "こんにちは", pron = "곤니치와", meaning = "안녕하세요"), …),
@@ -166,10 +166,10 @@ export default function MatchPairsPage() {
   ]}
 />`,
             swift: `TMatchPairs(pairs: [
-  MatchPair(id: "hajimemashite", word: "はじめまして", pron: "하지메마시테", meaning: "처음 뵙겠습니다"),
-  MatchPair(id: "issho", word: "{一緒|いっしょ}に{行|い}きましょう", pron: "잇쇼니이키마쇼", meaning: "같이 가요"),
-  MatchPair(id: "isshoukenmei", word: "{一生懸命|いっしょうけんめい}に{頑張|がんば}ります", meaning: "열심히 하겠습니다"),
-  MatchPair(id: "pen", word: "This is a pen.", meaning: "이것은 펜입니다"),
+  TMatchPair(id: "hajimemashite", word: "はじめまして", pron: "하지메마시테", meaning: "처음 뵙겠습니다"),
+  TMatchPair(id: "issho", word: "{一緒|いっしょ}に{行|い}きましょう", pron: "잇쇼니이키마쇼", meaning: "같이 가요"),
+  TMatchPair(id: "isshoukenmei", word: "{一生懸命|いっしょうけんめい}に{頑張|がんば}ります", meaning: "열심히 하겠습니다"),
+  TMatchPair(id: "pen", word: "This is a pen.", meaning: "이것은 펜입니다"),
   …
 ])`,
             kotlin: `TMatchPairs(
@@ -211,8 +211,8 @@ export default function MatchPairsPage() {
 />`,
             swift: `TMatchPairs(
   pairs: [
-    MatchPair(id: "pronunciation", word: "pronunciation", pron: "프러넌시에이션", meaning: "발음"),
-    MatchPair(id: "consonant", word: "consonant", meaning: "자음"),
+    TMatchPair(id: "pronunciation", word: "pronunciation", pron: "프러넌시에이션", meaning: "발음"),
+    TMatchPair(id: "consonant", word: "consonant", meaning: "자음"),
     …
   ],
   wordLang: "en"

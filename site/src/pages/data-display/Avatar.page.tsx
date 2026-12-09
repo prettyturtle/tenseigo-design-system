@@ -201,14 +201,14 @@ TAvatar(name = "깨진 그림", src = "data:,")`,
 </span>`,
             swift: `HStack(spacing: 8) {
   TAvatar(name: author.name, size: .sm, src: author.face, decorative: true)
-  TLink(author.name, variant: .subtle) { openProfile(author) }.fontWeight(.semibold)
+  TButton(author.name, variant: .ghost, size: .sm) { openProfile(author) }
   Text("·").accessibilityHidden(true)
   TRelativeTime(date: post.createdAt)
 }
-.font(TType.caption)`,
+.tenseigoText(ts.type.caption)`,
             kotlin: `Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
   TAvatar(name = author.name, size = TAvatarSize.Sm, src = author.face, decorative = true)
-  TLink(text = author.name, variant = TLinkVariant.Subtle, style = TType.caption.copy(fontWeight = FontWeight.SemiBold), onPress = { openProfile(author) })
+  TLink(text = author.name, variant = TLinkVariant.Subtle, style = Tenseigo.type.caption.copy(fontWeight = FontWeight.SemiBold), onPress = { openProfile(author) })
   Text(text = "·", modifier = Modifier.clearAndSetSemantics { })
   TRelativeTime(date = post.createdAt)
 }`,
@@ -240,10 +240,10 @@ TAvatar(name = "깨진 그림", src = "data:,")`,
   HStack(spacing: 16) {
     TAvatar(name: user.name, size: .xl, src: user.face, decorative: true)
     VStack(alignment: .leading, spacing: 4) {
-      Text(user.name).font(TType.title).accessibilityAddTraits(.isHeader)
-      Text(user.bio).font(TType.body).foregroundStyle(ts.colors.textMuted)
+      Text(user.name).tenseigoText(ts.type.title).accessibilityAddTraits(.isHeader)
+      Text(user.bio).tenseigoText(ts.type.body).foregroundStyle(ts.colors.textMuted)
       Text("글 **24** · 팔로워 **\\(user.followers.formatted(.number.notation(.compactName)))** · 팔로잉 **180**")
-        .font(TType.label).foregroundStyle(ts.colors.textMuted)
+        .tenseigoText(ts.type.label).foregroundStyle(ts.colors.textMuted)
     }
   }
   HStack(spacing: 8) {
@@ -257,9 +257,9 @@ TAvatar(name = "깨진 그림", src = "data:,")`,
   Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
     TAvatar(name = user.name, size = TAvatarSize.Xl, src = user.face, decorative = true)
     Column(Modifier.weight(1f)) {
-      Text(text = user.name, style = TType.title, modifier = Modifier.semantics { heading() })
-      Text(text = user.bio, style = TType.body, color = Tenseigo.colors.textMuted)
-      Text(text = "글 24 · 팔로워 \${compact(user.followers)} · 팔로잉 180", style = TType.label, color = Tenseigo.colors.textMuted)
+      Text(text = user.name, style = Tenseigo.type.title, modifier = Modifier.semantics { heading() })
+      Text(text = user.bio, style = Tenseigo.type.body, color = Tenseigo.colors.textMuted)
+      Text(text = "글 24 · 팔로워 \${compact(user.followers)} · 팔로잉 180", style = Tenseigo.type.label, color = Tenseigo.colors.textMuted)
     }
   }
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -292,23 +292,23 @@ TAvatar(name = "깨진 그림", src = "data:,")`,
 </header>`,
             swift: `VStack(alignment: .leading, spacing: 12) {
   TTag(post.category, tone: .accent, size: .sm)
-  Text(post.title).font(TType.title).accessibilityAddTraits(.isHeader)
-  Text(post.summary).font(TType.body).foregroundStyle(ts.colors.textMuted)
+  Text(post.title).tenseigoText(ts.type.title).accessibilityAddTraits(.isHeader)
+  Text(post.summary).tenseigoText(ts.type.body).foregroundStyle(ts.colors.textMuted)
   HStack(spacing: 8) {
     AuthorLine(author: post.author, createdAt: post.createdAt)
     Text("·").accessibilityHidden(true)
     Text("읽는 데 \\(post.readMinutes)분")
   }
-  .font(TType.caption)
+  .tenseigoText(ts.type.caption)
 }`,
             kotlin: `Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
   TTag(text = post.category, tone = TTagTone.Accent, size = TTagSize.Sm)
-  Text(text = post.title, style = TType.title, modifier = Modifier.semantics { heading() })
-  Text(text = post.summary, style = TType.body, color = Tenseigo.colors.textMuted)
+  Text(text = post.title, style = Tenseigo.type.title, modifier = Modifier.semantics { heading() })
+  Text(text = post.summary, style = Tenseigo.type.body, color = Tenseigo.colors.textMuted)
   FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     AuthorLine(author = post.author, createdAt = post.createdAt)
     Text(text = "·", modifier = Modifier.clearAndSetSemantics { })
-    Text(text = "읽는 데 \${post.readMinutes}분", style = TType.caption)
+    Text(text = "읽는 데 \${post.readMinutes}분", style = Tenseigo.type.caption)
   }
 }`,
           }}

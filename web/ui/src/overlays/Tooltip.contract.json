@@ -144,7 +144,7 @@
   },
   "platform": {
     "web": "FloatingPanel (popover=manual, role=tooltip) — 마우스는 pointerType 으로 구분, 터치는 길게 누름 타이머",
-    "swiftui": ".help(content) (iPad 포인터·Mac) + 길게 누름은 .contextMenu 대신 자체 오버레이 말풍선 — 아이폰엔 올림이 없으므로 label 이 기본 정보",
+    "swiftui": ".tTooltip(_:kind:placement:) — .help(content) (iPad 포인터 · Mac) + 길게 누름(UIKit 길게 누름 인식기 — 트리거 버튼과 함께 인식)은 자체 오버레이 말풍선, 손 뗀 뒤 1.5초 머묾 — 아이폰엔 올림이 없으므로 트리거 이름이 기본 정보. 자리가 모자라도 뒤집지 않는다. 대상 가운데에 맞추되, 감싼 굴림 칸(아이패드 나눈 화면이면 그 칸)의 가장자리 TenseigoSpace.s3 안으로 가로로 당긴다 — 칸 밖으로 나가 옆 칸에 덮이지 않게. 말풍선은 트리거를 .zIndex(1) 로 올려 뒤 형제 위에 그리지만, 부모가 자르면(clipShape · ScrollView) 함께 잘린다",
     "compose": "TooltipBox(positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(), tooltip = { PlainTooltip { Text(content) } }) — 길게 누름으로 표시가 기본",
     "notes": [
       "터치 기기에서는 툴팁을 못 보는 사용자가 대부분이라고 가정한다"

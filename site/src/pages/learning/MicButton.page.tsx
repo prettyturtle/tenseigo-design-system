@@ -56,7 +56,8 @@ export default function MicButtonPage() {
 const level = useMicLevel(listening); // 0–1, 마이크 입력 세기
 
 <MicButton listening={listening} onListeningChange={setListening} level={level} />`,
-            swift: `@State private var listening = false
+            swift: `// snippet: partial
+@State private var listening = false
 @State private var mic = MicLevel() // level: 0–1, 마이크 입력 세기
 
 TMicButton(listening: $listening, level: mic.level)
@@ -77,7 +78,7 @@ TMicButton(listening = listening, onListeningChange = { listening = it }, level 
           description="화면 가운데에 큰 상태 표시가 있으면 녹음 버튼은 md 로 줄여 시선이 갈리지 않게 합니다. 카드나 목록 안에서는 sm 을 씁니다."
           code={{
             web: `<MicButton size="md" listening={listening} onListeningChange={setListening} level={level} />`,
-            swift: `TMicButton(listening: $listening, level: mic.level, size: .md)`,
+            swift: `TMicButton(listening: $listening, level: level, size: .md) // level: 마이크 입력 세기 0–1`,
             kotlin: `TMicButton(listening = listening, onListeningChange = { listening = it }, level = level, size = TMicButtonSize.Md)`,
           }}
         >

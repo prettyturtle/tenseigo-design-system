@@ -1,5 +1,5 @@
 'use client';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { IconButton } from '../actions/IconButton.tsx';
 import { cn } from '../lib/cn.ts';
@@ -14,6 +14,9 @@ export interface TopBarProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> 
   /** 주면 왼쪽에 뒤로 버튼이 생긴다 */
   onBack?: () => void;
   backLabel?: string;
+  /** 아래에서 올라온 화면(시트 · 전체 화면 덮개)이면 뒤로 대신 닫기(X) 버튼 — onBack 이 있으면 onBack 이 이긴다 */
+  onClose?: () => void;
+  closeLabel?: string;
   /** 뒤로 버튼 대신 왼쪽에 둘 것 (홈의 아바타 등) */
   leading?: ReactNode;
   /** 오른쪽 동작 — IconButton 1~2개 */
@@ -52,6 +55,8 @@ export function TopBar({
   subtitle,
   onBack,
   backLabel,
+  onClose,
+  closeLabel,
   leading,
   actions,
   center,
@@ -100,7 +105,14 @@ export function TopBar({
     };
   }, [large]);
 
-  const start = onBack ? <IconButton label={backLabel ?? t.back} icon={ChevronLeft} onClick={onBack} /> : leading;
+  const start = onBack ? (
+    <IconButton label={backLabel ?? t.back} icon={ChevronLeft} onClick={onBack} />
+  ) : onClose ? (
+    <IconButton label={closeLabel ?? t.close} icon={X} onClick={onClose} />
+  ) : (
+    leading
+  );
+  const dismissButton = Boolean(onBack ?? onClose);
 
   if (large) {
     const opacity = barTitleOpacity(progress, m.reduced);
@@ -126,7 +138,7 @@ export function TopBar({
             {center !== undefined ? (
               <div className={cn('flex min-w-0 items-center', align === 'center' ? 'justify-center' : 'justify-start')}>{center}</div>
             ) : (
-              <div aria-hidden="true" className={cn('min-w-0 py-1', align === 'center' ? 'text-center' : cn('text-left', !(start && onBack) && 'pl-2'))}>
+              <div aria-hidden="true" className={cn('min-w-0 py-1', align === 'center' ? 'text-center' : cn('text-left', !dismissButton && 'pl-2'))}>
                 <span className={cn('block truncate text-body font-semibold', m.reduced && 'transition-opacity duration-base ease-standard')} style={{ opacity }}>
                   {title}
                 </span>
@@ -168,7 +180,7 @@ export function TopBar({
             {center}
           </div>
         ) : (
-          <div className={cn('min-w-0 py-1', align === 'center' ? 'text-center' : cn('text-left', !(start && onBack) && 'pl-2'))}>
+          <div className={cn('min-w-0 py-1', align === 'center' ? 'text-center' : cn('text-left', !dismissButton && 'pl-2'))}>
             <Title className="block truncate text-body font-semibold" title={title}>
               {title}
             </Title>

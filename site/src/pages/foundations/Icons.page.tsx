@@ -127,7 +127,7 @@ export default function IconsPage() {
           items={[
             { id: 'web', label: '웹 (React · Tailwind)', lang: 'tsx', code: `<Icon icon={Heart} />                 // 장식 (읽지 않음)
 <Icon icon={Heart} size={16} label="좋아요" />  // 읽어 주는 그림` },
-            { id: 'swift', label: 'SwiftUI', lang: 'swift', code: `// 같은 SVG 원본(lucide)에서 만든 자산
+            { id: 'swift', label: 'SwiftUI', lang: 'swift', code: `// 같은 SVG 원본(lucide-react 1.63.0)에서 만든 자산 — 웹도 같은 판이면 그림이 같다
 TIcon.heart                            // 장식 (읽지 않음)
 TIcon.heart.size(16).label("좋아요")  // 읽어 주는 그림` },
             { id: 'kotlin', label: 'Compose', lang: 'kotlin', code: `// 같은 SVG 원본(lucide)에서 만든 자산

@@ -87,7 +87,7 @@
   },
   "platform": {
     "web": "inline-flex 의 박 칸마다 위 줄 span(border-top · border-bottom · border-left · border-right 2px)로 선을 그린다 — 칸 폭을 재지 않는다. 계산은 순수 함수 splitMora · pitchLevels",
-    "swiftui": "HStack(spacing: 0) 의 박마다 VStack { 선 칸(Path, 높이 space.3) ; Text(mora) } — 선 칸은 GeometryReader 없이 overlay(alignment: .top/.bottom) Rectangle(height: 2)",
-    "compose": "Row 의 박마다 Column { Box(Modifier.height(space.3).drawBehind { drawLine… }) ; Text(mora) }. 계산은 같은 splitMora · pitchLevels 를 옮긴다"
+    "swiftui": "TPitchAccent(kana:, mora:, accent:, levels: [.low | .high], label:, style:) — HStack(spacing: 0) 의 박마다 VStack { 선 칸(높이 TenseigoSpace.s3, overlay(alignment: .top/.bottom) Rectangle(2) · 바뀌는 박 왼쪽 · 내림 자리 오른쪽 세로선) ; Text(mora).tenseigoText(style ?? ts.type.jaLine, family: .jp) } — 가나는 늘 jp 글꼴, 크기는 style 인자(기본 jaLine = 웹 text-ja-line 문장). 큰 글자(AX 크기)에서는 박을 다음 줄로 넘긴다(TFlowLayout — 기본 크기는 한 줄 그대로)",
+    "compose": "Row 의 박마다 Column { Box(Modifier.height(TenseigoSpace.s3).drawBehind { drawLine… }) ; Text(mora) }. 계산은 같은 splitMora · pitchLevels 를 옮긴다"
   }
 }

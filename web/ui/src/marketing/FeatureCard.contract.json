@@ -103,7 +103,7 @@
   },
   "platform": {
     "web": "motion.article whileInView (IntersectionObserver)",
-    "swiftui": "VStack(alignment: .leading) + Spacer() 로 art 를 바닥에, onAppear 등장",
+    "swiftui": "TFeatureCard(icon:title:description:art: { }, index:) — VStack(alignment: .leading) + Spacer 로 art 를 바닥에, onAppear 등장(Hero 와 같은 규칙). 나란히 둘 때 높이를 맞추려면 묶음에 .fixedSize(horizontal: false, vertical: true)",
     "compose": "Column + Spacer(Modifier.weight(1f)) 로 art 를 바닥에, LaunchedEffect 등장",
     "notes": [
       "나란히 둘 때 카드 높이는 같은 줄에서 맞춘다 (grid stretch · Row(IntrinsicSize.Max) · HStack fixedSize)"

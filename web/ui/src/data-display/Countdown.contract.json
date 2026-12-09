@@ -31,7 +31,7 @@
   },
   "platform": {
     "web": "서버 그림은 serverNow 로만, 화면이 뜬 뒤 setTimeout 을 다음 초 경계(남은 ms % 1000)에 맞춤",
-    "swiftui": "TimelineView(.periodic(from: target, by: 1)) { Text(remaining, format) .monospacedDigit() } — 또는 Text(timerInterval: now...target, countsDown: true)",
+    "swiftui": "TCountdown(target: Date, format: .clock | .long, label:, onComplete:) — TimelineView(남은 초가 바뀌는 경계마다, 끝나면 멈춤) { Text(remaining).monospacedDigit() } + .accessibilityAddTraits(.updatesFrequently). onComplete 는 .task(id: target) 에서 끝나는 때까지 기다렸다 한 번. serverNow · pauseWhenHidden 은 없다(서버 그림이 없고, 화면이 가려지면 TimelineView 가 저절로 멈춘다)",
     "compose": "LaunchedEffect(target) { while (left > 0) { delay(left % 1000 or 1000); now = System.currentTimeMillis() } ; onComplete() } — Text(fontFeatureSettings = \"tnum\")"
   }
 }

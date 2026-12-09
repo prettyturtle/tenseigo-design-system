@@ -208,7 +208,8 @@ const VARIANT_CODE: { title: string; note: string; code: ExampleCode }[] = [
     { value: 'cancel', label: '취소', role: 'cancel' },
   ]}
 />`,
-      swift: `.tDialog(
+      swift: `// snippet: partial
+.tDialog(
   isPresented: $open,
   variant: .stacked,
   …,
@@ -231,7 +232,7 @@ const VARIANT_CODE: { title: string; note: string; code: ExampleCode }[] = [
   },
   {
     title: '입력',
-    note: '확인·Enter 는 onSubmit 으로 옵니다 (입력기 변환 중 Enter 는 제출이 아님). 검사는 부모가 합니다.',
+    note: '확인·Enter 는 onSubmit 으로 옵니다 (입력기 변환 중 Enter 는 제출이 아님). 검사는 부모가 합니다. 앱도 같아서 첫 입력칸에 처음 포커스가 가고 Return 이 저장을 누릅니다.',
     code: {
       web: `<Dialog
   variant="input"
@@ -256,10 +257,10 @@ const VARIANT_CODE: { title: string; note: string; code: ExampleCode }[] = [
   onRequestClose: { _ in open = false }
 ) {
   TTextField(
-    label: "닉네임",
+    "닉네임",
     value: $draft,
-    status: error == nil ? .default : .error,
-    help: error
+    help: error,
+    status: error == nil ? .default : .error
   )
 }`,
       kotlin: `TDialog(
@@ -294,7 +295,8 @@ const VARIANT_CODE: { title: string; note: string; code: ExampleCode }[] = [
   ]}
   …
 />`,
-      swift: `.tDialog(
+      swift: `// snippet: partial
+.tDialog(
   isPresented: $open,
   variant: .celebration,
   title: "하나마루! 1학기를 마쳤어요",
@@ -529,9 +531,10 @@ TDialog(open = open, title = "겨울 장면이 열렸어요", description = "12�
   onRequestClose={(reason) => (reason === 'logout' ? logout() : extendSession())}
 />`,
             swift: `.tDialog(isPresented: $warning, title: "곧 자동으로 로그아웃돼요",
-  description: { TCountdown(target: deadline, label: "로그아웃까지 남은 시간", onComplete: logout); Text(" 뒤에 로그아웃돼요.") },
   actions: [TDialogAction(value: "logout", label: "로그아웃", role: .cancel), TDialogAction(value: "stay", label: "로그인 유지", role: .confirm)],
-  onRequestClose: { reason in reason == "logout" ? logout() : extendSession() })`,
+  onRequestClose: { reason in reason == "logout" ? logout() : extendSession() }) {
+  HStack { TCountdown(target: deadline, label: "로그아웃까지 남은 시간", onComplete: logout); Text("뒤에 로그아웃돼요.") }
+}`,
             kotlin: `TDialog(open = warning, title = "곧 자동으로 로그아웃돼요",
   description = { TCountdown(target = deadline, label = "로그아웃까지 남은 시간", onComplete = ::logout); Text(" 뒤에 로그아웃돼요.") },
   actions = listOf(TDialogAction(value = "logout", label = "로그아웃", role = TDialogActionRole.Cancel), TDialogAction(value = "stay", label = "로그인 유지", role = TDialogActionRole.Confirm)),

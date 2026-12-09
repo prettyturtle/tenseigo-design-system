@@ -77,8 +77,7 @@ export default function TypewriterTextPage() {
   </TypewriterText>
 </p>`,
             swift: `TTypewriterText("{今日|きょう}から{高校生|こうこうせい}だね。", finished: skip) { done = true }
-  .id(lineId)
-  .font(.tJaLine)`,
+  .id(lineId)   // 글자 단계는 style: (일본어 기본 ts.type.jaLine)`,
             kotlin: `key(lineId) {
   TTypewriterText(
     text = "{今日|きょう}から{高校生|こうこうせい}だね。",

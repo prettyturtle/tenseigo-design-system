@@ -43,7 +43,7 @@
   },
   "platform": {
     "web": "IntersectionObserver(rootMargin) 로 지켜보는 줄. 부른 차례를 기억해 status · count 가 바뀔 때까지 다시 부르지 않고, 바뀐 뒤에도 끝이 보이면 한 번 더 부른다",
-    "swiftui": "LazyVStack 마지막 줄의 .onAppear 에서 부름 + 같은 상태 줄(ProgressView · 다시 시도 Button · 「모두 봤어요」), manual 은 Button. 개수는 AccessibilityNotification.Announcement",
+    "swiftui": "TLoadMore(mode:status:count:…) { await fetchNext() } — LazyVStack · List 마지막 줄. auto 는 지켜보는 1pt 줄의 .onAppear 에서 부르고(이번 차례에 한 번만, status · count 가 바뀌면 다음 차례), 상태 줄은 TSpinner(.sm) + 「불러오는 중」 · 실패 안내 + TButton(다시 시도) · 「모두 봤어요」, manual 은 TButton(loading:). 상태 · 새 개수는 AccessibilityNotification.Announcement",
     "compose": "LazyColumn 의 LazyListState 로 끝 근처를 보고(snapshotFlow) 부름 + 같은 상태 item. 개수는 LiveRegionMode.Polite"
   }
 }

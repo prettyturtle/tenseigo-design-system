@@ -146,7 +146,7 @@
   },
   "platform": {
     "web": "점은 같은 줄에서 translate 로만 자리를 옮김 (전체 폭 = (total-1)×(10+6)+28 고정)",
-    "swiftui": "HStack(spacing: 6) { ForEach … Capsule().frame(width: i == current ? 28 : 10) } + .animation(.gentle, value: current) — 전체 폭이 고정이라 이웃이 밀리지 않음",
+    "swiftui": "TProgressDots(total:current:results: [TProgressDots.Result], label:) — ZStack 안에서 점마다 offset 으로만 자리를 옮긴다(전체 폭 = (total − 1) × (TenseigoComponent.ProgressDots.size + 6) + current 고정, 이웃이 밀리지 않음). 지금 점은 알약 하나가 ts.springs.gentle 로 옮겨 다니고 안쪽이 0.6 까지 TenseigoEase.emphasized(deliberate × 2)로 차오른다. 값은 accessibilityValue(「6문제 중 3번째 · 맞힘 1 · 틀림 1」)",
     "compose": "Row(spacing 6) { Box(Modifier.width(animateDpAsState(if (i == current) 28.dp else 10.dp, gentle.spec()))) }"
   }
 }

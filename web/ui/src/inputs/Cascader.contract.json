@@ -72,7 +72,7 @@
   },
   "platform": {
     "web": "button(fieldBoxClass) + div[role=dialog][popover=manual] 칸에 붙여(useAnchoredPosition · useTopLayer) + ul[role=listbox] 단계마다 가로로",
-    "swiftui": "칸 모양 버튼 → .popover(넓은 화면) · .sheet(휴대폰) 안에 NavigationStack 으로 단계마다 List 를 밀어 넣기(휴대폰은 한 단계씩), .searchable 로 검색",
+    "swiftui": "TCascader(label, options: [TCascaderOption], levels:, path: $path, searchable:, changeOnSelect:) — 입력칸 모양 버튼 + 좁은 화면은 .tSheet, 넓은 화면(아이패드 · 맥)은 칸에 붙는 TPopover 안에서 한 단계씩 들어가는 목록(뒤로 TIconButton · 단계 이름 머리, 줄 누름은 줄어들지 않고 surface2 바탕 — MenuRowStyle). 찾기 칸은 모든 단계를 한 번에 찾아 경로 줄로 보인다. 열린 동안은 연 때의 갈래를 지킨다. 찾기 칸은 TTextField(.search) — 지우기 · 초점 고리가 웹 TextField search 와 같다",
     "compose": "칸 모양 OutlinedTextField(readOnly) → DropdownMenu/Popup 안에 Row { LazyColumn × 단계 } — 휴대폰은 ModalBottomSheet 에서 한 단계씩 넘기기, 검색은 SearchBar",
     "notes": ["휴대폰 폭에서는 목록 줄이 옆으로 굴러간다 — 웹도 시트로 바꾸는 일은 아직 하지 않았다"]
   }

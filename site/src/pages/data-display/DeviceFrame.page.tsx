@@ -72,7 +72,7 @@ export default function DeviceFramePage() {
             swift: `TDeviceFrame {
   SceneScreen()
 }
-.environment(\\.tenseigoTheme, theme)`,
+.tenseigo(theme: theme)   // 화면 모드는 틀 바깥에 — 화면 바탕 · 안전 영역도 이 모드를 따른다`,
             kotlin: `TenseigoTheme(theme = theme, season = Season.Spring) {
   TDeviceFrame {
     SceneScreen()
@@ -102,7 +102,7 @@ export default function DeviceFramePage() {
   TDeviceFrame(variant: .realistic) { SceneScreen() }
   TDeviceFrame(variant: .realistic, size: .sm) { SceneScreen() }
 }
-.environment(\\.tenseigoTheme, theme)`,
+.tenseigo(theme: theme)   // 몸체는 모드와 상관없이 어둡고, 상태 줄 · 홈 표시는 이 모드를 따른다`,
             kotlin: `TenseigoTheme(theme = theme, season = Season.Spring) {
   Row {
     TDeviceFrame(variant = DeviceVariant.Realistic) { SceneScreen() }

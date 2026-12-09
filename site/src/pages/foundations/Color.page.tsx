@@ -97,7 +97,7 @@ export default function ColorPage() {
   const numbers = useStateNumbers();
   return (
     <>
-      <PageHeader meta={meta} importLine="bg-surface · text-text-muted · text-accent-strong · border-border  (CSS: var(--color-text-muted) · Swift: Color.textMuted · Kotlin: TenseigoTheme.colors.textMuted)" />
+      <PageHeader meta={meta} importLine="bg-surface · text-text-muted · text-accent-strong · border-border  (CSS: var(--color-text-muted) · SwiftUI: ts.colors.textMuted · Compose: Tenseigo.colors.textMuted)" />
 
       <Section title="의미 색" description={`칸 왼쪽 절반은 라이트, 오른쪽 절반은 다크 값입니다. 계절 색은 지금 계절(${season}) 기준 — 위 막대에서 계절을 바꾸면 같이 바뀝니다.`}>
         <div className="grid gap-5 md:grid-cols-2">
@@ -175,10 +175,9 @@ export default function ColorPage() {
   className="transition-[filter] duration-base ease-standard"
   style={dimmed ? { filter: 'brightness(calc(1 - var(--state-dimmed)))' } : undefined}
 />`,
-            // hako-debt: state.* 비율이 Tokens.swift·Tokens.kt 로 나오지 않아 0.22 를 값으로 적었다 — 네이티브 화면이 흐리게를 쓰게 되면 비율 토큰도 내보낸다
-            swift: `// state.dimmed = 0.22 (네이티브 토큰 파일에는 아직 비율 토큰이 없음)
-figure
-  .colorMultiply(Color(white: dimmed ? 1 - 0.22 : 1))
+            // hako-debt: state.* 비율이 Tokens.kt 로는 아직 나오지 않아 Kotlin 예제만 0.22 를 값으로 적었다 — Android 토큰을 넓힐 때 함께 바꾼다
+            swift: `figure
+  .colorMultiply(Color(white: dimmed ? 1 - TenseigoState.dimmed : 1))
   .animation(TenseigoEase.standard(TenseigoDuration.base), value: dimmed)`,
             kotlin: `// state.dimmed = 0.22 — 그린 그림 위에만(SrcAtop) 검정을 이 비율로 덮는다
 val dim by animateFloatAsState(if (dimmed) 0.22f else 0f, tween(TenseigoDuration.base, easing = TenseigoEase.standard))

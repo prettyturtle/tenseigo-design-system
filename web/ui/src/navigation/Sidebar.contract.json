@@ -193,7 +193,7 @@
   },
   "platform": {
     "web": "<nav> + 묶음 <ul>, 폭 transition",
-    "swiftui": "NavigationSplitView 의 sidebar List(selection:) — 행 배경을 accentSoft 로, iPad 접힘은 columnVisibility",
+    "swiftui": "TSidebar(sections: [TSidebarSection(id:label:badge:items: [TSidebarItem(id:label:icon:count:countTone:disabled:hint:)])], value: $id 또는 defaultValue:, collapsed:, label:, onChange:, header: { }, footer: { }) — 세로 ScrollView 의 Button 줄, 고른 줄은 accentSoft 바탕 + accentStrong 글자(굵기 그대로), 누름은 TPressStyle, 폭 TenseigoComponent.Sidebar.width ↔ collapsedWidth 를 TenseigoEase.emphasized(TenseigoDuration.slow) 로. iPad 의 접고 펴기는 NavigationSplitView columnVisibility 와 함께 쓸 수 있다. NavigationSplitView 의 sidebar 칸에 두면 .navigationSplitViewColumnWidth 로 칸 폭도 막대 폭(펼침 · 접힘)에 맞추고, 접힌 막대의 항목은 포인터를 올리면 .help 로 이름을 띄운다",
     "compose": "PermanentNavigationDrawer / NavigationRail(접힘) — NavigationDrawerItem 색을 토큰으로, 폭은 animateDpAsState(emphasized)"
   }
 }

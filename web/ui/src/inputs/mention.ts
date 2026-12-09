@@ -9,29 +9,57 @@ export interface MentionRange {
   label: string;
 }
 
-// 막아 둔 글자(\x)를 먼저 먹어야 「@\[」 가 토큰으로 읽히지 않는다
-const TOKEN = /\\(.)|@\[([^\]]*)\]\(([^)]*)\)/gs;
 const escapePlain = (s: string) => s.replace(/\\/g, '\\\\').replace(/@\[/g, '@\\[');
 // 토큰 모양을 깨는 글자는 이름 · id 에서 뺀다
 const clean = (s: string, bad: RegExp) => s.replace(bad, '');
 
-/** markup → 보이는 글 + 멘션 자리 */
+/**
+ * markup → 보이는 글 + 멘션 자리. 막아 둔 글자(\x)를 먼저 먹어야 「@\[」 가 토큰으로 읽히지 않는다.
+ * 닫는 「]」 · 「)」 자리를 뒤에서 앞으로 한 번 훑어 표로 두고 읽는다 — 정규식으로 찾으면 닫히지 않은 「@[」 가 이어질 때 글 길이의 제곱만큼 느려진다(iOS TMention.parse 와 같은 규칙)
+ */
 export function parseMentions(markup: string): { text: string; mentions: MentionRange[] } {
-  let text = '';
-  let last = 0;
+  const n = markup.length;
+  const nextClose = new Int32Array(n + 2).fill(-1);
+  const nextParen = new Int32Array(n + 2).fill(-1);
+  for (let k = n - 1; k >= 0; k--) {
+    nextClose[k] = markup[k] === ']' ? k : nextClose[k + 1]!;
+    nextParen[k] = markup[k] === ')' ? k : nextParen[k + 1]!;
+  }
+  const parts: string[] = [];
   const mentions: MentionRange[] = [];
-  for (const m of markup.matchAll(TOKEN)) {
-    text += markup.slice(last, m.index);
-    last = m.index! + m[0].length;
-    if (m[1] !== undefined) {
-      text += m[1];
+  let length = 0;
+  let last = 0;
+  const push = (s: string) => {
+    parts.push(s);
+    length += s.length;
+  };
+  let i = 0;
+  while (i < n) {
+    const c = markup[i];
+    if (c === '\\' && i + 1 < n) {
+      push(markup.slice(last, i));
+      push(markup[i + 1]!);
+      i += 2;
+      last = i;
       continue;
     }
-    const label = m[2]!;
-    mentions.push({ start: text.length, end: text.length + 1 + label.length, id: m[3]!, label });
-    text += `@${label}`;
+    if (c === '@' && markup[i + 1] === '[') {
+      const labelEnd = nextClose[i + 2]!;
+      const idEnd = labelEnd !== -1 && markup[labelEnd + 1] === '(' ? nextParen[labelEnd + 2]! : -1;
+      if (idEnd !== -1) {
+        push(markup.slice(last, i));
+        const label = markup.slice(i + 2, labelEnd);
+        mentions.push({ start: length, end: length + 1 + label.length, id: markup.slice(labelEnd + 2, idEnd), label });
+        push(`@${label}`);
+        i = idEnd + 1;
+        last = i;
+        continue;
+      }
+    }
+    i += 1;
   }
-  return { text: text + markup.slice(last), mentions };
+  push(markup.slice(last));
+  return { text: parts.join(''), mentions };
 }
 
 /** 보이는 글 + 멘션 자리 → markup. 자리가 글과 맞지 않는 멘션(「@이름」 이 아님)은 글로 남긴다 */

@@ -156,8 +156,8 @@
   },
   "platform": {
     "web": "div > pre > code.code-hl (조각마다 span, style 에 --shiki-light · --shiki-dark) + CopyButton. 색 CSS(.code-hl)는 지금 문서 사이트 styles.css 에 있다. 웹만 classNames(box · text · label)로 글자·높이 클래스를 갈아 끼울 수 있다(문서 사이트의 촘촘한 코드). · follow: 새 코드가 그려진 직후(layout effect) 맨 아래에 붙어 있던 경우만 scrollTop 을 끝으로. 붙음 판정은 남은 거리 16px 미만 · lineLevel: 줄마다 flex 줄(빈 줄도 1lh 높이)",
-    "swiftui": "ScrollView(.horizontal) { Text(AttributedString) .font(TenseigoFont.mono) } + TCopyButton — 색은 서버에서 칠한 조각을 AttributedString 으로 · follow: ScrollViewReader + 마지막 줄 id 로 scrollTo, 사용자가 끌면(맨 아래에서 떨어지면) 멈춤 · lineLevel: 줄마다 배경(dangerSoft · warningSoft) 또는 textSubtle 글자",
-    "compose": "Row { Box(Modifier.horizontalScroll()) { Text(AnnotatedString, fontFamily = TenseigoFont.mono) }; TCopyButton() } · follow: LazyColumn + rememberLazyListState, 마지막 줄이 보일 때만 animateScrollToItem(끝) · lineLevel: 줄 Modifier.background(dangerSoft · warningSoft) 또는 textSubtle 글자",
+    "swiftui": "TCodeBlock(code:lang:langLabel:tokens:highlight:lineNumbers:wrapToggle:defaultWrap:copyable:minLines:follow:lineLevel:) — 줄마다 Text(AttributedString).tenseigoText(ts.type.caption, family: .mono), 줄 바꿈이 꺼져 있으면 ScrollView(.horizontal) 안에서만 굴러간다. 색은 미리 칠한 TCodeBlock.Token(_:light:dark:) 이나 Highlighter(async) — 테마에 맞는 한 벌. 오른쪽 위 TIconButton(줄 바꿈) + TCopyButton · follow: ScrollViewReader + onScrollGeometryChange 로 맨 아래에 붙어 있을 때만 마지막 줄로 scrollTo · lineLevel: 줄마다 dangerSoft · warningSoft 바탕 또는 textSubtle 글자. sensitiveCopy: true 면 복사한 글을 이 기기에만 두고 2분 뒤 지운다. follow 는 LazyVStack 에 끝의 2000 줄만 그리고, 새 줄이 그려진 다음에 맨 아래로 옮긴다. 새 색칠이 올 때까지 앞 색을 둔다. 줄 번호는 고르지 않는다(.textSelection(.disabled))",
+    "compose": "Row { Box(Modifier.horizontalScroll()) { Text(AnnotatedString, fontFamily = Tenseigo.fonts.mono) }; TCopyButton() } · follow: LazyColumn + rememberLazyListState, 마지막 줄이 보일 때만 animateScrollToItem(끝) · lineLevel: 줄 Modifier.background(dangerSoft · warningSoft) 또는 textSubtle 글자",
     "notes": [
       "앱에서는 코드 조각을 거의 쓰지 않는다 — 메인 사이트·문서용"
     ]

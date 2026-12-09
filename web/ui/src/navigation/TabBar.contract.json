@@ -211,7 +211,7 @@
   },
   "platform": {
     "web": "<nav> + <button aria-current>, 알약은 Motion layoutId",
-    "swiftui": "TabView 대신 맞춤 탭 막대: HStack 버튼 + 알약은 matchedGeometryEffect(id:in:) + .animation(snappy), 아이콘 .symbolEffect(.bounce) 또는 scaleEffect + bouncy, 다시 누름은 같은 selection 탭 감지로 ScrollViewReader.scrollTo(top)",
+    "swiftui": "TabView 대신 맞춤 탭 막대 TTabBar(items: [TTabBarItem(id:label:icon:badge: true · 3)], value: $tab, onReselect:) — HStack 같은 너비 버튼(TPressStyle) + 알약은 matchedGeometryEffect + withAnimation(snappy)(동작 줄이기면 제자리 투명도), 아이콘은 고른 순간 0.82 → 1 bouncy · 다시 누름 0.88 → 1 snappy(phaseAnimator), 배지는 .tIndicator(tone: .danger), 바탕은 .background(surface, ignoresSafeAreaEdges: .bottom), 탭 바꿈 · 다시 누름에 .tenseigoHaptic(.selection). 다시 누름은 onReselect 에서 ScrollViewReader.scrollTo(top). 라벨은 .accessibilityShowsLargeContentViewer — 큰 글자에서 길게 누르면 크게 보인다. 화면 키보드가 떠 있는 동안은 막대를 접는다(높이 0) — safeAreaInset 에 둔 막대가 키보드 위로 따라 올라오지 않고 시스템 탭 막대처럼 키보드 뒤에 남는다. 키보드는 keyboardWillChangeFrame 알림의 끝 frame 이 화면 아래 가장자리에 붙었을 때만 본다(화면 아래에 붙은 키보드 틀이 있을 때만 — 하드웨어 키보드만 쓰면 접지 않지만, 입력칸에 키보드 위 막대(inputAccessoryView)가 있으면 그 막대가 아래에 붙어 접는다. 아이패드의 떠 있는 키보드는 접지 않는다)",
     "compose": "NavigationBar 를 토큰으로 덮어씀: indicator 를 Modifier.offset(animateDpAsState(snappy)) 로 이동, 아이콘 Animatable scale(bouncy), 다시 누름은 onClick 에서 selected 비교 후 listState.animateScrollToItem(0)"
   }
 }

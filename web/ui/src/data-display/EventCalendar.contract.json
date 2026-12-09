@@ -123,7 +123,7 @@
   },
   "platform": {
     "web": "월: 주마다 CSS grid 7열 (막대는 grid-column span) · 주 · 일: 시각 눈금 + 날 칸 위에 일정 한 겹(absolute, top · height 는 hour 토큰 배수). 오늘 · 지금은 useHydrated 뒤에만",
-    "swiftui": "월: LazyVGrid(7열) 위에 주마다 막대 Overlay, 주 · 일: ScrollView 안 ZStack — 일정은 .offset(y:) · .frame(height:), DragGesture 로 옮기기(눈금에 맞춰 반올림) + .accessibilityAdjustableAction 으로 시각 옮기기, 보기 바꾸기는 Picker(.segmented)",
+    "swiftui": "TEventCalendar(label:events: Binding<[TCalendarEvent]>, view:date:today:now:timeZone:weekStartsOn:maxEventsPerDay:scrollToHour:snapMinutes:showsToolbar:editable:onEventSelect:) — editable 기본 false(웹 onEventChange 를 줄 때만 편집과 같게). 월: 주마다 7칸 위에 막대 줄(layoutSpans), 주 · 일: ScrollView 안 시간표 — 일정은 .offset(y:) · .frame(height:), DragGesture 로 옮기기 · 아래 끝 늘이기(눈금에 맞춰 반올림, 놓으면 바인딩에 쓴다) + .accessibilityAdjustableAction 으로 눈금만큼 옮기기, 보기 바꾸기는 TSegmentedControl. 끌기 대신 — 읽기 프로그램 동작으로 하루 앞 · 뒤(주 보기) · 끝 시각 눈금만큼 늦추기 · 당기기, 하드웨어 키보드는 Space 로 들고 ↑↓ 눈금 · Shift+↑↓ 끝 시각 · ←→ 하루(주 보기), Space · Return 으로 놓고 Esc 로 취소(포커스가 떠나도 취소), 들 때 · 옮길 때 · 취소할 때 알린다. 일정 사이 화살표 이동은 아직 없다 — Tab 으로 옮긴다",
     "compose": "월: 주마다 Layout 으로 7열 + 막대 줄, 주 · 일: verticalScroll 안 Box — 일정은 Modifier.offset · height, detectDragGestures 로 옮기기 + semantics { customActions(이전 · 다음 시각) }, 보기 바꾸기는 SingleChoiceSegmentedButtonRow"
   }
 }

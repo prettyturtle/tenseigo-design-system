@@ -135,10 +135,11 @@
   },
   "platform": {
     "web": "<div overflow-auto> + <table> · <caption> · <th scope> · <td>. 넘칠 때만 상자에 tabindex=0 + role=region",
-    "swiftui": "iOS 16+ Grid { GridRow { … } } + Divider — 넓으면 ScrollView(.horizontal). 머리 칸은 .accessibilityAddTraits(.isHeader)",
+    "swiftui": "TTable(caption:density:zebra:columns: [TTableColumn(_:numeric:)]) { TTableRow(header:cells:) · TTableRow { 칸 뷰 } } — Grid { GridRow { 머리 칸 .gridColumnAlignment } ; 줄들 }, 늘 ScrollView(.horizontal) 한 벌 — 좁은 표는 굴림 칸 폭까지 늘리고(Layout), 넓으면 민다. 이름(caption · label)이 없으면 「표」(tableLabel)로 읽는다. 줄무늬 · 줄 사이 선은 칸 자리(anchorPreference)로 줄을 찾아 Grid 뒤(backgroundPreferenceValue)에 그린다. 머리 칸은 .accessibilityAddTraits(.isHeader)",
     "compose": "Column { Row { … } ; HorizontalDivider() } 을 Modifier.horizontalScroll 안에 — 머리 칸은 Modifier.semantics { heading() }",
     "notes": [
-      "정렬·선택·페이지가 필요하면 백오피스 DataTable"
+      "정렬·선택·페이지가 필요하면 백오피스 DataTable",
+      "iOS 는 놓인 칸보다 넓으면 가로 밀기로만 바꾼다(ViewThatFits) — 웹처럼 긴 글 칸이 줄을 바꿔 들어맞지 못한다(hako-debt). 숫자 열(numeric)만 고정폭 숫자"
     ]
   }
 }

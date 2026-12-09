@@ -43,7 +43,7 @@ export default function CarouselPage() {
           description="손가락으로 밀면 장마다 멈춥니다. 다음 장 가장자리가 살짝 보여 넘길 수 있음을 알립니다(peek). 지금 장은 스크롤 자리로 정해져 onIndexChange 로 알려 줍니다."
           code={{
             web: `<Carousel label="이번 주 장면" slides={scenes.map((s) => <Card variant="filled" title={s.title} description={s.description} />)} index={i} onIndexChange={setI} />`,
-            swift: `TCarousel("이번 주 장면", index: $i) { ForEach(scenes) { s in TCard(s.title, description: s.description, variant: .filled) } }`,
+            swift: `TCarousel("이번 주 장면", index: $i) { ForEach(scenes) { s in TCard(variant: .filled, title: s.title, description: s.description) } }`,
             kotlin: `TCarousel(label = "이번 주 장면", count = scenes.size, index = i, onIndexChange = { i = it }) { page -> TCard(title = scenes[page].title, description = scenes[page].description, variant = CardVariant.Filled) }`,
           }}
         >

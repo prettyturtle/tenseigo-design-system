@@ -95,7 +95,8 @@ export default function IndexBarPage() {
     setCurrent(key);
   }}
 />`,
-            swift: `ScrollViewReader { proxy in
+            swift: `// snippet: partial
+ScrollViewReader { proxy in
   List { ForEach(sections) { s in Section(s.key) { … }.id(s.key) } }
     .overlay(alignment: .trailing) {
       TIndexBar(keys: kana, disabledKeys: ["や"], current: current) { key in

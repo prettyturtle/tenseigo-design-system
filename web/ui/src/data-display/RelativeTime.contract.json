@@ -59,7 +59,7 @@
   },
   "platform": {
     "web": "<time dateTime title> — 첫 그림은 사전 틀 + Intl(en-US, timeZone 고정) 날짜, 하이드레이션 뒤 상대 시간",
-    "swiftui": "Text(label) 을 TimelineView(.everyMinute) 안에 — 문구는 같은 사전 틀, Calendar(timeZone:) 로 날짜 경계",
+    "swiftui": "TRelativeTime(date:timeZone:) — Text(label) 을 TimelineView(.everyMinute) 안에, 정확한 날짜·시각은 .help. 문구는 같은 사전 틀, Calendar(identifier: .gregorian) + timeZone 으로 날짜 경계",
     "compose": "LaunchedEffect 로 1분마다 now 를 갱신해 Text(label) — 문구는 같은 사전 틀, ZoneId 로 날짜 경계",
     "notes": [
       "상대 시간 계산은 lib/relativeTime 한 곳 — AuditLog 와 같은 글자"

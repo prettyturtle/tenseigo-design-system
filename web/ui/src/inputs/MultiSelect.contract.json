@@ -108,7 +108,7 @@
   },
   "platform": {
     "web": "<button role=combobox> 또는 찾기면 <input role=combobox> + 칸 옆 최상위 층(popover)의 <ul role=listbox aria-multiselectable>, 태그는 Tag. wrapTags 면 칸이 flex-wrap 으로 자란다(최소 높이는 칸 높이)",
-    "swiftui": "TextField 상자 모양 라벨 + .sheet 의 List(selection: Set) — 칸 안 태그는 Tag 뷰, 찾기는 .searchable. wrapTags 는 태그를 흐름 배치(Layout 으로 줄바꿈)해 칸 높이를 늘린다 — disabled 여도 태그는 보이고 × 만 없다",
+    "swiftui": "TMultiSelect(_:hideLabel:options:selection:presentation:searchable:max:maxTags:wrapTags:tagTone:placeholder:emptyText:leadingIcon:help:status:reserveHelp:) — 입력칸 모양 상자(누르면 열림) 안의 TTag(× 는 따로 누름) + 칸 아래 목록(TPopover 의 칸 겹침 — 칸 앞쪽에 붙고 폭은 칸 폭 이상 내용만큼, 투명도 + 4pt 로 열림) · .tSheet 안의 목록(열린 채 여러 칸을 고른다, 찾기 칸 선택). wrapTags 는 TFlowLayout 으로 줄을 바꿔 칸 높이를 늘린다 — disabled 여도 태그는 보이고 × 만 없다. 찾기 칸은 TTextField(.search) 로, 입력기 조합이 끝난 글자로만 좁힌다(onSettle). 최대 개수는 목록에 있는 고른 값으로 센다(칸의 수 · 도움말과 같은 기준). 열린 동안은 연 때의 갈래(팝오버 · 시트)를 지킨다. 칸은 「N개 선택됨」 뒤에 펼침 · 접힘을 읽는다(웹 aria-expanded)",
     "compose": "ExposedDropdownMenuBox + 상자 모양 BasicTextField(readOnly) + DropdownMenu 의 Checkbox 줄 — 칸 안 태그는 Tag(InputChip). wrapTags 는 FlowRow 로 줄을 바꿔 칸 높이를 늘린다 — disabled 여도 태그는 보이고 × 만 없다"
   }
 }

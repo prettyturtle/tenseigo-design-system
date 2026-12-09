@@ -487,7 +487,7 @@ export default function ChatThreadPage() {
   ]}
   composer={<ChatComposer lang="ko" label="메시지" onSend={send} />}
 />`,
-            swift: `TChatThread(messages: messages, plain: true, label: "지민과 대화") {
+            swift: `TChatThread(messages: messages, label: "지민과 대화", plain: true) {
   TChatComposer(text: $draft, label: "메시지", lang: .ko, onSend: send)
 }
 // 한 말: TChatMessage(id: "2", side: .me, line: "좋아", time: "오전 8:05",
@@ -521,7 +521,7 @@ export default function ChatThreadPage() {
     { id: '3', side: 'me', line: typed, plainRuby: false },                     // 학습자가 친 글은 { } 그대로
   ]}
 />`,
-            swift: `TChatThread(messages: messages, plain: true, plainRuby: true, label: "튜터와 대화")
+            swift: `TChatThread(messages: messages, label: "튜터와 대화", plain: true, plainRuby: true)
 // 일본어 대사: TChatMessage(id: "2", side: .other, name: "튜터", line: "わたしの{名前|なまえ}はミンジです。",
 //   pron: "[와타시노 나마에와 민지데스]", meaning: "제 이름은 민지예요.", continued: true, plain: false)
 // 학습자가 친 글: TChatMessage(id: "3", side: .me, line: typed, plainRuby: false)`,
@@ -645,15 +645,24 @@ export default function ChatThreadPage() {
 }`,
             swift: `// className · data 는 웹 전용 — 네이티브는 행을 꾸미는 자리
 TChatThread(messages: messages, plain: true, rowModifier: { message, row in
-  row.padding(message.id == foundID ? TenseigoSpace.s2 : 0)
-     .background(message.id == foundID ? TenseigoColor.surface2 : .clear, in: RoundedRectangle(cornerRadius: TenseigoRadius.md))
+  // 줄 높이를 바꾸지 않게 바탕만 바깥으로 넓힌다(높이를 바꾸는 꾸밈은 처음 그릴 때부터 줄 것)
+  row.background {
+    RoundedRectangle(cornerRadius: TenseigoRadius.md).fill(message.id == foundID ? ts.colors.surface2 : .clear).padding(-TenseigoSpace.s2)
+  }
 })`,
             kotlin: `// className · data 는 웹 전용 — 네이티브는 행을 꾸미는 자리
+val found = Tenseigo.colors.surface2
 TChatThread(
   messages = messages,
   plain = true,
   rowModifier = { message ->
-    if (message.id == foundId) Modifier.background(TenseigoColor.surface2, RoundedCornerShape(TenseigoRadius.md)).padding(TenseigoSpace.s2) else Modifier
+    // 줄 높이를 바꾸지 않게 바탕만 바깥으로 넓혀 그린다(높이를 바꾸는 꾸밈은 처음 그릴 때부터 줄 것)
+    Modifier.drawBehind {
+      if (message.id == foundId) {
+        val out = TenseigoSpace.s2.toPx()
+        drawRoundRect(found, Offset(-out, -out), Size(size.width + out * 2, size.height + out * 2), CornerRadius(TenseigoRadius.md.toPx()))
+      }
+    }
   },
 )`,
           }}
@@ -674,9 +683,11 @@ TChatThread(
       : { id: job.id, side: 'other', name: '튜터', line: '', transient: true, footer: <Skeleton lines={3} /> },
   ]}
 />`,
-            swift: `TChatThread(messages: messages + [jobRow], otherStyle: .text, animateNew: true)
-// 뼈대 줄: TChatMessage(id: job.id, side: .other, name: "튜터", line: "", transient: true,
-//   footer: { TSkeleton(lines: 3) }) — 끝나면 같은 id 로 transient 없이 결과를 넣는다`,
+            swift: `TChatThread(messages: messages + [
+  // 기다리는 동안 맨 끝 뼈대 줄 — 받아 쓴 말은 그 앞(messages)에 붙인다
+  TChatMessage(id: job.id, side: .other, name: "튜터", line: "", transient: true, footer: AnyView(TSkeleton(lines: 3))),
+], otherStyle: .text, animateNew: true)
+// 끝나면 같은 id 로 transient 없이 결과를 넣는다 — TChatMessage(id: job.id, side: .other, name: "튜터", line: result)`,
             kotlin: `TChatThread(messages = messages + jobRow, otherStyle = TChatOtherStyle.Text, animateNew = true)
 // 뼈대 줄: TChatMessage(id = job.id, side = Other, name = "튜터", line = "", transient = true,
 //   footer = { TSkeleton(lines = 3) }) — 끝나면 같은 id 로 transient 없이 결과를 넣는다`,
@@ -699,21 +710,21 @@ TChatThread(
   }
 />`,
             swift: `// 같은 일: ScrollView 는 화면 폭 그대로, 안쪽 말 묶음만 폭을 제한해 가운데로
-// TenseigoSheet.maxWidth 는 네이티브 토큰 내보내기와 함께 따라올 이름
-TChatThread(messages: messages, contentMaxWidth: TenseigoSheet.maxWidth) {
+// 안 주면 sheet.maxWidth — SwiftUI 는 처음부터 이 폭의 가운데 열로 그려 왔다
+TChatThread(messages: messages, contentMaxWidth: TenseigoComponent.Sheet.maxWidth) {
   TChatComposer(text: $draft, onSend: send)
-    .frame(maxWidth: TenseigoSheet.maxWidth)
+    .frame(maxWidth: TenseigoComponent.Sheet.maxWidth)
 }
-// 부품 안: ScrollView { LazyVStack { … }.frame(maxWidth: contentMaxWidth).frame(maxWidth: .infinity) }`,
+// 부품 안: ScrollView { VStack { … }.frame(maxWidth: contentMaxWidth).frame(maxWidth: .infinity) }`,
             kotlin: `// 같은 일: LazyColumn 은 화면 폭 그대로, 아이템만 폭을 제한해 가운데로
-// TenseigoSheet.maxWidth 는 네이티브 토큰 내보내기와 함께 따라올 이름
+// sheetMaxWidth 는 앱이 둔 sheet.maxWidth 값 — Compose 토큰 내보내기에는 아직 부품 토큰이 없다
 TChatThread(
   messages = messages,
-  contentMaxWidth = TenseigoSheet.maxWidth,
+  contentMaxWidth = sheetMaxWidth,
   composer = {
     TChatComposer(
       value = draft, onValueChange = { draft = it }, onSend = ::send,
-      modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = TenseigoSheet.maxWidth),
+      modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = sheetMaxWidth),
     )
   },
 )

@@ -118,7 +118,7 @@ export default function SwipeActionsPage() {
       Button("삭제", systemImage: "trash", role: .destructive) { remove(w) }
       Button("보관", systemImage: "archivebox") { archive(w) }
     }
-    .swipeActions(edge: .leading) { Button("고정", systemImage: "pin") { pin(w) }.tint(TenseigoColor.accentStrong) }
+    .swipeActions(edge: .leading) { Button("고정", systemImage: "pin") { pin(w) }.tint(ts.colors.accentStrong) }
     .contextMenu { Button("삭제", role: .destructive) { remove(w) }; Button("보관") { archive(w) }; Button("고정") { pin(w) } }
 }`,
             kotlin: `LazyColumn {
@@ -161,16 +161,16 @@ export default function SwipeActionsPage() {
     ))}
   </List>
 </SwipeGroup>`,
-            swift: `List(convos) { c in
-  TListItem(c.title) { open(c) }
-    .listRowBackground(c.id == current ? TenseigoColor.accentSoft : TenseigoColor.surface)
-    .accessibilityAddTraits(c.id == current ? .isSelected : [])
+            swift: `// 고른 줄은 TListItem 이 행 전체(밀면 함께 밀림)에 고른 바탕을 깔고 「선택됨」으로 읽힌다 — 줄마다 같은 꼴
+List {
+  TListItem("편의점에서 길 묻기", selected: current == "c1") { open("c1") }
     .swipeActions(edge: .trailing) {
-      Button("삭제", systemImage: "trash", role: .destructive) { remove(c) }
-      Button("이름 수정", systemImage: "pencil") { rename(c) }
+      Button("삭제", systemImage: "trash", role: .destructive) { remove("c1") }
+      Button("이름 수정", systemImage: "pencil") { rename("c1") }
     }
-    .contextMenu { Button("삭제", role: .destructive) { remove(c) }; Button("이름 수정") { rename(c) } }
-}`,
+    .contextMenu { Button("삭제", role: .destructive) { remove("c1") }; Button("이름 수정") { rename("c1") } }
+}
+.listStyle(.plain)`,
             kotlin: `LazyColumn {
   items(convos, key = { it.id }) { c ->
     TSwipeActions(

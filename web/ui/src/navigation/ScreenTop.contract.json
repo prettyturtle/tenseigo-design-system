@@ -33,7 +33,7 @@
   },
   "platform": {
     "web": "flex(글 칸 flex-1 min-w-0 + 그림 shrink-0), 가장자리 px space.5 · 위아래 space.6",
-    "swiftui": "VStack(alignment: .leading) { HStack { VStack(텍스트) Spacer() art } bottom } .padding(.horizontal, space.5) — 제목 .accessibilityAddTraits(.isHeader)",
-    "compose": "Column { Row(verticalAlignment = CenterVertically) { Column(Modifier.weight(1f)) art } bottom } + padding(horizontal = space.5), 제목 semantics { heading() }"
+    "swiftui": "VStack(alignment: .leading) { HStack { VStack(텍스트) Spacer() art } bottom } .padding(.horizontal, TenseigoSpace.s5) — 제목 .accessibilityAddTraits(.isHeader)",
+    "compose": "Column { Row(verticalAlignment = CenterVertically) { Column(Modifier.weight(1f)) art } bottom } + padding(horizontal = TenseigoSpace.s5), 제목 semantics { heading() }"
   }
 }

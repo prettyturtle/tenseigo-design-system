@@ -91,7 +91,7 @@
   },
   "platform": {
     "web": "span(grid) 안에 AnimatePresence 로 상태별 그림을 같은 칸(col/row 1)에 겹쳐 투명도 전환",
-    "swiftui": "ZStack { art(state).id(state).transition(.opacity) }.animation(reduceMotion ? nil : .easeInOut(duration: base), value: state). label 이 없으면 .accessibilityHidden(true)",
+    "swiftui": "TCharacterReaction(state: TCharacterReactionState, label:) { state in 그림 } — ZStack { art(state).id(state).transition(.opacity) }.animation(reduceMotion ? nil : TenseigoEase.standard(TenseigoDuration.base), value: state). label 이 없으면 .accessibilityHidden(true)",
     "compose": "Crossfade(targetState = state, animationSpec = if (reduced) snap() else tween(base, easing = standard)) { art(it) }. label 이 없으면 Modifier.clearAndSetSemantics {}"
   }
 }

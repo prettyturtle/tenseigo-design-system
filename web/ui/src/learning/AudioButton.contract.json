@@ -280,7 +280,7 @@
   },
   "platform": {
     "web": "src → HTMLAudioElement (playbackRate 로 천천히). src 없으면 표시 전용, 부모가 재생. 천천히 글자는 useLearnText().audioSlow, lang 은 글자가 내장 사전 글자와 같으면 그 사전 언어(ko · ja), 앱이 넘긴 글자면 화면 언어 태그(UiTextProvider 의 언어 태그). lang 이 일본어일 때만 일본어 글꼴",
-    "swiftui": "AVPlayer(url: src); rate = slowRate. 상태는 @Binding playing. 파형은 Capsule × n 의 scaleEffect(y:) 를 .repeatForever(autoreverses: true) 로. 천천히 글자는 ts.messages.learn.audioSlow (ko 「천천히」 · ja 「ゆっくり」), 글자의 언어(AttributedString 의 languageIdentifier — VoiceOver 발음)는 글자가 내장 사전 글자와 같으면 그 사전 언어(ko · ja), 앱이 넘긴 글자면 화면 언어 태그 — 글자를 일본어로 고정하지 않는다. 언어가 일본어일 때만 일본어 글꼴",
+    "swiftui": "TAudioButton(src: URL?, slowSrc:, slowRate:, playing: $playing(TAudioButtonPlaying), size:, slow:, wave:, loading:, onError:) — src 를 주면 AVPlayer(playImmediately(atRate: slowRate)) 로 재생하고 timeControlStatus 로 받는 중, AVPlayerItem.status KVO(.failed) · 끝 · 실패 알림으로 멈춤 · 「다시 듣기」. 기다림 표시는 .task(id: 기다림) 으로 fast 뒤(바뀌면 취소). 사라지면 멈춤 상태로, 재생 중 src 가 바뀌면 다시 재생. 파형은 Capsule × n 의 scaleEffect(y:) 를 keyframeAnimator(repeating: true) 로(천천히면 두 배 느리게, 동작 줄이기는 전체 투명도 숨쉬기). https · file 주소만 재생하고 그 밖은 실패로(「다시 듣기」 · onError). 소리 세션 범주는 앱 몫. 천천히 글자는 ts.messages.learn.audioSlow(ko 「천천히」 · ja 「ゆっくり」) — 글자의 언어(AttributedString.languageIdentifier, VoiceOver 발음)는 그 글자가 든 내장 사전의 언어, 아니면 화면 언어(TAudioButton.slowLanguage). 언어가 일본어일 때만 일본어 글꼴.",
     "compose": "ExoPlayer(MediaItem.fromUri(src)); setPlaybackSpeed(slowRate). 파형은 rememberInfiniteTransition().animateFloat 로 graphicsLayer { scaleY }. 천천히 글자는 사전의 audioSlow, 글자의 언어(AnnotatedString LocaleSpan · semantics)는 글자가 내장 사전 글자와 같으면 그 사전 언어(ko · ja), 앱이 넘긴 글자면 화면 언어 태그. 언어가 일본어일 때만 일본어 글꼴"
   }
 }

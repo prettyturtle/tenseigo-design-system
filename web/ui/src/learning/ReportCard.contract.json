@@ -175,7 +175,7 @@
   },
   "platform": {
     "web": "Motion scaleX (origin left). 다시 채우기는 key 를 바꿔 새로 그림",
-    "swiftui": "HStack(spacing 4) { ForEach(1...5) { RoundedRectangle.fill(surface2).overlay(alignment: .leading) { fill.scaleEffect(x: on ? 1 : 0, anchor: .leading) } } }. 편집은 .accessibilityAdjustableAction + DragGesture(minimumDistance: 0)",
+    "swiftui": "TReportCard(rows: [TReportCard.Row(subject:label:grade:)], legend:, onGradeChange:, replay:, animate:) — HStack(spacing: TenseigoSpace.s1) { ForEach(1...5) { RoundedRectangle.fill(surface2).overlay(alignment: .leading) { fill.scaleEffect(x: on ? 1 : 0, anchor: .leading) } } }, 칸 · 줄마다 fast/2 늦춤(slow · emphasized). 편집은 .accessibilityAdjustableAction + DragGesture(minimumDistance: 0), 바꿀 때 .sensoryFeedback(.selection)",
     "compose": "Row { repeat(5) { Box(Modifier.drawBehind { drawRect(width = size.width * progress) }) } }. 편집은 Modifier.pointerInput(detectHorizontalDragGestures) + semantics { setProgress }"
   }
 }

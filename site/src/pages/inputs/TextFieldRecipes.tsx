@@ -277,7 +277,8 @@ export function TextFieldRecipes() {
   <TextField variant="search" label="도로명, 건물명, 지번" value={q} onValueChange={setQ} />
   <List variant="plain">{results.map((a) => <ListItem title={a.road} description={a.zip} onPress={() => choose(a)} />)}</List>
 </Sheet>`,
-          swift: `TRadioGroup("배송지", variant: .card, options: saved, value: $pick)
+          swift: `// snippet: partial
+TRadioGroup("배송지", variant: .card, options: saved, value: $pick)
 if pick == "new" {
   TField("주소") {
     HStack { TTextField("주소", hideLabel: true, value: .constant(address), readOnly: true); TButton("주소 찾기", variant: .secondary) { open = true } }
@@ -306,11 +307,12 @@ if (open) TSheet(title = "주소 찾기", onRequestClose = { open = false }) { T
   disabled={expired} status={expired ? 'error' : status} help={help} />
 <Button size="sm" variant="secondary" onClick={send}>인증번호 다시 받기</Button>
 남은 시간 <Countdown key={sentAt} target={sentAt + 3 * 60_000} label="인증 남은 시간" onComplete={() => setExpired(true)} />`,
-          swift: `TTextField("인증번호", variant: .code(length: 6), value: $code, help: help, status: expired ? .error : status, onComplete: verify)
+          swift: `TTextField("인증번호", variant: .code, value: $code, help: help, status: expired ? .error : status, length: 6, onComplete: verify)
   .disabled(expired)
 HStack {
   TButton("인증번호 다시 받기", variant: .secondary, size: .sm, action: send)
-  Text("남은 시간 ") + TCountdown(target: sentAt + 180, label: "인증 남은 시간") { expired = true }
+  Text("남은 시간")
+  TCountdown(target: sentAt + 180, label: "인증 남은 시간") { expired = true }
 }`,
           kotlin: `TTextField(label = "인증번호", variant = TextFieldVariant.Code(length = 6), value = code, onValueChange = { code = it },
   onComplete = ::verify, enabled = !expired, status = if (expired) FieldStatus.Error else status, help = help)
@@ -330,7 +332,7 @@ Row {
           web: `<TextField variant="password" label="새 비밀번호" value={pw} onValueChange={setPw} capsLockHint autoComplete="new-password" />
 <Checklist title="비밀번호 규칙" items={rules.map((r) => ({ id: r.id, label: r.label, done: r.test(pw) }))} />`,
           swift: `TTextField("새 비밀번호", variant: .password, value: $pw, capsLockHint: true).textContentType(.newPassword)
-TChecklist("비밀번호 규칙", items: rules.map { TChecklistItem(id: $0.id, label: $0.label, done: $0.test(pw)) })`,
+TChecklist(title: "비밀번호 규칙", items: rules.map { TChecklistItem(id: $0.id, label: $0.label, done: $0.test(pw)) })`,
           kotlin: `TTextField(label = "새 비밀번호", variant = TextFieldVariant.Password, value = pw, onValueChange = { pw = it }, capsLockHint = true)
 TChecklist(title = "비밀번호 규칙", items = rules.map { TChecklistItem(id = it.id, label = it.label, done = it.test(pw)) })`,
         }}

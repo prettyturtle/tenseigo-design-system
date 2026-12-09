@@ -14,6 +14,11 @@ describe('phoneDigits — 숫자만, 자리 수 한도', () => {
     expect(phoneDigits('0101234567899')).toBe('01012345678');
     expect(phoneDigits('0507123456789')).toBe('050712345678');
   });
+  it('전각 숫자(일본어 입력기)는 반각으로 — iOS TPhoneField 와 같게', () => {
+    expect(phoneDigits('０１０－１２３４－５６７８')).toBe('01012345678');
+    expect(formatKrPhone('０２１２３４５６７')).toBe('02-123-4567');
+    expect(isValidKrPhone('０１０１２３４５６７８', { mobileOnly: true })).toBe(true);
+  });
 });
 
 describe('formatKrPhone — 치는 동안에도 하이픈', () => {

@@ -224,7 +224,7 @@
   },
   "platform": {
     "web": "Motion layoutId (FLIP) · 빈 칸은 같은 글자를 visibility:hidden 으로 그려 크기 일치. size 는 속성 > WordTileGroup 컨텍스트(AnswerLine 이 건넴) > md. sm 무리에 후리가나가 있으면 후리가나 없는 조각은 읽기 자리에 보이지 않는 전각 빈칸(U+3000)을 둔다",
-    "swiftui": "조각 .matchedGeometryEffect(id: tile.id, in: namespace). 빈 칸은 같은 Text 를 .hidden() 으로 그린 뒤 .background(surface2) — 크기를 재지 않고 맞춘다. size 는 TWordTileSize(.md · .sm) — TAnswerLine 은 .environment 로 무리 전체에 건넨다. sm 무리에 후리가나가 있으면 후리가나 없는 조각도 같은 글꼴의 읽기 줄을 .hidden() 으로 둔다 (Dynamic Type 에서 높이가 같다)",
+    "swiftui": "TWordTile(text:, label:, pron:, empty:, state: TWordTileState) { onPress } — 두께는 뒤에 깐 같은 모양을 offset(y: depth), 누르면 ButtonStyle 의 isPressed 로 offset(y: depth) 내려앉음(동작 줄이기는 제자리 + 투명도 pressOpacityReduced). 채점된 조각은 .disabled. 빈 칸은 같은 내용을 .hidden() 으로 그린 뒤 .background(surface2) — 크기를 재지 않고 맞춘다. 날아가기는 부르는 쪽이 .matchedGeometryEffect(id:in:). size 는 TWordTileSize(.md · .sm) — TAnswerLine 은 .environment 로 무리 전체에 건넨다. sm 무리에 후리가나가 있으면 후리가나 없는 조각도 같은 글꼴의 읽기 줄을 .hidden() 으로 둔다 (Dynamic Type 에서 높이가 같다)",
     "compose": "SharedTransitionLayout { Modifier.sharedElement(rememberSharedContentState(tile.id)) }. 빈 칸은 같은 Text 를 Modifier.alpha(0f) 로 그려 크기 일치. size 는 TWordTileSize(Md · Sm) — TAnswerLine 은 CompositionLocal 로 무리 전체에 건넨다. sm 무리에 후리가나가 있으면 후리가나 없는 조각도 읽기 줄을 alpha(0f) 로 둔다 (글자 크기 설정에서 높이가 같다)"
   }
 }

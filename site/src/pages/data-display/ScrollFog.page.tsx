@@ -41,12 +41,12 @@ export default function ScrollFogPage() {
   </div>
 </ScrollFog>`,
             swift: `TScrollFog {
-  HStack(spacing: .tSpace2) {
+  HStack(spacing: TenseigoSpace.s2) {
     ForEach(topics, id: \\.self) { TChip($0, variant: .filter) }
   }
 }`,
             kotlin: `TScrollFog {
-  Row(horizontalArrangement = Arrangement.spacedBy(TSpace.s2)) {
+  Row(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s2)) {
     topics.forEach { TChip(text = it, variant = TChipVariant.Filter) }
   }
 }`,
@@ -69,12 +69,12 @@ export default function ScrollFogPage() {
   </div>
 </ScrollFog>`,
             swift: `TScrollFog(fade: .lg) {
-  HStack(spacing: .tSpace2) {
+  HStack(spacing: TenseigoSpace.s2) {
     ForEach(topics, id: \\.self) { TChip($0, variant: .filter) }
   }
 }`,
             kotlin: `TScrollFog(fade = FogFade.Lg) {
-  Row(horizontalArrangement = Arrangement.spacedBy(TSpace.s2)) {
+  Row(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s2)) {
     topics.forEach { TChip(text = it, variant = TChipVariant.Filter) }
   }
 }`,

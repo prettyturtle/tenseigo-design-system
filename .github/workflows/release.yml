@@ -72,7 +72,7 @@ jobs:
         run: |
           fail() { echo "::error::$1"; git diff --cached --no-renames --stat; exit 1; }
           D='git diff --cached --no-renames --no-ext-diff --no-textconv'
-          outside=$($D --name-only | grep -Ev '^(\.changeset/[^/]+\.md|(tokens|web/[^/]+)/(package\.json|CHANGELOG\.md)|site/src/changelog/entries\.ts)$' || true)
+          outside=$($D --name-only | grep -Ev '^(\.changeset/[^/]+\.md|(tokens|web/[^/]+)/(package\.json|CHANGELOG\.md)|site/src/changelog/entries\.ts|README\.md|site/src/pages/foundations/GettingStarted\.page\.tsx)$' || true)
           [ -z "$outside" ] || fail "버전 올리기가 바꾸지 않는 파일이 바뀌었습니다: $outside"
           added=$($D --name-only --diff-filter=d -- .changeset || true)
           [ -z "$added" ] || fail "changeset 은 지워지기만 해야 합니다: $added"
@@ -87,6 +87,13 @@ jobs:
           [ "$(body '*package.json' | grep -c '^+')" = "$(body '*package.json' | grep -c '^-')" ] || fail "package.json 에 줄이 더해지거나 빠졌습니다"
           log=$(body site/src/changelog/entries.ts | grep -Ev "^[+-][[:space:]]*(version: (NEXT|'[0-9]+\.[0-9]+\.[0-9]+'),|date: '[0-9]{4}-[0-9]{2}-[0-9]{2}',)$" || true)
           [ -z "$log" ] || fail "변경 기록에서 번호 · 날짜 밖이 바뀌었습니다: $log"
+          # README · 시작하기 페이지는 Swift 설치 예시의 판 숫자만 — 숫자를 지운 +/- 줄이 짝을 이뤄야 한다
+          PIN='\.upToNextMinor\(from: "[0-9]+\.[0-9]+\.0"\)'
+          docs=$(body README.md site/src/pages/foundations/GettingStarted.page.tsx)
+          nopin=$(printf '%s\n' "$docs" | grep -v '^$' | grep -Ev "$PIN" || true)
+          [ -z "$nopin" ] || fail "README · 시작하기 페이지에서 Swift 설치 예시 밖이 바뀌었습니다: $nopin"
+          unpaired=$(printf '%s\n' "$docs" | grep -v '^$' | sed -E "s/$PIN/PIN/; s/^[+-]//" | sort | uniq -u)
+          [ -z "$unpaired" ] || fail "Swift 설치 예시에서 판 숫자 밖이 바뀌었습니다: $unpaired"
       - id: commit
         run: |
           git config user.name 'github-actions[bot]'

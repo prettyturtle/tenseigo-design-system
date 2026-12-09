@@ -60,7 +60,7 @@ export default function CascaderPage() {
       <PageHeader meta={meta} importLine="import { Cascader } from '@tenseigo/ui/inputs/Cascader';" />
       <Section title="예제">
         <Example
-          description="칸을 누르면 고른 경로의 마지막 목록에 포커스가 갑니다. 목록에서 칸을 짚으면 그 자식이 바로 오른쪽에 보이고, 끝 칸을 누르면 고르고 닫힙니다."
+          description="칸을 누르면 고른 경로의 마지막 목록에 포커스가 갑니다. 목록에서 칸을 짚으면 그 자식이 바로 오른쪽에 보이고, 끝 칸을 누르면 고르고 닫힙니다. 앱은 넓은 화면(아이패드 · 맥)에서 칸에 붙는 팝오버로, 휴대폰에서 아래 시트로 엽니다."
           code={{
             web: `const [path, setPath] = useState<string[]>([]);
 <Cascader

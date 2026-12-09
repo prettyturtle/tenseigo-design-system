@@ -212,7 +212,9 @@ TIconButton(label = "단어장에 저장", icon = TIcons.Bookmark, defaultPresse
 <ThemeToggle size="lg" />`,
             swift: `import TenseigoUI
 
-TThemeToggle(size: .lg)`,
+@State private var dark = false  // 앱이 저장한 밝기 설정으로 시작한다
+
+TThemeToggle(isDark: $dark, size: .lg)`,
             kotlin: `import app.tenseigo.ui.TThemeToggle
 
 TThemeToggle(size = TThemeToggleSize.Lg)`,
@@ -241,16 +243,21 @@ const { themeMode, setThemeMode } = useTheme();
     { value: 'dark', label: '다크' },
   ]} />`,
             swift: `@AppStorage("themeMode") private var themeMode = "system"
+@Environment(\\.tenseigo) private var ts // 지금 보이는 밝기(ts.theme) — 앱 루트의 .tenseigo 아래 화면(설정 화면)에서 읽는다. 루트 자신이 읽으면 늘 밝게다
 
+// 설정 화면
 TSegmentedControl("화면 모드", options: [
   TSegmentOption(value: "system", label: "시스템 설정"),
   TSegmentOption(value: "light", label: "라이트"),
   TSegmentOption(value: "dark", label: "다크"),
 ], value: $themeMode)
 
+// 설정 화면의 테마 버튼 — 지금 보이는 밝기를 보여 주고, 누르면 그 반대로 고정한다
+TThemeToggle(isDark: Binding(get: { ts.theme == .dark }, set: { themeMode = $0 ? "dark" : "light" }))
+
 // 앱 루트 — nil 이면 기기 설정을 따라간다(SwiftUI 기본)
 ContentView()
-  .preferredColorScheme(themeMode == "light" ? .light : themeMode == "dark" ? .dark : nil)`,
+  .tenseigo(theme: themeMode == "light" ? .light : themeMode == "dark" ? .dark : nil)`,
             kotlin: `// 앱 설정 저장소(DataStore 등)에 둔다
 var themeMode by rememberSaveable { mutableStateOf("system") }
 
@@ -285,7 +292,9 @@ const initial = parseThemeCookie((await cookies()).get(COOKIE.name)?.value);
             swift: `// 앱은 서버가 먼저 그리지 않아 맞출 일이 없다 — 저장된 설정으로 바로 그린다
 import TenseigoUI
 
-TThemeToggle(size: .sm)`,
+@State private var dark = false
+
+TThemeToggle(isDark: $dark, size: .sm)`,
             kotlin: `// 앱은 서버가 먼저 그리지 않아 맞출 일이 없다 — 저장된 설정으로 바로 그린다
 import app.tenseigo.ui.TThemeToggle
 
@@ -334,10 +343,10 @@ TThemeToggle(size = TThemeToggleSize.Sm)`,
       .item(value: "type", label: "직접 입력", icon: TIcon.penLine),
       .item(value: "photo", label: "사진에서 가져오기", icon: TIcon.camera),
       .item(value: "scene", label: "장면에서 가져오기", icon: TIcon.clapperboard),
-    ], isPresented: $open, onSelect: { go($0) },
+    ], onSelect: { go($0) },
     trigger: { toggle in
       TIconButton("단어 추가", icon: open ? TIcon.x : TIcon.plus, variant: .filled, size: .lg) { toggle() }
-        .tShadow(.elevation3)
+        .shadow(color: .black.opacity(ts.elevation[2].opacity), radius: ts.elevation[2].blur / 2, y: ts.elevation[2].y)
     })
   .padding(16)
 }`,
@@ -351,7 +360,7 @@ TThemeToggle(size = TThemeToggleSize.Sm)`,
     modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
     trigger = { toggle ->
       TIconButton(label = "단어 추가", icon = if (open) TIcons.X else TIcons.Plus, variant = TIconButtonVariant.Filled,
-        size = TIconButtonSize.Lg, modifier = Modifier.shadow(Tenseigo.elevation.e3, CircleShape), onPress = toggle)
+        size = TIconButtonSize.Lg, modifier = Modifier.shadow(elevation = Tenseigo.elevation[2].blur / 2, shape = CircleShape, ambientColor = Color.Black.copy(alpha = Tenseigo.elevation[2].opacity), spotColor = Color.Black.copy(alpha = Tenseigo.elevation[2].opacity)), onPress = toggle)
     })
 }`,
           }}
@@ -408,7 +417,8 @@ const choose = (next, on) => { setVote(on ? next : null); if (on) announce('의�
   <IconButton label="도움이 안 됐어요" icon={ThumbsDown} variant="outline" size="sm"
     pressed={vote === 'down'} onPressedChange={(on) => choose('down', on)} fillWhenPressed pop />
 </div>`,
-            swift: `@State private var vote: Vote? = nil
+            swift: `// snippet: partial
+@State private var vote: Vote? = nil
 
 HStack {
   Text("도움이 됐나요?")

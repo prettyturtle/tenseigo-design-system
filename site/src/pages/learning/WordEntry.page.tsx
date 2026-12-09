@@ -90,7 +90,8 @@ export default function WordEntryPage() {
             web: `<List header="이번 학기">
   {words.map((w) => <WordEntry key={w.id} {...w} />)}
 </List>`,
-            swift: `TList(header: "이번 학기") {
+            swift: `// snippet: partial
+TList(header: "이번 학기") {
   ForEach(words) { TWordEntry($0) }
 }`,
             kotlin: `TList(header = "이번 학기") {
@@ -138,13 +139,9 @@ export default function WordEntryPage() {
             swift: `// 표현 · 예문의 VoiceOver 언어는 AttributedString 의 languageIdentifier 로 단다 (.environment(\\.locale) 로는 바뀌지 않는다)
 func english(_ s: String) -> AttributedString { var a = AttributedString(s); a.languageIdentifier = "en"; return a }
 
-TList(header: "표현 \\(cards.count)개") {
-  ForEach(cards) { c in
-    TWordEntry(word: c.front, meaning: c.back, pos: c.pos, lang: "en",
-      playing: Binding(get: { speech.state(of: c.id) }, set: { speech.play(c.id, c.front, $0, voice: "en-US") }),
-      footer: { if let e = c.example { Text(english(e)) } })
-  }
-}`,
+TWordEntry(word: "break the ice", meaning: "어색한 분위기를 깨다", pron: "[브레이크 디 아이스]", pos: "관용구", lang: "en",
+  playing: Binding(get: { speech.state(of: id) }, set: { speech.play(id, "break the ice", $0, voice: "en-US") }),
+  footer: { Text(english("He told a joke to break the ice.")) })`,
             kotlin: `TList(header = "표현 \${cards.size}개") {
   cards.forEach { c ->
     TWordEntry(word = c.front, meaning = c.back, pos = c.pos, lang = "en",

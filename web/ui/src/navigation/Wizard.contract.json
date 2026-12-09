@@ -153,7 +153,7 @@
   },
   "platform": {
     "web": "Steps + section + Button(BottomCTA). 검사는 step.validate 또는 내용 안 useWizardValidation(fn)",
-    "swiftui": "VStack { TSteps(current:); TabView(selection: $current) 대신 switch current { … } } + TBottomCTA — 다음을 누르면 await step.validate() 후 current += 1, AccessibilityFocusState 로 제목에",
+    "swiftui": "TWizard(steps: [TWizardStep(id:label:validate:) { 내용 }], current: $current, actions: .inline · .bottom, onFinish:) — VStack { TSteps(current:); 단계 제목(.isHeader · .accessibilityFocused); 내용 } + 버튼 줄(TButton) 또는 .safeAreaInset(edge: .bottom) { TBottomCTA } — 다음을 누르면 await step.validate() 후 current += 1, 바뀌면 AccessibilityFocusState 로 제목에 + AccessibilityNotification.Announcement(wizardProgress). actions: .bottom 은 화면 몸체에 둔다 — 내용을 화면 높이로 늘려 위에 붙이고(.frame(maxHeight: .infinity, alignment: .top)) 버튼은 safeAreaInset 의 TBottomCTA",
     "compose": "Column { TSteps(current); when (current) { … } } + TBottomCTA — 다음을 누르면 scope.launch { if (step.validate()) current++ }, 제목에 FocusRequester",
     "notes": [
       "앱은 보통 actions=bottom(BottomCTA), 백오피스 · 사이트 폼은 inline"

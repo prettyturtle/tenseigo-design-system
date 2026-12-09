@@ -33,7 +33,7 @@
   },
   "platform": {
     "web": "자리마다 0~9 세로 띠 + translate(0, -n×10%) 전환, tabular-nums",
-    "swiftui": "Text(value, format: .number).monospacedDigit().contentTransition(.numericText(value:)) + withAnimation(.timingCurve(standard, duration: deliberate))",
+    "swiftui": "부품 타입 없음(시스템) — Text(value, format: .number).monospacedDigit().contentTransition(.numericText(value:)) + withAnimation(ts.reduceMotion ? nil : TenseigoEase.standard(TenseigoDuration.deliberate)). from 은 .onAppear 에서 같은 움직임으로 값을 바꾼다",
     "compose": "자리마다 AnimatedContent(targetState = digit, transitionSpec = slideInVertically + slideOutVertically, tween(deliberate, standard)) — 글꼴 fontFeatureSettings = \"tnum\""
   }
 }

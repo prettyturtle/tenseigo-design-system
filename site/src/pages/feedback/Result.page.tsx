@@ -35,7 +35,7 @@ export default function ResultPage() {
 />`,
             swift: `TResult(
   variant: .success,
-  art: { TStamp(.hanamaru, size: 96) },
+  art: { TStamp(stamp: .hanamaru, size: 96) },
   title: "오늘 장면을 모두 풀었어요",
   description: "내일 아침 조회에서 오늘 배운 말을 다시 만나요.",
   primary: .init("통지표 보기") { openReport() },

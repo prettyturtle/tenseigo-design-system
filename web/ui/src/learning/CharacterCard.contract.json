@@ -234,7 +234,7 @@
   },
   "platform": {
     "web": "실루엣 = CSS mask-image(url) + bg-text-subtle (그림 알파로 칠하기). 해금은 Motion",
-    "swiftui": "Image(url).renderingMode(.template).foregroundStyle(textSubtle) 를 실루엣으로, 원본 Image 를 overlay 해 opacity/scale 전환 (.bouncy), NEW 는 Badge 부품(accent). silhouette 는 풀린 칸에도 template 실루엣만 보이고 원본은 숨김. 그림 실패(AsyncImage .failure)는 Image 부품과 같은 대체 아이콘",
+    "swiftui": "TCharacterCard(name:nameJa:role:image:unlocked:hint:bond:isNew:selected:silhouette:loading:action:) — AsyncImage 의 그림을 .renderingMode(.template).foregroundStyle(textSubtle) 실루엣으로, 원본을 겹쳐 opacity · scale 0.92 → 1(ts.springs.bouncy) 전환, 해금 .sensoryFeedback(.success). NEW 는 TBadge(accent). silhouette 는 풀린 칸에도 실루엣만, 실패는 TIcon(.imageOff), 받는 중은 TSkeleton",
     "compose": "AsyncImage(colorFilter = ColorFilter.tint(textSubtle, BlendMode.SrcIn)) 위에 원본 AsyncImage 를 겹치고 animateFloatAsState(bouncy), NEW 는 Badge 부품(accent). silhouette 는 풀린 칸에도 tint 실루엣만 보이고 원본은 숨김. 그림 실패(AsyncImage error)는 Image 부품과 같은 대체 아이콘"
   }
 }

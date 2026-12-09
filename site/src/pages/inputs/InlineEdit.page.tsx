@@ -280,7 +280,7 @@ Group {
     TListItem(chat.title, trailingAction: {
       TMenu(label: "더 보기", items: [.item(value: "rename", label: "이름 수정", icon: TIcon.pencil)],
         onSelect: { _ in renaming = true },
-        trigger: { toggle in TIconButton(TIcon.ellipsis, label: "\\(chat.title) 더 보기") { toggle() } })
+        trigger: { toggle in TIconButton("\\(chat.title) 더 보기", icon: TIcon.ellipsis) { toggle() } })
         .focused($moreFocused)
     })
   }

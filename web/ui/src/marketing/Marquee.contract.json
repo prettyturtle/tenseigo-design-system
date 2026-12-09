@@ -97,7 +97,7 @@
   },
   "platform": {
     "web": "overflow-hidden 칸 > flex 줄(Web Animations translateX 0 → −한 벌 폭, linear, 무한). ResizeObserver 로 복사본 수와 한 바퀴 시간을 다시 센다",
-    "swiftui": "TimelineView(.animation) 안에서 offset 을 시간 × 속도로 — 접근성 동작 줄이기(accessibilityReduceMotion)면 ScrollView(.horizontal) 정지",
+    "swiftui": "TMarquee(label:speed:direction: .start | .end, pauseButton:) { 한 벌 } — TimelineView(.animation(paused:)) 안에서 offset 을 흐른 시간 × 속도로(한 벌 폭으로 되돌림), 이음매 복사본은 accessibilityHidden · allowsHitTesting(false). 멈춤은 TIconButton(ts.messages.ui.carouselPause · carouselPlay). 동작 줄이기면 ScrollView(.horizontal) 에 한 벌만 정지",
     "compose": "Modifier.basicMarquee(velocity = speed.dp) — 동작 줄이기면 horizontalScroll 정지",
     "notes": [
       "앱에서는 쓰지 않는다 — 메인 사이트용"

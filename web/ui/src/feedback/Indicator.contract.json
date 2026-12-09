@@ -134,7 +134,7 @@
   },
   "platform": {
     "web": "<span relative> 감싼 것 + Badge(absolute, 원 가장자리 14.64% · 네모 모서리)",
-    "swiftui": ".overlay(alignment: .topTrailing) { TBadge(count:).offset(…) } — 원이면 반지름의 (1 − 1/√2) 만큼 안쪽",
+    "swiftui": ".tIndicator(count:max:showZero:hidden:tone:placement:shape:label:) — .overlay 에 TBadge 를 놓고 감싼 것의 정렬 기준(alignmentGuide)을 원이면 (1 − 1/√2) / 2 안쪽으로, 배지 둘레는 ts.colors.surface 2pt 고리. .tIndicator(… dotSize:countSide:) — 점 지름 · 숫자 배지 최소 지름을 놓이는 자리의 부품 토큰으로 줄 수 있다(TTabBar 는 TenseigoComponent.TabBar.dot · .badge)",
     "compose": "BadgedBox(badge = { TBadge(count) }) { content } — 원이면 Modifier.offset 으로 가장자리에"
   }
 }

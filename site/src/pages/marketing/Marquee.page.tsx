@@ -59,7 +59,8 @@ export default function MarqueePage() {
             web: `<Marquee label="사용 후기" speed={24} direction="end">
   {reviews.map((r) => <div key={r.name} className="w-80"><Testimonial {...r} /></div>)}
 </Marquee>`,
-            swift: `TMarquee(label: "사용 후기", speed: 24, direction: .end) {
+            swift: `// snippet: partial
+TMarquee(label: "사용 후기", speed: 24, direction: .end) {
   ForEach(reviews) { TTestimonial($0).frame(width: 320) }
 }`,
             kotlin: `TMarquee(label = "사용 후기", speed = 24.dp, direction = TMarqueeDirection.End) {

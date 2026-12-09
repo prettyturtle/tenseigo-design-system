@@ -65,7 +65,7 @@
   },
   "platform": {
     "web": "canvas.absolute.inset-0 + fallParticles(overlays/particles.ts — 축하 burstParticles 와 같은 조각 그림 · 색). ResizeObserver 로 다시 맞추고 IntersectionObserver 로 화면 밖이면 멈춘다",
-    "swiftui": "TimelineView(.animation) { Canvas { … } }.allowsHitTesting(false).accessibilityHidden(true) — accessibilityReduceMotion 이면 그리지 않음",
+    "swiftui": "TSeasonParticles(season:, density:, seed:) — TimelineView(.animation(paused: 화면 밖)) { Canvas { … } }.clipped().allowsHitTesting(false).accessibilityHidden(true). 조각 자리는 시드(SplitMix64)와 시각으로 정해지는 순수 계산이라 그리는 중에 난수를 쓰지 않는다. ts.reduceMotion 이면 그리지 않음",
     "compose": "Canvas(Modifier.fillMaxSize()) + LaunchedEffect { withFrameNanos { … } } — 접근성 동작 줄이기면 그리지 않음, semantics { invisibleToUser() }",
     "notes": [
       "앱 화면 위에는 축하 때만 — 계속 내리는 층은 메인 사이트 첫 화면 · 계절 장면 배경용"

@@ -47,7 +47,7 @@ TKanaKeypad(value = value, onValueChange = { value = it })`,
           description="defaultScript 로 처음 가나 종류를 정합니다. 위 전환으로 언제든 바꿀 수 있습니다."
           code={{
             web: `<KanaKeypad defaultScript="katakana" value={value} onValueChange={setValue} />`,
-            swift: `TKanaKeypad(value: $value, script: .katakana)`,
+            swift: `TKanaKeypad(value: $value, defaultScript: .katakana)`,
             kotlin: `TKanaKeypad(value = value, onValueChange = { value = it }, defaultScript = KanaScript.Katakana)`,
           }}
         >

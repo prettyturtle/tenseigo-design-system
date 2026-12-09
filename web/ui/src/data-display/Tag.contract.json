@@ -163,7 +163,7 @@
   },
   "platform": {
     "web": "<span> + <button>×",
-    "swiftui": "HStack { Image; Text; Button(×) }.padding().background(Capsule().fill(tone.soft)) — × 는 .contentShape(Rectangle().inset(by: -12)) 로 44",
+    "swiftui": "TTag(_:tone:variant:size:icon:onRemove:removeLabel:) — HStack { TIcon(.sm); Text(.lineLimit(1)); Button(×) }.frame(minHeight: 24 · 32).background(Capsule().fill(tone.soft)) · outline 은 Capsule().strokeBorder — × 는 TPressStyle(.icon) + .tenseigoHitArea() 로 44",
     "compose": "Row(Modifier.clip(CircleShape).background(soft)) { Icon; Text; IconButton(Modifier.minimumInteractiveComponentSize()) }"
   }
 }

@@ -95,7 +95,7 @@ Row(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s4)) {
   }}
 />`,
             swift: `// 앱에는 Footer 가 없다 (사이트 전용) — 앱 안 결제 화면에 사업자 정보가 필요하면 같은 항목 · 같은 순서로
-TDescriptionList(items: [.init("상호", "주식회사 텐세이고"), .init("대표", "홍길동"), .init("사업자등록번호", "000-00-00000")])`,
+TDescriptionList(items: [.init("상호", value: "주식회사 텐세이고"), .init("대표", value: "홍길동"), .init("사업자등록번호", value: "000-00-00000")])`,
             kotlin: `// 앱에는 Footer 가 없다 (사이트 전용) — 앱 안 결제 화면에 사업자 정보가 필요하면 같은 항목 · 같은 순서로
 TDescriptionList(items = listOf(TDescription("상호", "주식회사 텐세이고"), TDescription("대표", "홍길동"), TDescription("사업자등록번호", "000-00-00000")))`,
           }}

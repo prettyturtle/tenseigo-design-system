@@ -214,7 +214,7 @@
   },
   "platform": {
     "web": "DatePicker 와 같은 달력 칸(CalendarMonth)을 화면에 펼쳐 둔다. 날짜 계산은 지역 시간의 연·월·일만. CalendarMonth 는 range(시작 · 끝 · hover 미리 보기) · density=compact 를 더 받는다 — DateRangePicker 가 쓴다",
-    "swiftui": "DatePicker(selection:in:displayedComponents: .date).datePickerStyle(.graphical) 를 화면에 — 점 찍힌 날 · 고를 수 없는 날이 필요하면 UICalendarView(decorations: · selectionBehavior canSelectDate) 를 UIViewRepresentable 로. 값은 DateComponents. 기간(range) · 촘촘한 칸(compact 32)은 웹 백오피스 DateRangePicker 전용이라 앱에는 없다 — 쓰게 되면 시작 · 끝은 고른 날 동그라미, 사이는 accentSoft 띠",
+    "swiftui": "TCalendar(label, value: $day, min:, max:, disabledDates:, marked:, markedLabel:, today:, onMonthChange:) — 시스템 graphical DatePicker 대신 맞춤 Grid(요일 + 6주 42칸, 칸 44 동그라미 · TPressStyle)로 그린다 — 점 찍힌 날 · 고를 수 없는 날 · 같은 동그라미 칸을 웹과 맞추려고. 값은 'YYYY-MM-DD' 글자, 셈은 UTC 양력이라 시간대 영향이 없다. 오늘은 today 를 주거나 화면이 뜬 뒤 기기 날짜. 기간(range) · 촘촘한 칸(compact 32)은 웹 백오피스 DateRangePicker 전용이라 앱에는 없다. 날짜 칸 · 요일 글자는 큰 글자에서 xxxLarge 까지만 커진다(44 칸 · 32 머리에서 잘리지 않게). 달을 넘기면 새 달 이름을 알린다. min · max 는 그릴 때 한 번 읽는다",
     "compose": "Material3 DatePicker(state, selectableDates = …) 를 토큰 색으로 덮어 화면에 — 점은 날 칸을 덮어 그리는 맞춤 칸으로. 값은 LocalDate. 기간(range) · 촘촘한 칸(compact 32)은 웹 백오피스 DateRangePicker 전용이라 앱에는 없다 — 쓰게 되면 시작 · 끝은 고른 날 동그라미, 사이는 accentSoft 띠"
   }
 }

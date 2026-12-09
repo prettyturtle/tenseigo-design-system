@@ -44,7 +44,7 @@
   },
   "platform": {
     "web": "overflow-x + scroll-snap(snap-start) · 지금 장은 IntersectionObserver 로 가장 많이 보이는 장",
-    "swiftui": "ScrollView(.horizontal) { LazyHStack } + .scrollTargetBehavior(.viewAligned) + .scrollPosition(id:) — 점은 페이지 표시(TabView .page 의 PageControl 과 같은 모양), 장마다 .accessibilityLabel(\"1/5\")",
-    "compose": "HorizontalPager(state, contentPadding = PaddingValues(end = space.8), pageSpacing = space.3) + 점 Row — 장마다 Modifier.semantics { contentDescription = \"1/5\" }"
+    "swiftui": "TCarousel(_:index:autoplay:peek:controls:) { ForEach … } — 장은 내용 클로저의 뷰 하나하나(Group(subviews:)). ScrollView(.horizontal) { HStack } + .scrollTargetBehavior(.viewAligned) + .scrollPosition(id:), peek 은 containerRelativeFrame 에서 TenseigoSpace.s8 을 뺀다. 점은 보여 주기만, 장마다 .accessibilityLabel(\"1/5\"). 이전 · 다음 단추는 포인터가 올라온 뒤에만(onContinuousHover), 자동 재생은 .task 로 기다렸다 넘기고 포인터 · VoiceOver · 동작 줄이기면 멈춤",
+    "compose": "HorizontalPager(state, contentPadding = PaddingValues(end = TenseigoSpace.s8), pageSpacing = TenseigoSpace.s3) + 점 Row — 장마다 Modifier.semantics { contentDescription = \"1/5\" }"
   }
 }

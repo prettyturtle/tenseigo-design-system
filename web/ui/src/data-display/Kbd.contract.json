@@ -76,7 +76,7 @@
   },
   "platform": {
     "web": "<kbd> 안에 <kbd> 키마다",
-    "swiftui": "하드웨어 키보드 단축키는 .keyboardShortcut 로 등록 — 시스템 ⌘ 길게 누르기 목록이 보여 주므로 화면에 그리지 않는 게 기본, 그려야 하면 Text + RoundedRectangle.stroke",
-    "compose": "Modifier.onKeyEvent 로 등록, 표시가 필요하면 Text + border(1.dp, borderStrong, RoundedCornerShape(radius.sm))"
+    "swiftui": "하드웨어 키보드 단축키는 .keyboardShortcut 로 등록 — 시스템 ⌘ 길게 누르기 목록이 보여 주므로 화면에 그리지 않는 게 기본. 그려야 하면 TKbd(keys:label:size:) — 키마다 고정폭 caption + surface 바탕 + borderStrong 테두리(아래 한 겹 더). 큰 글자(AX 크기)에서는 키를 다음 줄로 넘기고(TFlowLayout) 키 하나도 폭 안에서 줄인다",
+    "compose": "Modifier.onKeyEvent 로 등록, 표시가 필요하면 Text + border(1.dp, borderStrong, RoundedCornerShape(TenseigoRadius.sm))"
   }
 }

@@ -172,12 +172,16 @@ TStamp(stamp = TStamps.Kagikakko)    // 「」 강조`,
     TRubyText("{本当|ほんとう}に")
       .overlay(alignment: .bottom) {
         // 물결 밑줄 — 글 폭 × 낮은 상자에 맞춰 그린다
-        GeometryReader { g in TStamp(stamp: .namisen, size: g.size.width, delay: 820, decorative: true) }
-          .offset(y: TenseigoSpace.s2)
+        GeometryReader { g in   // 낮은 상자 안에 비율대로(웹 viewBox 와 같다)
+          TStamp(stamp: .namisen, size: min(g.size.width, g.size.height * 100 / 24), delay: 820, decorative: true)
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .frame(height: 20)
+        .offset(y: TenseigoSpace.s2)
       }
     TRubyText("ありがとうございます。")
   }
-  .tenseigoText(ts.type.jaLine)
+  .tenseigoText(ts.type.jaLine, family: .jp)
 }
 TStamp(stamp: .oohanamaru, size: 96, delay: 1400).id(round)   // 만점 카드`,
             kotlin: `Row(horizontalArrangement = Arrangement.spacedBy(TenseigoSpace.s3)) {

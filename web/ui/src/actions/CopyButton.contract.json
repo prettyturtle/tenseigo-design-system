@@ -38,7 +38,7 @@
   "motion": [
     { "trigger": "복사함", "pattern": "아이콘이 체크로 바로 바뀌고 deliberate × 2(1.4초) 뒤 돌아온다 — 1.5초 안팎의 토큰이 없어 Spinner 숨쉬기 한 번과 같은 길이", "tokens": ["motion.duration.deliberate"], "reduced": "같음 (움직임 없이 바뀐다)" }
   ],
-  "haptics": [{ "trigger": "복사함 (앱)", "token": "haptic.success" }],
+  "haptics": [{ "trigger": "복사함 (앱)", "token": "haptic.selection" }],
   "a11y": {
     "role": "button",
     "label": "label (기본 '복사') — 복사한 뒤에도 이름은 그대로, 결과는 앱 공용 알림 영역(announce, polite)이 읽는다",
@@ -49,7 +49,7 @@
   },
   "platform": {
     "web": "navigator.clipboard.writeText → 실패하면 숨긴 textarea + execCommand('copy'). 알림은 앱 공용 알림 영역(lib/announce, polite) — 부품 안에 따로 알림 칸을 두지 않는다. 나머지 속성(id · data-* · aria-describedby 등)은 버튼에 그대로 넘긴다 — 이름 · 누름 · 꺼짐은 CopyButton 이 정한다",
-    "swiftui": "Button { UIPasteboard.general.string = text; copied = true; UIAccessibility.post(notification: .announcement, argument: copiedLabel) } — copied 는 1.4초 뒤 false",
+    "swiftui": "TCopyButton(text:label:copiedLabel:variant:size:sensitive:onCopy:) · 글자 모양은 appearance: .button — UIPasteboard.general.string = text, AccessibilityNotification.Announcement(copiedLabel).post(), .sensoryFeedback(.success). 「복사됨」은 TenseigoDuration.deliberate × 2 뒤 돌아온다. UIPasteboard 는 실패를 알려 주지 않아 실패 글은 없다. sensitive: true 면 UIPasteboard.general.setItems(utf8PlainText, options: [.localOnly: true, .expirationDate: 2분 뒤]) — 인증 코드 · 계좌 · 열쇠처럼 남으면 안 되는 글을 다른 기기로 넘기지 않고 2분 뒤 지운다",
     "compose": "LocalClipboardManager.current.setText(AnnotatedString(text)); Modifier.semantics { liveRegion = LiveRegionMode.Polite } 칸에 copiedLabel",
     "notes": ["Android 13 이상은 시스템이 복사 알림을 띄우므로 앱의 「복사됨」과 겹쳐도 된다"]
   }
