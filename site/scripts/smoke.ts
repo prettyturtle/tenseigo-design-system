@@ -68,10 +68,10 @@ const fail = (m: string) => {
 const ok = (m: string) => console.log(`  ✓ ${m}`);
 // SMOKE_SECTION=<▸ 제목 일부>[,…] 이면 그 묶음만 돈다 — 고치는 중에 한 묶음만 다시 볼 때 (SMOKE_ONLY 와 함께 쓸 수 있다)
 const SECTIONS = process.env.SMOKE_SECTION?.split(',').map((x) => x.trim()).filter(Boolean);
-let sectionsRan = 0;
+const sectionsHit = new Set<string>();
 const section = (title: string) => {
   if (SECTIONS && !SECTIONS.some((x) => title.includes(x))) return false;
-  sectionsRan++;
+  for (const x of SECTIONS ?? []) if (title.includes(x)) sectionsHit.add(x);
   console.log(`▸ ${title}`);
   return true;
 };
@@ -107,7 +107,8 @@ for (const d of await readdir(pagesDir, { withFileTypes: true })) {
   }
 }
 const targets = ONLY?.length ? pagePaths.filter((p) => ONLY.some((o) => p.includes(o))) : pagePaths;
-if (ONLY?.length && !targets.length) fail(`SMOKE_ONLY 에 맞는 페이지가 없음 (${ONLY.join(', ')})`);
+const onlyMissed = ONLY?.filter((o) => !pagePaths.some((p) => p.includes(o))) ?? [];
+if (onlyMissed.length) fail(`SMOKE_ONLY 에 맞는 페이지가 없음: ${onlyMissed.join(', ')}`);
 
 async function open(browser: Browser, width = 1440, height = 900, mode?: Record<string, unknown>) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: SHOTS ? 2 : 1 });
@@ -130,17 +131,19 @@ async function go(page: Page, path: string) {
       return;
     } catch (e) {
       // 탭이 가끔 통째로 멈춰 main 을 30초 안에 못 그린다(어느 페이지든) — 다시 열면 뜬다, 세 번째도 안 되면 진짜 문제로 본다
+      // hako-debt: 멈춤의 원인(탭 수 · 부하)은 못 가렸다, 다시 엶 줄이 자주 보이면 SMOKE_LANES=1 로 견줘 원인부터
       if (attempt >= 2 || !/destroyed|navigat|Timeout/i.test((e as Error).message)) {
         // 어느 페이지·폭에서 멈췄는지 남긴다 — 스택만으로는 반복문 안의 어느 페이지인지 알 수 없다
         const v = page.viewportSize();
         throw new Error(`go(${path}) 실패 — 폭 ${v?.width}×${v?.height}, 시도 ${attempt + 1}, 지금 주소 ${page.url()}: ${(e as Error).message.split('\n')[0]}`, { cause: e });
       }
+      console.log(`  · ${path} ${/Timeout/i.test((e as Error).message) ? '시간 초과' : '다시 불러옴'} — 다시 엶 (시도 ${attempt + 2})`);
     }
   }
 }
 
 // 서로 상관없는 페이지들을 탭(컨텍스트) 여러 개에 나눠 돈다 — 레이아웃 상자만 재는 검사용. 시간 · 움직임 프레임을 재는 검사는 하나씩 돈다
-const LANES = Math.max(1, Number(process.env.SMOKE_LANES) || 4);
+const LANES = ((n) => (Number.isFinite(n) && n >= 1 ? Math.floor(n) : 4))(Number(process.env.SMOKE_LANES ?? NaN));
 async function inLanes<T>(items: T[], make: () => ReturnType<typeof open>, fn: (page: Page, item: T, index: number) => Promise<void>) {
   let next = 0;
   await Promise.all(
@@ -182,11 +185,22 @@ if (section('내비게이션 · 콘솔')) {
   else ok(`검색 "toast" → ${found}개`);
   await page.fill('aside input[type=search]', '');
   await shot(page, 'home-1440', true);
-  // 페이지마다 따로라 탭 여러 개에 나눠 연다 — 오류는 탭마다 모아 합친다
+  // 페이지마다 따로라 탭 여러 개에 나눠 연다 — 오류는 페이지 이름을 붙여 페이지 순서로 모은다
   const opened: Awaited<ReturnType<typeof open>>[] = [];
   const mode = { theme: 'light', season: 'spring', density: 'app', reducedMotion: false };
-  await inLanes(targets, async () => (opened.push(await open(chrome, 1440, 900, mode)), opened.at(-1)!), (pg, p) => go(pg, p));
-  errors.push(...opened.flatMap((l) => l.errors));
+  const pageErrors: [number, string][] = [];
+  const openLane = async () => {
+    const lane = await open(chrome, 1440, 900, mode);
+    opened.push(lane);
+    return lane;
+  };
+  await inLanes(targets, openLane, async (pg, p, i) => {
+    const laneErrors = opened.find((l) => l.page === pg)!.errors;
+    const from = laneErrors.length;
+    await go(pg, p);
+    for (const m of laneErrors.slice(from)) pageErrors.push([i, `${p}: ${m}`]);
+  });
+  errors.push(...byIndex(pageErrors));
   if (errors.length) fail(`콘솔 오류 ${errors.length}건: ${errors.slice(0, 3).join(' | ')}`);
   else ok('모든 페이지에서 콘솔 오류 0');
   await close();
@@ -505,13 +519,13 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
   let checked = 0;
   let grabbedCount = 0;
   const shifted: [number, string][] = [];
-  await inLanes(targets, () => open(chrome, 1440, 900, pressMode), async (page, p, pi) => {
-    await go(page, p);
-    const count = await page.locator('main figure button').count();
+  await inLanes(targets, () => open(chrome, 1440, 900, pressMode), async (pg, p, pi) => {
+    await go(pg, p);
+    const count = await pg.locator('main figure button').count();
     let reloads = 0;
     for (let i = 0; i < count; i++) {
       try {
-        const btn = page.locator('main figure button').nth(i);
+        const btn = pg.locator('main figure button').nth(i);
         if (!(await btn.isVisible()) || !(await btn.isEnabled())) continue;
         const name = (await btn.getAttribute('aria-label')) ?? (await btn.innerText()).trim();
         if (/복사|다시 생성|알림 다시|후리가나|실행 취소/.test(name)) continue;
@@ -536,15 +550,15 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
         const r = (await btn.boundingBox())!;
         // 누름 모양(:active · 포커스 · 눌림 색)만 본다 — click 은 막아 「이전 달」·「카드 추가」처럼 내용을 바꾸는 게 일인 동작은 재지 않는다 (pointerdown 처리기는 그대로 돈다).
         // hako-debt: click 뒤 선택 상태(aria-pressed · aria-checked · 탭 · 라디오)로 이웃이 들썩이는 것은 안 본다, 그런 회귀가 나면 토글 버튼만 click 을 허용하고 바뀌는 내용은 data-smoke-dynamic 으로 뺀다
-        await page.evaluate(() => {
+        await pg.evaluate(() => {
           const w = window as unknown as { __noClick?: (e: Event) => void; __pid?: number };
           w.__noClick = (e) => (e.stopPropagation(), e.preventDefault());
           window.addEventListener('click', w.__noClick, true);
           window.addEventListener('pointerdown', (e) => (w.__pid = e.pointerId), { capture: true, once: true });
         });
-        await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-        await page.mouse.down();
-        await page.waitForTimeout(60);
+        await pg.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+        await pg.mouse.down();
+        await pg.waitForTimeout(60);
         const during = await snap();
         // 누르자마자 포인터를 붙잡는 부품(Kanban 손잡이로 들기 · IndexBar 훑기)은 누름이 곧 동작이라 움직이는 게 맞다 — 재지 않는다
         // hako-debt: 이런 손잡이의 누름 모양 들썩임은 이 검사가 못 본다, 끄는 부품이 늘면 부품별 검사로
@@ -553,18 +567,23 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
           for (let e: Element | null = b; e; e = e.parentElement) if (id !== undefined && e.hasPointerCapture(id)) return true;
           return false;
         });
-        await page.mouse.up();
+        await pg.mouse.up();
         // 뗀 뒤 움직임(끝없는 것 빼고)이 멎을 때까지만 기다린다 — 길어도 450ms
-        await page.evaluate(async () => {
+        // hako-debt: JS(rAF)로 돌리는 레이아웃 움직임은 getAnimations 에 안 잡힌다, 그런 부품이 생기면 그 부품만 고정 대기로
+        await pg.evaluate(async () => {
           const frame = () => new Promise((r) => requestAnimationFrame(r));
-          await frame();
-          await frame();
-          const end = performance.now() + 450;
-          const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
-          while (performance.now() < end && moving()) await frame();
+          const settle = async () => {
+            await frame();
+            await frame();
+            const end = performance.now() + 450;
+            const moving = () => document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
+            while (performance.now() < end && moving()) await frame();
+          };
+          // rAF 가 멈춘 탭에서도 반드시 끝나게
+          await Promise.race([settle(), new Promise((r) => setTimeout(r, 600))]);
         });
         // 손을 뗀 자리가 버튼 밖이면 click 이 안 생긴다 — 막는 처리기를 남겨 두지 않는다
-        await page.evaluate(() => window.removeEventListener('click', (window as unknown as { __noClick: (e: Event) => void }).__noClick, true));
+        await pg.evaluate(() => window.removeEventListener('click', (window as unknown as { __noClick: (e: Event) => void }).__noClick, true));
         // pointerdown 에서 스스로 사라지는 버튼이면 뒤 상자를 잴 수 없다 — 누르는 동안만 본다
         const removed = !(await handle!.evaluate((b) => b.isConnected));
         const after = removed ? during : await snap();
@@ -581,7 +600,7 @@ if (section('누를 때 이웃 들썩임 (0.5px)')) {
         // 다른 사람이 공용 파일을 고치면 Vite 가 페이지를 통째로 다시 불러온다 — 다시 열고 다음 버튼부터 이어 간다
         if (!/destroyed|navigat|detached|Target closed/i.test((e as Error).message) || ++reloads > 5) throw e;
         console.log(`  · ${p} 다시 불러옴 (버튼 ${i + 1}) — 이어서 검사`);
-        await go(page, p);
+        await go(pg, p);
       }
     }
   });
@@ -4198,6 +4217,7 @@ if ((targets.includes('/learning/chat-composer')) && section('ChatComposer 칩 �
 }
 
 // 고르기에 오타가 있으면 아무것도 안 돌고 통과로 끝난다 — 실패로 알린다
-if (SECTIONS && !sectionsRan) fail(`SMOKE_SECTION 에 맞는 묶음이 없음 (${SECTIONS.join(', ')})`);
+const sectionsMissed = SECTIONS?.filter((x) => !sectionsHit.has(x)) ?? [];
+if (sectionsMissed.length) fail(`SMOKE_SECTION 이 돌린 묶음이 없음: ${sectionsMissed.join(', ')} — 제목이 안 맞거나, 맞는 묶음이 SMOKE_ONLY 로 고른 페이지와 무관해 건너뜀`);
 console.log(failures.length ? `\n✗ ${failures.length}건 실패` : '\n✓ 스모크 검사 통과');
 process.exit(failures.length ? 1 : 0);
