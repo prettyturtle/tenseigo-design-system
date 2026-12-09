@@ -134,7 +134,7 @@
     ]
   },
   "platform": {
-    "web": "<div overflow-auto> + <table> · <caption> · <th scope> · <td>. 넘칠 때만 상자에 tabindex=0 + role=region",
+    "web": "<div relative overflow-auto>(relative — 칸 안의 sr-only 글이 굴림 칸 밖으로 새지 않게) + <table> · <caption> · <th scope> · <td>. 넘칠 때만 상자에 tabindex=0 + role=region",
     "swiftui": "TTable(caption:density:zebra:columns: [TTableColumn(_:numeric:)]) { TTableRow(header:cells:) · TTableRow { 칸 뷰 } } — Grid { GridRow { 머리 칸 .gridColumnAlignment } ; 줄들 }, 늘 ScrollView(.horizontal) 한 벌 — 좁은 표는 굴림 칸 폭까지 늘리고(Layout), 넓으면 민다. 이름(caption · label)이 없으면 「표」(tableLabel)로 읽는다. 줄무늬 · 줄 사이 선은 칸 자리(anchorPreference)로 줄을 찾아 Grid 뒤(backgroundPreferenceValue)에 그린다. 머리 칸은 .accessibilityAddTraits(.isHeader)",
     "compose": "Column { Row { … } ; HorizontalDivider() } 을 Modifier.horizontalScroll 안에 — 머리 칸은 Modifier.semantics { heading() }",
     "notes": [

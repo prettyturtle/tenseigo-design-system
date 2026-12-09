@@ -167,7 +167,7 @@ export function FeedbackSheet({
       contained={contained}
       dismissible={dismissible}
       footer={
-        // Button 은 줄어들지 않으므로(shrink-0) 칸을 grid 로 나눈다
+        // 두 버튼을 같은 폭으로 나누려고 grid 를 쓴다
         <div className={cn('grid gap-2', onReplay && 'grid-cols-2')}>
           {onReplay && (
             <Button variant="secondary" size="lg" block onClick={onReplay}>

@@ -79,7 +79,8 @@ export function ButtonShell({
   const link = href !== undefined;
   const { pressProps } = usePress<HTMLButtonElement>({ onPointerDown, onKeyDown, onKeyUp, disabled: inert, keys: link ? ['Enter'] : undefined });
   const base = cn(
-    'hit-area pressable disabled-state inline-flex shrink-0 cursor-pointer items-center justify-center py-1 whitespace-nowrap select-none',
+    // block 은 줄 옆에 다른 버튼이 있으면 남은 폭만 채운다(shrink) — 줄지 않으면 옆 버튼이 칸 밖으로 밀린다
+    `hit-area pressable disabled-state inline-flex ${block ? 'shrink' : 'shrink-0'} cursor-pointer items-center justify-center py-1 whitespace-nowrap select-none`,
     'outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus',
     loading && 'cursor-progress',
     block && 'w-full',
