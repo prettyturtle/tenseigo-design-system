@@ -129,7 +129,8 @@ async function go(page: Page, path: string) {
       await page.waitForTimeout(150);
       return;
     } catch (e) {
-      if (attempt >= 2 || !/destroyed|navigat/i.test((e as Error).message)) {
+      // 탭이 가끔 통째로 멈춰 main 을 30초 안에 못 그린다(어느 페이지든) — 다시 열면 뜬다, 세 번째도 안 되면 진짜 문제로 본다
+      if (attempt >= 2 || !/destroyed|navigat|Timeout/i.test((e as Error).message)) {
         // 어느 페이지·폭에서 멈췄는지 남긴다 — 스택만으로는 반복문 안의 어느 페이지인지 알 수 없다
         const v = page.viewportSize();
         throw new Error(`go(${path}) 실패 — 폭 ${v?.width}×${v?.height}, 시도 ${attempt + 1}, 지금 주소 ${page.url()}: ${(e as Error).message.split('\n')[0]}`, { cause: e });
@@ -181,7 +182,11 @@ if (section('내비게이션 · 콘솔')) {
   else ok(`검색 "toast" → ${found}개`);
   await page.fill('aside input[type=search]', '');
   await shot(page, 'home-1440', true);
-  for (const p of pagePaths) await go(page, p);
+  // 페이지마다 따로라 탭 여러 개에 나눠 연다 — 오류는 탭마다 모아 합친다
+  const opened: Awaited<ReturnType<typeof open>>[] = [];
+  const mode = { theme: 'light', season: 'spring', density: 'app', reducedMotion: false };
+  await inLanes(targets, async () => (opened.push(await open(chrome, 1440, 900, mode)), opened.at(-1)!), (pg, p) => go(pg, p));
+  errors.push(...opened.flatMap((l) => l.errors));
   if (errors.length) fail(`콘솔 오류 ${errors.length}건: ${errors.slice(0, 3).join(' | ')}`);
   else ok('모든 페이지에서 콘솔 오류 0');
   await close();
