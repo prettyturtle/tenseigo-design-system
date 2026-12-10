@@ -95,17 +95,17 @@ export default function GettingStartedPage() {
                 <CodeBlock
                   lang="tsx"
                   code={`import { Button } from '@tenseigo/ui/actions/Button';
-        import { Toaster, toast } from '@tenseigo/ui/feedback/Toast';
-        import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
+import { Toaster, toast } from '@tenseigo/ui/feedback/Toast';
+import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
 
-        export function App() {
-          return (
-            <ThemeProvider>
-              <Button onClick={() => toast('저장했어요')}>저장하기</Button>
-              <Toaster />
-            </ThemeProvider>
-          );
-        }`}
+export function App() {
+  return (
+    <ThemeProvider>
+      <Button onClick={() => toast('저장했어요')}>저장하기</Button>
+      <Toaster />
+    </ThemeProvider>
+  );
+}`}
                 />
               </Section>
 
@@ -130,11 +130,11 @@ export default function GettingStartedPage() {
                   className="mt-3"
                   code={`import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
 
-        // 1. 첫 화면 스크립트 — 화면이 그려지기 전에 <html> 에 밀도를 건다
-        const themeInit = makeThemeInitScript({ density: 'admin' });
+// 1. 첫 화면 스크립트 — 화면이 그려지기 전에 <html> 에 밀도를 건다
+const themeInit = makeThemeInitScript({ density: 'admin' });
 
-        // 2. ThemeProvider — 첫 화면 뒤로 이어받는다
-        <ThemeProvider defaults={{ density: 'admin' }}>…</ThemeProvider>`}
+// 2. ThemeProvider — 첫 화면 뒤로 이어받는다
+<ThemeProvider defaults={{ density: 'admin' }}>…</ThemeProvider>`}
                 />
 
                 <ul className="mt-6 flex max-w-[68ch] flex-col gap-2 text-[15px] leading-[24px] text-text-muted">
@@ -158,40 +158,40 @@ export default function GettingStartedPage() {
                       label: '일반 앱',
                       lang: 'ts',
                       code: `// vite.config.ts
-        import tailwindcss from '@tailwindcss/vite';
-        import { themeInitScript } from '@tenseigo/ui/lib/themeInit';
-        import react from '@vitejs/plugin-react';
-        import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+import { themeInitScript } from '@tenseigo/ui/lib/themeInit';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-        export default defineConfig({
-          plugins: [
-            react(),
-            tailwindcss(),
-            { name: 'theme-init', transformIndexHtml: () => [{ tag: 'script', children: themeInitScript, injectTo: 'head-prepend' }] },
-          ],
-        });`,
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    { name: 'theme-init', transformIndexHtml: () => [{ tag: 'script', children: themeInitScript, injectTo: 'head-prepend' }] },
+  ],
+});`,
                     },
                     {
                       label: '관리 화면 앱',
                       lang: 'ts',
                       code: `// vite.config.ts
-        import tailwindcss from '@tailwindcss/vite';
-        import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
-        import react from '@vitejs/plugin-react';
-        import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-        const themeInit = makeThemeInitScript({ density: 'admin' });
+const themeInit = makeThemeInitScript({ density: 'admin' });
 
-        export default defineConfig({
-          plugins: [
-            react(),
-            tailwindcss(),
-            { name: 'theme-init', transformIndexHtml: () => [{ tag: 'script', children: themeInit, injectTo: 'head-prepend' }] },
-          ],
-        });
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    { name: 'theme-init', transformIndexHtml: () => [{ tag: 'script', children: themeInit, injectTo: 'head-prepend' }] },
+  ],
+});
 
-        // main.tsx — ThemeProvider 에도 같은 밀도를
-        // <ThemeProvider defaults={{ density: 'admin' }}><App /></ThemeProvider>`,
+// main.tsx — ThemeProvider 에도 같은 밀도를
+// <ThemeProvider defaults={{ density: 'admin' }}><App /></ThemeProvider>`,
                     },
                   ]}
                 />
@@ -208,50 +208,50 @@ export default function GettingStartedPage() {
                       label: '일반 앱',
                       lang: 'tsx',
                       code: `// app/layout.tsx
-        import { themeInitScript } from '@tenseigo/ui/lib/themeInit';
-        import { ThemeInitScript } from '@tenseigo/ui/theme/ThemeInitScript';
-        import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
-        import './globals.css';
+import { themeInitScript } from '@tenseigo/ui/lib/themeInit';
+import { ThemeInitScript } from '@tenseigo/ui/theme/ThemeInitScript';
+import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
+import './globals.css';
 
-        export default function RootLayout({ children }: { children: React.ReactNode }) {
-          return (
-            // 첫 화면 스크립트가 <html> 의 data-theme 등을 미리 바꾸므로 이 경고 하나만 끈다
-            <html lang="ko" suppressHydrationWarning>
-              <head>
-                <ThemeInitScript script={themeInitScript} />
-              </head>
-              <body>
-                <ThemeProvider>{children}</ThemeProvider>
-              </body>
-            </html>
-          );
-        }`,
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    // 첫 화면 스크립트가 <html> 의 data-theme 등을 미리 바꾸므로 이 경고 하나만 끈다
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <ThemeInitScript script={themeInitScript} />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}`,
                     },
                     {
                       label: '관리 화면 앱',
                       lang: 'tsx',
                       code: `// app/layout.tsx
-        import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
-        import { ThemeInitScript } from '@tenseigo/ui/theme/ThemeInitScript';
-        import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
-        import './globals.css';
+import { makeThemeInitScript } from '@tenseigo/ui/lib/themeInit';
+import { ThemeInitScript } from '@tenseigo/ui/theme/ThemeInitScript';
+import { ThemeProvider } from '@tenseigo/ui/theme/ThemeProvider';
+import './globals.css';
 
-        // 첫 화면 스크립트와 ThemeProvider 둘 다에 같은 밀도를 준다
-        const themeInit = makeThemeInitScript({ density: 'admin' });
+// 첫 화면 스크립트와 ThemeProvider 둘 다에 같은 밀도를 준다
+const themeInit = makeThemeInitScript({ density: 'admin' });
 
-        export default function RootLayout({ children }: { children: React.ReactNode }) {
-          return (
-            // 첫 화면 스크립트가 <html> 의 data-theme 등을 미리 바꾸므로 이 경고 하나만 끈다
-            <html lang="ko" suppressHydrationWarning>
-              <head>
-                <ThemeInitScript script={themeInit} />
-              </head>
-              <body>
-                <ThemeProvider defaults={{ density: 'admin' }}>{children}</ThemeProvider>
-              </body>
-            </html>
-          );
-        }`,
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    // 첫 화면 스크립트가 <html> 의 data-theme 등을 미리 바꾸므로 이 경고 하나만 끈다
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <ThemeInitScript script={themeInit} />
+      </head>
+      <body>
+        <ThemeProvider defaults={{ density: 'admin' }}>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}`,
                     },
                   ]}
                 />
@@ -267,13 +267,13 @@ export default function GettingStartedPage() {
                 <CodeBlock
                   lang="tsx"
                   code={`// 사용자가 직접 고르기 전에는 기기의 화면 모드를 따라간다
-        <ThemeProvider defaults={{ themeMode: 'system' }}>…</ThemeProvider>
+<ThemeProvider defaults={{ themeMode: 'system' }}>…</ThemeProvider>
 
-        // 첫 화면 스크립트도 같은 값으로 (밀도 등 다른 값과 함께)
-        const themeInitScript = makeThemeInitScript({ themeMode: 'system' });
+// 첫 화면 스크립트도 같은 값으로 (밀도 등 다른 값과 함께)
+const themeInitScript = makeThemeInitScript({ themeMode: 'system' });
 
-        // 설정 화면 — themeMode 는 'system' · 'light' · 'dark', theme 은 지금 보이는 밝기('light' · 'dark')
-        const { theme, themeMode, setThemeMode } = useTheme();`}
+// 설정 화면 — themeMode 는 'system' · 'light' · 'dark', theme 은 지금 보이는 밝기('light' · 'dark')
+const { theme, themeMode, setThemeMode } = useTheme();`}
                 />
                 <p className="mt-4 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">
                   고르는 화면은{' '}
@@ -294,7 +294,7 @@ export default function GettingStartedPage() {
                 <CodeBlock
                   lang="html"
                   code={`<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" />`}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" />`}
                 />
               </Section>
 
@@ -332,37 +332,37 @@ export default function GettingStartedPage() {
                 <CodeBlock lang="swift" code={`.package(url: "https://github.com/prettyturtle/tenseigo-design-system", .upToNextMinor(from: "0.15.0"))`} />
                 <div className="mt-4">
                   <CodeBlock lang="swift" code={`import SwiftUI
-        import TenseigoUI
+import TenseigoUI
 
-        @main
-        struct MyApp: App {
-          var body: some Scene {
-            WindowGroup {
-              // 밝기 · 계절 · 화면 종류 · 동작 줄이기 · 언어 — 정하지 않은 값은 기기를 따른다
-              ContentView().tenseigo()
-            }
-          }
-        }
+@main
+struct MyApp: App {
+  var body: some Scene {
+    WindowGroup {
+      // 밝기 · 계절 · 화면 종류 · 동작 줄이기 · 언어 — 정하지 않은 값은 기기를 따른다
+      ContentView().tenseigo()
+    }
+  }
+}
 
-        struct ContentView: View {
-          @Environment(\\.tenseigo) private var ts
+struct ContentView: View {
+  @Environment(\\.tenseigo) private var ts
 
-          var body: some View {
-            VStack(spacing: TenseigoSpace.s4) {
-              Text("안녕하세요").tenseigoText(ts.type.title).foregroundStyle(ts.colors.text)
-              TButton("시작하기", variant: .primary) {}
-            }
-            .padding(TenseigoSpace.s6)
-          }
-        }`} />
+  var body: some View {
+    VStack(spacing: TenseigoSpace.s4) {
+      Text("안녕하세요").tenseigoText(ts.type.title).foregroundStyle(ts.colors.text)
+      TButton("시작하기", variant: .primary) {}
+    }
+    .padding(TenseigoSpace.s6)
+  }
+}`} />
                 </div>
                 <p className="mt-4 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">입력 중 입력칸 밖을 누르면 키보드가 내려가요(iOS 앱 관례, 기본으로 켜짐). 앱 전체에서 끄려면 맨 바깥 .tenseigo 에 false 를 줘요. 안쪽 .tenseigo 에 false 를 주면 그 영역만 눌러도 키보드가 그대로예요. 눌러도 키보드를 남길 단추에는 .tenseigoKeepsKeyboard() 를 달아요.</p>
                 <div className="mt-4">
                   <CodeBlock lang="swift" code={`ContentView().tenseigo(dismissesKeyboardOnTapOutside: false)
 
-        // 누른 뒤에도 계속 치는 단추 — 키보드를 내리지 않는다
-        TIconButton("붙여넣기", icon: .clipboard) { paste() }
-          .tenseigoKeepsKeyboard()`} />
+// 누른 뒤에도 계속 치는 단추 — 키보드를 내리지 않는다
+TIconButton("붙여넣기", icon: .clipboard) { paste() }
+  .tenseigoKeepsKeyboard()`} />
                 </div>
               </Section>
               </>
