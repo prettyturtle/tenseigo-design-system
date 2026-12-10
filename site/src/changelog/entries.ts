@@ -37,6 +37,9 @@ export const releases: Release[] = [
     version: NEXT,
     items: [
       { type: 'added', text: 'SwiftUI TTabBar 에도 가운데 강조 탭과 동작 탭을 더했습니다 — TTabBarItem(..., prominent: true) 로 홀수 개의 가운데 탭이 막대 위로 솟은 포인트 색 원이 되고, action: { … } 을 주면 눌러도 고른 탭이 바뀌지 않는 동작이 됩니다. 주지 않으면 지금 모양 그대로입니다', page: '/navigation/tab-bar' },
+      { type: 'changed', text: '시작하기 페이지에서 「AI 에이전트에게 맡길 때」를 맨 위로 올렸습니다 — 에이전트로 화면을 만드는 앱이 많아, 앱 지침 파일에 넣을 한 줄을 설치보다 먼저 봅니다.', page: '/foundations/getting-started' },
+      { type: 'changed', text: '시작하기 페이지를 맨 위 탭으로 웹(React) · iOS(SwiftUI) 로 나눴습니다 — iOS 설명을 보려고 웹 설명 끝까지 내리지 않아도 됩니다. 문서 사이트에서 SwiftUI 코드를 골라 두었으면 iOS 탭으로 열립니다.', page: '/foundations/getting-started' },
+      { type: 'fixed', text: '언어가 아닌 코드 탭(npm · pnpm, 일반 앱 · 관리 화면 앱)은 고른 코드 높이만 차지합니다 — 짧은 탭 아래에 가장 긴 탭만큼 빈 줄이 남던 것을 고쳤습니다. 웹 · SwiftUI · Compose 언어 탭은 페이지가 들썩이지 않게 그대로 가장 긴 탭 높이를 씁니다.', page: '/foundations/getting-started' },
     ],
   },
   {
