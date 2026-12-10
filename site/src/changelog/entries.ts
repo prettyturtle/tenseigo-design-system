@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.15.1',
+    date: '2026-12-10',
     items: [
       { type: 'changed', text: '후리가나가 10px(새 토큰 type.ruby.minSize)보다 작아지지 않습니다 — 본문이 20px 보다 작은 곳(앱 본문 17px, 관리 화면 14 · 16px)에서 0.5배로 줄어 읽기 어렵던 후리가나가 10px 로 커지고, 그만큼 그 줄이 조금 높아질 수 있습니다. 앱 대사(22px)처럼 본문이 20px 이상이면 그대로입니다. 짝 맞추기(MatchPairs) 낱말 칸에서는 10px 로 키우면 칸에 들어가지 않을 때만 들어갈 만큼 줄입니다. 줄 수와 글자 크기 단계는 전과 같고, 후리가나가 커진 만큼 칸이 조금 높아질 수 있습니다(줄 바꾼 상자 폭도 1px 남짓 달라질 수 있음)', page: '/learning/ruby-text' },
       { type: 'changed', text: '시작하기 페이지에서 「AI 에이전트에게 맡길 때」를 맨 위로 올렸습니다 — 에이전트로 화면을 만드는 앱이 많아, 앱 지침 파일에 넣을 한 줄을 설치보다 먼저 봅니다.', page: '/foundations/getting-started' },
