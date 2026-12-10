@@ -137,7 +137,7 @@ async function resolveCombo(c: Combo): Promise<Resolved> {
       continue;
     }
     // 글자 크기·행간은 rem 으로 낸다 — 브라우저 글자 크기 설정(웹의 Dynamic Type)을 따르게. 네이티브 출력은 pt/sp 그대로
-    const resolved = t.path[0] === 'type' && t.$type === 'dimension' && /^[\d.]+px$/.test(String(t.$value)) && /size|lineHeight/.test(t.path.at(-1)!)
+    const resolved = t.path[0] === 'type' && t.$type === 'dimension' && /^[\d.]+px$/.test(String(t.$value)) && /size|lineHeight/i.test(t.path.at(-1)!)
       ? `${+(parseFloat(String(t.$value)) / 16).toFixed(4)}rem`
       : cssValue(t);
     const ref = typeof t.original.$value === 'string' ? /^\{([^}]+)\}$/.exec(t.original.$value) : null;
@@ -414,7 +414,7 @@ const RADIUS_STEPS = radiusSteps(stepsOf('radius'));
 const SWIFT_DEDICATED = new Set([
   ...colorKeys.map((k) => `color.${k}`),
   ...typeRoles.flatMap((r) => ['size', 'lineHeight', 'weight', 'tracking'].map((p) => `type.${r}.${p}`)),
-  ...['scale', 'gap', 'top', 'weight', 'tracking'].map((p) => `type.ruby.${p}`),
+  ...['scale', 'minSize', 'gap', 'top', 'weight', 'tracking'].map((p) => `type.ruby.${p}`),
   ...SPACE_STEPS.map((n) => `space.${n}`),
   ...RADIUS_STEPS.map((n) => `radius.${n}`),
   ...['1', '2', '3'].map((n) => `elevation.${n}`),
@@ -520,7 +520,7 @@ StyleDictionary.registerFormat({
         (r) =>
           `${r}: TenseigoTextStyle(size: ${px(v.get(`type.${r}.size`), `type.${r}.size`, ['px'])}, lineHeight: ${px(v.get(`type.${r}.lineHeight`), `type.${r}.lineHeight`, ['px'])}, weight: ${weight(v.get(`type.${r}.weight`) as number)}, trackingEm: ${px(v.get(`type.${r}.tracking`), `type.${r}.tracking`, ['em'])})`,
       );
-      return `    case .${d}:\n      return TenseigoTypeScale(\n        ${roles.join(',\n        ')},\n        rubyScale: ${px(v.get('type.ruby.scale'), 'type.ruby.scale')},\n        rubyGap: ${px(v.get('type.ruby.gap'), 'type.ruby.gap', ['px'])},\n        rubyTop: ${px(v.get('type.ruby.top'), 'type.ruby.top', ['px'])},\n        rubyWeight: ${weight(v.get('type.ruby.weight') as number)},\n        rubyTrackingEm: ${px(v.get('type.ruby.tracking'), 'type.ruby.tracking', ['em'])},\n        control: ${px(v.get('size.control'), 'size.control', ['px'])}\n      )`;
+      return `    case .${d}:\n      return TenseigoTypeScale(\n        ${roles.join(',\n        ')},\n        rubyScale: ${px(v.get('type.ruby.scale'), 'type.ruby.scale')},\n        rubyMinSize: ${px(v.get('type.ruby.minSize'), 'type.ruby.minSize', ['px'])},\n        rubyGap: ${px(v.get('type.ruby.gap'), 'type.ruby.gap', ['px'])},\n        rubyTop: ${px(v.get('type.ruby.top'), 'type.ruby.top', ['px'])},\n        rubyWeight: ${weight(v.get('type.ruby.weight') as number)},\n        rubyTrackingEm: ${px(v.get('type.ruby.tracking'), 'type.ruby.tracking', ['em'])},\n        control: ${px(v.get('size.control'), 'size.control', ['px'])}\n      )`;
     };
     const springCase = (d: Density) => {
       const s = motionData.spring[d] as Record<string, DerivedSpring>;
@@ -570,6 +570,8 @@ public struct TenseigoTypeScale: Sendable {
 ${typeRoles.map((r) => `  public let ${r}: TenseigoTextStyle`).join('\n')}
   /// 후리가나 = 본문의 이 배율
   public let rubyScale: CGFloat
+  /// 후리가나 최소 크기 — 후리가나 크기 = max(rubyMinSize, 본문 × rubyScale). Dynamic Type 배율은 쓰는 쪽에서 UIFontMetrics.scaledValue(for:) 로
+  public let rubyMinSize: CGFloat
   /// 후리가나와 한자 사이 틈
   public let rubyGap: CGFloat
   /// 후리가나 줄의 위 여백
@@ -661,7 +663,7 @@ StyleDictionary.registerFormat({
       const v = R({ theme: 'light', season: 'spring', density: d }).values;
       return `      TenseigoDensity.${cap(d)} -> TenseigoTypeScale(\n        ${typeRoles
         .map((r) => `${r} = TextStyle(fontSize = ${px(v.get(`type.${r}.size`), `type.${r}.size`, ['px'])}.sp, lineHeight = ${px(v.get(`type.${r}.lineHeight`), `type.${r}.lineHeight`, ['px'])}.sp, fontWeight = ${weight(v.get(`type.${r}.weight`) as number)}, letterSpacing = ${px(v.get(`type.${r}.tracking`), `type.${r}.tracking`, ['em'])}.em)`)
-        .join(',\n        ')},\n        rubyScale = ${px(v.get('type.ruby.scale'), 'type.ruby.scale')}f,\n        control = ${px(v.get('size.control'), 'size.control', ['px'])}.dp,\n      )`;
+        .join(',\n        ')},\n        rubyScale = ${px(v.get('type.ruby.scale'), 'type.ruby.scale')}f,\n        control = ${px(v.get('size.control'), 'size.control', ['px'])}.dp,\n        rubyMinSize = ${px(v.get('type.ruby.minSize'), 'type.ruby.minSize', ['px'])}.sp,\n      )`;
     };
     const springBranch = (d: Density) => {
       const s = motionData.spring[d] as Record<string, DerivedSpring>;
@@ -684,6 +686,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -711,6 +714,8 @@ ${typeRoles.map((r) => `  val ${r}: TextStyle,`).join('\n')}
   val rubyScale: Float,
   /** 입력칸 높이 */
   val control: Dp,
+  /** 후리가나 최소 크기 — 후리가나 크기 = max(rubyMinSize, 본문 × rubyScale) */
+  val rubyMinSize: TextUnit,
 ) {
   companion object {
     fun resolve(density: TenseigoDensity): TenseigoTypeScale = when (density) {

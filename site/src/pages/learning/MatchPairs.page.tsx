@@ -46,6 +46,8 @@ const LONG = [
   { id: 'uketamawatte', word: '{承|うけたまわ}っております', pron: '우케타마왓테오리마스', meaning: '잘 받았습니다' },
   { id: 'consonant', word: 'consonant', meaning: '자음' },
   { id: 'isshoukenmei', word: '{一生懸命|いっしょうけんめい}に{頑張|がんば}ります', meaning: '열심히 하겠습니다' },
+  // 읽기 모양(읽기 글자 수, 한자 글자 수)이 여섯 가지 — 후리가나 크기 식이 읽기마다 늘어도 상자 폭 식이 풀리는지 스모크가 본다
+  { id: 'benkyou', word: '{今日|きょう}と{明日|あした}、{東京駅|とうきょうえき}で{一緒|いっしょ}に{日本語|にほんご}を{勉強|べんきょう}します', meaning: '오늘과 내일 도쿄역에서 같이 일본어를 공부해요' },
   { id: 'pen', word: 'This is a pen.', meaning: '이것은 펜입니다' },
   { id: 'nice', word: 'nice to meet you.', meaning: '만나서 반가워요' },
 ];

@@ -50,7 +50,7 @@ function Hierarchy() {
       </div>
       <ol className="grid w-full max-w-md gap-1 text-[13px] text-text-muted">
         <li>1. 대사 — type.jaLine · color.text · font.jp</li>
-        <li>2. 후리가나 — 대사의 0.5배 · color.furigana · 한자와 틈 type.ruby.gap(2, 최소 1)</li>
+        <li>2. 후리가나 — 대사의 0.5배(가장 작게 type.ruby.minSize 10) · color.furigana · 한자와 틈 type.ruby.gap(2, 최소 1)</li>
         <li>3. 발음 줄 — type.pron · color.pron</li>
         <li>4. 뜻 — type.body</li>
       </ol>
@@ -160,8 +160,9 @@ VStack(alignment: .leading) {
         </div>
         <ul className="mt-4 grid gap-1.5 text-[14px] leading-[22px] text-text-muted">
           <li>· 읽기는 본문의 0.5배, 한자 윗선과 1 이상 틈 (type.ruby.gap = 2).</li>
+          <li>· 읽기는 10(type.ruby.minSize)보다 작아지지 않습니다. 본문이 20보다 작으면 10으로 그립니다. 짝 맞추기 칸에 들어가지 않을 때만 들어갈 만큼 줄입니다.</li>
           <li>· 읽기가 길어도 한자를 벌리지 않고 양옆으로 걸칩니다. 줄 끝에서는 글 상자 안으로 밀어 넣습니다.</li>
-          <li>· 큰 글자 설정에서도 대사와 후리가나의 비율(0.5)은 그대로입니다.</li>
+          <li>· 큰 글자 설정에서도 본문이 20 이상이면 대사와 후리가나의 비율(0.5)은 그대로입니다. 그보다 작으면 후리가나는 최소 크기(10, 이것도 큰 글자 설정을 따름)로 그립니다.</li>
         </ul>
       </Section>
 

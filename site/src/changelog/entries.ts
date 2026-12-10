@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'changed', text: '후리가나가 10px(새 토큰 type.ruby.minSize)보다 작아지지 않습니다 — 본문이 20px 보다 작은 곳(앱 본문 17px, 관리 화면 14 · 16px)에서 0.5배로 줄어 읽기 어렵던 후리가나가 10px 로 커지고, 그만큼 그 줄이 조금 높아질 수 있습니다. 앱 대사(22px)처럼 본문이 20px 이상이면 그대로입니다. 짝 맞추기(MatchPairs) 낱말 칸에서는 10px 로 키우면 칸에 들어가지 않을 때만 들어갈 만큼 줄입니다. 줄 수와 글자 크기 단계는 전과 같고, 후리가나가 커진 만큼 칸이 조금 높아질 수 있습니다(줄 바꾼 상자 폭도 1px 남짓 달라질 수 있음)', page: '/learning/ruby-text' },
       { type: 'changed', text: '시작하기 페이지에서 「AI 에이전트에게 맡길 때」를 맨 위로 올렸습니다 — 에이전트로 화면을 만드는 앱이 많아, 앱 지침 파일에 넣을 한 줄을 설치보다 먼저 봅니다.', page: '/foundations/getting-started' },
       { type: 'changed', text: '시작하기 페이지를 맨 위 탭으로 웹(React) · iOS(SwiftUI) 로 나눴습니다 — iOS 설명을 보려고 웹 설명 끝까지 내리지 않아도 됩니다. 문서 사이트에서 SwiftUI 코드를 골라 두었으면 iOS 탭으로 열립니다.', page: '/foundations/getting-started' },
       { type: 'fixed', text: '언어가 아닌 코드 탭(npm · pnpm, 일반 앱 · 관리 화면 앱)은 고른 코드 높이만 차지합니다 — 짧은 탭 아래에 가장 긴 탭만큼 빈 줄이 남던 것을 고쳤습니다. 웹 · SwiftUI · Compose 언어 탭은 페이지가 들썩이지 않게 그대로 가장 긴 탭 높이를 씁니다.', page: '/foundations/getting-started' },
