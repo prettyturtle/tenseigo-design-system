@@ -6,7 +6,7 @@ export const meta: PageMeta = {
   title: '시작하기',
   category: 'foundations',
   order: 0,
-  description: '처음 쓰는 앱에서 설치부터 첫 화면까지 한 번에 끝내요. 설치, CSS 세 줄, Vite · Next.js 설정, 밀도 고르기, 화면 모드 시스템 설정, 글꼴, AI 에이전트 지침, 요구 사항을 다뤄요.',
+  description: '처음 쓰는 앱에서 설치부터 첫 화면까지 한 번에 끝내요. AI 에이전트 지침, 설치, CSS 세 줄, Vite · Next.js 설정, 밀도 고르기, 화면 모드 시스템 설정, 글꼴, 요구 사항을 다뤄요.',
   status: 'stable',
 };
 
@@ -34,6 +34,20 @@ export default function GettingStartedPage() {
   return (
     <>
       <PageHeader meta={meta} />
+
+      <Section
+        title="AI 에이전트에게 맡길 때"
+        description="앱의 AGENTS.md · CLAUDE.md 에 이 한 줄을 둬요. 그러면 에이전트가 패키지에 함께 실린 AI-GUIDE.md 를 읽고, 부품을 먼저 찾고, 기존 부품으로 대신할 수 있는지 본 뒤, 그래도 없을 때만 직접 만들어요. 직접 만든 것은 개선 요청 이슈 초안을 쓸지 먼저 묻고, 쓰면 개발자가 확인한 뒤에 올려요. 「앞으로 묻지 마」라고 답하면 에이전트가 앱의 AGENTS.md · CLAUDE.md 에 한 줄을 적어 두고 다시 묻지 않아요. 그 줄을 지우면 다시 물어요."
+      >
+        <p className="mb-3 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">
+          개선 요청은 디자인 시스템 저장소의{' '}
+          <Link href="https://github.com/prettyturtle/tenseigo-design-system/issues" external>
+            이슈
+          </Link>
+          로 모여요.
+        </p>
+        <CodeBlock lang="md" code={AI_GUIDE_LINE} />
+      </Section>
 
       <Section title="설치" description="React 19 와 Tailwind CSS v4 가 있는 앱에 패키지 두 개를 더해요. 두 패키지는 늘 같은 버전으로 나가므로 함께 올려요.">
         <CodeTabs
@@ -265,20 +279,6 @@ const { theme, themeMode, setThemeMode } = useTheme();`}
           code={`<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" />`}
         />
-      </Section>
-
-      <Section
-        title="AI 에이전트에게 맡길 때"
-        description="앱의 AGENTS.md · CLAUDE.md 에 이 한 줄을 둬요. 그러면 에이전트가 패키지에 함께 실린 AI-GUIDE.md 를 읽고, 부품을 먼저 찾고, 기존 부품으로 대신할 수 있는지 본 뒤, 그래도 없을 때만 직접 만들어요. 직접 만든 것은 개선 요청 이슈 초안을 쓸지 먼저 묻고, 쓰면 개발자가 확인한 뒤에 올려요. 「앞으로 묻지 마」라고 답하면 에이전트가 앱의 AGENTS.md · CLAUDE.md 에 한 줄을 적어 두고 다시 묻지 않아요. 그 줄을 지우면 다시 물어요."
-      >
-        <p className="mb-3 max-w-[68ch] text-[15px] leading-[24px] text-text-muted">
-          개선 요청은 디자인 시스템 저장소의{' '}
-          <Link href="https://github.com/prettyturtle/tenseigo-design-system/issues" external>
-            이슈
-          </Link>
-          로 모여요.
-        </p>
-        <CodeBlock lang="md" code={AI_GUIDE_LINE} />
       </Section>
 
       <Section title="iOS (SwiftUI)" description="같은 토큰 · 부품을 SwiftUI 로도 써요. 저장소 맨 위의 Package.swift 를 Swift Package Manager 로 받아요(최소 iOS 18, Swift 6). 판은 npm 과 같은 번호에 v 를 붙인 태그예요. 글꼴과 아이콘이 패키지에 들어 있고, 앱 맨 위에 .tenseigo() 를 걸면 정하지 않은 모드는 기기를 따라요.">
