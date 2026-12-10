@@ -20,7 +20,7 @@ export function Home() {
         <div aria-hidden className="pointer-events-none absolute -top-40 right-0 -left-10 h-[420px] bg-[radial-gradient(60%_70%_at_70%_30%,var(--color-wash),transparent_70%)]" />
         <div className="relative">
           <span className="inline-flex h-7 items-center gap-2 rounded-full border border-border bg-surface px-3 text-[13px] font-semibold text-text-muted">
-            <span className="size-2 rounded-full bg-accent" /> Foundations · 시안 C 계절
+            <span className="size-2 rounded-full bg-accent" /> Tenseigo Design System
           </span>
           <h1 className="mt-5 max-w-[900px] text-[40px] leading-[48px] font-bold tracking-[-0.035em] sm:text-[52px] sm:leading-[60px]">
             깔끔하고 단순하게, <em className="text-accent-strong not-italic">움직임은 아름답게.</em>

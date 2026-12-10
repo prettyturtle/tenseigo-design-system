@@ -14,7 +14,7 @@ export interface BrandMarkProps {
 }
 
 /**
- * 로고 칸 (시안 C) — primary 바탕의 둥근 칸에 굵은 글자 한 자(일본어 · 영어 · 한국어 중 그 앱에 맞는 것), 오른쪽 아래 모서리로 계절 포인트 색 점이 비어져 나온다.
+ * 로고 칸 — primary 바탕의 둥근 칸에 굵은 글자 한 자(일본어 · 영어 · 한국어 중 그 앱에 맞는 것), 오른쪽 아래 모서리로 계절 포인트 색 점이 비어져 나온다.
  * 모양은 이 디자인 시스템을 쓰는 모든 앱이 같고 한 글자(mark)만 앱마다 다르다. 꾸밈이라 읽지 않는다 (이름은 옆 글자나 감싼 링크가 읽힌다)
  */
 export function BrandMark({ mark = '転', size = 'md', className }: BrandMarkProps) {

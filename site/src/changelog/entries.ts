@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'changed', text: '문서 사이트 첫 화면의 머리표와 Brand 로고 칸 설명에 남아 있던 내부 작업 이름을 지웠습니다.', page: '/marketing/brand' },
+    ],
+  },
+  {
     version: '0.14.1',
     date: '2026-12-09',
     upgrade: ['가로 줄 안의 Button block 을 예전처럼 줄지 않게 두려면 className="shrink-0" 을 줍니다(옆으로 미는 줄에 늘어놓은 경우 등).'],
@@ -472,7 +478,7 @@ export const history: ChangeDay[] = [
       { type: 'added', text: '만들어 쓰는 예 — 공지 팝업 · 자동 로그아웃 경고 · 인터넷 끊김 · 새 버전 · 쿠키 동의 · 의견 보내기 · 뉴스레터 · 요금제 비교 · 댓글 입력 · 눌러야 불러오는 외부 콘텐츠.', page: '/overlays/dialog' },
       { type: 'added', text: '만들어 쓰는 예 — 게시판 줄 · 코호트 표 · 우선순위 · 마감일 · 단축키 모음 · 반복 입력 줄 · 표 묶어 보기 · 저장한 보기 · 순위 목록 · 큰 숫자 줄여 쓰기.', page: '/data-display/table' },
       { type: 'added', text: '토큰 brand.mark.sm · brand.mark.md · brand.dot · brand.dotOffset (DESIGN.md 3장 「로고 표식」).', page: '/marketing/brand' },
-      { type: 'changed', text: '로고 표식을 시안 C 모양 하나로 — primary 칸 + 오른쪽 아래 계절 포인트 점(md 32→28). 모든 사이트가 같은 모양, 칸 안 글자만 사이트마다 정합니다.', page: '/marketing/brand' },
+      { type: 'changed', text: '로고 표식을 한 가지 모양으로 — primary 칸 + 오른쪽 아래 계절 포인트 점(md 32→28). 모든 사이트가 같은 모양, 칸 안 글자만 사이트마다 정합니다.', page: '/marketing/brand' },
       { type: 'changed', text: 'Button · SocialButton 로딩 표시를 Spinner(sm · 글자색)로. SocialButton 은 Button 과 같은 껍데기(ButtonShell)를 씁니다.', page: '/actions/button' },
       { type: 'changed', text: 'Dialog · Sheet · Lightbox · CommandPalette 가 같은 모달 뼈대(overlays/modal.ts)를 씁니다 — 모양 · 움직임 그대로.', page: '/overlays/dialog' },
       { type: 'changed', text: 'CommandPalette 키 표시를 공유 Kbd(sm)로 — 키 바탕 · 아래 선이 공유 모양, 단축키 사이 간격 4.', page: '/backoffice/command-palette' },
@@ -728,13 +734,13 @@ export const history: ChangeDay[] = [
       { type: 'fixed', text: 'Toaster 가 서버에서 그리는 앱(Next)에서도 하이드레이션 불일치 없이 붙습니다 — 화면 아래로 옮겨 그리는 일(portal)은 화면이 뜬 뒤에 합니다. 백오피스 셸에 Toaster 를 하나 두었습니다(장면 번호 복사 알림). 모양·동작은 그대로입니다.', page: '/feedback/toast' },
       { type: 'fixed', text: 'Accordion flush 의 포커스 고리가 바깥에 그려져 잘리던 것을 고쳤습니다 — flush 는 안쪽 고리(-outline-offset-2)·네모, 나머지는 바깥 고리·둥근 모서리 중 하나만 붙습니다. divided·card 모양은 그대로입니다.', page: '/data-display/accordion' },
       { type: 'changed', text: '캐릭터 공장(apps/character) 뷰어도 공용 파비콘을 씁니다 — 빈 아이콘 대신 tenseigoFavicon() 으로 붙였고, 파비콘 테스트의 미이전 목록이 비었습니다.' },
-      { type: 'added', text: '저장소 공용 파비콘 한 장(packages/ui/brand/favicon.svg, 백오피스 그림)을 문서 사이트·시안·데모에 붙였습니다. Vite 앱은 tenseigoFavicon(), 정적 HTML 은 원본 상대 경로, 복사본은 원본과 같아야 하며 테스트가 모든 HTML 을 확인합니다.' },
+      { type: 'added', text: '저장소 공용 파비콘 한 장(packages/ui/brand/favicon.svg, 백오피스 그림)을 문서 사이트·디자인 원본 페이지·데모에 붙였습니다. Vite 앱은 tenseigoFavicon(), 정적 HTML 은 원본 상대 경로, 복사본은 원본과 같아야 하며 테스트가 모든 HTML 을 확인합니다.' },
       { type: 'added', text: "Accordion 에 flush 변형을 더했습니다 — Card padding=\"none\" 안에 넣으면 제목은 안쪽 여백 16, 내용은 여백 없이 목록이 가장자리까지 닿고 마지막 줄 선이 없습니다. 백오피스 학기 목록처럼 면 안에서 묶음을 펼칠 때 씁니다. divided·card 모양은 그대로입니다.", page: '/data-display/accordion' },
       { type: 'changed', text: "ThemeProvider('use client')가 makeThemeInitScript·themeInitScript 값을 더는 다시 내보내지 않습니다 — 서버에서 쓰는 것은 lib/themeInit 에서 가져다 씁니다(타입만 그대로). 밝기 쿠키는 https 에서 Secure 로 적습니다. 모양은 그대로입니다.", page: '/actions/icon-button' },
       { type: 'fixed', text: 'ThemeProvider 에 initial·cookie 를 더하고 lib/themeInit 에 parseThemeCookie·themeCookieValue 를 더했습니다. 서버에서 그리는 백오피스가 쿠키로 밝기를 알고 첫 그림을 브라우저와 같게 그려, 어두운 화면에서 밝기 토글이 꺼진 모양으로 남던 하이드레이션 불일치를 고쳤습니다. 주지 않으면 지금과 같고, 모양은 그대로입니다.', page: '/actions/icon-button' },
       { type: 'changed', text: 'AudioClipPlayer·AuditLog 의 설명과 문서 예시에서 특정 공급자 이름(Whisper·Qwen3-TTS)을 빼고 "받아쓰기"로 적었습니다. 음성 공급자를 ElevenLabs 로 정해서입니다. 모양은 그대로입니다.', page: '/backoffice/audio-clip-player' },
       { type: 'fixed', text: 'Button href(링크)의 ref 가 <a> 에 이어지고, 링크는 브라우저 규칙대로 Enter 로만 눌린 모양이 납니다(Space 는 스크롤). 버튼 모양은 그대로입니다.', page: '/actions/button' },
-      { type: 'changed', text: 'DESIGN.md 6장에 백오피스 옆 메뉴 한 줄은 44px(공유 Sidebar 기본 높이)로 정했다는 결정을 적었습니다. 백오피스 시안의 32px 는 쓰지 않습니다.', page: '/navigation/sidebar' },
+      { type: 'changed', text: 'DESIGN.md 6장에 백오피스 옆 메뉴 한 줄은 44px(공유 Sidebar 기본 높이)로 정했다는 결정을 적었습니다. 백오피스 디자인 원본의 32px 는 쓰지 않습니다.', page: '/navigation/sidebar' },
       { type: 'added', text: 'Button 의 href — 같은 모양의 링크(<a>)로 다른 화면으로 옮기는 버튼(웹). 꺼지면 주소를 떼어 누를 수 없습니다. 기존 버튼 모양은 그대로입니다.', page: '/actions/button' },
       { type: 'added', text: 'Card 의 divided(머리 줄을 선으로 나누고 내용은 가장자리까지)와 titleAs. 백오피스 표·목록 카드용이고 기존 카드 모양은 그대로입니다.', page: '/data-display/card' },
       { type: 'added', text: 'DialogueLineEditor 의 readOnly — 다른 사람이 편집 중이거나 배포된 판에서 칸을 끄고 순서·지우기 버튼을 숨깁니다. 읽기 칸 예제도 더했습니다.', page: '/backoffice/scene-editor' },
