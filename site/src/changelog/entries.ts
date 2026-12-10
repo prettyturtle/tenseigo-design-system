@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'fixed', text: '시작하기 페이지의 코드 칸에서 npm · pnpm, 일반 앱 · 관리 화면 앱 탭을 눌러도 첫 탭으로 되돌아가던 것을 고쳤습니다.', page: '/foundations/getting-started' },
+    ],
+  },
+  {
     version: '0.14.2',
     date: '2026-12-10',
     items: [

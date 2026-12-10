@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Tabs } from '@tenseigo/ui/navigation/Tabs';
 import { cn } from '@tenseigo/ui/lib/cn';
 import { lineCount } from '@tenseigo/ui/lib/highlight';
@@ -34,7 +35,9 @@ export function CodeTabs({ items, label = '코드 언어', embedded = false }: {
   // 가장 긴 탭에 맞춰 높이를 잡아 두어, 탭을 바꿔도 아래 내용이 밀리지 않는다
   const minLines = Math.max(...items.map((t) => lineCount(t.code.trim())));
   const ids = items.map((t, i) => t.id ?? `tab-${i}`);
-  const value = ids.includes(chosen) ? chosen : ids[0];
+  // 언어 탭이 아닌 칸(npm · pnpm, 일반 · 관리 화면 등)은 사이트 전체 언어와 따로 이 칸 안에서만 기억한다
+  const [own, setOwn] = useState(ids[0]);
+  const value = ids.includes(chosen) ? chosen : own;
   return (
     <div className={cn(embedded && 'border-t border-border bg-surface-2 pt-2')}>
       <Tabs
@@ -43,6 +46,7 @@ export function CodeTabs({ items, label = '코드 언어', embedded = false }: {
         value={value}
         onChange={(id) => {
           if (id === 'web' || id === 'swift' || id === 'kotlin') setCodeLang(id);
+          else setOwn(id);
         }}
         className={cn(embedded && 'px-2')}
         items={items.map((t, i) => ({
