@@ -34,6 +34,12 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: NEXT,
+    items: [
+      { type: 'added', text: 'SwiftUI TTabBar 에도 가운데 강조 탭과 동작 탭을 더했습니다 — TTabBarItem(..., prominent: true) 로 홀수 개의 가운데 탭이 막대 위로 솟은 포인트 색 원이 되고, action: { … } 을 주면 눌러도 고른 탭이 바뀌지 않는 동작이 됩니다. 주지 않으면 지금 모양 그대로입니다', page: '/navigation/tab-bar' },
+    ],
+  },
+  {
     version: '0.15.0',
     date: '2026-12-10',
     items: [

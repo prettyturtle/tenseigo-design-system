@@ -165,9 +165,7 @@ TTabBar(
 />
 {/* 원이 솟은 만큼 목록 끝을 더 띄운다 */}
 <ul className="p-4 pb-10">…</ul>`,
-            // hako-debt: TTabBarItem 에 prominent · action 이 생기면 snippet: partial 을 지워 컴파일 검사에 넣는다
-            swift: `// snippet: partial
-TTabBar(
+            swift: `TTabBar(
   items: [
     TTabBarItem(id: "home", label: "홈", icon: TIcon.home),
     TTabBarItem(id: "search", label: "찾기", icon: TIcon.search),
@@ -176,7 +174,8 @@ TTabBar(
     TTabBarItem(id: "me", label: "나", icon: TIcon.user),
   ],
   value: $tab
-)`,
+)
+// 원이 솟은 만큼 화면 쪽 목록 끝을 더 띄운다`,
             kotlin: `TTabBar(
   items = listOf(
     TTabBarItem(id = "home", label = "홈", icon = TIcons.Home),
@@ -207,8 +206,8 @@ TTabBar(
   value={tab}
   onChange={setTab}
 />`,
-            // hako-debt: TTabBarItem 에 prominent · action 이 생기면 snippet: partial 을 지워 컴파일 검사에 넣는다
-            swift: `// snippet: partial
+            swift: `@State private var composing = false
+
 TTabBar(
   items: [
     TTabBarItem(id: "home", label: "홈", icon: TIcon.home),
