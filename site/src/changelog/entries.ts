@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.14.2',
+    date: '2026-12-10',
     items: [
       { type: 'changed', text: '문서 사이트 첫 화면의 머리표와 Brand 로고 칸 설명에 남아 있던 내부 작업 이름을 지웠습니다.', page: '/marketing/brand' },
     ],

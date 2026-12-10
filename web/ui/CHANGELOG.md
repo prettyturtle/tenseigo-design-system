@@ -1,5 +1,12 @@
 # @tenseigo/ui
 
+## 0.14.2
+
+### Patch Changes
+
+- c8a30d0: Brand 로고 칸 설명(계약 · 타입 설명)에 남아 있던 내부 작업 이름을 지웠습니다.
+- @tenseigo/design-tokens@0.14.2
+
 ## 0.14.1
 
 ### Patch Changes

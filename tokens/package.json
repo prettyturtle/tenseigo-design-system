@@ -1,6 +1,6 @@
 {
   "name": "@tenseigo/design-tokens",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "type": "module",
   "description": "Tenseigo design tokens — generates CSS variables, a Tailwind v4 @theme, Swift and Kotlin from a DTCG JSON source.",
   "license": "MIT",
