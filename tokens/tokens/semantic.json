@@ -348,6 +348,11 @@
         "$value": 0.5,
         "$description": "후리가나 = 본문의 0.5배"
       },
+      "minSize": {
+        "$type": "dimension",
+        "$value": "10px",
+        "$description": "후리가나 최소 크기 — 화면에서 읽을 수 있는 가장 작은 크기. 본문이 20보다 작으면 0.5배 대신 이 크기"
+      },
       "gap": {
         "$type": "dimension",
         "$value": "2px",

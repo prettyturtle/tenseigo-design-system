@@ -10,7 +10,7 @@
     },
     {
       "name": "reading",
-      "description": "후리가나 (본문 0.5배, 폭에 기여하지 않음)"
+      "description": "후리가나 (본문 0.5배, 최소 크기 type.ruby.minSize 10 — MatchPairs 낱말 칸에 안 들어갈 때만 예외, 폭에 기여하지 않음)"
     },
     {
       "name": "pron",
@@ -80,6 +80,7 @@
   "tokens": [
     "type.jaLine",
     "type.ruby.scale",
+    "type.ruby.minSize",
     "type.ruby.gap",
     "type.pron",
     "color.furigana",
@@ -99,16 +100,16 @@
     "label": "본문 한자. 후리가나는 보조라 읽지 않음 (aria-hidden)",
     "keyboard": [],
     "minTouch": 0,
-    "largeText": "jaLine 과 후리가나 비율(0.5)을 유지하며 함께 커진다. 행간도 같은 비율.",
+    "largeText": "본문이 20 이상이면 jaLine 과 후리가나 비율(0.5)을 유지하며 함께 커진다. 행간도 같은 비율. 본문이 20보다 작아 0.5배가 type.ruby.minSize 보다 작으면 후리가나는 최소 크기로 그린다. 최소 크기도 큰 글자 설정을 따른다(웹 rem, SwiftUI UIFontMetrics scaledValue).",
     "notes": [
-      "큰 글자 설정에서도 jaLine 과 후리가나 비율(0.5)을 유지",
+      "큰 글자 설정에서도 본문이 20 이상이면 후리가나 비율(0.5)을 유지, 그보다 작으면 최소 크기(rubyMinSize, 이것도 큰 글자 설정을 따름)",
       "노래방 강조는 색만 바꾼다 — 읽어 주는 글은 그대로라 화면 읽기 프로그램에는 차이가 없다. 글자 단위는 눈에 보이는 글자(grapheme)라 결합 문자·이모지를 쪼개지 않는다"
     ]
   },
   "platform": {
-    "web": "span 낱말 상자 + 흐름 안의 읽기 줄 (네이티브 <ruby> 안 씀 — WebKit 이 ruby-align 을 무시). 계약의 문자열 입력은 웹에서 children",
-    "swiftui": "TRubyText(source, style: = ts.type.jaLine, pron:, showReading:, progress:, timings:, currentTime:) — 글자(후리가나 낱말은 통째로) 하나를 줄 높이 칸으로 TFlowLayout 에 흘리고, 읽기는 칸 위 overlay(가운데, fixedSize 로 양옆 걸침 · 크기 rubyScale · rubyGap 틈 · rubyWeight · color.furigana). 첫 줄 위 · 줄 사이는 읽기가 넘치는 만큼 띄운다. 노래방 강조는 말한 글자에 accentStrong. 줄 끝 클램프는 아직 없다",
-    "compose": "같은 모델의 Layout 컴포저블: base 를 측정하고 reading 은 placeRelative 로 가운데 정렬, 줄 시작·끝에서 x 를 경계 안으로",
+    "web": "span 낱말 상자 + 흐름 안의 읽기 줄 (네이티브 <ruby> 안 씀 — WebKit 이 ruby-align 을 무시). 읽기 크기 max(type.ruby.minSize, type.ruby.scale × 1em) — 본문이 20보다 작으면 최소 크기 10. 조상이 --furi-size 를 주면 그 크기(부품 안에서만 — 쓰는 앱은 쓰지 않음. MatchPairs 낱말 칸이 칸에 안 들어갈 때 줄인 크기를 준다). 읽기 줄이 흐름 안이라 커진 만큼 줄 높이가 늘어 윗줄과 겹치지 않는다. 계약의 문자열 입력은 웹에서 children",
+    "swiftui": "TRubyText(source, style: = ts.type.jaLine, pron:, showReading:, progress:, timings:, currentTime:) — 글자(후리가나 낱말은 통째로) 하나를 줄 높이 칸으로 TFlowLayout 에 흘리고, 읽기는 칸 위 overlay(가운데, fixedSize 로 양옆 걸침 · 크기 max(ts.type.rubyMinSize, 글자 크기 × rubyScale) — 최소 크기도 Dynamic Type 을 따라 UIFontMetrics.scaledValue(for: rubyMinSize) 로 키운다, 아직 옮기기 전 · rubyGap 틈 · rubyWeight · color.furigana). 첫 줄 위 · 줄 사이는 읽기가 넘치는 만큼 띄운다. 노래방 강조는 말한 글자에 accentStrong. 줄 끝 클램프는 아직 없다",
+    "compose": "같은 모델의 Layout 컴포저블: base 를 측정하고 reading 은 placeRelative 로 가운데 정렬, 줄 시작·끝에서 x 를 경계 안으로. reading 크기 max(rubyMinSize, 글자 크기 × rubyScale) — rubyMinSize 는 sp 라 글자 크기 설정을 따른다",
     "notes": [
       "웹은 줄 끝 클램프를 위해 레이아웃 뒤 위치를 잰다(DOM 측정). 네이티브는 Layout/TextLayoutResult 단계에서 같은 규칙으로 계산한다 — 정체성은 측정이 아니라 '낱말 가운데 · 걸침 · 안으로 밀기' 규칙이다.",
       "노래방: 웹은 강조를 쓸 때만 본문 글자를 글자마다 span 으로 감싼다(data-spoken). SwiftUI 는 AttributedString 의 글자 범위에 foregroundColor, Compose 는 AnnotatedString SpanStyle(color) — 글자 수는 spokenCount 와 같은 식(비율은 내림, timings 는 currentTime 이하 개수)"

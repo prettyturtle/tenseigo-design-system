@@ -1111,6 +1111,8 @@ public struct TenseigoTypeScale: Sendable {
   public let pron: TenseigoTextStyle
   /// 후리가나 = 본문의 이 배율
   public let rubyScale: CGFloat
+  /// 후리가나 최소 크기 — 후리가나 크기 = max(rubyMinSize, 본문 × rubyScale). Dynamic Type 배율은 쓰는 쪽에서 UIFontMetrics.scaledValue(for:) 로
+  public let rubyMinSize: CGFloat
   /// 후리가나와 한자 사이 틈
   public let rubyGap: CGFloat
   /// 후리가나 줄의 위 여백
@@ -1134,6 +1136,7 @@ public struct TenseigoTypeScale: Sendable {
         caption: TenseigoTextStyle(size: 13, lineHeight: 18, weight: .regular, trackingEm: 0),
         pron: TenseigoTextStyle(size: 13, lineHeight: 18, weight: .regular, trackingEm: 0.01),
         rubyScale: 0.5,
+        rubyMinSize: 10,
         rubyGap: 2,
         rubyTop: 2.5,
         rubyWeight: .medium,
@@ -1151,6 +1154,7 @@ public struct TenseigoTypeScale: Sendable {
         caption: TenseigoTextStyle(size: 13, lineHeight: 18, weight: .regular, trackingEm: 0),
         pron: TenseigoTextStyle(size: 13, lineHeight: 18, weight: .regular, trackingEm: 0.01),
         rubyScale: 0.5,
+        rubyMinSize: 10,
         rubyGap: 2,
         rubyTop: 2.5,
         rubyWeight: .medium,
@@ -1168,6 +1172,7 @@ public struct TenseigoTypeScale: Sendable {
         caption: TenseigoTextStyle(size: 12, lineHeight: 16, weight: .regular, trackingEm: 0),
         pron: TenseigoTextStyle(size: 12, lineHeight: 16, weight: .regular, trackingEm: 0.01),
         rubyScale: 0.5,
+        rubyMinSize: 10,
         rubyGap: 2,
         rubyTop: 2.5,
         rubyWeight: .medium,

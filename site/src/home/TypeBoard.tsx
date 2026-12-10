@@ -43,7 +43,7 @@ export function TypeBoard() {
           <span className="text-body">수고하셨습니다</span>
         </div>
         <ul className="mt-4 grid gap-1.5 font-mono text-[11.5px] text-text-subtle">
-          <li>type.ruby.scale 0.5 · color.furigana · 틈 type.ruby.gap 2px</li>
+          <li>type.ruby.scale 0.5 · 최소 크기 type.ruby.minSize 10px · color.furigana · 틈 type.ruby.gap 2px</li>
           <li>type.pron 13/18 · color.pron</li>
           <li>후리가나는 낱말 단위 가운데, 한자를 벌리지 않음</li>
         </ul>

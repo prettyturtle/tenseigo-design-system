@@ -39,8 +39,13 @@ export { shuffleBySeed };
 type Side = 'word' | 'meaning';
 
 /**
- * 낱말 칸의 글자 수(후리가나 제외)와 후리가나 여유(한자 밖으로 한쪽에 나가는 가장 큰 폭, 글자 수 단위) — match-word(styles.css)가 쓴다.
- * 렌더할 때 글자로 정하므로 서버와 브라우저가 같다. 후리가나 자간(type.ruby.tracking)은 여유 셈에 넣지 않는다 — 5글자 읽기에도 0.03em 이 안 되고 칸 왼쪽 여백(space.1) 안이다.
+ * 낱말 칸의 글자 수(후리가나 제외)와 후리가나 여유(한자 밖으로 한쪽에 나가는 가장 큰 폭, 길이) — match-word(styles.css)가 쓴다.
+ * 렌더할 때 글자로 정하므로 서버와 브라우저가 같다. 후리가나 자간(type.ruby.tracking)은 한 줄 여유 셈에 넣지 않는다 — 5글자 읽기에도 0.03em 이 안 되고 칸 왼쪽 여백(space.1) 안이다.
+ * 후리가나 크기(--match-ruby-size, styles.css)는 바닥(type.ruby.minSize)까지 키우되 칸에 안 들어가면 들어갈 만큼만 — 줄 수 · 한 줄 글자 수 판정은 최소 크기를 넣기 전(본문 × type.ruby.scale)과 같게 둔다:
+ * - --match-ruby-old · --match-ruby-ja 는 예전 크기(× type.ruby.scale)의 여유(지금 글자 크기 · type.jaLine 크기) — jaLine/body 판정과 줄 바꾼 상자의 한 줄 글자 수는 이것으로 정한다.
+ * - --match-r-fit 예전 크기로 한 줄에 들어가는지(읽기마다 「글 자리 - 나머지 글자」 ÷ 읽기 글자 수 ≥ 예전 크기), --match-r-line 한 줄에 그대로 들어가는 가장 큰 후리가나 크기,
+ *   --match-r-wrap 줄 바꾼 낱말이 한 줄 글자 수와 묶음 폭(글 자리 안)을 지키는 가장 큰 크기 — 네모가 아닌 낱말은 상자가 글 자리를 다 써 여유가 곧 줄 폭이라 0px(예전 크기).
+ * - --match-ruby 는 그 크기로 잰 여유 — 상자 좌우 여백 · 폭 셈에 쓴다.
  * --match-group 은 후리가나가 붙은 가장 긴 한자 묶음의 글자 수 — 묶음은 줄에서 나뉘지 않아 줄 바꾼 상자도 그보다 좁아지지 않는다.
  * --match-group-reading 은 가장 긴 읽기의 글자 수 — 그 폭에는 후리가나 자간까지 넣는다(9글자 읽기면 0.09em, 줄 끝에서 도장 자리로 넘치지 않게).
  * --match-square 는 글자가 모두 1em 네모(가나 · 한자 · 전각 부호)인지 — 반각 부호 · 띄어쓰기가 하나라도 있으면 0 — 그때만 줄 폭을 한 글자 단위로 깎고 줄 시작을 맞춘다(이슈 #37, 라틴 낱말은 깎으면 중간에서 끊긴다). 그 밖의 낱말은 줄마다 가운데(이슈 #38)
@@ -50,13 +55,31 @@ const squareChar = /^[\u2e80-\u2fdf\u3000-\u30ff\u31f0-\u31ff\u3200-\u33ff\u3400
 function matchWordVars(word: string, ja: boolean) {
   const segs: RubySegment[] = ja ? parseRuby(word) : [{ text: word }];
   const chars = segs.flatMap((s) => graphemes(s.text, 'ja'));
-  const over = new Set(segs.filter((s) => s.reading).map((s) => `(${graphemes(s.reading!, 'ja').length} * var(--type-ruby-scale) - ${graphemes(s.text, 'ja').length}) / 2`));
-  return {
+  const square = chars.every((c) => squareChar.test(c));
+  // 읽기마다 [읽기 글자 수, 한자 글자 수]
+  const ruby = segs.filter((s) => s.reading).map((s) => [graphemes(s.reading!, 'ja').length, graphemes(s.text, 'ja').length] as const);
+  const group = Math.max(0, ...ruby.map(([, t]) => t));
+  const longest = Math.max(0, ...ruby.map(([r]) => r));
+  const each = (f: (r: number, t: number) => string) => [...new Set(ruby.map(([r, t]) => f(r, t)))].join(', ');
+  // 후리가나 크기 size 로 글자 크기 em 에서 읽기가 한자 밖으로 한쪽에 나가는 가장 큰 길이
+  const over = (size: string, em: string) => `max(0px, ${each((r, t) => `(${r} * ${size} - ${t} * ${em}) / 2`)})`;
+  // 가장 긴 읽기의 자간(넉넉히 — 글자 크기의 type.ruby.tracking)
+  const track = `${longest} * var(--type-ruby-tracking)`;
+  const base = {
     '--match-chars': chars.length,
-    '--match-ruby': over.size ? `max(0, ${[...over].join(', ')})` : 0,
-    '--match-square': chars.every((c) => squareChar.test(c)) ? 1 : 0,
-    '--match-group': Math.max(0, ...segs.filter((s) => s.reading).map((s) => graphemes(s.text, 'ja').length)),
-    '--match-group-reading': Math.max(0, ...segs.filter((s) => s.reading).map((s) => graphemes(s.reading!, 'ja').length)),
+    '--match-square': square ? 1 : 0,
+    '--match-group': group,
+    '--match-group-reading': longest,
+  };
+  if (!ruby.length) return { ...base, '--match-ruby': '0px', '--match-ruby-ja': '0px' } satisfies Record<`--match-${string}`, string | number>;
+  return {
+    ...base,
+    '--match-ruby': over('var(--match-ruby-size)', '1em'),
+    '--match-ruby-old': over('var(--type-ruby-scale) * 1em', '1em'),
+    '--match-ruby-ja': over('var(--type-ruby-scale) * var(--type-ja-line-size)', 'var(--type-ja-line-size)'),
+    '--match-r-fit': `min(${each((r, t) => `(var(--match-room) - ${chars.length - t} * 1em) / ${r}`)})`,
+    '--match-r-line': `min(${each((r, t) => `(var(--match-room) - ${chars.length - t} * 1em - ${track}) / ${r}`)})`,
+    '--match-r-wrap': square ? `min(${each((r, t) => `(var(--match-wrap-room) + ${t} * 1em - ${track}) / ${r}, (var(--match-room) - ${group - t} * 1em - ${track}) / ${r}`)})` : '0px',
   } satisfies Record<`--match-${string}`, string | number>;
 }
 

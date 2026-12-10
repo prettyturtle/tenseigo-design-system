@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/learning/MatchPairs.page.tsx:101
+// site/src/pages/learning/MatchPairs.page.tsx:103
 struct DocSnippet_Learning_MatchPairs_1: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -15,7 +15,7 @@ struct DocSnippet_Learning_MatchPairs_1: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:120
+// site/src/pages/learning/MatchPairs.page.tsx:122
 struct DocSnippet_Learning_MatchPairs_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -23,7 +23,7 @@ struct DocSnippet_Learning_MatchPairs_2: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:135
+// site/src/pages/learning/MatchPairs.page.tsx:137
 struct DocSnippet_Learning_MatchPairs_3: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -32,7 +32,7 @@ struct DocSnippet_Learning_MatchPairs_3: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:168
+// site/src/pages/learning/MatchPairs.page.tsx:170
 struct DocSnippet_Learning_MatchPairs_4: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
@@ -46,7 +46,7 @@ struct DocSnippet_Learning_MatchPairs_4: View {
   }
 }
 
-// site/src/pages/learning/MatchPairs.page.tsx:212
+// site/src/pages/learning/MatchPairs.page.tsx:214
 struct DocSnippet_Learning_MatchPairs_5: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {

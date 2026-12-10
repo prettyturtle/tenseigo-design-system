@@ -1984,8 +1984,8 @@ function matchPairsLongMeasure() {
     );
   return {
     ja: token('--type-ja-line-size'),
-    // 후리가나 글자 하나의 자간(낱말 글자 크기 대비) = type.ruby.scale × type.ruby.tracking
-    rubyTrack: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--type-ruby-scale')) * parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--type-ruby-tracking')),
+    // 후리가나 글자 하나의 자간(낱말 글자 크기 대비) — match-word 의 묶음 폭 항처럼 넉넉히 type.ruby.tracking 그대로(후리가나가 커지면 CSS 가 이만큼 센다)
+    rubyTrack: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--type-ruby-tracking')),
     body: token('--type-body-size'),
     boundary: token('--container-match-pairs'),
     boxes: [...document.querySelectorAll('[data-smoke-long]')].map((box) => {
@@ -2019,6 +2019,10 @@ function matchPairsLongMeasure() {
         probe.style.cssText += ';position:absolute;visibility:hidden;white-space:nowrap;max-width:none';
         wordBox.parentElement!.appendChild(probe);
         const natural = probe.getBoundingClientRect().width;
+        // 후리가나 여유를 jaLine · body 크기에서 — 후리가나 크기에 바닥(type.ruby.minSize)이 있어 글자 크기에 비례하지 않는다
+        const rubyAt = (size: string) => ((probe.style.fontSize = `var(${size})`), parseFloat(getComputedStyle(probe).paddingLeft));
+        const rubyJa = rubyAt('--type-ja-line-size');
+        const rubyBody = rubyAt('--type-body-size');
         probe.remove();
         return {
           text: plain.textContent ?? '',
@@ -2030,6 +2034,13 @@ function matchPairsLongMeasure() {
           natural,
           // 후리가나 여유(한쪽) — 지금 글자 크기 기준
           ruby: parseFloat(getComputedStyle(wordBox).paddingLeft),
+          rubyJa,
+          rubyBody,
+          // 상자 폭 식이 풀렸는지(펼친 식이 엔진 한도를 넘으면 none) · 후리가나가 낱말 칸이 정한 크기(--match-ruby-size → --furi-size)로 그려졌는지
+          maxWidth: getComputedStyle(wordBox).maxWidth,
+          furiOffSize: furi.length
+            ? Math.max(...[...wordBox.querySelectorAll('[data-furi]')].map((f) => Math.abs(parseFloat(getComputedStyle(f).fontSize) - parseFloat(getComputedStyle(wordBox).getPropertyValue('--match-ruby-size')))))
+            : 0,
           room,
           fs: parseFloat(getComputedStyle(wordBox).fontSize),
           fw: getComputedStyle(wordBox).fontWeight,
@@ -2091,8 +2102,8 @@ async function matchPairsLongChecks(browser: Browser, label: string) {
     for (const c of box.cells) {
       const n = `${name} «${c.text}»(${c.n}자)`;
       maxOff = Math.max(maxOff, c.blockOff);
-      // 296(container.matchPairs) 아래는 늘 body, 그 위에서는 jaLine 으로(후리가나 여유 포함) 들어가는 낱말만 jaLine. 여유는 글자 크기에 비례
-      const need = (size: number) => (c.n + (2 * c.ruby) / c.fs) * size;
+      // 296(container.matchPairs) 아래는 늘 body, 그 위에서는 jaLine 으로(후리가나 여유 포함) 들어가는 낱말만 jaLine. 여유는 그 크기에서 잰 값(후리가나 바닥 type.ruby.minSize 때문에 글자 크기에 비례하지 않는다)
+      const need = (size: number) => c.n * size + 2 * (size === m.ja ? c.rubyJa : c.rubyBody);
       const fs = box.rootW >= m.boundary - 0.01 && need(m.ja) <= c.room + 0.01 ? m.ja : m.body;
       if (Math.abs(c.fs - fs) > 0.01) problems.push(`${n} 글자 크기 ${c.fs} (기대 ${fs}, 글 자리 ${c.room.toFixed(1)})`);
       if (c.fw !== '500') problems.push(`${n} 굵기 ${c.fw} (jaLine 500 이어야)`);
@@ -2129,6 +2140,8 @@ async function matchPairsLongChecks(browser: Browser, label: string) {
       if (c.outText > 0.5) problems.push(`${n} 글 · 후리가나가 칸 밖으로 ${c.outText.toFixed(1)}px`);
       if (c.intoKey > 0.5) problems.push(`${n} 글 · 후리가나가 도장 자리 안으로 ${c.intoKey.toFixed(1)}px`);
       if (c.furiOff > 0.5) problems.push(`${n} 후리가나가 한자 가운데에서 ${c.furiOff.toFixed(1)}px 벗어남`);
+      if (c.maxWidth === 'none') problems.push(`${n} 상자 폭(max-width) 식이 풀리지 않음(none)`);
+      if (c.furiOffSize > 0.01) problems.push(`${n} 후리가나 크기가 낱말 칸이 정한 크기와 ${c.furiOffSize.toFixed(2)}px 다름`);
     }
   };
   for (const density of ['app', 'site', 'admin']) {

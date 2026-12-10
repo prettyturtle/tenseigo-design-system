@@ -167,6 +167,7 @@ TRubyText(text = "{今日|きょう}もお{疲|つか}れ。", progress = 0.5f)`
           <li>• 줄 맨 앞·끝에서 읽기가 글 상자를 넘으면 <b className="text-text">안으로 밀어 넣습니다</b>.</li>
           <li>• 읽기와 한자 윗선 사이에 <b className="text-text">1px 이상 틈</b>(type.ruby.gap = 2px)을 둡니다.</li>
           <li>• 크기는 본문의 0.5배(type.ruby.scale), 색은 color.furigana. 대사는 행간이 넓은 type.jaLine(22/38)에 둡니다.</li>
+          <li>• 후리가나는 <b className="text-text">10px(type.ruby.minSize)보다 작아지지 않습니다</b>. 본문이 20px 보다 작으면 10px 로 그려 작은 글자 위에서도 읽힙니다. 짝 맞추기(MatchPairs) 칸에 들어가지 않을 때만 들어갈 만큼 줄입니다.</li>
           <li>• 네이티브 &lt;ruby&gt; 는 쓰지 않습니다 — 읽기가 길면 한자를 벌리고, WebKit 은 ruby-align 을 무시합니다. 그래서 Chromium 과 WebKit 이 같은 모양을 냅니다.</li>
         </ul>
       </Section>

@@ -16,7 +16,7 @@ struct DocSnippet_Foundations_Typography_1: View {
   }
 }
 
-// site/src/pages/foundations/Typography.page.tsx:201
+// site/src/pages/foundations/Typography.page.tsx:202
 struct DocSnippet_Foundations_Typography_2: View {
   @Environment(\.tenseigo) private var ts
   var body: some View {
