@@ -64,11 +64,70 @@ import Testing
   /// 한자보다 넓은 읽기가 한쪽으로 나가는 폭 — 웹 --match-ruby 와 같이 한 글자를 1em 으로 센다(이슈 #34)
   @Test func readingOverhangCountsWideFurigana() {
     // 承 위 うけたまわ(다섯 글자 × 0.5 = 2.5em) → 한쪽 0.75em
-    #expect(RubyLine.readingOverhang(Ruby.parse("{承|うけたまわ}っております"), rubyScale: 0.5) == 0.75)
+    #expect(RubyLine.readingOverhang(Ruby.parse("{承|うけたまわ}っております"), rubySize: 0.5, em: 1) == 0.75)
     // 한자보다 좁은 읽기 · 후리가나 없는 낱말 · 빈 읽기 자리는 0
-    #expect(RubyLine.readingOverhang(Ruby.parse("{一緒|いっしょ}に"), rubyScale: 0.5) == 0)
-    #expect(RubyLine.readingOverhang(Ruby.parse("はじめまして"), rubyScale: 0.5) == 0)
-    #expect(RubyLine.readingOverhang([Ruby.Segment(text: "いつも", reading: Ruby.blankReading)], rubyScale: 0.5) == 0)
+    #expect(RubyLine.readingOverhang(Ruby.parse("{一緒|いっしょ}に"), rubySize: 0.5, em: 1) == 0)
+    #expect(RubyLine.readingOverhang(Ruby.parse("はじめまして"), rubySize: 0.5, em: 1) == 0)
+    #expect(RubyLine.readingOverhang([Ruby.Segment(text: "いつも", reading: Ruby.blankReading)], rubySize: 0.5, em: 1) == 0)
+  }
+
+  /// 낱말 칸 줄 수 — MatchWordWrap(칸 글 자리와 squareWrap 중 좁은 폭) 안의 TFlowLayout 과 같은 셈. 네모 글자는 1em
+  private func squareLines(_ source: String, width: CGFloat, ruby: CGFloat, em: CGFloat) -> Int {
+    let segs = Ruby.parse(source)
+    let sizes = segs.flatMap { s in s.reading != nil ? [CGSize(width: CGFloat(s.text.count) * em, height: em)] : s.text.map { _ in CGSize(width: em, height: em) } }
+    let inset = RubyLine.readingOverhang(segs, rubySize: ruby, em: em)
+    let group = segs.filter { $0.reading != nil }.map(\.text.count).max() ?? 0
+    let tile = TMatchPairs.tileWidth(width)
+    let limit = min(tile - TenseigoSpace.s1 - key, TMatchPairs.squareWrap(tile: tile, em: em, inset: inset, group: group))
+    let used = TFlowLayout.usedInset(inset, width: limit, widest: sizes.map(\.width).max() ?? 0)
+    return TFlowLayout.arrange(sizes: sizes, maxWidth: limit - 2 * used, spacing: 0, lineSpacing: 0).lines.count
+  }
+
+  private func squareRuby(_ source: String, width: CGFloat, em: CGFloat) -> CGFloat {
+    let segs = Ruby.parse(source)
+    let readings = segs.compactMap { s in s.reading.map { (reading: $0.count, base: s.text.count) } }
+    let group = segs.filter { $0.reading != nil }.map(\.text.count).max() ?? 0
+    let tile = TMatchPairs.tileWidth(width)
+    return TMatchPairs.wordRubySize(readings: readings, line: CGFloat(Ruby.plain(source).count) * em, em: em, old: em / 2, floor: 10, room: tile - TenseigoSpace.s1 - key, wrap: (even: tile - 2 * key, group: group))
+  }
+
+  /// 낱말 칸 후리가나 — 예전 크기(× rubyScale)로 정한 줄 수를 지키고 남는 글 자리만큼만 최소 크기까지 키운다(웹 --match-ruby-size, 0.15.1).
+  /// 나뉘지 않는 가장 긴 묶음 + 넘침이 글 자리를 넘던 낱말은 더 키우지 않는다
+  @Test func wordRubyKeepsLineCountAndGroupRoom() {
+    let em: CGFloat = 17
+    let cases: [(String, CGFloat)] = [
+      ("{初|はじ}めまして", 248), ("{一生懸命|いっしょうけんめい}に{頑張|がんば}ります", 252), ("お{話|はなし}します", 296),
+      ("{入学式|にゅうがくしき}でした", 343), ("{共同通信社|きょうどうつうしんしゃ}", 248), ("{承|うけたまわ}っております", 300),
+    ]
+    for (source, width) in cases {
+      let size = squareRuby(source, width: width, em: em)
+      #expect(size >= em / 2 && size <= 10, "\(source) @\(width): \(size)")
+      #expect(squareLines(source, width: width, ruby: size, em: em) == squareLines(source, width: width, ruby: em / 2, em: em), "\(source) @\(width) 줄 수가 바뀜 (\(size))")
+      let segs = Ruby.parse(source)
+      let group = CGFloat(segs.filter { $0.reading != nil }.map(\.text.count).max() ?? 0) * em
+      let room = TMatchPairs.tileWidth(width) - TenseigoSpace.s1 - key
+      if group + 2 * RubyLine.readingOverhang(segs, rubySize: em / 2, em: em) <= room {
+        #expect(group + 2 * RubyLine.readingOverhang(segs, rubySize: size, em: em) <= room, "\(source) @\(width) 묶음이 글 자리를 넘음")
+      } else {
+        #expect(size == em / 2, "\(source) @\(width) 이미 넘치는 묶음을 키움")
+      }
+    }
+    // 웹 확인 사례와 같은 자리(웹은 후리가나 자간까지 셈해 조금 작다 — 8.66 · 9.44)
+    #expect(squareRuby("{初|はじ}めまして", width: 248, em: em) > 8.5)
+    #expect(squareRuby("{一生懸命|いっしょうけんめい}に{頑張|がんば}ります", width: 252, em: em) > 8.5)
+  }
+
+  @Test func wordRubyKeepsTheOldSizeWhenNothingIsLeft() {
+    // jaLine(22 × 0.5 = 11)은 이미 최소 크기 위
+    #expect(TMatchPairs.wordRubySize(readings: [(reading: 2, base: 1)], line: 44, em: 22, old: 11, floor: 10, room: 200, wrap: nil) == 11)
+    // 예전 크기로 한 줄에 안 들어가는 낱말(그 단계는 버려진다) · 줄 바꾼 네모 아닌 낱말은 예전 크기
+    #expect(TMatchPairs.wordRubySize(readings: [(reading: 2, base: 1)], line: 120, em: 17, old: 8.5, floor: 10, room: 86, wrap: nil) == 8.5)
+    // 글 자리가 꽉 찬 낱말도 예전 크기 아래로는 안 줄인다
+    #expect(TMatchPairs.wordRubySize(readings: [(reading: 4, base: 1)], line: 85, em: 17, old: 8.5, floor: 10, room: 86, wrap: nil) == 8.5)
+    // 후리가나 없는 낱말
+    #expect(TMatchPairs.wordRubySize(readings: [], line: 34, em: 17, old: 8.5, floor: 10, room: 86, wrap: nil) == 8.5)
+    // 넉넉하면 최소 크기까지만
+    #expect(TMatchPairs.wordRubySize(readings: [(reading: 2, base: 1)], line: 34, em: 17, old: 8.5, floor: 10, room: 86, wrap: nil) == 10)
   }
 
   /// 한 단계 줄여 한 줄에 들어간 낱말은 줄인 폭으로 여백을 다시 골라 가운데(웹 상자 폭이 글 폭)

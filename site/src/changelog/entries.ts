@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'changed', text: 'SwiftUI 후리가나도 10pt(type.ruby.minSize)보다 작아지지 않습니다 — 본문이 20pt 보다 작은 곳(TRubyText body · 말풍선 · 채팅 대사 · TWordTile sm · 작은 글자의 TTypewriterText)에서 10pt 로 그리고, 최소 크기도 큰 글자 설정을 따라 커집니다. TMatchPairs 낱말 칸은 글자 크기 단계와 줄 수를 그대로 두고 칸에 남는 자리만큼만 키웁니다. 후리가나가 커진 만큼 그 줄이 조금 높아질 수 있습니다', page: '/learning/ruby-text' },
       { type: 'added', text: 'SwiftUI TTabBar 에도 가운데 강조 탭과 동작 탭을 더했습니다 — TTabBarItem(..., prominent: true) 로 홀수 개의 가운데 탭이 막대 위로 솟은 포인트 색 원이 되고, action: { … } 을 주면 눌러도 고른 탭이 바뀌지 않는 동작이 됩니다. 주지 않으면 지금 모양 그대로입니다', page: '/navigation/tab-bar' },
     ],
   },

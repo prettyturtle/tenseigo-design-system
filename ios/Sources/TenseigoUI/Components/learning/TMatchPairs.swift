@@ -124,8 +124,10 @@ public struct TMatchPairs: View {
     let square = japanese && Ruby.allSquare(plain)
     let wordBreak = !square
     let align: TFlowLayout.RowAlignment = square ? .start : .center
-    let first = TRubyText(source, style: Self.wordStyle(width: width, ts.type), weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align, lang: wordLang)
-    let body = TRubyText(source, style: ts.type.body, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align, lang: wordLang)
+    let firstStyle = Self.wordStyle(width: width, ts.type)
+    let bodyRuby = wordRuby(source, style: ts.type.body, wraps: square)
+    let first = TRubyText(source, style: firstStyle, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align, lang: wordLang, rubySize: wordRuby(source, style: firstStyle, wraps: false))
+    let body = TRubyText(source, style: ts.type.body, weight: ts.type.jaLine.weight, readingRoom: false, containReadings: true, wordBreak: wordBreak, alignment: align, lang: wordLang, rubySize: bodyRuby)
     return ViewThatFits(in: .horizontal) {
       first
       if Self.hyphenates(source, lang: wordLang) {
@@ -133,7 +135,7 @@ public struct TMatchPairs: View {
         body
         hyphenated(source) ?? AnyView(body)
       } else {
-        MatchWordWrap(limit: square ? squareWrap(source) : nil) { body }
+        MatchWordWrap(limit: square ? squareWrap(source, rubySize: bodyRuby) : nil) { body }
       }
     }
   }
@@ -204,13 +206,60 @@ public struct TMatchPairs: View {
   }
 
   /// 네모 글자 낱말을 줄 바꿀 폭 — 칸에서 도장 자리를 양쪽에 뺀 폭 + 반 글자(웹 match-word max-width), 후리가나 묶음은 나뉘지 않으니 가장 긴 묶음 폭 아래로는 줄이지 않는다
-  private func squareWrap(_ source: String) -> CGFloat? {
+  private func squareWrap(_ source: String, rubySize: CGFloat) -> CGFloat? {
     guard let width else { return nil }
     let em = TenseigoTextMetrics(ts.type.body, family: .jp, dynamicTypeSize: dynamicTypeSize, legibility: legibility).size
     let segments = Ruby.parse(source)
-    let inset = RubyLine.readingOverhang(segments, rubyScale: ts.type.rubyScale) * em
+    let inset = RubyLine.readingOverhang(segments, rubySize: rubySize, em: em)
     let group = segments.filter { $0.reading != nil }.map(\.text.count).max() ?? 0
     return Self.squareWrap(tile: Self.tileWidth(width), em: em, inset: inset, group: group)
+  }
+
+  /// 낱말 글자 크기 `style` 에서의 후리가나 크기(웹 --match-ruby-size) — 폭을 알기 전이면 예전 크기(글자 크기 × rubyScale)
+  private func wordRuby(_ source: String, style: TenseigoTextStyle, wraps: Bool) -> CGFloat {
+    let m = TenseigoTextMetrics(style, family: .jp, dynamicTypeSize: dynamicTypeSize, weight: ts.type.jaLine.weight, legibility: legibility)
+    let old = m.size * ts.type.rubyScale
+    guard japanese, let width else { return old }
+    let segments = Ruby.parse(source)
+    let readings = segments.compactMap { s in s.reading.flatMap { $0 == Ruby.blankReading ? nil : (reading: $0.count, base: s.text.count) } }
+    let group = segments.filter { $0.reading != nil }.map(\.text.count).max() ?? 0
+    // RubyLine 과 같은 칸 단위로 잰다 — 읽기 조각은 통째로, 나머지는 글자마다(칸 사이에는 커닝이 없다)
+    func measure(_ t: String) -> CGFloat { NSAttributedString(string: t, attributes: [.font: m.font]).size().width }
+    let line = segments.reduce(CGFloat(0)) { w, seg in seg.reading != nil ? w + measure(seg.text) : seg.text.reduce(w) { $0 + measure(String($1)) } }
+    let tile = Self.tileWidth(width)
+    return Self.wordRubySize(
+      readings: readings, line: line, em: m.size, old: old,
+      floor: TenseigoTextMetrics.scaled(ts.type.rubyMinSize, dynamicTypeSize: dynamicTypeSize),
+      room: tile - TenseigoSpace.s1 - TenseigoComponent.Choice.keySize,
+      wrap: wraps ? (even: tile - 2 * TenseigoComponent.Choice.keySize, group: group) : nil
+    )
+  }
+
+  /// 낱말 칸의 후리가나 크기 — 글자 크기 단계와 줄 수는 예전 크기 `old`(글자 크기 × rubyScale)로 정해 두고, 남는 글 자리만큼만 최소 크기 `floor` 까지 키운다(`old` 아래로는 안 줄인다).
+  /// `readings` 는 읽기마다 (읽기 글자 수, 한자 글자 수), `line` 은 후리가나 없는 한 줄 글 폭, `room` 은 칸 글 자리.
+  /// 한 줄에 들어가던 낱말은 한 줄 그대로, 줄 바꾼 네모 글자 낱말(`wrap` — 칸 − 2 × keySize, 가장 긴 묶음 글자 수)은 한 줄 글자 수와 묶음 폭이 글 자리 안인 만큼만. 그 밖의 줄 바꾼 낱말은 `old`(웹 --match-r-wrap 0px)
+  nonisolated static func wordRubySize(readings: [(reading: Int, base: Int)], line: CGFloat, em: CGFloat, old: CGFloat, floor: CGFloat, room: CGFloat, wrap: (even: CGFloat, group: Int)?) -> CGFloat {
+    guard !readings.isEmpty, floor > old else { return old }
+    let tolerance = TFlowLayout.tolerance
+    // 크기 `size` 에서 읽기가 한자 밖으로 한쪽에 나가는 가장 큰 폭
+    func over(_ size: CGFloat) -> CGFloat { readings.reduce(0) { Swift.max($0, (CGFloat($1.reading) * size - CGFloat($1.base) * em) / 2) } }
+    // 한쪽에 나가는 폭이 `most` 이하인 가장 큰 크기
+    func largest(within most: CGFloat) -> CGFloat { readings.map { (2 * most + CGFloat($0.base) * em) / CGFloat($0.reading) }.min() ?? old }
+    let overOld = over(old)
+    // 한 줄 자리 — 네모 글자 낱말은 MatchWordWrap 이 묶음 하나뿐이 아니면 칸 − 2 × keySize + 반 글자에서 줄을 바꾼다
+    let lineRoom = wrap.map { CGFloat($0.group) * em < line ? Swift.min(room, $0.even + em / 2) : room } ?? room
+    if line + 2 * overOld <= lineRoom {
+      return Swift.max(old, Swift.min(floor, largest(within: (lineRoom - tolerance - line) / 2)))
+    }
+    guard let wrap else { return old }
+    // 예전 크기로 정해진 한 줄 글자 수(MatchWordWrap · TFlowLayout 과 같은 셈)
+    let limit = Swift.min(room, Swift.max(wrap.even + em / 2, CGFloat(wrap.group) * em + 2 * overOld))
+    let perLine = ((limit - 2 * overOld + tolerance) / em).rounded(.down)
+    var most = (room - tolerance - perLine * em) / 2
+    if CGFloat(wrap.group) < perLine { most = Swift.min(most, (wrap.even + em / 2 - tolerance - perLine * em) / 2) }
+    // 나뉘지 않는 가장 긴 묶음 + 넘침도 글 자리 안(웹 --match-r-wrap 둘째 항)
+    most = Swift.min(most, (room - tolerance - CGFloat(wrap.group) * em) / 2)
+    return Swift.max(old, Swift.min(floor, largest(within: most)))
   }
 
   /// 격자 칸 하나의 폭 — 두 열, 사이 space.3(EqualTiles)

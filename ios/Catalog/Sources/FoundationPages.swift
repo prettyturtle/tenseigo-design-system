@@ -209,8 +209,8 @@ struct TypographyPage: View {
           Text("jaLine 단계를 찾지 못했습니다 — 일본어 예문 단계 이름을 고치세요.").tenseigoText(ts.type.caption).foregroundStyle(ts.colors.danger)
         }
       }
-      CatalogSection(title: "후리가나", note: "한자 위 읽기는 본문의 \(tokenNumber(ts.type.rubyScale))배, 한자와 \(tokenNumber(ts.type.rubyGap))pt 띄웁니다. 학습 화면 규칙입니다.") {
-        TokenLabel(name: "rubyScale · rubyGap · rubyTop", value: "\(tokenNumber(ts.type.rubyScale)) · \(tokenNumber(ts.type.rubyGap)) · \(tokenNumber(ts.type.rubyTop))")
+      CatalogSection(title: "후리가나", note: "한자 위 읽기는 본문이 \(tokenNumber(ts.type.rubyMinSize / ts.type.rubyScale)) 이상이면 본문의 \(tokenNumber(ts.type.rubyScale))배, 그보다 작으면 최소 크기 \(tokenNumber(ts.type.rubyMinSize))로 그리고, 한자와 \(tokenNumber(ts.type.rubyGap))pt 띄웁니다. 학습 화면 규칙입니다.") {
+        TokenLabel(name: "rubyScale · rubyMinSize · rubyGap · rubyTop", value: "\(tokenNumber(ts.type.rubyScale)) · \(tokenNumber(ts.type.rubyMinSize)) · \(tokenNumber(ts.type.rubyGap)) · \(tokenNumber(ts.type.rubyTop))")
       }
       CatalogSection(title: "글꼴", note: "한국어와 영문은 Pretendard, 일본어는 Noto Sans JP, 코드는 고정폭 글꼴입니다.") {
         Text("가나다 ABC 123").tenseigoText(ts.type.body, family: .sans).foregroundStyle(ts.colors.text)
