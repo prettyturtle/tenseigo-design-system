@@ -317,7 +317,7 @@ The same tokens and components are available in SwiftUI. Add the `Package.swift`
 
 ```swift
 // Package.swift — or paste the repository URL into Xcode › File › Add Package Dependencies…
-.package(url: "https://github.com/prettyturtle/tenseigo-design-system", .upToNextMinor(from: "0.14.0"))
+.package(url: "https://github.com/prettyturtle/tenseigo-design-system", .upToNextMinor(from: "0.15.0"))
 ```
 
 ```swift
