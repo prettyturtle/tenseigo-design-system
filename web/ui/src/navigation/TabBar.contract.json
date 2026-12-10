@@ -2,7 +2,7 @@
   "$schema": "../../contract.schema.json",
   "name": "TabBar",
   "category": "navigation",
-  "summary": "앱 아래 탭 막대. 고른 탭의 아이콘 뒤 알약이 미끄러지고 아이콘이 톡 튄다. 이미 고른 탭을 다시 누르면 작게 눌렸다 돌아오고 onReselect(맨 위로) 를 부른다.",
+  "summary": "앱 아래 탭 막대. 고른 탭의 아이콘 뒤 알약이 미끄러지고 아이콘이 톡 튄다. 이미 고른 탭을 다시 누르면 작게 눌렸다 돌아오고 onReselect(맨 위로) 를 부른다. 탭이 홀수 개면 가운데 탭을 막대 위로 솟은 포인트 색 원(prominent)으로 강조할 수 있고, 그 탭을 탭 대신 동작(onPress)으로 쓸 수 있다.",
   "anatomy": [
     {
       "name": "container",
@@ -15,6 +15,10 @@
     {
       "name": "indicator",
       "description": "고른 탭 아이콘 뒤 옅은 알약 56×32"
+    },
+    {
+      "name": "centerButton",
+      "description": "가운데 강조 탭(prominent)의 원 — 지름 tabBar.centerSize 56, color.accent 바탕 + color.onAccent 아이콘 24, 둘레에 막대 면 색(color.surface) 고리 tabBar.centerRing 4 + elevation.2 그림자. 아래 끝을 알약 자리(56×32) 아래 끝에 맞춰 위로 솟아, 막대 위 선이 원 앞에서 끊겨 보인다. 라벨은 다른 탭과 같은 자리. 배지는 원 오른쪽 위 둘레(안쪽 4)에 걸친다. 마우스 올림 겹은 칸 전체가 아니라 원 안에만(state.hover)"
     },
     {
       "name": "icon",
@@ -32,9 +36,20 @@
   "props": [
     {
       "name": "items",
-      "type": "{ id, label, icon, badge? }[]",
+      "type": "{ id, label, icon, badge?, prominent?, onPress? }[]",
       "required": true,
-      "description": "탭 3~5개"
+      "description": "탭 3~5개. prominent 는 탭이 홀수(3 · 5)개일 때 가운데 탭에만 — 다른 자리 · 짝수 개면 보통 탭으로 그리고 개발 중에 경고한다. onPress 를 주면 그 탭은 탭이 아니라 동작이다"
+    },
+    {
+      "name": "items.prominent",
+      "type": "boolean",
+      "default": "false",
+      "description": "가운데 강조 탭 — 막대 위로 솟은 포인트 색 원. 고르면 알약 대신 원이 강조이고 라벨만 고른 색으로 바뀐다"
+    },
+    {
+      "name": "items.onPress",
+      "type": "action",
+      "description": "주면 탭 대신 동작 — 누르면 이 일만 하고 고른 탭 · onChange · onReselect 는 그대로, aria-current 도 없다(가운데 「글쓰기」 등)"
     },
     {
       "name": "value",
@@ -117,6 +132,19 @@
         "color.danger",
         "color.onDanger"
       ]
+    },
+    {
+      "id": "prominent",
+      "name": "가운데 강조",
+      "description": "원 color.accent + 아이콘 color.onAccent, 면 색 고리 + elevation.2. 고르면 라벨만 color.accentStrong(알약 없음), 동작(onPress) 탭은 고른 상태가 없다. 포커스 고리는 원 바깥 2 에",
+      "tokens": [
+        "color.accent",
+        "color.onAccent",
+        "color.accentStrong",
+        "color.surface",
+        "elevation.2",
+        "color.focus"
+      ]
     }
   ],
   "sizes": [
@@ -133,6 +161,11 @@
     {
       "name": "icon",
       "height": 24
+    },
+    {
+      "name": "center",
+      "height": 56,
+      "description": "가운데 강조 원 지름(tabBar.centerSize) + 면 색 고리 4(tabBar.centerRing). 아래 끝이 알약 자리 아래 끝이라 막대 위로 원 약 19 · 고리까지 약 23 솟는다(앱 글자 크기 기준). 막대 높이 64 는 그대로"
     }
   ],
   "tokens": [
@@ -152,7 +185,12 @@
     "motion.spring.snappy",
     "motion.spring.bouncy",
     "motion.press.scale",
-    "size.touch"
+    "size.touch",
+    "color.accent",
+    "color.onAccent",
+    "elevation.2",
+    "tabBar.centerSize",
+    "tabBar.centerRing"
   ],
   "motion": [
     {
@@ -187,16 +225,26 @@
         "motion.press.scale"
       ],
       "reduced": "투명도 0.72"
+    },
+    {
+      "trigger": "가운데 강조 탭",
+      "pattern": "누름은 다른 탭과 같은 0.97배(원 포함 칸 전체), 고른 순간 · 다시 누름은 원 안 아이콘이 다른 탭처럼 톡. 원으로 옮겨 가면 알약은 사라지고, 원에서 다른 탭으로 오면 그 자리에 나타난다(미끄러짐 없음)",
+      "tokens": [
+        "motion.press.scale",
+        "motion.spring.bouncy",
+        "motion.spring.snappy"
+      ],
+      "reduced": "투명도만 — 다른 탭과 같음"
     }
   ],
   "haptics": [
     {
-      "trigger": "탭 바꿈 · 다시 누름",
+      "trigger": "탭 바꿈 · 다시 누름 · 동작(onPress) 탭 누름",
       "token": "haptic.selection"
     }
   ],
   "a11y": {
-    "role": "navigation + button (aria-current=page)",
+    "role": "navigation + button (aria-current=page, 동작(onPress) 탭은 aria-current 없음)",
     "label": "탭 라벨 (+ “새 소식 N개”)",
     "keyboard": [
       "Tab 으로 탭마다 이동",
@@ -206,12 +254,14 @@
     "largeText": "라벨은 한 줄 — 넘치면 줄임표, 막대 높이는 64 를 최소로 아이콘·라벨이 함께 커진다 (iOS 는 큰 글자에서 길게 누르면 확대 HUD)",
     "notes": [
       "칸 높이 64, 폭은 화면/탭 수 — 항상 44 이상",
-      "라벨은 큰 글자에서 한 줄로 줄임표, 이름은 그대로 읽힘"
+      "라벨은 큰 글자에서 한 줄로 줄임표, 이름은 그대로 읽힘",
+      "가운데 강조 원은 버튼 칸 위로 솟아도 같은 버튼 안이라 원 전체를 누를 수 있다. 포커스 고리는 칸 안쪽이 아니라 원 바깥에 그린다",
+      "솟은 원은 막대 위 화면 내용을 약 23 가린다 — 막대 바로 위에 누를 것이 오지 않게 화면 쪽 아래 여백을 그만큼 더 둔다"
     ]
   },
   "platform": {
-    "web": "<nav> + <button aria-current>, 알약은 Motion layoutId",
-    "swiftui": "TabView 대신 맞춤 탭 막대 TTabBar(items: [TTabBarItem(id:label:icon:badge: true · 3)], value: $tab, onReselect:) — HStack 같은 너비 버튼(TPressStyle) + 알약은 matchedGeometryEffect + withAnimation(snappy)(동작 줄이기면 제자리 투명도), 아이콘은 고른 순간 0.82 → 1 bouncy · 다시 누름 0.88 → 1 snappy(phaseAnimator), 배지는 .tIndicator(tone: .danger), 바탕은 .background(surface, ignoresSafeAreaEdges: .bottom), 탭 바꿈 · 다시 누름에 .tenseigoHaptic(.selection). 다시 누름은 onReselect 에서 ScrollViewReader.scrollTo(top). 라벨은 .accessibilityShowsLargeContentViewer — 큰 글자에서 길게 누르면 크게 보인다. 화면 키보드가 떠 있는 동안은 막대를 접는다(높이 0) — safeAreaInset 에 둔 막대가 키보드 위로 따라 올라오지 않고 시스템 탭 막대처럼 키보드 뒤에 남는다. 키보드는 keyboardWillChangeFrame 알림의 끝 frame 이 화면 아래 가장자리에 붙었을 때만 본다(화면 아래에 붙은 키보드 틀이 있을 때만 — 하드웨어 키보드만 쓰면 접지 않지만, 입력칸에 키보드 위 막대(inputAccessoryView)가 있으면 그 막대가 아래에 붙어 접는다. 아이패드의 떠 있는 키보드는 접지 않는다)",
-    "compose": "NavigationBar 를 토큰으로 덮어씀: indicator 를 Modifier.offset(animateDpAsState(snappy)) 로 이동, 아이콘 Animatable scale(bouncy), 다시 누름은 onClick 에서 selected 비교 후 listState.animateScrollToItem(0)"
+    "web": "<nav> + <button aria-current>, 알약은 Motion layoutId. 가운데 강조 원은 알약 자리 안에 absolute(bottom-0)로 두고 overflow 를 자르지 않는다 — 원의 고리는 box-shadow 0 0 0 centerRing surface",
+    "swiftui": "TabView 대신 맞춤 탭 막대 TTabBar(items: [TTabBarItem(id:label:icon:badge: true · 3)], value: $tab, onReselect:) — HStack 같은 너비 버튼(TPressStyle) + 알약은 matchedGeometryEffect + withAnimation(snappy)(동작 줄이기면 제자리 투명도), 아이콘은 고른 순간 0.82 → 1 bouncy · 다시 누름 0.88 → 1 snappy(phaseAnimator), 배지는 .tIndicator(tone: .danger), 바탕은 .background(surface, ignoresSafeAreaEdges: .bottom), 탭 바꿈 · 다시 누름에 .tenseigoHaptic(.selection). 다시 누름은 onReselect 에서 ScrollViewReader.scrollTo(top). 라벨은 .accessibilityShowsLargeContentViewer — 큰 글자에서 길게 누르면 크게 보인다. 화면 키보드가 떠 있는 동안은 막대를 접는다(높이 0) — safeAreaInset 에 둔 막대가 키보드 위로 따라 올라오지 않고 시스템 탭 막대처럼 키보드 뒤에 남는다. 키보드는 keyboardWillChangeFrame 알림의 끝 frame 이 화면 아래 가장자리에 붙었을 때만 본다(화면 아래에 붙은 키보드 틀이 있을 때만 — 하드웨어 키보드만 쓰면 접지 않지만, 입력칸에 키보드 위 막대(inputAccessoryView)가 있으면 그 막대가 아래에 붙어 접는다. 아이패드의 떠 있는 키보드는 접지 않는다). 가운데 강조: TTabBarItem(id:label:icon:prominent: true) — 탭이 홀수 개일 때 가운데 칸에만(아니면 보통 탭 + DEBUG 에서 경고). 알약 자리(56×32) 아래 끝에 맞춘 Circle(accent, 지름 centerSize)을 .overlay(alignment: .bottom) 로 올려 위로 넘치게(.clipped 없음), 고리는 centerRing 만큼 더 큰 surface 색 Circle 을 뒤에 깔고(.background(Circle().fill(surface).padding(-centerRing))) 그 위에 elevation2 그림자, 아이콘 onAccent. 고르면 알약 없이 라벨만 accentStrong, 포커스 고리는 원에. 동작 탭: TTabBarItem(..., prominent: true, action: { compose = true }) — 누르면 action 만 부르고 value 는 그대로, .isSelected 특성 없음, .tenseigoHaptic(.selection)",
+    "compose": "NavigationBar 를 토큰으로 덮어씀: indicator 를 Modifier.offset(animateDpAsState(snappy)) 로 이동, 아이콘 Animatable scale(bouncy), 다시 누름은 onClick 에서 selected 비교 후 listState.animateScrollToItem(0). 가운데 강조: TTabBarItem(prominent = true, onClick = { … }) — Box 안 원(accent, size centerSize)을 Modifier.align(BottomCenter) + offset 으로 막대 위로 넘기고 clip 하지 않음, 고리는 안쪽에 그려 원을 줄이는 border 대신 바깥 면 색 원으로 — Box(Modifier.size(centerSize + centerRing * 2).shadow(elevation2, CircleShape).background(surface, CircleShape).padding(centerRing).background(accent, CircleShape))"
   }
 }

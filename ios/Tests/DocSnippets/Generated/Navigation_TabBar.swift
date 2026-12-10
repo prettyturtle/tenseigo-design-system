@@ -3,7 +3,7 @@
 import SwiftUI
 import TenseigoUI
 
-// site/src/pages/navigation/TabBar.page.tsx:93
+// site/src/pages/navigation/TabBar.page.tsx:122
 struct DocSnippet_Navigation_TabBar_1: View {
   @Environment(\.tenseigo) private var ts
   @State private var tab = "home"

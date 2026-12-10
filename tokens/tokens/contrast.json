@@ -157,6 +157,11 @@
       "kind": "ui"
     },
     {
+      "fg": "color.onAccent",
+      "bg": "color.accent",
+      "kind": "ui"
+    },
+    {
       "fg": "color.focus",
       "bg": "color.bg",
       "kind": "ui"

@@ -3,7 +3,7 @@ import { DeviceFrame } from '@tenseigo/ui/data-display/DeviceFrame';
 import { TabBar, type TabBarItem } from '@tenseigo/ui/navigation/TabBar';
 import contract from '@tenseigo/ui/navigation/TabBar.contract.json';
 import { TopBar } from '@tenseigo/ui/navigation/TopBar';
-import { BookOpen, Home, NotebookPen, Search, User } from 'lucide-react';
+import { BookOpen, Home, NotebookPen, PenLine, Search, User } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { ContractPanel, Example, PageHeader, PropsTable, Section, Variant, VariantGrid, type PageMeta } from '../../kit';
 
@@ -27,9 +27,13 @@ const CONTENT: Record<string, { title: string; rows: string[] }> = {
   lesson: { title: '수업', rows: ['1과 · 入学式', '2과 · 部活の見学', '3과 · 先輩に挨拶', '4과 · 放課後', '5과 · 雨の日', '6과 · 文化祭の準備'] },
   diary: { title: '일기', rows: ['11월 5일 · 배구부 연습', '11월 4일 · 비 오는 날', '11월 3일 · 문화의 날', '11월 2일 · 도서관', '11월 1일 · 새 학기', '10월 31일 · 할로윈'] },
   me: { title: '나', rows: ['프로필', '학습 목표 · 하루 15분', '알림', '글자 표시 · 한자+후리가나', '소리 · 천천히 듣기', '도움말'] },
+  search: { title: '찾기', rows: ['최근 찾은 말 · 先輩', '최근 찾은 말 · 挨拶', '자주 찾는 장면 · 入学式', '자주 찾는 장면 · 部活', '단어장 · 3과', '단어장 · 4과'] },
 };
 
-function AppDemo() {
+/** 가운데 강조 탭 — 탭이 홀수 개일 때 가운데 */
+const CENTER_TABS: TabBarItem[] = [TABS[0]!, { id: 'search', label: '찾기', icon: Search }, { ...TABS[1]!, prominent: true }, TABS[2]!, TABS[3]!];
+
+function AppDemo({ items = TABS, roomForCenter = false }: { items?: TabBarItem[]; roomForCenter?: boolean }) {
   const [tab, setTab] = useState('home');
   const scroller = useRef<HTMLDivElement>(null);
   const c = CONTENT[tab]!;
@@ -37,7 +41,8 @@ function AppDemo() {
     <DeviceFrame height={576} scroll="none">
       <TopBar title={c.title} titleAs="h2" align="start" safeArea={false} />
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
-        <ul className="flex flex-col gap-2 p-4">
+        {/* 가운데 원이 막대 위로 솟은 만큼 목록 끝을 더 띄운다 */}
+        <ul className={roomForCenter ? 'flex flex-col gap-2 p-4 pb-10' : 'flex flex-col gap-2 p-4'}>
           {[...c.rows, ...c.rows].map((r, i) => (
             <li key={`${tab}-${i}`} className="rounded-lg bg-surface px-4 py-3.5 text-[15px] shadow-[inset_0_0_0_1px_var(--color-border)]">
               {r}
@@ -46,7 +51,7 @@ function AppDemo() {
         </ul>
       </div>
       <TabBar
-        items={TABS}
+        items={items}
         value={tab}
         onChange={setTab}
         safeArea={false}
@@ -65,6 +70,30 @@ function Bar({ items, initial }: { items: TabBarItem[]; initial?: string }) {
     <div className="w-full overflow-hidden rounded-lg border border-border">
       <TabBar items={items} value={v} onChange={setV} safeArea={false} />
     </div>
+  );
+}
+
+/** 가운데 원이 솟을 자리를 위에 비워 둔 막대 — 원이 잘리지 않게 overflow 를 자르지 않는다 */
+function RaisedBar({ items }: { items: TabBarItem[] }) {
+  const [tab, setTab] = useState('home');
+  return (
+    <div className="w-full rounded-lg border border-border bg-bg pt-10">
+      <TabBar items={items} value={tab} onChange={setTab} safeArea={false} className="rounded-b-lg" />
+    </div>
+  );
+}
+
+function ActionDemo() {
+  return (
+    <RaisedBar
+      items={[
+        TABS[0]!,
+        TABS[1]!,
+        { id: 'write', label: '일기 쓰기', icon: PenLine, prominent: true, onPress: () => toast('「일기 쓰기」를 눌렀어요', { id: 'compose' }) },
+        TABS[2]!,
+        TABS[3]!,
+      ]}
+    />
   );
 }
 
@@ -119,6 +148,92 @@ TTabBar(
         >
           <AppDemo />
         </Example>
+        <Example
+          title="가운데 강조 탭"
+          description="탭이 홀수(3 · 5)개일 때 가운데 탭에 prominent 를 주면 막대 위로 솟은 포인트 색 원이 됩니다. 보통 탭처럼 고를 수 있고, 고르면 알약 대신 라벨 색만 바뀝니다. 원이 막대 위 화면을 조금 가리므로 목록 끝을 그만큼 더 띄웁니다. 가운데가 아닌 탭이나 짝수 개에 주면 보통 탭으로 그리고 개발 중에 콘솔에 경고합니다."
+          code={{
+            web: `<TabBar
+  items={[
+    { id: 'home', label: '홈', icon: Home },
+    { id: 'search', label: '찾기', icon: Search },
+    { id: 'lesson', label: '수업', icon: BookOpen, prominent: true },
+    { id: 'diary', label: '일기', icon: NotebookPen, badge: true },
+    { id: 'me', label: '나', icon: User },
+  ]}
+  value={tab}
+  onChange={setTab}
+/>
+{/* 원이 솟은 만큼 목록 끝을 더 띄운다 */}
+<ul className="p-4 pb-10">…</ul>`,
+            // hako-debt: TTabBarItem 에 prominent · action 이 생기면 snippet: partial 을 지워 컴파일 검사에 넣는다
+            swift: `// snippet: partial
+TTabBar(
+  items: [
+    TTabBarItem(id: "home", label: "홈", icon: TIcon.home),
+    TTabBarItem(id: "search", label: "찾기", icon: TIcon.search),
+    TTabBarItem(id: "lesson", label: "수업", icon: TIcon.bookOpen, prominent: true),
+    TTabBarItem(id: "diary", label: "일기", icon: TIcon.notebookPen, badge: true),
+    TTabBarItem(id: "me", label: "나", icon: TIcon.user),
+  ],
+  value: $tab
+)`,
+            kotlin: `TTabBar(
+  items = listOf(
+    TTabBarItem(id = "home", label = "홈", icon = TIcons.Home),
+    TTabBarItem(id = "search", label = "찾기", icon = TIcons.Search),
+    TTabBarItem(id = "lesson", label = "수업", icon = TIcons.BookOpen, prominent = true),
+    TTabBarItem(id = "diary", label = "일기", icon = TIcons.NotebookPen, badge = true),
+    TTabBarItem(id = "me", label = "나", icon = TIcons.User),
+  ),
+  value = tab,
+  onChange = { tab = it },
+)`,
+          }}
+        >
+          <AppDemo items={CENTER_TABS} roomForCenter />
+        </Example>
+        <Example
+          title="가운데 동작"
+          description="가운데 탭에 onPress 를 주면 탭이 아니라 동작이 됩니다. 누르면 그 함수만 부르고 고른 탭은 그대로라, 글쓰기 화면을 여는 버튼처럼 씁니다. 눌러 보세요."
+          code={{
+            web: `<TabBar
+  items={[
+    { id: 'home', label: '홈', icon: Home },
+    { id: 'lesson', label: '수업', icon: BookOpen },
+    { id: 'write', label: '일기 쓰기', icon: PenLine, prominent: true, onPress: () => setComposing(true) },
+    { id: 'diary', label: '일기', icon: NotebookPen },
+    { id: 'me', label: '나', icon: User },
+  ]}
+  value={tab}
+  onChange={setTab}
+/>`,
+            // hako-debt: TTabBarItem 에 prominent · action 이 생기면 snippet: partial 을 지워 컴파일 검사에 넣는다
+            swift: `// snippet: partial
+TTabBar(
+  items: [
+    TTabBarItem(id: "home", label: "홈", icon: TIcon.home),
+    TTabBarItem(id: "lesson", label: "수업", icon: TIcon.bookOpen),
+    TTabBarItem(id: "write", label: "일기 쓰기", icon: TIcon.penLine, prominent: true, action: { composing = true }),
+    TTabBarItem(id: "diary", label: "일기", icon: TIcon.notebookPen),
+    TTabBarItem(id: "me", label: "나", icon: TIcon.user),
+  ],
+  value: $tab
+)`,
+            kotlin: `TTabBar(
+  items = listOf(
+    TTabBarItem(id = "home", label = "홈", icon = TIcons.Home),
+    TTabBarItem(id = "lesson", label = "수업", icon = TIcons.BookOpen),
+    TTabBarItem(id = "write", label = "일기 쓰기", icon = TIcons.PenLine, prominent = true, onClick = { composing = true }),
+    TTabBarItem(id = "diary", label = "일기", icon = TIcons.NotebookPen),
+    TTabBarItem(id = "me", label = "나", icon = TIcons.User),
+  ),
+  value = tab,
+  onChange = { tab = it },
+)`,
+          }}
+        >
+          <ActionDemo />
+        </Example>
       </Section>
 
       <Section title="변형과 상태" description="탭은 3~5개. 칸은 늘 같은 너비이고, 고른 표시는 굵기 대신 색과 알약이라 라벨 폭이 변하지 않습니다.">
@@ -145,6 +260,9 @@ TTabBar(
             <div className="w-full overflow-hidden rounded-lg border border-border">
               <TabBar items={TABS} defaultValue="me" safeArea={false} />
             </div>
+          </Variant>
+          <Variant label="3개 + 가운데 강조 배지" note="prominent · badge: 3 — 배지는 원 오른쪽 위">
+            <RaisedBar items={[TABS[0]!, { ...TABS[2]!, prominent: true, badge: 3 }, TABS[3]!]} />
           </Variant>
         </VariantGrid>
         <p className="mt-4 text-[14px] leading-[22px] text-text-muted">

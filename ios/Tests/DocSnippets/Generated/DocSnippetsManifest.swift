@@ -45,6 +45,8 @@ enum DocSnippetsManifest {
     "site/src/pages/marketing/PricingCard.page.tsx:120",
     "site/src/pages/navigation/AppScreen.page.tsx:94",
     "site/src/pages/navigation/IndexBar.page.tsx:98",
+    "site/src/pages/navigation/TabBar.page.tsx:169",
+    "site/src/pages/navigation/TabBar.page.tsx:211",
     "site/src/pages/overlays/Dialog.page.tsx:211",
     "site/src/pages/overlays/Dialog.page.tsx:298",
   ]

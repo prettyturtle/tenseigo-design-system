@@ -36,6 +36,7 @@ export const releases: Release[] = [
   {
     version: NEXT,
     items: [
+      { type: 'added', text: 'TabBar 에 가운데 강조 탭(prominent)을 더했습니다 — 탭이 홀수(3 · 5)개일 때 가운데 탭이 막대 위로 솟은 포인트 색 원이 되고, 둘레의 면 색 고리가 막대 위 선을 끊어 보이게 합니다. 탭에 onPress 를 주면 탭 대신 동작(글쓰기 열기 등)으로 쓰고, 눌러도 고른 탭이 바뀌지 않습니다. 새 토큰 tabBar.centerSize(56) · tabBar.centerRing(4). 주지 않으면 지금 모양 그대로입니다', page: '/navigation/tab-bar' },
       { type: 'fixed', text: '시작하기 페이지의 코드 칸에서 npm · pnpm, 일반 앱 · 관리 화면 앱 탭을 눌러도 첫 탭으로 되돌아가던 것을 고쳤습니다.', page: '/foundations/getting-started' },
     ],
   },

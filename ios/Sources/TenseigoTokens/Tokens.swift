@@ -1597,6 +1597,10 @@ public enum TenseigoComponent {
     /// 숫자 배지 최소 지름
     public static var badge: CGFloat { 18 }
     public static var dot: CGFloat { 10 }
+    /// 가운데 강조 탭(prominent)의 원 지름 — 아래 끝을 알약 자리 아래 끝에 맞춰 막대 위로 솟는다
+    public static var centerSize: CGFloat { 56 }
+    /// 가운데 강조 원 둘레의 막대 면 색 고리 두께 — 막대 위 선이 원 앞에서 끊겨 보인다
+    public static var centerRing: CGFloat { 4 }
   }
 
   public enum Tabs {
