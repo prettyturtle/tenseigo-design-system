@@ -37,6 +37,7 @@ export const releases: Release[] = [
     version: NEXT,
     items: [
       { type: 'changed', text: '시작하기 페이지에서 「AI 에이전트에게 맡길 때」를 맨 위로 올렸습니다 — 에이전트로 화면을 만드는 앱이 많아, 앱 지침 파일에 넣을 한 줄을 설치보다 먼저 봅니다.', page: '/foundations/getting-started' },
+      { type: 'changed', text: '시작하기 페이지를 맨 위 탭으로 웹(React) · iOS(SwiftUI) 로 나눴습니다 — iOS 설명을 보려고 웹 설명 끝까지 내리지 않아도 됩니다. 문서 사이트에서 SwiftUI 코드를 골라 두었으면 iOS 탭으로 열립니다.', page: '/foundations/getting-started' },
     ],
   },
   {
