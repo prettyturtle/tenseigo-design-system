@@ -108,7 +108,7 @@ enum Ruby {
 }
 
 /// 후리가나가 붙은 일본어(DESIGN.md 3장 규칙) — 읽기는 낱말 단위로 한자 위 가운데, 글자마다 띄워 나누지 않고 읽기가 길어도 한자를 벌리지 않는다(옆 글자 위로 걸친다).
-/// 읽기와 한자 사이 틈은 ts.type.rubyGap, 읽기는 본문의 rubyScale 배 · rubyWeight. 글자 크기는 `style`(기본 일본어 대사 jaLine — 행간이 넓어 읽기 자리가 있다).
+/// 읽기와 한자 사이 틈은 ts.type.rubyGap, 읽기는 본문의 rubyScale 배(가장 작게 rubyMinSize — 큰 글자 설정을 따라 키운 값) · rubyWeight. 글자 크기는 `style`(기본 일본어 대사 jaLine — 행간이 넓어 읽기 자리가 있다).
 /// 노래방 강조는 `progress`(말한 비율) 또는 `timings` + `currentTime`(글자마다 시작 초). 화면 읽기는 읽기 없이 글자와 발음 줄을 읽는다.
 public struct TRubyText: View {
   private var segments: [Ruby.Segment]
@@ -119,6 +119,8 @@ public struct TRubyText: View {
   /// 띄어 쓴 낱말 단위로 줄을 바꾸고(라틴 낱말은 줄보다 길 때만 끊는다) 줄마다 놓을 자리 — MatchPairs 칸
   private var wordBreak = false
   private var alignment: TFlowLayout.RowAlignment = .start
+  /// 후리가나 크기를 부품이 정할 때(MatchPairs 칸 — 칸에 들어가는 만큼만 최소 크기까지). 없으면 RubyLine.rubySize
+  private var rubySize: CGFloat?
   /// 글의 언어 — 일본어가 아니면 후리가나 표기를 읽지 않고 적힌 글자 그대로, 읽기 · 조판을 그 언어로(MatchPairs wordLang)
   private var lang = "ja"
   private let pron: String?
@@ -140,8 +142,9 @@ public struct TRubyText: View {
   }
 
   /// 부품 안에서만 — `weight` 는 단계와 다른 굵기, `readingRoom` 이면 후리가나 없는 글도 보이지 않는 읽기 줄을 둔다(한 무리의 높이를 맞출 때. 웹 전각 빈칸 읽기와 같다)
-  init(_ source: String, style: TenseigoTextStyle, weight: Font.Weight?, readingRoom: Bool, containReadings: Bool = false, wordBreak: Bool = false, alignment: TFlowLayout.RowAlignment = .start, lang: String = "ja") {
+  init(_ source: String, style: TenseigoTextStyle, weight: Font.Weight?, readingRoom: Bool, containReadings: Bool = false, wordBreak: Bool = false, alignment: TFlowLayout.RowAlignment = .start, lang: String = "ja", rubySize: CGFloat? = nil) {
     self.init(source, style: style)
+    self.rubySize = rubySize
     self.lang = WordEntryRules.language(lang)
     if self.lang != "ja" { segments = [Ruby.Segment(text: source, reading: nil)] }
     self.weight = weight
@@ -155,7 +158,7 @@ public struct TRubyText: View {
     let total = segments.reduce(0) { $0 + $1.text.count }
     let spoken = Ruby.spokenCount(total: total, progress: progress, timings: timings, currentTime: currentTime)
     VStack(alignment: .leading, spacing: 0) {
-      RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil, weight: weight, containReadings: containReadings, wordBreak: wordBreak, alignment: alignment)
+      RubyLine(segments: segments, style: style ?? ts.type.jaLine, family: .jp, showReading: showReading, spoken: spoken, revealed: nil, weight: weight, containReadings: containReadings, wordBreak: wordBreak, alignment: alignment, rubySize: rubySize)
         // 접근성 모양을 글 한 장으로 바꾼다 — .ignore 요소는 바깥(ChatThread 대사 줄)이 accessibilityElement 를 다시 걸면 글자 칸이 낱낱이 새어 나온다
         .accessibilityRepresentation { RubySpoken(label: Text(Self.spoken(segments.map(\.text).joined(), lang: lang))) }
         .modifier(Typesetting(lang: lang))
@@ -192,16 +195,23 @@ struct RubyLine: View {
   var containReadings = false
   var wordBreak = false
   var alignment: TFlowLayout.RowAlignment = .start
+  /// 후리가나 크기(없으면 rubySize(textSize:scale:floor:))
+  var rubySize: CGFloat? = nil
   @Environment(\.tenseigo) private var ts
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
 
-  /// 읽기가 한자 밖으로 한쪽에 나가는 가장 큰 폭(글자 크기 배수) — 웹과 같이 한 글자를 1em 으로 센다
-  nonisolated static func readingOverhang(_ segments: [Ruby.Segment], rubyScale: CGFloat) -> CGFloat {
+  /// 후리가나 크기 `rubySize` · 글자 크기 `em` 에서 읽기가 한자 밖으로 한쪽에 나가는 가장 큰 폭(pt) — 웹과 같이 한 글자를 1em 으로 센다
+  nonisolated static func readingOverhang(_ segments: [Ruby.Segment], rubySize: CGFloat, em: CGFloat) -> CGFloat {
     segments.reduce(0) { most, s in
       guard let r = s.reading, r != Ruby.blankReading else { return most }
-      return Swift.max(most, (CGFloat(r.count) * rubyScale - CGFloat(s.text.count)) / 2)
+      return Swift.max(most, (CGFloat(r.count) * rubySize - CGFloat(s.text.count) * em) / 2)
     }
+  }
+
+  /// 후리가나 크기 — 글자 크기 × rubyScale 이되 `floor`(큰 글자 설정만큼 키운 rubyMinSize)보다 작아지지 않는다. 본문 20 이상이면 0.5배 그대로(웹 furi-r)
+  nonisolated static func rubySize(textSize: CGFloat, scale: CGFloat, floor: CGFloat) -> CGFloat {
+    Swift.max(floor, textSize * scale)
   }
 
   private struct Unit: Identifiable {
@@ -235,7 +245,8 @@ struct RubyLine: View {
 
   var body: some View {
     let m = TenseigoTextMetrics(style, family: family, dynamicTypeSize: dynamicTypeSize, legibility: legibility)
-    let rubyFont = TenseigoTextMetrics.font(family: .jp, size: m.size * ts.type.rubyScale, weight: TenseigoTextMetrics.legibleWeight(ts.type.rubyWeight.tenseigoValue, bold: legibility == .bold))
+    let rubySize = rubySize ?? Self.rubySize(textSize: m.size, scale: ts.type.rubyScale, floor: TenseigoTextMetrics.scaled(ts.type.rubyMinSize, dynamicTypeSize: dynamicTypeSize))
+    let rubyFont = TenseigoTextMetrics.font(family: .jp, size: rubySize, weight: TenseigoTextMetrics.legibleWeight(ts.type.rubyWeight.tenseigoValue, bold: legibility == .bold))
     let gap = ts.type.rubyGap * (m.size / style.size)
     let hasReading = showReading && segments.contains { $0.reading != nil }
     // 첫 줄 읽기가 글 상자 위로 넘치는 만큼 비워 둔다
@@ -243,7 +254,7 @@ struct RubyLine: View {
     // 둘째 줄부터의 읽기가 윗줄 글자를 덮지 않게 넘치는 만큼 줄 사이를 띄운다
     let lineUnits = units
     // 넓은 읽기 자리는 양옆 안쪽 여백으로 — 가장 넓은 칸이 들어갈 만큼만 써서 큰 글자에서 글자가 잘리지 않게
-    TFlowLayout(spacing: 0, lineSpacing: hasReading ? overflow : 0, inset: containReadings && hasReading ? Self.readingOverhang(segments, rubyScale: ts.type.rubyScale) * m.size : 0, alignment: alignment) {
+    TFlowLayout(spacing: 0, lineSpacing: hasReading ? overflow : 0, inset: containReadings && hasReading ? Self.readingOverhang(segments, rubySize: rubySize, em: m.size) : 0, alignment: alignment) {
       ForEach(lineUnits) { u in
         let hidden = revealed.map { u.id >= $0 } ?? false
         base(u)
@@ -317,7 +328,8 @@ struct PlainRubyText: View {
 
   var body: some View {
     let m = TenseigoTextMetrics(style, family: .jp, dynamicTypeSize: dynamicTypeSize, legibility: legibility)
-    let rubyFont = TenseigoTextMetrics.font(family: .jp, size: m.size * ts.type.rubyScale, weight: TenseigoTextMetrics.legibleWeight(ts.type.rubyWeight.tenseigoValue, bold: legibility == .bold))
+    let rubySize = RubyLine.rubySize(textSize: m.size, scale: ts.type.rubyScale, floor: TenseigoTextMetrics.scaled(ts.type.rubyMinSize, dynamicTypeSize: dynamicTypeSize))
+    let rubyFont = TenseigoTextMetrics.font(family: .jp, size: rubySize, weight: TenseigoTextMetrics.legibleWeight(ts.type.rubyWeight.tenseigoValue, bold: legibility == .bold))
     let gap = ts.type.rubyGap * (m.size / style.size)
     PlainRubyLayout(rubyExtra: Swift.max(0, rubyFont.lineHeight + gap - m.halfLeading)) {
       ForEach(units) { u in

@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 #endif
 
-/// TTabBar 의 탭 하나 — 아이콘 · 라벨 · 새 소식 배지
+/// TTabBar 의 탭 하나 — 아이콘 · 라벨 · 새 소식 배지, 가운데 강조(`prominent`) · 동작(`action`)
 public struct TTabBarItem: Identifiable, Sendable {
   /// 새 소식 — 없음 · 점(`true`) · 숫자(`3`)
   public enum Badge: Equatable, Sendable, ExpressibleByBooleanLiteral, ExpressibleByIntegerLiteral {
@@ -17,12 +17,19 @@ public struct TTabBarItem: Identifiable, Sendable {
   public let label: String
   public let icon: TIcon
   public let badge: Badge
+  /// 가운데 강조 탭 — 막대 위로 솟은 포인트 색 원. 탭이 홀수(3 · 5)개일 때 가운데 탭에만, 아니면 보통 탭으로 그린다.
+  /// 원이 막대 위 화면을 조금(약 23) 가리므로 화면 쪽 목록 끝을 그만큼 더 띄운다
+  public let prominent: Bool
+  /// 주면 탭이 아니라 동작 — 눌러도 고른 탭이 바뀌지 않고 고른 상태도 없다(가운데 「글쓰기」 등)
+  public let action: (@MainActor () -> Void)?
 
-  public init(id: String, label: String, icon: TIcon, badge: Badge = .none) {
+  public init(id: String, label: String, icon: TIcon, badge: Badge = .none, prominent: Bool = false, action: (@MainActor () -> Void)? = nil) {
     self.id = id
     self.label = label
     self.icon = icon
     self.badge = badge
+    self.prominent = prominent
+    self.action = action
   }
 }
 
@@ -57,7 +64,7 @@ public struct TTabBar: View {
     _own = State(initialValue: value.wrappedValue)
   }
 
-  /// 탭이 스스로 기억한다 — 처음은 `defaultValue`(비우면 첫 탭), 바뀔 때 `onChange`
+  /// 탭이 스스로 기억한다 — 처음은 `defaultValue`(비우면 동작이 아닌 첫 탭), 바뀔 때 `onChange`
   public init(items: [TTabBarItem], defaultValue: String? = nil, label: String? = nil, safeArea: Bool = true, onChange: ((String) -> Void)? = nil, onReselect: (() -> Void)? = nil) {
     self.items = items
     binding = nil
@@ -65,7 +72,7 @@ public struct TTabBar: View {
     self.safeArea = safeArea
     self.onChange = onChange
     self.onReselect = onReselect
-    _own = State(initialValue: defaultValue ?? items.first?.id ?? "")
+    _own = State(initialValue: Self.initialValue(defaultValue, items))
   }
 
   public var body: some View {
@@ -99,27 +106,46 @@ public struct TTabBar: View {
 
   private var bar: some View {
     let current = Self.resolved(own, items) ?? ""
+    let center = Self.prominentIndex(items)
+    #if DEBUG
+    for item in Self.misplacedProminent(items) {
+      ProminentWarning.once("TTabBar: prominent 는 탭이 홀수(3 · 5)개일 때 가운데 탭에만 줄 수 있습니다 — 보통 탭으로 그립니다: \"\(item)\"")
+    }
+    #endif
     return HStack(spacing: 0) {
-      ForEach(items) { item in
-        TabBarButton(item: item, selected: item.id == current, pill: pill) { press(item.id, current: current) }
+      ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+        TabBarButton(item: item, selected: item.action == nil && item.id == current, prominent: index == center, pill: pill) { press(item, current: current) }
+          // 좁은 폭에서 원이 이웃 칸을 살짝 덮는다 — 원이 이웃 위로 오게
+          .zIndex(index == center ? 1 : 0)
       }
     }
     .padding(.horizontal, TenseigoSpace.s1)
     .frame(minHeight: TenseigoComponent.TabBar.height)
-    .overlay(alignment: .top) { Rectangle().fill(ts.colors.border).frame(height: 1) }
+    // 위 선은 보통 내용 위에, 가운데 원이 있으면 원 뒤에 — 원의 면 색 고리가 선을 끊어 보이게
+    .overlay(alignment: .top) { if center == nil { topLine } }
+    .background(alignment: .top) { if center != nil { topLine } }
     .background(ts.colors.surface, ignoresSafeAreaEdges: safeArea ? .bottom : [])
     .tenseigoHaptic(.selection, trigger: tick)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(label ?? ts.messages.ui.tabBar)
   }
 
+  private var topLine: some View { Rectangle().fill(ts.colors.border).frame(height: 1) }
+
   private var motion: Animation? { ts.reduceMotion ? TenseigoEase.standard(TenseigoDuration.base) : ts.springs.snappy }
 
-  private func press(_ id: String, current: String) {
+  private func press(_ item: TTabBarItem, current: String) {
     tick += 1
-    if id == current {
+    let id: String
+    switch Self.pressOutcome(item, current: current) {
+    case .action:
+      item.action?()
+      return
+    case .reselect:
       onReselect?()
       return
+    case .select(let next):
+      id = next
     }
     if let binding {
       // 앱 바인딩은 움직임 없이 쓴다 — 그 값을 읽는 앱 화면(탭 내용 · 「지금 탭」 글)까지 함께 움직이지 않게. 화면은 앱이 받아들인 값을 따른다
@@ -135,12 +161,43 @@ public struct TTabBar: View {
 
   // MARK: - 화면과 테스트가 같이 쓰는 규칙
 
-  /// 버튼이 읽는 이름 — 라벨 + 「, 새 소식」 · 「, 새 소식 N개」(99 넘으면 99+)
-  /// 고른 탭 id — 목록에 있으면 그대로, 없거나 비었으면 첫 탭(웹 resolveTabValue 와 같은 보정)
+  /// 고른 탭 id — 목록에 있으면 그대로, 없거나 비었으면 동작이 아닌 첫 탭(웹 resolveTabValue 와 같은 보정)
   nonisolated static func resolved(_ value: String?, _ items: [TTabBarItem]) -> String? {
-    items.contains { $0.id == value } ? value : items.first?.id
+    items.contains { $0.id == value } ? value : (items.first { $0.action == nil } ?? items.first)?.id
   }
 
+  /// 원으로 그릴 가운데 탭 자리 — 탭이 홀수 개이고 가운데 탭이 prominent 일 때만. 다른 자리의 prominent 는 보통 탭(개발 중 경고)
+  nonisolated static func prominentIndex(_ items: [TTabBarItem]) -> Int? {
+    let middle = middleIndex(items)
+    return middle >= 0 && items[middle].prominent ? middle : nil
+  }
+
+  /// 가운데가 아닌 자리에 준 prominent 의 id — 개발 중 경고할 것
+  nonisolated static func misplacedProminent(_ items: [TTabBarItem]) -> [String] {
+    let middle = middleIndex(items)
+    return items.enumerated().filter { $0.element.prominent && $0.offset != middle }.map(\.element.id)
+  }
+
+  private nonisolated static func middleIndex(_ items: [TTabBarItem]) -> Int {
+    items.count % 2 == 1 ? (items.count - 1) / 2 : -1
+  }
+
+  /// 비제어 막대의 처음 탭 — defaultValue, 없으면 동작이 아닌 첫 탭
+  nonisolated static func initialValue(_ defaultValue: String?, _ items: [TTabBarItem]) -> String {
+    defaultValue ?? items.first { $0.action == nil }?.id ?? ""
+  }
+
+  /// 누름의 결과 — 동작 탭은 그 일만(고른 탭 · onReselect 그대로), 고른 탭이면 다시 누름, 아니면 고름
+  enum PressOutcome: Equatable {
+    case action, reselect, select(String)
+  }
+
+  nonisolated static func pressOutcome(_ item: TTabBarItem, current: String) -> PressOutcome {
+    if item.action != nil { return .action }
+    return item.id == current ? .reselect : .select(item.id)
+  }
+
+  /// 버튼이 읽는 이름 — 라벨 + 「, 새 소식」 · 「, 새 소식 N개」(99 넘으면 99+)
   nonisolated static func accessibilityText(label: String, badge: TTabBarItem.Badge, messages ui: TenseigoMessages.UI) -> String {
     switch badge {
     case .none: label
@@ -160,28 +217,57 @@ public struct TTabBar: View {
 private struct TabBarButton: View {
   let item: TTabBarItem
   let selected: Bool
+  /// 막대 위로 솟은 가운데 원으로 그리는가 — 홀수 개의 가운데 칸만
+  let prominent: Bool
   let pill: Namespace.ID
   let action: () -> Void
   /// 고른 순간 · 다시 누를 때만 늘린다 — 고름이 풀릴 때는 튀지 않게
   @State private var picked = 0
   @State private var reselect = 0
+  /// 가운데 원이 칸 안에서 차지한 자리 — 누르는 영역 · 누름 겹을 원까지 넓힌다
+  @State private var circle: CGRect = .zero
+  @FocusState private var focused: Bool
   @Environment(\.tenseigo) private var ts
 
   var body: some View {
+    Group {
+      if prominent {
+        button
+          .buttonStyle(TPressStyle(shape: CircleAt(frame: circle)))
+          // 원 안 누름 · 올림 겹은 원 위 글자색(onAccent)으로 — 웹 bg-current. 라벨 색은 안쪽 foregroundStyle 이 이긴다
+          .foregroundStyle(ts.colors.onAccent)
+          .focused($focused)
+          .focusEffectDisabled()
+      } else {
+        button
+          .buttonStyle(TPressStyle(shape: RoundedRectangle(cornerRadius: TenseigoRadius.lg)))
+          .tenseigoFocusRing(cornerRadius: TenseigoRadius.lg)
+      }
+    }
+    .accessibilityLabel(TTabBar.accessibilityText(label: item.label, badge: item.badge, messages: ts.messages.ui))
+    .accessibilityAddTraits(selected ? .isSelected : [])
+    // 큰 글자에서 한 줄로 줄어든 라벨 — 길게 누르면 크게 보인다(시스템 탭 막대와 같다)
+    .accessibilityShowsLargeContentViewer { Text(item.label) }
+    .onChange(of: selected) { _, now in if now { picked += 1 } }
+  }
+
+  private var button: some View {
     Button {
       if selected { reselect += 1 }
       action()
     } label: {
       VStack(spacing: TenseigoSpace.s1) {
         ZStack {
-          indicator
-          item.icon.size(.lg)
-            .accessibilityHidden(true)
-            .tenseigoPop(from: TTabBar.selectFrom, trigger: picked)
-            .modifier(ReselectPop(trigger: reselect))
+          if prominent {
+            // 아래 끝을 알약 자리 아래 끝에 맞춰 위로 솟는다 — 라벨 자리가 다른 탭과 같다. 원이 곧 강조라 알약은 없다
+            Color.clear.overlay(alignment: .bottom) { centerCircle }
+          } else {
+            indicator
+            icon
+          }
         }
         .frame(width: TenseigoComponent.TabBar.indicatorWidth, height: TenseigoComponent.TabBar.indicatorHeight)
-        .overlay(alignment: .topLeading) { badge }
+        .overlay(alignment: .topLeading) { if !prominent { badge } }
         Text(item.label)
           .tenseigoText(ts.type.caption, weight: .semibold)
           .lineLimit(1)
@@ -189,15 +275,47 @@ private struct TabBarButton: View {
       }
       .foregroundStyle(selected ? ts.colors.accentStrong : ts.colors.textSubtle)
       .frame(maxWidth: .infinity, minHeight: TenseigoComponent.TabBar.height)
-      .contentShape(Rectangle())
+      .coordinateSpace(.named(TabBarCell.space))
+      .contentShape(prominent ? AnyShape(CellAndCircle(circle: circle)) : AnyShape(Rectangle()))
     }
-    .buttonStyle(TPressStyle(shape: RoundedRectangle(cornerRadius: TenseigoRadius.lg)))
-    .tenseigoFocusRing(cornerRadius: TenseigoRadius.lg)
-    .accessibilityLabel(TTabBar.accessibilityText(label: item.label, badge: item.badge, messages: ts.messages.ui))
-    .accessibilityAddTraits(selected ? .isSelected : [])
-    // 큰 글자에서 한 줄로 줄어든 라벨 — 길게 누르면 크게 보인다(시스템 탭 막대와 같다)
-    .accessibilityShowsLargeContentViewer { Text(item.label) }
-    .onChange(of: selected) { _, now in if now { picked += 1 } }
+  }
+
+  private var icon: some View {
+    item.icon.size(.lg)
+      .accessibilityHidden(true)
+      .tenseigoPop(from: TTabBar.selectFrom, trigger: picked)
+      .modifier(ReselectPop(trigger: reselect))
+  }
+
+  /// 가운데 원 — accent 바탕 · onAccent 아이콘, 둘레에 막대 면 색 고리 + 그림자 2. 배지는 원 오른쪽 위 둘레, 포커스 고리는 원 바깥
+  private var centerCircle: some View {
+    let size = TenseigoComponent.TabBar.centerSize
+    return icon
+      .foregroundStyle(ts.colors.onAccent)
+      .frame(width: size, height: size)
+      .background(Circle().fill(ts.colors.accent))
+      .background {
+        Circle().fill(ts.colors.surface)
+          .padding(-TenseigoComponent.TabBar.centerRing)
+          .tenseigoShadow(ts.elevation[1])
+      }
+      .overlay(alignment: .topTrailing) {
+        if let mark = TTabBar.mark(item.badge) {
+          mark
+            .background { Capsule().fill(ts.colors.surface).padding(-TIndicator.ringWidth) }
+            .fixedSize()
+            .padding(TenseigoSpace.s1)
+            .allowsHitTesting(false)
+        }
+      }
+      .overlay {
+        Circle()
+          .stroke(ts.colors.focus, lineWidth: FocusRingGeometry.width)
+          .padding(-FocusRingGeometry.outset)
+          .opacity(focused ? 1 : 0)
+          .allowsHitTesting(false)
+      }
+      .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(TabBarCell.space)) } action: { circle = $0 }
   }
 
   /// 배지 — 웹(top-0 left-1/2 ml-2)처럼 알약 칸(56×32) 위끝에, 왼쪽 끝은 칸 가운데에서 space.2 오른쪽 — 아이콘 오른쪽 위에 걸친다.
@@ -222,6 +340,37 @@ private struct TabBarButton: View {
     }
   }
 }
+
+private enum TabBarCell {
+  static let space = "tabBarCell"
+}
+
+/// 칸 안 좌표의 원 — 누름 겹을 칸 전체가 아니라 원 안에만(웹 group-hover 겹)
+private struct CircleAt: Shape {
+  let frame: CGRect
+  func path(in rect: CGRect) -> Path { Path(ellipseIn: frame) }
+}
+
+/// 칸 + 위로 솟은 원 — 원 전체를 누를 수 있게
+private struct CellAndCircle: Shape {
+  let circle: CGRect
+  func path(in rect: CGRect) -> Path {
+    var p = Path(rect)
+    if !circle.isEmpty { p.addEllipse(in: circle) }
+    return p
+  }
+}
+
+#if DEBUG
+/// 개발 중 경고는 같은 글을 한 번만
+@MainActor private enum ProminentWarning {
+  private static var said = Set<String>()
+  static func once(_ message: String) {
+    guard said.insert(message).inserted else { return }
+    print(message)
+  }
+}
+#endif
 
 /// 다시 누름 — 아이콘이 0.88 배에서 snappy 로 돌아온다. 동작 줄이기는 투명도 0.55 → 1
 private struct ReselectPop: ViewModifier {

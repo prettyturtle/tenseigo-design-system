@@ -108,7 +108,7 @@
   },
   "platform": {
     "web": "span 낱말 상자 + 흐름 안의 읽기 줄 (네이티브 <ruby> 안 씀 — WebKit 이 ruby-align 을 무시). 읽기 크기 max(type.ruby.minSize, type.ruby.scale × 1em) — 본문이 20보다 작으면 최소 크기 10. 조상이 --furi-size 를 주면 그 크기(부품 안에서만 — 쓰는 앱은 쓰지 않음. MatchPairs 낱말 칸이 칸에 안 들어갈 때 줄인 크기를 준다). 읽기 줄이 흐름 안이라 커진 만큼 줄 높이가 늘어 윗줄과 겹치지 않는다. 계약의 문자열 입력은 웹에서 children",
-    "swiftui": "TRubyText(source, style: = ts.type.jaLine, pron:, showReading:, progress:, timings:, currentTime:) — 글자(후리가나 낱말은 통째로) 하나를 줄 높이 칸으로 TFlowLayout 에 흘리고, 읽기는 칸 위 overlay(가운데, fixedSize 로 양옆 걸침 · 크기 max(ts.type.rubyMinSize, 글자 크기 × rubyScale) — 최소 크기도 Dynamic Type 을 따라 UIFontMetrics.scaledValue(for: rubyMinSize) 로 키운다, 아직 옮기기 전 · rubyGap 틈 · rubyWeight · color.furigana). 첫 줄 위 · 줄 사이는 읽기가 넘치는 만큼 띄운다. 노래방 강조는 말한 글자에 accentStrong. 줄 끝 클램프는 아직 없다",
+    "swiftui": "TRubyText(source, style: = ts.type.jaLine, pron:, showReading:, progress:, timings:, currentTime:) — 글자(후리가나 낱말은 통째로) 하나를 줄 높이 칸으로 TFlowLayout 에 흘리고, 읽기는 칸 위 overlay(가운데, fixedSize 로 양옆 걸침 · 크기 max(ts.type.rubyMinSize, 글자 크기 × rubyScale) — 최소 크기도 Dynamic Type 을 따라 본문과 같은 UIFontMetrics(.body).scaledValue(for: rubyMinSize) 로 키운다(RubyLine.rubySize — PlainRubyText 도 같다) · rubyGap 틈 · rubyWeight · color.furigana). 첫 줄 위 · 줄 사이는 그 크기의 읽기가 넘치는 만큼 띄운다(최소 크기로 커지면 그만큼 넓어진다). 노래방 강조는 말한 글자에 accentStrong. 줄 끝 클램프는 아직 없다",
     "compose": "같은 모델의 Layout 컴포저블: base 를 측정하고 reading 은 placeRelative 로 가운데 정렬, 줄 시작·끝에서 x 를 경계 안으로. reading 크기 max(rubyMinSize, 글자 크기 × rubyScale) — rubyMinSize 는 sp 라 글자 크기 설정을 따른다",
     "notes": [
       "웹은 줄 끝 클램프를 위해 레이아웃 뒤 위치를 잰다(DOM 측정). 네이티브는 Layout/TextLayoutResult 단계에서 같은 규칙으로 계산한다 — 정체성은 측정이 아니라 '낱말 가운데 · 걸침 · 안으로 밀기' 규칙이다.",

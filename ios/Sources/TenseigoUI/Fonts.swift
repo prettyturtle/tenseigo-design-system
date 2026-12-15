@@ -64,8 +64,7 @@ struct TenseigoTextMetrics {
   /// `legibility` 는 시스템 「굵은 글씨」 설정(@Environment(\.legibilityWeight)) — .bold 면 굵기를 올린다
   init(_ style: TenseigoTextStyle, family: TenseigoFontFamily, dynamicTypeSize: DynamicTypeSize, weight: Font.Weight? = nil, legibility: LegibilityWeight? = nil) {
     // 모든 역할을 본문 곡선 하나로 키워 일본어 대사 · 후리가나와 본문의 비율이 그대로 남게 한다
-    let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
-    let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: style.size, compatibleWith: traits)
+    let size = Self.scaled(style.size, dynamicTypeSize: dynamicTypeSize)
     let scale = size / style.size
     let weight = Self.legibleWeight((weight ?? style.weight).tenseigoValue, bold: legibility == .bold)
     self.size = size
@@ -73,6 +72,11 @@ struct TenseigoTextMetrics {
     // 일본어 글은 자간 0 — 웹 .jp 와 같다
     tracking = family == .jp ? 0 : style.trackingEm * size
     font = Self.font(family: family, size: size, weight: weight)
+  }
+
+  /// 큰 글자 설정만큼 키운 크기 — 모든 글자 역할과 후리가나 최소 크기가 같은 본문 곡선을 따른다
+  static func scaled(_ value: CGFloat, dynamicTypeSize: DynamicTypeSize) -> CGFloat {
+    UIFontMetrics(forTextStyle: .body).scaledValue(for: value, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize)))
   }
 
   /// 「굵은 글씨」 설정이면 굵기를 올린다 — 400 이하 +200(400→600), 그 위 +100(600→700), 900 상한. 꺼져 있으면 그대로

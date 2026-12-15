@@ -46,4 +46,52 @@ import Testing
     #expect(!TTabBar.keyboardDocked(frame: CGRect(x: 200, y: 300, width: 320, height: 260), screenHeight: 1180))
     #expect(!TTabBar.keyboardDocked(frame: CGRect(x: 0, y: h - 336, width: 393, height: 336), screenHeight: nil))
   }
+
+  /// 가운데 강조 — 홀수 개의 가운데 탭에 prominent 가 있을 때만 원. 다른 자리 · 짝수 개는 보통 탭
+  @Test func prominentOnlyInTheMiddleOfAnOddBar() {
+    func tabs(_ n: Int, prominentAt p: Int) -> [TTabBarItem] {
+      (0..<n).map { TTabBarItem(id: "t\($0)", label: "\($0)", icon: TIcon(.house), prominent: $0 == p) }
+    }
+    #expect(TTabBar.prominentIndex(tabs(5, prominentAt: 2)) == 2)
+    #expect(TTabBar.prominentIndex(tabs(3, prominentAt: 1)) == 1)
+    #expect(TTabBar.prominentIndex(tabs(5, prominentAt: 1)) == nil)
+    #expect(TTabBar.prominentIndex(tabs(4, prominentAt: 2)) == nil)
+    #expect(TTabBar.prominentIndex(tabs(5, prominentAt: -1)) == nil)
+  }
+
+  /// 동작 탭은 고를 탭이 아니다 — 비거나 없는 값은 동작이 아닌 첫 탭으로
+  @MainActor @Test func actionTabIsNeverTheFallbackSelection() {
+    let items = [
+      TTabBarItem(id: "write", label: "쓰기", icon: TIcon(.penLine), action: {}),
+      TTabBarItem(id: "home", label: "홈", icon: TIcon(.house)),
+    ]
+    #expect(TTabBar.resolved("", items) == "home")
+    #expect(TTabBar.resolved("gone", items) == "home")
+    #expect(TTabBar.resolved("write", items) == "write")
+    let actionsOnly = [TTabBarItem(id: "a", label: "a", icon: TIcon(.house), action: {})]
+    #expect(TTabBar.resolved(nil, actionsOnly) == "a")
+  }
+
+  /// 누름 결과 — 동작 탭은 고른 탭과 id 가 같아도 동작만, 고른 탭은 다시 누름, 그 밖은 고름
+  @MainActor @Test func pressOutcomeKeepsActionTabsOutOfSelection() {
+    let write = TTabBarItem(id: "write", label: "쓰기", icon: TIcon(.penLine), action: {})
+    let home = TTabBarItem(id: "home", label: "홈", icon: TIcon(.house))
+    #expect(TTabBar.pressOutcome(write, current: "home") == .action)
+    #expect(TTabBar.pressOutcome(write, current: "write") == .action)
+    #expect(TTabBar.pressOutcome(home, current: "home") == .reselect)
+    #expect(TTabBar.pressOutcome(home, current: "me") == .select("home"))
+  }
+
+  /// 비제어 처음 탭 — defaultValue, 없으면 동작이 아닌 첫 탭. 경고 대상은 가운데가 아닌 prominent
+  @MainActor @Test func initialValueSkipsActionTabs() {
+    let items = [
+      TTabBarItem(id: "write", label: "쓰기", icon: TIcon(.penLine), prominent: true, action: {}),
+      TTabBarItem(id: "home", label: "홈", icon: TIcon(.house)),
+      TTabBarItem(id: "me", label: "나", icon: TIcon(.user)),
+    ]
+    #expect(TTabBar.initialValue(nil, items) == "home")
+    #expect(TTabBar.initialValue("me", items) == "me")
+    #expect(TTabBar.initialValue(nil, []) == "")
+    #expect(TTabBar.misplacedProminent(items) == ["write"])
+  }
 }
