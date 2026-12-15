@@ -34,7 +34,8 @@ export interface Release {
 
 export const releases: Release[] = [
   {
-    version: NEXT,
+    version: '0.17.0',
+    date: '2026-12-15',
     items: [
       { type: 'added', text: 'AdminPage 를 더했습니다 — AdminShell 안 화면마다 감싸면 ☰ 단추가 든 머리 막대(위치 · 오른쪽 동작)와 굴러가는 본문(main)을 같은 높이 · 여백으로 그립니다. 머리 막대와 본문 칸을 손으로 짜던 코드를 이것 하나로 바꿀 수 있고, AdminShell · AdminMenuButton 의 모양은 그대로입니다', page: '/backoffice/admin-shell' },
       { type: 'added', text: '화면 본보기를 더했습니다 — 새 관리 화면을 시작할 때 복사하는 파일 다섯 개(틀 · 로그인 · 홈 · 목록 · 상세)가 패키지의 templates/backoffice 폴더에 실리고, 문서 사이트에서 미리보기와 파일 원문을 함께 봅니다. 복사해 쓰는 파일이라 패키지에서 바로 가져올 수는 없습니다', page: '/backoffice/screen-templates' },
