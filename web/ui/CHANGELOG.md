@@ -1,5 +1,18 @@
 # @tenseigo/ui
 
+## 0.16.0
+
+### Minor Changes
+
+- 01af674: SwiftUI TTabBar 에 가운데 강조 탭(TTabBarItem prominent)과 동작 탭(action)을 더했습니다. 탭이 홀수 개일 때 가운데 탭이 막대 위로 솟은 포인트 색 원이 되고, action 을 주면 눌러도 고른 탭이 바뀌지 않습니다. 쓰지 않으면 모양은 그대로입니다.
+
+### Patch Changes
+
+- f0b194c: SwiftUI 후리가나도 최소 크기(type.ruby.minSize 10, 큰 글자 설정을 따름)보다 작아지지 않습니다. 짝 맞추기 낱말 칸은 칸에 들어가는 만큼만 키웁니다.
+- Updated dependencies [f0b194c]
+- Updated dependencies [01af674]
+  - @tenseigo/design-tokens@0.16.0
+
 ## 0.15.1
 
 ### Patch Changes
