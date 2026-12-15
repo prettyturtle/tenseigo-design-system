@@ -4,6 +4,7 @@
  *   - 원본 첫 줄이 'use client' 인 파일은 배포본 첫 줄도 같다
  *   - styles.css 는 부품을 훑는 @source 를 품고, 토큰 패키지의 내보내기도 모두 풀린다
  *   - package.json 에 workspace: 가 남지 않고, README · LICENSE · DESIGN.md · AI-GUIDE.md(ui) 가 들어 있다
+ *   - 화면 본보기(web/ui/templates)가 모두 묶음에 실리고(복사용이라 가져오기 경로는 원본 조건에만 연다), 그 안의 `@tenseigo/…` 가져오기는 풀린다
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -45,6 +46,14 @@ try {
   }
   specs.push({ spec: '@tenseigo/ui/styles.css' }, { spec: '@tenseigo/ui/actions/Button.contract.json' }, { spec: '@tenseigo/ui/contract.schema.json' }, { spec: '@tenseigo/ui/package.json' }, { spec: '@tenseigo/ui/brand/favicon.svg' }, { spec: '@tenseigo/ui/DESIGN.md' }, { spec: '@tenseigo/ui/AI-GUIDE.md' });
   for (const s of ['', '/tokens.css', '/theme.css', '/tokens.json', '/swift', '/kotlin', '/package.json']) specs.push({ spec: `@tenseigo/design-tokens${s}` });
+  // 화면 본보기 — 쓰는 앱이 복사해 가는 원본 그대로. 파일이 묶음에 있고, 그 파일이 가져오는 우리 패키지 경로가 배포본에서 풀려야 한다
+  const templates = join(root, 'web/ui/templates');
+  const templateFiles = readdirSync(templates, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'));
+  if (!templateFiles.length) problems.push('web/ui/templates: 화면 본보기가 없습니다');
+  for (const f of templateFiles) {
+    if (!existsSync(join(modules, '@tenseigo/ui/templates', f))) problems.push(`templates/${f}: 묶음에 없습니다`);
+    for (const m of readFileSync(join(templates, f), 'utf8').matchAll(/from '(@tenseigo\/[^']+)'/g)) if (!specs.some((s) => s.spec === m[1])) specs.push({ spec: m[1]! });
+  }
 
   // 임시 폴더 안의 스크립트가 Node 의 exports 해석으로 풀어 본다
   const probe = join(tmp, 'probe.mjs');
@@ -80,7 +89,7 @@ try {
   if (problems.length) {
     console.error(`✗ 배포물 검사 (${problems.length})\n  ${problems.join('\n  ')}`);
     process.exitCode = 1;
-  } else console.log(`✓ 배포물 검사 — ${specs.length}개 가져오기 경로, 'use client' · .d.ts · @source · README · LICENSE`);
+  } else console.log(`✓ 배포물 검사 — ${specs.length}개 가져오기 경로(화면 본보기 ${templateFiles.length}개 포함), 'use client' · .d.ts · @source · README · LICENSE`);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

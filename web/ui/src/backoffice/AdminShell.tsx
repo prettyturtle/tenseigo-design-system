@@ -16,7 +16,7 @@ const ShellContext = createContext<ShellState | null>(null);
 export interface AdminShellProps {
   /** 옆 메뉴 — 보통 <Sidebar />. 넓으면 왼쪽 칸에, 좁으면 ☰ 로 여는 왼쪽 서랍 안에 같은 것을 그린다 */
   sidebar: ReactNode;
-  /** 본문 칸 — 보통 <main>. 머리 막대에 <AdminMenuButton /> 을 둔다 */
+  /** 본문 칸 — 보통 화면마다의 <AdminPage>(☰ 가 든 머리 막대 + 굴러가는 본문) */
   children?: ReactNode;
   className?: string;
   /** 화면 대신 부모 칸에 맞춘다(문서 미리보기 · 휴대폰 틀). 서랍도 그 칸 안에 뜬다 */
@@ -144,5 +144,37 @@ export function AdminMenuButton({ label, size, variant, className }: AdminMenuBu
       onClick={() => shell.setOpen(true)}
       className={cn('@min-[1024px]/shell:hidden', className)}
     />
+  );
+}
+
+export interface AdminPageProps {
+  /** 머리 막대의 지금 위치 — 보통 <Breadcrumb /> */
+  breadcrumb?: ReactNode;
+  /** 머리 막대 오른쪽 끝 — 보통 <ThemeToggle size="sm" /> */
+  actions?: ReactNode;
+  /** 본문 칸(main)의 id — 건너뛰기 링크가 가리킨다 (기본 main) */
+  mainId?: string;
+  /** 본문 칸(main)에 더할 클래스 */
+  className?: string;
+  children?: ReactNode;
+}
+
+/**
+ * AdminShell 안 화면 하나 — 머리 막대(☰ · 위치 · 동작) + 굴러가는 본문 칸(main). 여백 · 높이는 화면마다 같게 이 부품이 정한다.
+ * AdminShell 밖이면 ☰ 가 빠지고 높이를 묶는 틀이 없어, 머리 막대가 위에 남지 않고 문서 전체가 굴러간다
+ */
+export function AdminPage({ breadcrumb, actions, mainId = 'main', className, children }: AdminPageProps) {
+  return (
+    <div className="flex min-h-0 min-w-0 flex-col bg-bg">
+      {/* 머리 막대는 굴러가는 칸 밖에 둔다 — 화면을 옮기며 맨 위로 굴려도 내용이 막대 밑에 가리지 않는다 */}
+      <header className="flex h-13 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 @min-[1024px]/shell:px-5">
+        <AdminMenuButton size="sm" className="-ml-1" />
+        {breadcrumb}
+        {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+      </header>
+      <main id={mainId} data-scroll-region="y" className={cn('flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-5 pb-10 @min-[1024px]/shell:px-6', className)}>
+        {children}
+      </main>
+    </div>
   );
 }

@@ -170,6 +170,8 @@ describe('AI-GUIDE.md', () => {
   const shipped = [
     ...walk('web/ui/src', /\.(tsx?|css|json)$/),
     ...walk('web/ui/scripts', /\.ts$/),
+    // 쓰는 앱이 복사해 가는 화면 본보기도 실린다
+    ...walk('web/ui/templates', /\.tsx?$/),
     ...walk('web/ui/brand', /\.svg$/),
     ...walk('tokens/tokens', /\.json$/),
     ...walk('tokens/scripts', /\.ts$/),

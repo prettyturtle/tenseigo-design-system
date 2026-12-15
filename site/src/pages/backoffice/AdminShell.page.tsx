@@ -1,5 +1,5 @@
 import { ThemeToggle } from '@tenseigo/ui/actions/ThemeToggle';
-import { AdminMenuButton, AdminShell } from '@tenseigo/ui/backoffice/AdminShell';
+import { AdminPage, AdminShell } from '@tenseigo/ui/backoffice/AdminShell';
 import { DataTable, type DataTableColumn } from '@tenseigo/ui/backoffice/DataTable';
 import { FilterBar } from '@tenseigo/ui/backoffice/FilterBar';
 import { PageHeader as ScreenHeader } from '@tenseigo/ui/backoffice/PageHeader';
@@ -26,9 +26,17 @@ export const meta: PageMeta = {
 
 const props: PropRow[] = [
   { name: 'sidebar', type: 'ReactNode', required: true, description: '옆 메뉴 — 보통 Sidebar. 넓으면 왼쪽 칸(sidebar.width 240)에, 좁으면 서랍 안에 같은 것을 그린다' },
-  { name: 'children', type: 'ReactNode', description: '본문 칸 — 보통 <main>. 머리 막대 맨 앞에 AdminMenuButton 을 둔다. 틀은 화면에 고정이라 본문을 굴리는 칸(min-h-0 flex-1 overflow-y-auto)은 쓰는 쪽이 만든다' },
+  { name: 'children', type: 'ReactNode', description: '본문 칸 — 보통 화면마다의 AdminPage(☰ 가 든 머리 막대 + 굴러가는 본문). 틀은 화면에 고정이라 본문 스크롤은 AdminPage 의 main 이 맡는다' },
   { name: 'contained', type: 'boolean', default: 'false', description: '화면 대신 부모 칸에 맞춘다 — 문서 미리보기 · 휴대폰 틀 안. 서랍도 그 칸 안에 뜬다' },
   { name: 'className', type: 'string', description: '틀(가장 바깥 칸)에 더할 클래스. 기본은 화면 전체(fixed inset-0)' },
+];
+
+const pageProps: PropRow[] = [
+  { name: 'breadcrumb', type: 'ReactNode', description: '머리 막대의 지금 위치 — 보통 Breadcrumb. ☰ 단추 바로 뒤에 놓인다' },
+  { name: 'actions', type: 'ReactNode', description: '머리 막대 오른쪽 끝 — 보통 ThemeToggle size="sm". 없으면 오른쪽 칸을 그리지 않는다' },
+  { name: 'children', type: 'ReactNode', description: '굴러가는 본문(main) 안 — PageHeader 부터. 칸 사이 간격 20(gap-5), 여백 16 · 넓으면 24' },
+  { name: 'mainId', type: 'string', default: "'main'", description: '본문 칸(main)의 id — 건너뛰기 링크가 가리킨다' },
+  { name: 'className', type: 'string', description: '본문 칸(main)에 더할 클래스' },
 ];
 
 const menuProps: PropRow[] = [
@@ -58,10 +66,14 @@ const SECTIONS: SidebarSection[] = [
   },
 ];
 
+// 브라우저 틀은 높이를 주어도 내용 높이로 늘어나므로, 안쪽 칸에 같은 높이를 직접 준다 — 그래야 머리 막대는 남고 본문(main)만 굴러간다
+const WIDE_HEIGHT = 480;
+const FULL_HEIGHT = 560;
+
 const LABEL: Record<string, string> = Object.fromEntries(SECTIONS.flatMap((s) => s.items.map((i) => [i.id, i.label])));
 
-/** 문서용 틀 — 실제 앱의 레이아웃(옆 메뉴) + 화면마다의 머리 막대(Frame)를 한 칸에 줄여 놓았다 */
-function Demo() {
+/** 문서용 틀 — 실제 앱의 레이아웃(옆 메뉴) + 화면마다의 AdminPage 를 한 칸에 줄여 놓았다. 한 페이지에 둘 그려서 본문 id 를 따로 받는다 */
+function Demo({ mainId }: { mainId: string }) {
   const [value, setValue] = useState('scenes');
   return (
     <AdminShell
@@ -82,19 +94,16 @@ function Demo() {
         />
       }
     >
-      <div className="flex min-h-0 min-w-0 flex-col bg-bg">
-        <header className="flex h-13 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 @min-[1024px]/shell:px-5">
-          <AdminMenuButton size="sm" className="-ml-1" />
-          <Breadcrumb label="현재 위치" items={[{ label: '콘텐츠' }, { label: LABEL[value] ?? '' }]} />
-          <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle size="sm" />
-          </div>
-        </header>
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pt-5 pb-10 @min-[1024px]/shell:px-6" data-scroll-region="y">
+      <AdminPage
+        mainId={mainId}
+        breadcrumb={<Breadcrumb label="현재 위치" items={[{ label: '콘텐츠' }, { label: LABEL[value] ?? '' }]} />}
+        actions={<ThemeToggle size="sm" />}
+      >
+        <div className="flex flex-col gap-2">
           <h3 className="text-headline font-semibold">{LABEL[value]}</h3>
           <p className="text-body text-text-muted">좁은 틀에서는 옆 메뉴가 숨고 머리 막대 앞에 ☰ 단추가 생깁니다. 단추를 눌러 서랍을 열고, 메뉴를 고르면 서랍이 닫히고 이 칸이 바뀝니다.</p>
         </div>
-      </div>
+      </AdminPage>
     </AdminShell>
   );
 }
@@ -131,43 +140,38 @@ function FullDemo() {
         <Sidebar className="h-full border-r border-border" sections={SECTIONS} value={value} onChange={setValue} header={<Brand size="sm" suffix="백오피스" />} />
       }
     >
-      <main className="flex min-h-0 min-w-0 flex-col bg-bg">
-        <header className="flex h-13 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 @min-[1024px]/shell:px-5">
-          <AdminMenuButton size="sm" className="-ml-1" />
-          <Breadcrumb label="현재 위치" items={[{ label: '콘텐츠' }, { label: LABEL[value] ?? '' }]} />
-          <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle size="sm" />
-          </div>
-        </header>
-        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-5 pb-10 @min-[1024px]/shell:px-6" data-scroll-region="y">
-          <ScreenHeader title="장면 목록" description="장면 128개. 고치려는 장면을 골라 편집기로 들어갑니다." />
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))] gap-3">
-            <StatCard label="전체 장면" value={128} />
-            <StatCard label="검수 대기" value={12} delta={-3} deltaUnit="" deltaLabel="지난주 대비" invert />
-            <StatCard label="배포됨" value={96} delta={4} deltaUnit="" deltaLabel="지난주 대비" />
-          </div>
-          <DataTable
-            label="장면 목록"
-            columns={COLUMNS}
-            rows={rows}
-            rowId={(r) => r.id}
-            height="auto"
-            toolbar={
-              <FilterBar
-                filters={[{ value: 'all', label: '전체' }, { value: '편집 중', label: '편집 중' }, { value: '배포됨', label: '배포됨' }]}
-                filter={filter}
-                onFilterChange={setFilter}
-              />
-            }
-          />
+      <AdminPage
+        mainId="admin-shell-full"
+        breadcrumb={<Breadcrumb label="현재 위치" items={[{ label: '콘텐츠' }, { label: LABEL[value] ?? '' }]} />}
+        actions={<ThemeToggle size="sm" />}
+      >
+        <ScreenHeader title="장면 목록" description="장면 128개. 고치려는 장면을 골라 편집기로 들어갑니다." />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))] gap-3">
+          <StatCard label="전체 장면" value={128} />
+          <StatCard label="검수 대기" value={12} delta={-3} deltaUnit="" deltaLabel="지난주 대비" invert />
+          <StatCard label="배포됨" value={96} delta={4} deltaUnit="" deltaLabel="지난주 대비" />
         </div>
-      </main>
+        <DataTable
+          label="장면 목록"
+          columns={COLUMNS}
+          rows={rows}
+          rowId={(r) => r.id}
+          height="auto"
+          toolbar={
+            <FilterBar
+              filters={[{ value: 'all', label: '전체' }, { value: '편집 중', label: '편집 중' }, { value: '배포됨', label: '배포됨' }]}
+              filter={filter}
+              onFilterChange={setFilter}
+            />
+          }
+        />
+      </AdminPage>
     </AdminShell>
   );
 }
 
 const FULL_CODE = `import { ThemeToggle } from '@tenseigo/ui/actions/ThemeToggle';
-import { AdminMenuButton, AdminShell } from '@tenseigo/ui/backoffice/AdminShell';
+import { AdminPage, AdminShell } from '@tenseigo/ui/backoffice/AdminShell';
 import { DataTable } from '@tenseigo/ui/backoffice/DataTable';
 import { FilterBar } from '@tenseigo/ui/backoffice/FilterBar';
 import { PageHeader } from '@tenseigo/ui/backoffice/PageHeader';
@@ -178,45 +182,44 @@ import { Sidebar } from '@tenseigo/ui/navigation/Sidebar';
 
 // app/admin/layout.tsx
 <AdminShell sidebar={<Sidebar className="h-full border-r border-border" sections={sections} value={current} header={<Brand size="sm" suffix="백오피스" />} />}>
-  <main id="main" className="flex min-h-0 min-w-0 flex-col bg-bg">{children}</main>
+  {children}
 </AdminShell>
 
-// app/admin/scenes/page.tsx — 머리 막대 + 굴러가는 본문
-<>
-  <header className="flex h-13 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 @min-[1024px]/shell:px-5">
-    <AdminMenuButton size="sm" className="-ml-1" />
-    <Breadcrumb items={[{ label: '콘텐츠' }, { label: '장면' }]} />
-    <div className="ml-auto flex items-center gap-2"><ThemeToggle size="sm" /></div>
-  </header>
-  {/* 본문 스크롤은 쓰는 쪽이 정한다 — 이 칸이 없으면 긴 화면 아래가 잘린다 */}
-  <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-5 pb-10 @min-[1024px]/shell:px-6">
-    <PageHeader title="장면 목록" description="장면 128개. 고치려는 장면을 골라 편집기로 들어갑니다." />
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))] gap-3">
-      <StatCard label="전체 장면" value={128} />
-      <StatCard label="검수 대기" value={12} delta={-3} deltaUnit="" deltaLabel="지난주 대비" invert />
-      <StatCard label="배포됨" value={96} delta={4} deltaUnit="" deltaLabel="지난주 대비" />
-    </div>
-    <DataTable
-      label="장면 목록"
-      columns={columns}
-      rows={rows}
-      rowId={(r) => r.id}
-      height="auto"
-      toolbar={<FilterBar filters={filters} filter={filter} onFilterChange={setFilter} />}
-    />
+// app/admin/scenes/page.tsx — 머리 막대(☰ · 위치 · 동작) + 굴러가는 본문(main)은 AdminPage 가 그린다
+<AdminPage breadcrumb={<Breadcrumb items={[{ label: '콘텐츠' }, { label: '장면' }]} />} actions={<ThemeToggle size="sm" />}>
+  <PageHeader title="장면 목록" description="장면 128개. 고치려는 장면을 골라 편집기로 들어갑니다." />
+  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*45)),1fr))] gap-3">
+    <StatCard label="전체 장면" value={128} />
+    <StatCard label="검수 대기" value={12} delta={-3} deltaUnit="" deltaLabel="지난주 대비" invert />
+    <StatCard label="배포됨" value={96} delta={4} deltaUnit="" deltaLabel="지난주 대비" />
   </div>
-</>`;
+  <DataTable
+    label="장면 목록"
+    columns={columns}
+    rows={rows}
+    rowId={(r) => r.id}
+    height="auto"
+    toolbar={<FilterBar filters={filters} filter={filter} onFilterChange={setFilter} />}
+  />
+</AdminPage>`;
 
 export default function AdminShellPage() {
   return (
     <>
-      <PageHeader meta={meta} importLine="import { AdminShell, AdminMenuButton } from '@tenseigo/ui/backoffice/AdminShell';" />
+      <PageHeader meta={meta} importLine="import { AdminShell, AdminPage, AdminMenuButton } from '@tenseigo/ui/backoffice/AdminShell';" />
       <AdminNote />
       <Section title="본문 스크롤과 로고">
         <A11yNotes
           items={[
             <>
-              AdminShell 은 화면에 고정(fixed inset-0)이라 문서가 굴러가지 않습니다. <b>본문 스크롤은 쓰는 쪽이 정합니다</b> — 머리 막대 아래에 본문을 굴리는 칸(min-h-0 flex-1 overflow-y-auto)을 두세요. 이 칸이 없으면 긴 화면 아래가 잘리고 굴러가지 않습니다.
+              AdminShell 은 화면에 고정(fixed inset-0)이라 문서가 굴러가지 않습니다. <b>본문 스크롤은 AdminPage 가 맡습니다</b> — 화면마다 AdminPage 로 감싸면 ☰ 가 든 머리 막대는 위에 남고 아래 본문(main)만 굴러갑니다. 머리 막대와 본문 칸을 손으로 다시 짜지 마세요.
+            </>,
+            <>
+              새 관리 화면은{' '}
+              <Link to="/$category/$slug" params={{ category: 'backoffice', slug: 'screen-templates' }} className="font-semibold text-accent-strong underline underline-offset-4">
+                화면 본보기
+              </Link>
+              (틀 · 로그인 · 홈 · 목록 · 상세)를 복사해서 시작합니다.
             </>,
             <>
               옆 메뉴 머리의 로고는{' '}
@@ -234,20 +237,16 @@ export default function AdminShellPage() {
           description="옆 메뉴 칸이 없고, 머리 막대의 ☰ 로 왼쪽 서랍을 엽니다. 메뉴를 고르거나, 서랍 오른쪽 막을 누르거나, Esc 를 누르면 닫힙니다."
           code={`// app/admin/layout.tsx — 화면 전체에 깐다 (넓으면 옆 메뉴 칸, 좁으면 서랍)
 <AdminShell sidebar={<Sidebar className="h-full border-r border-border" sections={sections} value={current} header={<Brand />} />}>
-  <main id="main" className="flex min-h-0 min-w-0 flex-col">
-    {/* 화면마다의 머리 막대 — 맨 앞에 ☰ 단추 (넓으면 숨고, 셸 밖이면 그리지 않는다) */}
-    <header className="flex h-13 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 @min-[1024px]/shell:px-5">
-      <AdminMenuButton size="sm" className="-ml-1" />
-      <Breadcrumb items={crumb} />
-      <div className="ml-auto flex items-center gap-2"><ThemeToggle size="sm" /></div>
-    </header>
-    {/* 본문 스크롤 칸 — 이 칸이 없으면 긴 화면 아래가 잘리고 굴러가지 않는다 */}
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 @min-[1024px]/shell:px-6">{children}</div>
-  </main>
-</AdminShell>`}
+  {children}
+</AdminShell>
+
+// 화면마다 — 머리 막대 맨 앞에 ☰ 단추(넓으면 숨고, 셸 밖이면 그리지 않는다), 그 아래 본문(main)만 굴러간다
+<AdminPage breadcrumb={<Breadcrumb items={crumb} />} actions={<ThemeToggle size="sm" />}>
+  {children}
+</AdminPage>`}
         >
           <DeviceFrame height={560} scroll="none">
-            <Demo />
+            <Demo mainId="admin-shell-phone" />
           </DeviceFrame>
         </Example>
         <Example
@@ -257,20 +256,20 @@ export default function AdminShellPage() {
           code={`// 좁은 화면에서만 바꾸는 여백은 틀의 이름(shell)으로 — 넓은 화면 모양은 그대로
 <div className="px-4 @min-[1024px]/shell:px-6">…</div>`}
         >
-          <DeviceFrame device="browser" size="lg" url="admin.tenseigo.app" height={480}>
-            <div className="h-full w-(--breakpoint-lg)">
-              <Demo />
+          <DeviceFrame device="browser" size="lg" url="admin.tenseigo.app" height={WIDE_HEIGHT}>
+            <div className="w-(--breakpoint-lg)" style={{ height: WIDE_HEIGHT }}>
+              <Demo mainId="admin-shell-wide" />
             </div>
           </DeviceFrame>
         </Example>
         <Example
           align="stretch"
           title="한 화면 전체 — 옆 메뉴 + 머리 막대 + 화면 머리 + 굴러가는 본문"
-          description="AdminShell · Sidebar(머리에 Brand) · 머리 막대 · PageHeader · 본문(StatCard 와 FilterBar + DataTable)을 한 화면으로 짠 모양입니다. 본문 칸만 굴러가고 머리 막대는 위에 남습니다."
+          description="AdminShell · Sidebar(머리에 Brand) · AdminPage(머리 막대 + 본문) · PageHeader · 본문(StatCard 와 FilterBar + DataTable)을 한 화면으로 짠 모양입니다. 본문 칸만 굴러가고 머리 막대는 위에 남습니다."
           code={FULL_CODE}
         >
-          <DeviceFrame device="browser" size="lg" url="admin.tenseigo.app/scenes" height={560}>
-            <div className="h-full w-(--breakpoint-lg)">
+          <DeviceFrame device="browser" size="lg" url="admin.tenseigo.app/scenes" height={FULL_HEIGHT}>
+            <div className="w-(--breakpoint-lg)" style={{ height: FULL_HEIGHT }}>
               <FullDemo />
             </div>
           </DeviceFrame>
@@ -278,6 +277,9 @@ export default function AdminShellPage() {
       </Section>
       <Section title="속성 — AdminShell">
         <PropsTable props={props} />
+      </Section>
+      <Section title="속성 — AdminPage">
+        <PropsTable props={pageProps} />
       </Section>
       <Section title="속성 — AdminMenuButton">
         <PropsTable props={menuProps} />
