@@ -63,7 +63,7 @@ export const PAGE_GROUPS: Partial<Record<CategoryId, readonly PageGroup[]>> = {
     { label: '요금 · 가입', titles: ['PricingCard', 'CTABand', 'AppStoreBadges', 'FAQ'] },
   ],
   backoffice: [
-    { label: '화면 틀', titles: ['AdminShell', 'PageHeader', 'Resizable', 'CommandPalette', 'UiTextProvider'] },
+    { label: '화면 틀', titles: ['화면 본보기', 'AdminShell', 'PageHeader', 'Resizable', 'CommandPalette', 'UiTextProvider'] },
     { label: '표 · 목록', titles: ['DataTable', 'TreeTable', 'EditableGrid', 'FilterBar', 'QueryBuilder', 'TransferList', 'SortableList', 'Kanban', 'StatusBadge'] },
     { label: '편집 · 저장', titles: ['FormSection', 'SaveStatus', 'SaveBar', 'RichTextEditor', 'DateRangePicker', 'DialogueLineEditor'] },
     { label: '검수 · 기록', titles: ['ReviewThread', 'ProblemsPanel', 'VersionHistory', 'AuditLog', 'ContentDiff'] },

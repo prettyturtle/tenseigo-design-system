@@ -27,6 +27,19 @@ SwiftUI 화면을 만들거나 고칠 때는 앱이 받은 Swift 패키지 `tens
 - SwiftUI 시스템 버튼 · 입력칸 · 토글 · 알림 창으로 부품을 흉내 내지 않는다(`TButton` · `TTextField` · `TSwitch` · `.tDialog`). 진행표가 「(시스템)」 인 것만 SwiftUI 기본 기능을 쓴다.
 - 「아직」 인 부품은 3 으로 간다 — 직접 만들 때 위 토큰 규칙을 지키고, 개선 요청 본문의 코드 블록은 `swift` 로, 「환경」 에는 Swift 패키지 판(태그 `v<버전>`)을 적는다.
 
+## 관리 화면(백오피스)은 화면 본보기를 복사해서 시작한다
+
+- 새 관리 화면은 `node_modules/@tenseigo/ui/templates/backoffice/` 에서 맞는 파일을 앱으로 복사해서 시작한다. 파일 맨 위 주석에 놓을 곳(Next App Router 경로)과 바꿀 곳이 적혀 있다.
+  - `AdminLayout.tsx` — 옆 메뉴 + 화면 틀. 모든 관리 화면을 감싼다
+  - `LoginScreen.tsx` — 로그인
+  - `DashboardScreen.tsx` — 홈(숫자 카드 · 그래프 · 할 일)
+  - `ListScreen.tsx` — 목록(필터 막대 + 표)
+  - `DetailScreen.tsx` — 상세 · 수정(입력 묶음 + 저장 막대)
+- 앱에 이미 `AdminShell` 틀이 있으면 AdminLayout 을 다시 복사하지 않는다.
+- 머리 막대와 굴러가는 본문을 손으로 짜지 않는다. 화면마다 AdminPage(`import { AdminPage } from '@tenseigo/ui/backoffice/AdminShell';`)로 감싼다.
+- 여백 · 격자 · AdminPage 구조는 그대로 두고, 데이터 · 메뉴 항목 · 입력칸만 바꾼다. 새 요소는 아래 「원칙」의 1 → 2 → 3 으로 고른다.
+- 아이콘은 lucide-react 를 쓴다. 앱에 없으면 직접 설치하지 말고 개발자에게 `pnpm add lucide-react` 를 부탁한다.
+
 ## 원칙 — 부품이 먼저, 직접 구현은 마지막
 
 화면 요소 하나를 만들 때마다 아래 1 → 2 → 3 순서로 판정합니다. 앞 단계에서 되면 거기서 멈춥니다. 이름만 보고 「없다」고 넘기지 않고, 실제 속성 · 상태 · 변형을 확인합니다.
@@ -45,7 +58,7 @@ SwiftUI 화면을 만들거나 고칠 때는 앱이 받은 Swift 패키지 `tens
 ### 2. 정확히 같은 부품이 없으면, 기존 부품으로 대신할 수 있는지 본다
 
 - 가장 가까운 부품의 **변형 · 속성 · 상태**로 되는지 본다. 예: 좋아요 · 찜 버튼 → `IconButton` 의 눌림 상태, 그림 카드 격자 → `Card` + `Image` 를 칸 최소 폭 + `auto-fill` 격자로.
-- **여러 부품의 조합**으로 되는지 본다. 예: 검색 막대 + 필터 → `FilterBar`, 관리 화면 틀 → `AdminShell` + `Sidebar` + `PageHeader`.
+- **여러 부품의 조합**으로 되는지 본다. 예: 검색 막대 + 필터 → `FilterBar`, 관리 화면 틀 → `AdminShell` + AdminPage(같은 파일) + `Sidebar` + `PageHeader`.
 - 요청받은 모양과 조금 달라도 기능이 같으면 부품을 쓴다. 무엇을 무엇으로 대신했는지 작업 보고에 한 줄 적는다.
 
 ### 3. 그래도 없으면 앱에서 직접 만들고, 디자인 시스템에 개선 요청을 남긴다

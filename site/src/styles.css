@@ -5,6 +5,8 @@
 
 /* 공유 부품의 클래스도 훑게 한다 (Tailwind 는 기본으로 이 앱 폴더만 본다) */
 @source "../../web/ui/src";
+/* 화면 본보기 페이지가 그리는 templates 도 — 쓰는 앱은 복사한 파일을 제 폴더에서 훑는다 */
+@source "../../web/ui/templates";
 
 @layer base {
   html {

@@ -28,6 +28,7 @@
   "files": [
     "dist",
     "brand",
+    "templates",
     "contract.schema.json",
     "DESIGN.md",
     "AI-GUIDE.md"
@@ -131,6 +132,9 @@
       "default": "./dist/stamps/sets.js"
     },
     "./brand/*": "./brand/*",
+    "./templates/*": {
+      "tenseigo-source": "./templates/*"
+    },
     "./*": {
       "tenseigo-source": "./src/*.tsx",
       "types": "./dist/*.d.ts",
